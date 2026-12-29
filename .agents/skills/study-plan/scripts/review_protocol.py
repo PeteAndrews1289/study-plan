@@ -115,6 +115,8 @@ readiness. Preserve this course's requirements, diagnostic checks and time budge
 """
     if info.get("claims"):
         prompt += """
+When an earlier review is marked historical, disregard its teaching plan and any
+conclusions based on a source that no longer qualifies. Recheck the current evidence.
 Use only the saved claims and their exact applicability. You cannot refresh sources in this review.
 The claimIssues map names claims that cannot support grading. Any step marked ungraded is for
 discussion only. Do not infer a right answer, assign credit or penalties, or use that work to

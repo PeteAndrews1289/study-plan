@@ -15,8 +15,9 @@ sys.path.insert(0, str(ROOT / ".agents/skills/study-plan/scripts"))
 from build_workbook import render
 from revise_workbook import read_saved
 from test_source_check import sample, confirmed
+import test_source_review
 from tutor_server import WorkbookServer, initialize
-from tutor_review import evidence
+from tutor_review import evidence, revised_page
 
 
 class SourceBrowserTests(unittest.TestCase):
@@ -121,6 +122,38 @@ class SourceBrowserTests(unittest.TestCase):
         p.locator("#history").click()
         self.assertEqual(p.locator(".objectives .status").all_text_contents(),
                          ["Source check due", "Self-reported"])
+
+    def test_expired_review_becomes_historical_before_the_next_opening(self):
+        case = test_source_review.SourceReviewTests()
+        case.setUp()
+        case.course["sources"][1]["reviewOn"] = "2026-04-01"
+        plan = "Always begin with your main point."
+        opening = "Demonstrate the point-first rule in your opening."
+        with patch("source_check._as_of", return_value="2026-03-31"):
+            draft = case.reply()
+            draft["feedback"]["plan"] = plan
+            draft["next"]["lesson"]["review"] = opening
+            draft["skills"].append(dict(objectiveId="time", status="unknown",
+                                        evidence="The notices conflict.", probe="Confirm the limit."))
+            self.file.write_text(revised_page(case.page(), draft), encoding="utf-8")
+
+        p = self.page
+        self.set_date("2026-03-31")
+        p.goto(self.file.as_uri())
+        p.locator("#history").click()
+        # A timing conflict was already acknowledged when the tutor reviewed clarity.
+        self.assertIn(plan, p.inner_text(".tutorCard"))
+        self.assertIn(opening, p.inner_text("#view"))
+
+        self.set_date("2026-04-01")
+        p.reload()
+        self.assertNotIn(plan, p.inner_text(".tutorCard"))
+        self.assertNotIn(opening, p.inner_text("#view"))
+        p.locator(".tutorCard details summary").click()
+        self.assertIn(plan, p.inner_text(".tutorCard"))
+        p.locator("#lesson").click()
+        self.assertNotIn(opening, p.inner_text(".panel"))
+        self.assertNotIn(plan, p.inner_text(".panel"))
 
     def test_unverified_probe_cannot_trigger_a_challenge(self):
         course = sample()

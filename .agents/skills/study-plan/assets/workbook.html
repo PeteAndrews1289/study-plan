@@ -1136,7 +1136,9 @@ function tutorPanel(parent,i){
   }else{
     if(!currentCoach(i)){
       add(box,'div','label','Earlier review   /   Lesson '+pad(i+1));
-      add(box,'p','sub','Your profile has changed. The original review stays in the workbook as history.');
+      add(box,'p','sub',reviewNeedsSourceCheck(i)?
+        'A source behind this review needs checking. The original feedback stays here for reference.':
+        'Your profile has changed. The original review stays in the workbook as history.');
       box=details(box,'Read historical feedback');
     }
     add(box,'div','label','Tutor feedback   /   Lesson '+pad(i+1));

@@ -139,8 +139,9 @@ def evidence(course, progress):
             for item in review.get("skills", []):
                 key = item["objectiveId"] if "objectives" in course else item["skill"].casefold()
                 if previous.get(key, {}).get("ungraded"):
+                    if item["status"] != "unknown":
+                        review["historical"] = True
                     item.update(status="unknown", ungraded=True, claimIssues=previous[key]["claimIssues"])
-                    review["historical"] = True
                 skills[key] = dict(item, lesson=number)
         if record["finished"]:
             latest = number

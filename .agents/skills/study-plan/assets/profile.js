@@ -113,11 +113,27 @@ function neutralOpening(i){
   return !!coach?.adapted&&(!currentCoach(i-1)||(!!coach.prerequisite&&!plannedGap(i)));
 }
 
+// Match tutor_review.latest_checks: later work on a skill supersedes the probe.
+function reviewNeedsSourceCheck(i){
+  const coach=path.lessons[i]?.tutor,entry=log()[i];
+  if(!course.claims||!coach?.skills||!entry?.finished)return false;
+  const blocked=new Map();
+  entry.diagnostic?.attempts.forEach((a,j)=>{
+    const task=path.lessons[i].diagnostic.probes[j];
+    blocked.set(task.objectiveId,sourceIssue(task));
+  });
+  if(entry.mapOpening?.quickCheck)blocked.set(entry.mapOpening.objectiveId,false);
+  resolvedSteps(i).forEach((task,j)=>{
+    if(task.objectiveId)blocked.set(task.objectiveId,sourceIssue(task)||entry.attempts[j+(i?1:0)].ungraded);
+  });
+  return coach.skills.some(skill=>skill.status!=='unknown'&&blocked.get(skill.objectiveId));
+}
+
 // The review remains in the historical workbook. Do not use a superseded
 // suggestion as current advice after a correction or a reset.
 function currentCoach(i){
   const coach=path.lessons[i]?.tutor;
-  if(!coach)return null;
+  if(!coach||reviewNeedsSourceCheck(i))return null;
   const c=coach.correction;
   if(c){
     return decisions().some(d=>d.lesson===c.lesson&&d.check===c.check&&

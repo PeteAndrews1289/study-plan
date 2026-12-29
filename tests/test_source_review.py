@@ -73,6 +73,16 @@ class SourceReviewTests(unittest.TestCase):
                                  status="independent", probe="Give an example.")],
                     next=dict(lesson=deepcopy(self.second), summary=["Speak", "Try", "Explain"]))
 
+    def test_known_conflict_does_not_retire_a_review_of_a_different_skill(self):
+        reply = self.reply()
+        reply["skills"].append(dict(objectiveId="time", status="unknown",
+                                    evidence="The notices conflict.", probe="Confirm the limit."))
+        info = evidence(*read_saved(revised_page(self.page(), reply)))
+        review = info["history"][0]["review"]
+        self.assertNotIn("historical", review)
+        self.assertEqual(review["skills"][0]["status"], "independent")
+        self.assertTrue(review["skills"][1]["ungraded"])
+
     def test_conflict_withholds_key_and_preserves_independent_communication(self):
         info = self.info()
         for result in (info, report(*read_saved(self.page()))):
