@@ -104,11 +104,17 @@ function spacedReview(){
     if(w.used+w.reserved+w.needed>w.minutes)return {...view,reason:'budget'};
   }
   const priority=['retry','revisit','supported','uncertain','reported','independent'];
-  due.sort((a,b)=>Date.parse(a.dueAt)-Date.parse(b.dueAt)||priority.indexOf(a.status)-priority.indexOf(b.status));
+  const actions=new Map(retentionReport().items.map(item=>[item.objectiveId,item.action]));
+  const rebuild=item=>Number(actions.get(item.objectiveId)==='rebuild');
+  due.sort((a,b)=>rebuild(b)-rebuild(a)||Date.parse(a.dueAt)-Date.parse(b.dueAt)||
+    priority.indexOf(a.status)-priority.indexOf(b.status));
   view.reason='exhausted';
   for(const {objectiveId} of due){
     const tasks=recallGoals.get(objectiveId).recallChecks;
-    for(let j=0;j<tasks.length;j++){
+    const focus={rebuild:'foundation',transfer:'transfer'}[actions.get(objectiveId)];
+    const order=tasks.map((_,j)=>j);
+    if(focus)order.sort((a,b)=>Number(tasks[b].reviewFocus===focus)-Number(tasks[a].reviewFocus===focus));
+    for(const j of order){
       if(used.has(objectiveId+'/'+(j+1)))continue;
       if(tasks[j].minutes<=path.lessons[i].openingMinutes)
         return {...view,next:{objectiveId,check:j+1},reason:'ready'};
@@ -200,4 +206,5 @@ function recallResult(parent,i){
   if(item?.lesson===i+1&&item.remainingChecks&&i+1<path.lessons.length)
     add(row,'p','sub','Try again in '+item.intervalDays+(item.intervalDays===1?' day':' days')+
       ' · From '+recallTime(item)+', if it fits a later lesson.');
+  retentionResult(row,i,opened.objectiveId);
 }

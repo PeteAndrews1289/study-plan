@@ -32,7 +32,8 @@
           "label": "Recall",
           "minutes": 1,
           "title": "Shorten the stage rehearsal",
-          "prompt": "Five acts get 30 minutes of rehearsal time altogether. Two acts cancel. If each remaining act keeps its original equal share, how many minutes of rehearsal are left on the schedule?",
+          "reviewFocus": "foundation",
+          "prompt": "Five acts share 30 minutes of rehearsal time equally. How many minutes do three acts need at that same rate?",
           "field": "Minutes",
           "answers": ["18"],
           "hint": "How long did one act have before anyone canceled?",
@@ -58,12 +59,13 @@
           "label": "Recall",
           "minutes": 1,
           "title": "Buy ribbon for prizes",
-          "prompt": "Four prize ribbons take 8 meters of fabric. You need seven ribbons of the same length. How many meters of fabric should you buy in all?",
+          "reviewFocus": "transfer",
+          "prompt": "An 8-meter roll makes four prize ribbons. You need 11 of the same length and already have that roll. How many extra meters should you buy?",
           "field": "Meters",
           "answers": ["14"],
-          "hint": "Divide the fabric for the first four ribbons into equal lengths.",
-          "retry": "Check that seven equal pieces of your total would each be as long as one of the original ribbons.",
-          "success": "One ribbon takes 8 ÷ 4 = 2 meters. Seven ribbons take 7 × 2 = 14 meters."
+          "hint": "First count how many more ribbons you need after using the roll.",
+          "retry": "Your answer only needs to cover the ribbons you can’t make from the first roll.",
+          "success": "Each ribbon takes 8 ÷ 4 = 2 meters. The first roll covers four ribbons. Seven more need 7 × 2 = 14 extra meters."
         },
         {
           "kind": "practice",

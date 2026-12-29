@@ -397,6 +397,35 @@ pre.teach-example{background:var(--ink);border:0;white-space:pre;overflow:auto;f
 .recall-date.due{background:var(--sun);color:var(--ink)}
 .recall-panel details{margin-top:8px}
 @media(max-width:600px){.recall-item{grid-template-columns:minmax(0,1fr);gap:8px}.recall-date{grid-column:1;justify-self:start}}
+.retention{scroll-margin:18px}
+.retention h2{font-size:clamp(28px,3vw,36px)}
+.retention-skill{padding:14px 0;border-top:1px solid var(--line)}
+.retention-skill summary{font-size:17px;color:var(--ink)}
+.retention-flag{display:inline-block;margin:4px 0 4px 12px;padding:3px 10px;border-radius:6px;background:var(--pale);color:var(--green);font-size:14px}
+.retention-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 0}
+.retention-stats>div{padding:14px 17px;background:var(--pale);border-radius:8px;display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap}
+.retention-stats .label{margin:0}
+.retention-stats strong{font-size:17px}
+.retention-list{list-style:none;margin:12px 0;padding:0}
+.retention-line{position:relative;display:grid;grid-template-columns:minmax(140px,1fr) 2fr auto;gap:14px;align-items:baseline;padding:10px 0 10px 24px}
+.retention-line:before{content:'';position:absolute;left:4px;top:0;bottom:0;width:2px;background:var(--line)}
+.retention-line:first-child:before{top:22px}
+.retention-line:last-child:before{bottom:calc(100% - 22px)}
+.retention-line:after{content:'';position:absolute;width:10px;height:10px;background:var(--muted);border:3px solid var(--white);border-radius:100%;left:-3px;top:14px}
+.retention-line[data-outcome=independent]:after{background:var(--green)}
+.retention-line[data-outcome=miss]:after,.retention-line[data-outcome=supported]:after{background:#bc661b}
+.retention-line .sub{margin:2px 0;font-size:14px}
+.retention-tip{border-left:3px solid var(--green);padding:6px 14px}
+.retention-tip p{margin:0}
+.recall-note .plain{margin-top:8px}
+@media(max-width:580px){
+ .retention-flag{display:table;margin:6px 0 0}
+ .retention-line{grid-template-columns:minmax(0,1fr) auto;gap:2px 8px}
+ .retention-line>div:nth-child(2){grid-column:1/-1}
+ .retention-line button{grid-column:2;grid-row:1}
+ .retention-stats>div{padding:11px;display:grid}
+ .retention-stats strong{font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -878,6 +907,7 @@ function personalizedOpening(plan,minutes){
 /*__MEMORY_CODE__*/
 /*__SCHEDULING_CODE__*/
 /*__RECALL_CODE__*/
+/*__RETENTION_CODE__*/
 // Ignore malformed imported context without discarding the learner’s work.
 snapshot.paths.forEach((state,i)=>{
   for(const entry of state.log){
@@ -2053,6 +2083,7 @@ function historyPage(){
     add(view,'p','lead','All lessons complete. Revisit a result below to see your attempts, reflections and any areas for review.');
   }
   if(mapFirst&&!linked)skillRecord(view);
+  retentionPanel(view);
   teachingProgress(view);
   profileIntro(view);
   const latest=records.length-1;
