@@ -213,7 +213,10 @@ def profile_view(state, history, lessons=None):
             # Only the learner can confirm the replacement for a withdrawn focus.
             if origin == "tutor" and preferred != item["interpretation"]:
                 item["status"] = "tentative"
-    return dict(version=1, stated=stated, observations=observations)
+    profile = dict(version=1, stated=stated, observations=observations)
+    if "teachingPreferences" in state:
+        profile["teachingPreferences"] = state["teachingPreferences"]
+    return profile
 
 
 def opening_correction(state, history):

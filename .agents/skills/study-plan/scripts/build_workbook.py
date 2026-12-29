@@ -51,6 +51,37 @@ def identifier(value):
 
 
 CHECKS = ("choice", "answer", "practice")
+TEACHING_METHODS = ("worked", "visual", "analogy", "experiment", "contrast")
+
+
+def validate_teaching_options(step):
+    """An explanation and its separate transfer task share one scheduled step."""
+    spec = step["teaching"]
+    require(step["kind"] in CHECKS and step.get("objectiveId") and not step.get("claimIds"),
+            "Only a self-contained objective check can compare teaching approaches")
+    require(isinstance(spec, dict) and set(spec) == {"level", "minutes", "options"},
+            "Supply a teaching level, minutes and options")
+    identifier(spec["level"])
+    require(positive(spec["minutes"]) and spec["minutes"] < step["minutes"],
+            "Leave at least one minute for the independent check")
+    options = array(spec, "options")
+    require(2 <= len(options) <= len(TEACHING_METHODS), "Offer two to five teaching approaches")
+    used, examples = set(), set()
+    question = " ".join(step["prompt"].casefold().split())
+    for option in options:
+        strings(option, "method title explanation example")
+        method = option["method"]
+        require(set(option) == {"method", "title", "explanation", "example"}
+                and method in TEACHING_METHODS and method not in used,
+                "Use distinct known teaching methods and only their display fields")
+        used.add(method)
+        content = tuple(" ".join(option[k].casefold().split()) for k in ("explanation", "example"))
+        title = " ".join(option["title"].casefold().split())
+        exposed = any(question == value or (" " in question and question in value)
+                      for value in (title, *content))
+        require(content not in examples and not exposed,
+                "Use different explanations and keep the transfer question separate")
+        examples.add(content)
 
 
 def validate_step(step, objectives=frozenset()):
@@ -62,6 +93,8 @@ def validate_step(step, objectives=frozenset()):
         require(text(key) and key in objectives, "Each check needs a known objectiveId")
     else:
         require("objectiveId" not in step, "Only checks with course objectives may use objectiveId")
+    if "teaching" in step:
+        validate_teaching_options(step)
     if kind == "choice":
         choices = array(step, "choices", of_text=True)
         feedback = array(step, "feedback", of_text=True)
@@ -104,6 +137,12 @@ def validate_steps(container, opening, planned, objectives):
                     "Only the final step may be a reflection")
         except ValueError as exc:
             raise ValueError(f"Step {i} — {exc}") from exc
+    taught = [s for s in steps if "teaching" in s]
+    require(len(taught) <= 1, "Use one teaching comparison per lesson")
+    if taught:
+        target = taught[0]
+        require(next(s for s in steps if s.get("objectiveId") == target["objectiveId"]) is target,
+                "Place the teaching comparison on the first check of that objective")
     used = opening + sum(step["minutes"] for step in steps)
     require(used == planned, f"Opening and steps use {used} minutes, expected {planned}")
     require(steps[-1]["kind"] == "reflect", "End each lesson with a reflection")
@@ -151,6 +190,7 @@ def validate_lesson(lesson, number, planned, objectives=frozenset()):
     require(len(probes) <= 2, "Use one or two diagnostic probes")
     for i, probe in enumerate(probes, 1):
         try:
+            require("teaching" not in probe, "Keep teaching out of diagnostic probes")
             validate_step(probe, objectives)
             require(probe["kind"] in CHECKS, "A diagnostic probe must be a check")
             if "hint" in probe:

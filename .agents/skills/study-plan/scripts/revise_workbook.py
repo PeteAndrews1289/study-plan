@@ -13,6 +13,7 @@ from diagnostics import matches_answer, resolved_steps, validate_diagnostic
 from knowledge_map import knowledge_map, validate_map_opening
 from learner_profile import opening_correction, profile_view, validate_profile
 from source_check import claim_issues
+from teaching import teaching_report, validate_teaching
 
 
 def read_json_element(page, key):
@@ -76,6 +77,7 @@ def read_saved(page):
                             and attempt["confidence"] in ("guessing", "unsure", "confident"),
                             "Invalid confidence rating or check")
         validate_profile(state, path["lessons"])
+        validate_teaching(state, path["lessons"])
     return course, progress
 
 
@@ -251,6 +253,7 @@ def report(course, progress):
                       claims=course["claims"], claimIssues=issues)
     state = progress["paths"][active]
     result["learnerProfile"] = profile_view(state, result, path["lessons"])
+    result.update(teaching_report(state, path["lessons"], goals, history, issues))
     correction = opening_correction(state, result)
     if correction:
         result["openingCorrection"] = correction
@@ -270,20 +273,35 @@ def independent_checks(steps):
     return required_checks(dict(steps=independent)) if independent else set()
 
 
-def protect_claims(original, replacement):
-    """Resolve keep references locally. Source-bound content can only be retimed."""
+def protect_steps(original, replacement):
+    """Resolve protected activities locally without trusting reviewer-supplied content."""
     previous = original["steps"]
+    claims = "claimIds" in previous[0]
     proposed = []
     for item in array(replacement, "steps"):
-        reject_source_edits(item)
+        if claims:
+            reject_source_edits(item)
+        require(isinstance(item, dict) and "teaching" not in item,
+                "Use a keep reference for a teaching comparison")
         if item.get("kind") == "keep":
             n = item.get("stepNumber")
             require(set(item) == {"kind", "stepNumber", "minutes"} and type(n) is int
-                    and 1 <= n <= len(previous) and previous[n - 1].get("claimIds"),
-                    "Keep only an existing source-linked step by number and minutes")
-            item = dict(previous[n - 1], minutes=item["minutes"])
-        require("claimIds" in item, "Declare claimIds on every step")
+                    and 1 <= n <= len(previous)
+                    and (previous[n - 1].get("claimIds") or "teaching" in previous[n - 1]),
+                    "Keep only a source-linked or teaching step by number and minutes")
+            saved = previous[n - 1]
+            if "teaching" in saved:
+                require(type(item["minutes"]) is int and item["minutes"] == saved["minutes"],
+                        "Preserve the full teaching and assessment time")
+            item = dict(saved, minutes=item["minutes"])
+        if claims:
+            require("claimIds" in item, "Declare claimIds on every step")
         proposed.append(item)
+    require([s for s in proposed if "teaching" in s] == [s for s in previous if "teaching" in s],
+            "Keep each scheduled teaching comparison exactly once")
+    replacement["steps"] = proposed
+    if not claims:
+        return
 
     def locked(steps):
         return [dict(step, minutes=0) for step in steps if step["claimIds"]]
@@ -292,7 +310,6 @@ def protect_claims(original, replacement):
             "Keep source-linked steps, claims and answer keys intact and in order")
     require(independent_checks(previous) == independent_checks(proposed),
             "Keep self-contained checks separate from source-linked objectives")
-    replacement["steps"] = proposed
 
 
 def guard_replacement(original, replacement):
@@ -301,7 +318,7 @@ def guard_replacement(original, replacement):
             "Do not pre-grade a future lesson")
     if "claimIds" in original["steps"][0]:
         reject_source_edits(replacement)
-        protect_claims(original, replacement)
+    protect_steps(original, replacement)
     if original.get("readings"):
         replacement.setdefault("readings", original["readings"])
     required = required_checks(original)
