@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="316" viewBox="0 0 1280 316" role="img" aria-labelledby="title desc">
   <title id="title">Study Plan</title>
-  <desc id="desc">A Codex skill for personal lessons. A pencil rests over a short lesson plan with a checked exercise.</desc>
+  <desc id="desc">An AI tutoring skill for personal lessons. A pencil rests over a short lesson plan with a checked exercise.</desc>
   <defs>
     <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
       <circle cx="3" cy="3" r="1.7" fill="#87cbb4" fill-opacity=".30"/>
@@ -13,7 +13,7 @@
     <path fill="url(#grid)" d="M580 0h700v316H580z"/>
     <g transform="translate(70 52)">
       <g fill="#a8edc0"><rect y="14" width="8" height="13" rx="2"/><rect x="12" y="7" width="8" height="20" rx="2"/><rect x="24" width="8" height="27" rx="2"/></g>
-      <text x="50" y="23" font-size="22" font-family="Consolas,monospace" font-weight="bold" letter-spacing="4" fill="#a8edc0">CODEX SKILL</text>
+      <text x="50" y="23" font-size="22" font-family="Consolas,monospace" font-weight="bold" letter-spacing="4" fill="#a8edc0">AGENT SKILL</text>
       <text x="-4" y="138" font-size="112" font-family="Georgia,'Times New Roman',serif" letter-spacing="-5" fill="#fffaf0">Study Plan</text>
       <text y="202" font-size="30" font-family="Arial,sans-serif" fill="#ecf6ee">Lessons that fit your schedule.</text>
     </g>

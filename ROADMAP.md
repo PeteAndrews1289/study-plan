@@ -30,7 +30,7 @@ The versions below describe a proposed order of work. They carry no release date
 
 ## v0.3 · Let the learner inspect and correct the tutor’s assumptions
 
-- [ ] **Persistent learner profile.** Separate stated preferences from tentative observations. Show the attempt and date behind each inference. Let the learner correct, remove, export or reset it.
+- [x] **Persistent learner profile** · Development branch. Keep learner statements and dated attempts separate from tentative interpretations. Let learners confirm, correct, dismiss, remove, export and reset observations. Adjust the next untouched warm-up within its existing budget.
 - [ ] **Knowledge map.** Connect prerequisites to practice and independent demonstrations. Let someone open a weak area and see the work behind it.
 - [ ] **Teaching approaches.** Try a worked example, visual explanation, analogy or experiment. Compare the next independent attempts before deciding which approach helped.
 - [ ] **Optional cross-course memory.** Let the learner bring selected evidence or preferences to another course. Start with sharing off. Never carry an old deadline or a sensitive work sample into a new subject by default.
@@ -58,8 +58,8 @@ The versions below describe a proposed order of work. They carry no release date
 
 ## v0.6 · Bring the same course to more assistants
 
-- [ ] Separate the teaching protocol from host-specific launch, authentication and review code.
-- [ ] Document the capabilities an assistant needs for chat, offline handoff and direct workbook updates.
+- [x] Separate the teaching protocol from host-specific launch, authentication and review code. Available in v0.3 development.
+- [x] Document [the capabilities an assistant needs](docs/setup.md#choose-a-setup) for chat, offline handoff and direct workbook updates. Available in v0.3 development.
 - [ ] Test an additional assistant integration against the same [learner scenarios](tests/scenarios.md). Make unsupported capabilities visible.
 - [ ] Test portable backups across devices before considering optional sync. Preserve a local-only route.
 

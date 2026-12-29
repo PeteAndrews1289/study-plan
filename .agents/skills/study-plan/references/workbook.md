@@ -82,6 +82,14 @@ In a course with objectives, put exactly one `objectiveId` on every `choice`, `a
 
 Progress lists all objectives for the selected path, including any without evidence. It shows the latest check and retains earlier attempts under the same ID. A practical checklist records a learner report. A hint, retry, uncertain prediction or viewed solution is distinct from an unaided first answer. Check that evidence matches what the criterion actually asks. A validator cannot decide whether the exercise teaches the right thing.
 
+## Learner profile and corrections
+
+The renderer embeds [the profile controls](../assets/profile.js) in the HTML. The saved progress for each path owns the optional `profile` fields (goal, project, experience and preferences). `personalization` version 1 holds the reset boundary and one current decision per check. Old workbooks need no migration when opened through the current local launcher. An unchanged standalone HTML file keeps its original interface.
+
+The [profile reader](../scripts/learner_profile.py) and browser rebuild observations from completed work. The one-based check number counts answer, choice and practical tasks on the learner’s route, including any that subsequently become ineligible. Starting probes, warm-ups and reflections do not change the numbering. Skip ungraded checks, missing attempts and evidence with unresolved sources. A practical response remains self-reported. The profile export is a private summary. **Save a copy with progress** keeps the entire workbook.
+
+Confirming preserves the origin of the displayed interpretation. A correction records the learner’s account and can request a step-by-step walkthrough, comparison or demonstration. The most recently edited eligible correction or dismissal targets the first untouched opening. A review may supply a fresh task before that lesson starts. Starting locally freezes the choice of opening without duplicating the learner’s correction text. Later edits never rewrite the attempted steps. Reset clears the profile for that path through the last completed lesson. It preserves grades, course content, historical feedback and earlier backups.
+
 ## Confidence across lessons
 
 With objective IDs the workbook offers **Guessing**, **Unsure** and **Confident** on each prepared answer, choice or performance. A second click clears a rating. Learners can skip it. The first submission, hint, comparison or solution freezes the prediction. For choices the learner selects an option before checking it. Ratings live on attempts in the existing private progress record. Old records need no migration.

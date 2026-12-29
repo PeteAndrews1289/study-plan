@@ -1,6 +1,6 @@
-# ![Study Plan — a Codex skill for lessons that fit your schedule](docs/study-plan.svg)
+# ![Study Plan — an agent skill for lessons that fit your schedule](docs/study-plan.svg)
 
-**Study Plan** turns a goal and a time budget into an interactive workbook. Work through a lesson, show your reasoning, and ask Codex to write the next lesson around what you just did.
+**Study Plan** turns a goal and a time budget into an interactive workbook. Work through a lesson, show your reasoning, and ask your AI tutor to write the next lesson around what you just did.
 
 **[Download v0.2.0](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.2.0/study-plan-v0.2.0.zip)** · [Try a lesson](#try-a-lesson) · [Use the skill](#use-the-skill) · [Enable tutor reviews](#enable-tutor-reviews) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
 
@@ -45,6 +45,18 @@ New workbooks can use these features for any subject. The market, storytelling a
 
 </details>
 
+## Correct the tutor’s assumptions
+
+**In development for v0.3.0** · Use this checkout for the learner profile and portable reviews. The published v0.2.0 download has the earlier interface.
+
+Suppose you predicted `11` for `int("4" + "7")` and got `47` after a hint. The tutor wonders whether you mistook text for numbers. You know how strings join. You thought the conversion ran first.
+
+1. Open **Progress → Learner profile**. Choose the check and expand **What happened** to see your attempt and any help you used.
+2. Select **Correct**, explain the mix-up and choose **Walk through the steps**. Compare the revised opening with the previous one before starting. A four-minute warm-up still takes four minutes.
+3. The workbook uses your choice immediately, even offline. The next authorized tutor review can use your explanation to write a fresh example. An earlier review stays in your history. Your score, original attempts and lessons already underway stay intact.
+
+You can also confirm a suggestion, dismiss it, remove an observation or reset the profile under **Export or reset**. Each study path has its own profile. A profile export contains a private summary. Save a workbook copy to keep the full lesson history.
+
 ## Find current resources
 
 Ask for readings on their own or make them part of a lesson. For example,
@@ -84,7 +96,13 @@ This copies just the skill into `~/.agents/skills/study-plan/`. It leaves existi
 
 The installer and workbook tools use **Python 3.8+** and its standard library. No `pip install` step. Use `py` on Windows or `python3` on macOS and Linux if needed. For a written plan or a live lesson in chat, the skill can work without Python.
 
+### Use another assistant
+
+An assistant that can read files can follow [SKILL.md](.agents/skills/study-plan/SKILL.md) and its references. Automatic skill discovery depends on the host. A tutor with shared file and Python access can update the workbook directly. With a chat-only model, [exchange private JSON files](docs/setup.md#review-with-another-model) if the model can read the full request and follow the response schema. You run the helper locally. A chat on its own cannot update your local file.
+
 ## Enable tutor reviews
+
+On the development branch, you can [connect a trusted Python adapter](docs/setup.md#connect-a-reviewer) to **Review my work**. You supply the adapter and its provider setup. The built-in integration below uses Codex.
 
 For a new course, ask `$study-plan` for a connected workbook with **Review my work** enabled. For a bundled example, run these commands in the extracted folder with a recent [Codex CLI](https://learn.chatgpt.com/docs/non-interactive-mode).
 
@@ -117,6 +135,8 @@ This is a real Codex review of a fictional learner’s attempts.
 | --- | --- | --- |
 | Downloaded HTML | Browser storage. **Save a copy with progress** creates a portable snapshot. | No model calls. |
 | Local launcher | A plain-text workbook under `.private/` in this checkout. | Ask in chat if you want the assistant to inspect the file. |
+| Private JSON exchange · development | The workbook plus a request and reply you keep locally. | You choose whether to share the request with a model. It can include profile corrections and lesson evidence. |
+| Local launcher with `--reviewer` · development | The same private workbook. | The button runs your chosen Python adapter with your permissions. It receives private evidence and may send it to a provider. |
 | Local launcher with `--codex` | The same private workbook. | Clicking **Review my work** sends the relevant lesson content, source details, profile, starting checks, any confidence ratings, attempts, notes and earlier feedback to a separate Codex run. This uses your Codex allowance. |
 
 The review uses the workbook’s history, has no live web search and cannot see a drawing or hear a conversation. When creating a course, the skill can research sources with the tools available in your chat. Check important requirements against the issuing authority. [How sources are selected](.agents/skills/study-plan/references/source-guide.md)

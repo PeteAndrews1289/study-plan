@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased · Learner profiles and portable reviews
+
+- Inspect the evidence behind a suggestion, then confirm, correct, dismiss or remove it. Export or reset the profile for one study path. Original work and historical reviews stay in the workbook.
+- Choose a different warm-up before starting the next lesson. Corrections take priority over confidence-based recommendations while preserving required checks and the time budget.
+- Review a saved workbook through [private JSON files](docs/setup.md#review-with-another-model) or an explicitly selected Python adapter. Codex remains available. A stale or mismatched reply leaves the workbook unchanged.
+
 ## 0.2.0 · Adaptive lessons and source checks
 
 Start with a short diagnostic, see which objectives need practice and let your next lesson respond to what you tried. [Download v0.2.0](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.2.0/study-plan-v0.2.0.zip) or [update an existing installation](docs/setup.md#backups-updates-and-removal).

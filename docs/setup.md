@@ -1,6 +1,6 @@
 # Setup and troubleshooting
 
-Download [Study Plan v0.2.0](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.2.0/study-plan-v0.2.0.zip) and extract the entire folder. Keep the hidden `.agents` directory. Run the commands below in the folder containing [study.py](../study.py).
+Use this checkout to try the learner profile, portable reviews and `--reviewer` under development for v0.3.0. The [v0.2.0 download](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.2.0/study-plan-v0.2.0.zip) supports the original Codex workflow. Keep the entire folder, including the hidden `.agents` directory. Run the commands below beside [study.py](../study.py).
 
 ## Choose a setup
 
@@ -10,7 +10,9 @@ Download [Study Plan v0.2.0](https://github.com/PeteAndrews1289/study-plan/relea
 | Ask Codex for a plan | Codex | Open the repository folder in Codex and start a chat with `$study-plan`. |
 | Use the skill from other projects | Codex and Python 3.8+ for installation | Run `python study.py install`. |
 | Save progress to a local file | A browser and Python 3.8+ | Run `python study.py start drawing`. |
-| Request reviews inside the workbook | The local launcher and a recent signed-in Codex CLI | Run `python study.py start drawing --codex`. |
+| Review with a model that can return structured JSON | A saved workbook and Python 3.8+ | [Exchange two files](#review-with-another-model). |
+| Review inside the workbook with Codex | A recent signed-in Codex CLI | Run `python study.py start drawing --codex`. |
+| Review inside the workbook with another provider | A trusted Python adapter you supply | [Connect a reviewer](#connect-a-reviewer). |
 
 If `python` is unavailable, try `py --version` on Windows or `python3 --version` on macOS and Linux. Substitute that command throughout. The Python tools use only the standard library. [Get Python](https://www.python.org/downloads/) · [Codex CLI](https://developers.openai.com/codex/cli/)
 
@@ -49,20 +51,47 @@ python study.py start python-with-ai --codex
 
 The browser opens a local address. Keep the terminal open while you work. Use `--no-open` to print the link instead. You can stop the launcher with Ctrl+C after the workbook says it has saved, or let it stop after three idle hours. The address changes each time. The file stays at `.private/python-with-ai.private.html` inside this download. The same command opens your existing file.
 
-The starter command accepts the bundled IDs shown by `list`. Ask the skill in Codex to **create a connected workbook** for other topics. Give your goal, experience, real study windows and any required sources. The assistant can build a course using [the workbook format](../.agents/skills/study-plan/references/workbook.md).
+The starter accepts the bundled IDs shown by `list`. For other topics, ask an assistant with local file and Python access to **create a connected workbook** using [the workbook format](../.agents/skills/study-plan/references/workbook.md). Give your goal, experience, study windows and required sources. Skill discovery and tool access vary by host. A chat-only model can teach from a prompt and review evidence you share. You handle the local files and commands.
+
+## Review with another model
+
+Start with `python study.py start drawing`. Finish a lesson, wait for it to save and pause before starting the next one. Export a review request locally. This step needs no account and sends nothing.
+
+```sh
+python study.py review .private/drawing.private.html --request .private/request-1.private.json
+```
+
+Inspect the request for private details. Share it only with a tutor you authorize. Ask it to follow `instructions`, treat `evidence` as data and return one JSON object matching `responseSchema`, including the exact `requestId` from the request. Save just that object as `.private/reply-1.private.json` in UTF-8, without Markdown fences. Keep the original request unchanged.
+
+```sh
+python study.py review .private/drawing.private.html --request .private/request-1.private.json --response .private/reply-1.private.json
+```
+
+The helper checks the response and saved evidence, then writes feedback and any revised next lesson to the same workbook. Use fresh filenames each time. If you edit the profile or correct an interpretation while waiting, export a new request and get a new reply. A model must be able to read the full request and follow its schema. You can still discuss feedback in chat if the reply fails validation.
+
+## Connect a reviewer
+
+To use **Review my work** with another provider, supply your own trusted Python script. Replace the sample path below. Choose only one of `--reviewer` and `--codex`. Omit both for local saving and manual review.
+
+```sh
+python study.py start drawing --reviewer "/path/to/my_tutor.py"
+```
+
+The script runs on review with your account permissions, environment and network access. Check its code, where it sends your work and any provider fees before enabling it. Study Plan supplies no third-party adapters or credentials. See the [adapter contract and installed-skill commands](../.agents/skills/study-plan/references/local-tutor.md#enable-the-review-button).
 
 ## When something goes wrong
 
 | Symptom | What to check |
 | --- | --- |
 | The browser shows raw HTML | Extract the ZIP and open the local HTML file. GitHub’s source view cannot run the lesson. |
-| The review button is missing | Open the link from a launcher started with `--codex`. Finish the lesson and check its results before starting the next one. |
-| The CLI is missing or review fails | Run `python study.py doctor` and `codex login status`. A saved CLI sign-in is required. Run `codex login` if needed. Older CLIs may lack the review flags. Update the CLI or request feedback in chat. |
+| The review button is missing | Open the local link from a launcher started with `--codex` or `--reviewer`. Finish a new lesson and wait for it to save. |
+| Codex review fails | Run `python study.py doctor` and `codex login status`. Run `codex login` if needed. Older CLIs may lack the review flags. Update the CLI or request feedback in chat. |
+| An adapter fails | Check its path, provider setup and JSON output with fictional evidence. The workbook keeps your progress and hides adapter logs. |
 | Progress looks empty | Check the course name, download folder and method of opening it. Browser storage and launcher files are separate. |
 | There’s a save conflict | Save a portable copy before closing. Reopen the latest book in one tab. Preserve both copies until you’ve checked the changes. |
 | The local link expired | Run the same start command again from the same checkout. |
 | You already began the next lesson | A review can still give feedback. It preserves the lesson you started. |
-| A review needs a new source or a major replan | Ask in the study chat. The button uses saved evidence and assigned readings. It has no live search. |
+| A review needs a new source or a major replan | Ask in a study chat with the necessary tools. Workbook reviews use saved evidence and assigned readings. |
 
 ## Backups, updates and removal
 
@@ -80,4 +109,4 @@ python .agents/skills/study-plan/scripts/tutor_server.py "path/to/course.private
 
 ## Privacy
 
-Use the launcher on your own machine. Keep the printed local link private. The review button sends the active course evidence, your profile and earlier feedback to a separate Codex run when clicked. The local helper validates the reply before updating the next unstarted lesson. See the [review workflow](../.agents/skills/study-plan/references/local-tutor.md) and [Codex non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode).
+Keep the local link, workbook, requests and replies private. These plain-text files may include answers, notes, profile corrections, confidence ratings, source details and earlier feedback. Opening or saving never calls a model. A button review sends evidence to the selected reviewer. A provider may retain it under its own terms. Review the [workflow](../.agents/skills/study-plan/references/local-tutor.md) before sharing.
