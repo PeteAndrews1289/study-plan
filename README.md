@@ -2,7 +2,9 @@
 
 **Study Plan** turns a goal and a time budget into an interactive workbook. Work through a lesson, show your reasoning, and ask your AI tutor to write the next lesson around what you just did.
 
-**[Download v0.2.0](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.2.0/study-plan-v0.2.0.zip)** · [Try a lesson](#try-a-lesson) · [Use the skill](#use-the-skill) · [Enable tutor reviews](#enable-tutor-reviews) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
+**[Download v0.3.0](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.3.0/study-plan-v0.3.0.zip)** · [Try a lesson](#try-a-lesson) · [Use the skill](#use-the-skill) · [Enable tutor reviews](#enable-tutor-reviews) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
+
+**New in v0.3.0** · [See the gap behind a mistake](#find-a-gap-with-the-knowledge-map), [compare explanations](#see-which-explanations-help), [correct your tutor](#correct-the-tutors-assumptions) and [choose what carries over](#choose-what-carries-over). You can also [review a workbook with another assistant](#use-another-assistant).
 
 > I have 12 minutes today and 12 tomorrow. I can order a coffee in Spanish if I read from a script. Help me answer the server’s next question without looking down.
 
@@ -16,6 +18,7 @@ The first lesson helps you build a polite order, switch drinks and try it from m
 
 | Workbook | Study time | What you’ll try |
 | --- | --- | --- |
+| [Run the neighborhood fair](examples/ratios.html) | 7 sessions, 41 min total | Compare diagrams and worked examples as you scale orders, recipes and schedules. |
 | [Why did Pluto’s label change?](examples/pluto.html) | 2 × 12 min | Check an old exhibit against the IAU’s definition, then practice a visitor’s question. |
 | [Which stall costs less?](examples/market.html) | 2 × 20 min | Use a price tag to find your starting point. Compare two packs, then explain your choice. |
 | [A story in one minute](examples/storytelling.html) | 1 × 12 min | Tell a story aloud, check the turning point and try a different ending. |
@@ -36,7 +39,7 @@ On later checks, try **Guessing**, **Unsure** or **Confident** before checking y
 
 **How well did this work?** In [15 fictional learner cases](docs/tutor-evaluation.md), the decision rules matched all 15 written expectations. A separate AI reviewer accepted 13 of 15 complete first drafts. See the two misses, the original drafts and how to replay the checks. This exercise covers teaching decisions. Learning gains still need testing with people.
 
-New workbooks can use these features for any subject. The market, storytelling and Pluto examples show how they work. The original four courses retain their existing openings. [Upgrading from v0.1.0](docs/setup.md#backups-updates-and-removal) keeps earlier work separate. See [how to author a diagnostic](.agents/skills/study-plan/references/workbook.md#choose-the-opening-inside-lesson-one).
+New workbooks can use these features for any subject. The market, storytelling and Pluto examples show how diagnostics work. [Upgrade an existing installation](docs/setup.md#backups-updates-and-removal) or see [how to author a diagnostic](.agents/skills/study-plan/references/workbook.md#choose-the-opening-inside-lesson-one).
 
 <details>
 <summary>See the three-session drawing plan</summary>
@@ -46,8 +49,6 @@ New workbooks can use these features for any subject. The market, storytelling a
 </details>
 
 ## Find a gap with the knowledge map
-
-**In development for v0.3.0** · Use this checkout for the knowledge map, teaching approaches, learner profile, course memory and portable reviews. The published v0.2.0 download has the earlier interface.
 
 Open **Progress → Knowledge map** in [the market workbook](examples/market.html). Click a skill to inspect your attempts, hints and the skills that depend on it.
 
@@ -63,9 +64,11 @@ The workbook uses the prerequisites defined for each course. It can check prepar
 
 Open [Run the neighborhood fair](examples/ratios.html) in a browser. You have seven short sessions to adjust orders, recipes and schedules. Start with a worked example or a diagram. Put the example away and try a new problem. Both activities fit inside the time you already set aside.
 
-Under **Progress → Teaching approaches**, inspect which first answers counted and why. Suppose you got two of two fresh questions right after diagrams and one of two after worked examples. The workbook suggests a diagram next. Miss that first try and it tries another approach. You can switch at any time or set a preference for this skill in **Learner profile**.
+Under **Progress → Teaching approaches**, inspect which first answers counted and why. This fictional learner got both fresh questions right after diagrams and missed both after worked examples. The workbook suggests a diagram next. If the learner misses the next first attempt, it tries another approach. You can switch at any time or set a preference for this skill in **Learner profile**.
 
-The comparison starts with at least two scored attempts per option and a lead of 25 percentage points. Small samples can be misleading. Hints before an answer, guesses, repeated questions and multiple explanations stay out of the scores. If you’re rehearsing a speech, marking an explanation helpful can guide your next rehearsal while the performance stays self-assessed.
+![The workbook suggests a visual explanation after two correct first attempts with diagrams and none with worked examples](docs/teaching.png)
+
+The workbook tentatively favors a method once each option has at least two scored attempts and one leads by 25 percentage points or more. Small samples can be misleading. Hints before an answer, guesses, repeated questions and multiple explanations stay out of the scores. If you’re rehearsing a speech, marking an explanation helpful can guide your next rehearsal while the performance stays self-assessed.
 
 Course authors [prepare alternatives](.agents/skills/study-plan/references/workbook.md#compare-teaching-approaches) for recurring skills. The workbook and tutor use the same evidence without requiring a specific model. Existing courses without alternatives continue to work as before.
 
@@ -136,7 +139,7 @@ An assistant that can read files can follow [SKILL.md](.agents/skills/study-plan
 
 ## Enable tutor reviews
 
-On the development branch, you can [connect a trusted Python adapter](docs/setup.md#connect-a-reviewer) to **Review my work**. You supply the adapter and its provider setup. The built-in integration below uses Codex.
+You can [connect a trusted Python adapter](docs/setup.md#connect-a-reviewer) to **Review my work**. You supply the adapter and its provider setup. The built-in integration below uses Codex.
 
 For a new course, ask `$study-plan` for a connected workbook with **Review my work** enabled. For a bundled example, run these commands in the extracted folder with a recent [Codex CLI](https://learn.chatgpt.com/docs/non-interactive-mode).
 
@@ -169,8 +172,8 @@ This is a real Codex review of a fictional learner’s attempts.
 | --- | --- | --- |
 | Downloaded HTML | Browser storage. **Save a copy with progress** creates a portable snapshot. | No model calls. |
 | Local launcher | A plain-text workbook under `.private/` in this checkout. | Ask in chat if you want the assistant to inspect the file. |
-| Private JSON exchange · development | The workbook plus a request and reply you keep locally. | You choose whether to share the request with a model. It can include profile corrections and lesson evidence. |
-| Local launcher with `--reviewer` · development | The same private workbook. | The button runs your chosen Python adapter with your permissions. It receives private evidence and may send it to a provider. |
+| Private JSON exchange | The workbook plus a request and reply you keep locally. | You choose whether to share the request with a model. It can include profile corrections and lesson evidence. |
+| Local launcher with `--reviewer` | The same private workbook. | The button runs your chosen Python adapter with your permissions. It receives private evidence and may send it to a provider. |
 | Local launcher with `--codex` | The same private workbook. | Clicking **Review my work** sends the relevant lesson content, source details, profile, starting checks, any confidence ratings, attempts, notes and earlier feedback to a separate Codex run. This uses your Codex allowance. |
 
 The review uses the workbook’s history, has no live web search and cannot see a drawing or hear a conversation. When creating a course, the skill can research sources with the tools available in your chat. Check important requirements against the issuing authority. [How sources are selected](.agents/skills/study-plan/references/source-guide.md)
@@ -181,6 +184,6 @@ Keep the local session link, private files and backups out of public issues and 
 
 A useful first contribution can be a single example where the tutor misjudges a learner. Share an invented attempt, the minutes available and what you think the next lesson should do differently.
 
-[Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Release notes](CHANGELOG.md#020--adaptive-lessons-and-source-checks) · [Research](RESEARCH.md) · [Teaching scenarios](tests/scenarios.md)
+[Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Release notes](CHANGELOG.md#030--learner-profiles-and-adaptive-teaching) · [Research](RESEARCH.md) · [Teaching scenarios](tests/scenarios.md)
 
 Study Plan is released under the [MIT License](LICENSE). Linked readings belong to their respective publishers.

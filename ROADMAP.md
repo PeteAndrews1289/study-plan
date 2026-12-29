@@ -28,12 +28,14 @@ The versions below describe a proposed order of work. They carry no release date
 
 **Ready when** two different starting points produce different, justified first lessons within the same time cap, and a disputed source cannot silently become an answer key.
 
-## v0.3 · Let the learner inspect and correct the tutor’s assumptions
+## v0.3.0 · Let the learner inspect and correct the tutor’s assumptions
 
-- [x] **Persistent learner profile** · Development branch. Keep learner statements and dated attempts separate from tentative interpretations. Let learners confirm, correct, dismiss, remove, export and reset observations. Adjust the next untouched warm-up within its existing budget.
-- [x] **Knowledge map** · Development branch. Follow prerequisite links, inspect the attempts behind each skill and use the next opening to check a relevant gap. Prepared checks run offline. Reviewers receive the same map and the selected task.
-- [x] **Teaching approaches** · Development branch. Compare fresh first attempts after a worked example, visual explanation, analogy, experiment or contrasting examples. Show the evidence and let learners switch or choose a preference per skill.
-- [x] **Optional cross-course memory** · Development branch. Choose and preview specific preferences, approaches or outcomes in a local file. Select them again on import, link them to a skill or keep them as tutor context, and forget them at any time. Imported items earn no credit.
+[Release notes](CHANGELOG.md#030--learner-profiles-and-adaptive-teaching) · [Try the neighborhood fair](examples/ratios.html)
+
+- [x] **Persistent learner profile** · Keep learner statements and dated attempts separate from tentative interpretations. Let learners confirm, correct, dismiss, remove, export and reset observations. Adjust the next untouched warm-up within its existing budget.
+- [x] **Knowledge map** · Follow prerequisite links, inspect the attempts behind each skill and use the next opening to check a relevant gap. Prepared checks run offline. Reviewers receive the same map and the selected task.
+- [x] **Teaching approaches** · Compare fresh first attempts after a worked example, visual explanation, analogy, experiment or contrasting examples. Show the evidence and let learners switch or choose a preference per skill.
+- [x] **Optional cross-course memory** · Choose and preview specific preferences, approaches or outcomes in a local file. Select them again on import, link them to a skill or keep them as tutor context, and forget them at any time. Imported items earn no credit.
 
 **Ready when** a learner can challenge an inaccurate observation, see the next plan change and start an unrelated course with a clean record.
 
@@ -58,8 +60,8 @@ The versions below describe a proposed order of work. They carry no release date
 
 ## v0.6 · Bring the same course to more assistants
 
-- [x] Separate the teaching protocol from host-specific launch, authentication and review code. Available in v0.3 development.
-- [x] Document [the capabilities an assistant needs](docs/setup.md#choose-a-setup) for chat, offline handoff and direct workbook updates. Available in v0.3 development.
+- [x] Separate the teaching protocol from host-specific launch, authentication and review code. Shipped in v0.3.0.
+- [x] Document [the capabilities an assistant needs](docs/setup.md#choose-a-setup) for chat, offline handoff and direct workbook updates. Shipped in v0.3.0.
 - [ ] Test an additional assistant integration against the same [learner scenarios](tests/scenarios.md). Make unsupported capabilities visible.
 - [ ] Test portable backups across devices before considering optional sync. Preserve a local-only route.
 

@@ -1,16 +1,15 @@
 # Changelog
 
-## Unreleased · Learner profiles, knowledge maps, teaching approaches, course memory and portable reviews
+## 0.3.0 · Learner profiles and adaptive teaching
 
-- Choose what to carry to a new course. Preview a private memory file, keep selected items for one path and forget them individually. An imported teaching preference can guide the first explanation without adding any attempts.
+See why the tutor chose an exercise, correct an assumption and decide what to carry to another course. [Download v0.3.0](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.3.0/study-plan-v0.3.0.zip) or [update an existing installation](docs/setup.md#backups-updates-and-removal).
 
-- Compare teaching approaches for a recurring skill. See first attempts, request a change or set a preference in the workbook. Reviewers keep the unseen check intact. Try [the neighborhood fair](examples/ratios.html).
-
-- Follow skill prerequisites in Progress and see the attempts behind each recommendation. A short check fits inside the next lesson. Learner corrections take priority, and a skip earns no credit. Try the market and Spanish examples.
-
-- Inspect the evidence behind a suggestion, then confirm, correct, dismiss or remove it. Export or reset the profile for one study path. Original work and historical reviews stay in the workbook.
-- Choose a different warm-up before starting the next lesson. Corrections take priority over confidence-based recommendations while preserving required checks and the time budget.
+- Inspect, confirm, correct, dismiss or remove a suggestion in **Learner profile**. A correction can change the next untouched warm-up within the original time budget. Exporting or resetting a profile preserves completed work.
+- Follow prerequisite links in **Knowledge map**. Try a short check inside the next lesson. Corrections take priority, and skipping earns no credit. Try the [market](examples/market.html) and [Spanish](examples/spanish.html) examples.
+- Compare first attempts after different explanations in **Teaching approaches**. Choose another method, give feedback or set a preference. Try [the neighborhood fair](examples/ratios.html).
+- Choose individual preferences or results in **Course memory**. Sharing starts off. Preview both the export and the import, then forget items at any time. Earlier results earn no credit in a new course.
 - Review a saved workbook through [private JSON files](docs/setup.md#review-with-another-model) or an explicitly selected Python adapter. Codex remains available. A stale or mismatched reply leaves the workbook unchanged.
+- Keep the same prerequisite order in connected and standalone revisions. When a source expires, keep the affected review as history and avoid using its recommendation for an untouched lesson.
 
 ## 0.2.0 · Adaptive lessons and source checks
 
