@@ -40,6 +40,9 @@ def inspect(page):
     for p, path in enumerate(course["paths"], 1):
         slots = [s for group in path["groups"] for s in group["sessions"]]
         for n, lesson in enumerate(path["lessons"], 1):
+            # Mocks have no linked claims. Keep their prompts and answer keys private.
+            if "mock" in lesson:
+                continue
             if progress is None or progress["paths"][p-1]["log"][n-1] is None:
                 content = {key: value for key, value in lesson.items() if key != "tutor"}
                 available.append(dict(path=p, number=n, minutes=slots[n-1][2], lesson=content))
@@ -133,6 +136,8 @@ def refresh(page, patch, *, in_place=False):
                 "Keep started lessons intact")
         unit = change["lesson"]
         require(isinstance(unit, dict) and "tutor" not in unit, "Do not pre-grade a future lesson")
+        require("mock" not in units[n-1] and "mock" not in unit,
+                "Keep mock lessons separate from source updates")
         replacement = dict(unit, revised=True)
         edits[p, n] = units[n-1], replacement
         units[n-1] = replacement

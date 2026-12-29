@@ -13,6 +13,7 @@ from course_memory import validate_memory
 from diagnostics import matches_answer, resolved_steps, validate_diagnostic
 from knowledge_map import knowledge_map, validate_map_opening
 from learner_profile import opening_correction, profile_view, validate_profile
+from mock_practice import mark_unanswered, mock_summary, validate_mock_record
 from recall import spaced_review, timeline
 from retention import retention_report
 from scheduling import effective_path, schedule_report, scheduled_rows, scope_report, validate_schedule
@@ -58,6 +59,7 @@ def read_saved(page):
             require(len(entry["attempts"]) == expected and
                     0 <= entry["step"] <= entry["unlocked"] < expected,
                     "Lesson record has the wrong number of steps")
+            validate_mock_record(unit, entry, int(i != 0))
             if "mapOpening" in entry:
                 require(i > 0, "A prerequisite opening requires a previous lesson")
                 validate_map_opening(goals, unit, entry, used)
@@ -208,10 +210,17 @@ def report(course, progress, now=None):
     history = []
     predictions = []
     for i, record in enumerate(log):
+        unit = path["lessons"][i]
+        if "mock" in unit and not (record and record["finished"]):
+            # Even the timetable can contain the question or its success criterion.
+            sessions[i] = sessions[i][:3]
+            if record:
+                history.append(dict(number=i+1, session=sessions[i], actual=record["actual"],
+                                    finished=None, checks=[], reflection="", self_rating=""))
+            continue
         if record is None:
             continue
         evidence = []
-        unit = path["lessons"][i]
         steps = resolved_steps(unit, record)
         if "diagnostic" in record:
             diagnostic = diagnostic_evidence(unit, record, issues)
@@ -226,12 +235,16 @@ def report(course, progress, now=None):
                 continue
             attempt = record["attempts"][j + int(i != 0)]
             item = check_evidence(task, attempt, issues)
+            if "mock" in unit:
+                mark_unanswered(item)
             if "objectiveId" in task and record["finished"] and not item.get("ungraded"):
                 add_event(predictions, i + 1, task, attempt)
             evidence.append(item)
         lesson = dict(number=i+1, session=sessions[i], actual=record["actual"],
                       finished=record["finished"], checks=evidence,
                       reflection=record["notes"], self_rating=record["self"])
+        if "mock" in unit:
+            lesson["mock"] = mock_summary(unit, record, evidence)
         if "scheduledDate" in record:
             lesson["scheduledDate"] = record["scheduledDate"]
         if record.get("mapOpening", {}).get("quickCheck"):
@@ -359,6 +372,8 @@ def guard_replacement(original, replacement, objectives):
     """Protect the scheduled targets in both offline and connected revisions."""
     require(isinstance(replacement, dict) and "tutor" not in replacement,
             "Do not pre-grade a future lesson")
+    require("mock" not in original and "mock" not in replacement,
+            "Keep mock questions intact and separate from ordinary lesson revisions")
     if "claimIds" in original["steps"][0]:
         reject_source_edits(replacement)
     protect_steps(original, replacement)

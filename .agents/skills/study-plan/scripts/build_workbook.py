@@ -164,6 +164,26 @@ def validate_tutor_skills(items, objectives):
                 "Choose an evidence status for each objective")
 
 
+def validate_mock(lesson):
+    """A single block of prepared questions, then a separate debrief."""
+    config = lesson["mock"]
+    strings(config, "kind brief")
+    require(set(config) - {"followUps"} == {"kind", "brief"}
+            and config["kind"] in ("exam", "interview"),
+            "Use a mock exam or interview with a brief and optional followUps")
+    steps = lesson["steps"]
+    require(not {"diagnostic", "flex"}.intersection(lesson)
+            and all(not step.get("claimIds") and "teaching" not in step for step in steps),
+            "Keep diagnostics, optional cuts, source-linked steps and teaching outside a mock")
+    require(len(steps) >= 3 and all(step["kind"] in CHECKS for step in steps[:-1]),
+            "Use two or more mock questions before the reflection")
+    if "followUps" in config:
+        positions = array(config, "followUps")
+        require(all(positive(n) and 2 <= n < len(steps) for n in positions)
+                and positions == sorted(set(positions)),
+                "List distinct follow-up question numbers in order, starting at 2")
+
+
 def validate_lesson(lesson, number, planned, objectives=frozenset()):
     require(isinstance(lesson, dict), "Expected a lesson object")
     if "source" in lesson or "run" in lesson:
@@ -179,8 +199,10 @@ def validate_lesson(lesson, number, planned, objectives=frozenset()):
     else:
         require(positive(opening), "Include positive openingMinutes for the adaptive start")
         strings(lesson, "review advance")
-    if "diagnostic" not in lesson:
+    if "diagnostic" not in lesson or "mock" in lesson:
         validate_steps(lesson, opening, planned, objectives)
+        if "mock" in lesson:
+            validate_mock(lesson)
         return
 
     require(number == 1 and objectives, "A diagnostic needs lesson one and course objectives")

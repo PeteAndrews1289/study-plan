@@ -164,6 +164,43 @@ class SourceRefreshTest(unittest.TestCase):
         self.course["limit"] += 5
         self.progress["paths"][0]["log"].append(None)
 
+    def add_mock(self):
+        self.add_final_check()
+        unit = self.course["paths"][0]["lessons"][-1]
+        unit["mock"] = dict(kind="interview", brief="Answer the event organizer.", followUps=[2])
+        del unit["readings"]
+        unit["steps"][0].update(claimIds=[], prompt="Two speakers get 12 seconds each. Total?",
+                                answers=["24"], hint="Double 12.")
+        unit["steps"][1]["criteria"] = ["I confirmed each speaking slot."]
+        return unit
+
+    def test_source_inspection_omits_unopened_mocks_and_preserves_them_on_refresh(self):
+        unit = self.add_mock()
+        for progress in (None, self.progress):
+            with self.subTest(started=bool(progress)):
+                page = _render(self.course, progress)
+                preview = inspect(page)
+                self.assertEqual([item["number"] for item in preview["available"]],
+                                 [1, 2] if progress is None else [2])
+                for secret in ("Two speakers", "Double 12", "I confirmed each speaking slot"):
+                    self.assertNotIn(secret, json.dumps(preview))
+                course, _ = read_book(refresh(page, dict(self.change, basis=preview["basis"])))
+                self.assertEqual(course["paths"][0]["lessons"][2], unit)
+                self.assertEqual(course["paths"][0]["lessons"][1]["steps"][0]["answers"], ["60"])
+
+    def test_source_refresh_cannot_change_remove_or_create_a_mock(self):
+        unit = self.add_mock()
+        replacement = deepcopy(unit)
+        replacement["steps"][0]["answers"] = ["99"]
+        ordinary = {key: value for key, value in unit.items() if key != "mock"}
+        for original, proposed in ((unit, replacement), (unit, ordinary), (ordinary, unit)):
+            self.course["paths"][0]["lessons"][2] = original
+            page = _render(self.course, self.progress)
+            edit = dict(path=1, number=3, lesson=proposed)
+            with self.subTest(before="mock" in original, after="mock" in proposed):
+                with self.assertRaisesRegex(ValueError, "mock"):
+                    refresh(page, dict(basis=inspect(page)["basis"], lessons=[edit]))
+
     def test_refresh_keeps_the_approved_activity_and_minutes(self):
         self.add_final_check()
         path = self.course["paths"][0]

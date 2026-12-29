@@ -136,7 +136,8 @@ def evidence(course, progress):
     # includes prompts for locked checks. Keep that lesson local until finished.
     history["history"] = [
         row for row in history["history"]
-        if row["finished"] or ("recallOpening" not in state["log"][row["number"] - 1]
+        if row["finished"] or ("mock" not in path["lessons"][row["number"] - 1]
+                               and "recallOpening" not in state["log"][row["number"] - 1]
                                and not has_teaching(path["lessons"][row["number"] - 1]))
     ]
     skills = {}
@@ -213,7 +214,12 @@ def evidence(course, progress):
             history["availableNextMinutes"] = room
             upcoming = path["lessons"][latest]
             reserved = minimum_minutes(upcoming) - 1  # Everything except the one-minute opening.
-            if room > reserved:
+            if "mock" in upcoming:
+                # Preserve the planned questions and withhold keys from the earlier review.
+                history["nextMock"] = upcoming["mock"]["kind"]
+                if room < rows[latest][2]:
+                    history["replan"] = "The complete mock needs its full session. Replan before starting."
+            elif room > reserved:
                 visible = reviewed_lesson(upcoming, history["claimIssues"]) if "claims" in course else upcoming
                 history["nextLesson"] = teaching_context({k: v for k, v in visible.items() if k != "deferredActivity"})
                 recall = planned_recall(history, course, room - reserved)
