@@ -26,6 +26,8 @@ FILES = (
     "assets/scheduling.js",
     "assets/restructuring.js",
     "assets/calendar.js",
+    "assets/mock-practice.js",
+    "assets/mock-practice.css",
     "assets/recall.js",
     "assets/retention.js",
     "references/local-tutor.md",

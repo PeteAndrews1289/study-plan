@@ -447,6 +447,7 @@ pre.teach-example{background:var(--ink);border:0;white-space:pre;overflow:auto;f
  .retention-stats>div{padding:11px;display:grid}
  .retention-stats strong{font-size:15px}
 }
+/*__MOCK_CSS__*/
 </style>
 </head>
 <body>
@@ -642,7 +643,8 @@ function compatible(x){
             entry.step<count&&entry.unlocked>=entry.step&&entry.unlocked<count&&
             Array.isArray(entry.attempts)&&entry.attempts.length===count&&
             entry.attempts.every(a=>a&&Array.isArray(a.tries)&&Array.isArray(a.criteria)&&
-              (a.confidence==null||['guessing','unsure','confident'].includes(a.confidence)));
+              (a.confidence==null||['guessing','unsure','confident'].includes(a.confidence)))&&
+            validMock(p.lessons[j],entry);
         });
     });
 }
@@ -798,10 +800,11 @@ function outcomes(i){
     const met=practical?task.criteria.filter((_,j)=>a.criteria[j]).length:0;
     const independent=practical?met===task.criteria.length&&!a.hint:
       a.ok&&!a.shown&&!a.hint&&a.tries.length===1;
-    const label=practical?met+' / '+task.criteria.length+' criteria met · self-check':
-      a.shown?'Solution viewed':!a.ok?'In progress':independent?'First try':
+    const unanswered=!!record.mock&&mockValue(task,a)===null;
+    const label=unanswered?'Unanswered':practical?met+' / '+task.criteria.length+' criteria met · self-check':
+      a.shown?'Solution viewed':!a.ok?(record.mock?'Incorrect':'In progress'):independent?'First try':
       a.hint?'With a hint':'After feedback';
-    return [{task,a,independent,label,practical}];
+    return [{task,a,independent,label,practical,unanswered}];
   });
 }
 function verdict(i){
@@ -816,7 +819,9 @@ function verdict(i){
     const gap=gaps.find(g=>g.a.shown)||gaps.find(g=>g.practical)||gaps[gaps.length-1];
     focus=gap.task.revisit;
     const missing=gap.practical&&gap.task.criteria.find((c,j)=>!gap.a.criteria[j]);
-    reason=missing?'Revisit this self-check from lesson '+(i+1)+' — '+missing:
+    reason=gap.unanswered?'You left “'+gap.task.title+'” unanswered.':
+      log()[i].mock&&!gap.practical?'Review your answer to “'+gap.task.title+'”.':
+      missing?'Revisit this self-check from lesson '+(i+1)+' — '+missing:
       (gap.a.shown?'You viewed the solution to “':gap.a.hint?'You used a hint for “':'You retried “')+gap.task.title+'”';
   }else if(slower)reason='You asked for smaller steps. Begin with a short review.';
   else if(!advance)reason='You asked for another try with your explanation.';
@@ -934,6 +939,7 @@ function personalizedOpening(plan,minutes){
 /*__RECALL_CODE__*/
 /*__RETENTION_CODE__*/
 /*__CALENDAR_CODE__*/
+/*__MOCK_CODE__*/
 // Ignore malformed imported context without discarding the learner’s work.
 snapshot.paths.forEach((state,i)=>{
   for(const entry of state.log){
@@ -1039,6 +1045,7 @@ function meter(parent){
 }
 document.title=course.title+' · Study Plan';
 function screen(name){
+  clearInterval(mockTimer);
   page=name;
   view.replaceChildren();
   ['brief','plan','lesson','history'].forEach(id=>{
@@ -1285,6 +1292,7 @@ function brief(){
   add(text,'p','lead',course.request);
   const facts=add(text,'div','stats');
   course.facts.forEach(x=>add(facts,'span','',x));
+  const startHere=add(text,'div','hero-start');
   hero.append(byId('drawing').content.cloneNode(true));
   if(course.subject==='interview')hero.querySelector('.badge').setAttribute('d','M17 20H69V51H43L30 62V51H17Z M29 33H57 M29 41H46');
   if(course.subject==='code')hero.querySelector('.badge').setAttribute('d','m32 20-15 16 15 16m23-32 15 16-15 16M49 14 38 58');
@@ -1295,9 +1303,17 @@ function brief(){
   const right=add(columns,'div','summary');
   function summary(){
     right.replaceChildren();
+    startHere.replaceChildren();
+    const next=nextIndex(),mock=path.lessons[next]?.mock;
+    if(mock){
+      const actions=add(startHere,'div','actions');
+      button(actions,(log()[next]?'Resume practice':'Preview mock '+mock.kind)+'  →',openNext);
+      button(actions,'See my plan',plan,'plain');
+    }
     add(right,'div','label','Your project');
     add(right,'h3','',path.name);
     add(right,'p','lead',path.goal);
+    if(mock)return;
     if(log().some(Boolean)){
       const progress=add(right,'div','actions');
       button(progress,nextLabel(),openNext);
@@ -1427,7 +1443,7 @@ function rail(container,steps,state){
   steps.forEach((task,i)=>{
     add(meter,'span',i===state.step?'now':i<state.unlocked?'done':'').style.flex=task.minutes;
     const b=button(menu,'',()=>lesson(i),'');
-    b.disabled=i>state.unlocked;
+    b.disabled=i>state.unlocked||!!state.mock&&i!==state.step;
     if(i===state.step)b.setAttribute('aria-current','step');
     add(b,'i','',String(i+1));
     add(b,'span','',task.label);
@@ -1564,9 +1580,11 @@ function lesson(index=log()[current].step){
   const state=log()[current];
   if(state.finished)return finish(current);
   if(state.diagnostic&&!state.diagnostic.route)return startingCheck(state);
-  const steps=stepsFor(current);
+  const steps=stepsFor(current),unit=path.lessons[current];
+  if(state.mock?.reviewed)index=steps.length-1;
   state.step=index;
   screen('lesson');
+  if(unit.mock&&!state.mock?.reviewed&&index>=(current?1:0))return mockSession(unit,state);
   const box=add(view,'div','lesson');
   rail(box,steps,state);
   const panel=add(box,'article','panel');
@@ -1607,7 +1625,7 @@ function lesson(index=log()[current].step){
   message.setAttribute('role','status');
   const actions=add(panel,'div','actions');
   const below=add(panel,'div','actions');
-  if(index>0)button(below,'← Previous step',()=>lesson(index-1),'plain');
+  if(index>0&&!state.mock)button(below,'← Previous step',()=>lesson(index-1),'plain');
   function say(text,warm=false){
     message.hidden=false;
     message.textContent=text;
@@ -1857,6 +1875,11 @@ function showEvidence(panel,i){
   const state=log()[i];
   const data=verdict(i);
   add(panel,'h3','','What you did');
+  if(state.mock){
+    const m=state.mock;
+    add(panel,'p','sub',(m.timed?'Timed':'Untimed')+' practice · '+
+      mockTime(Math.floor((m.submittedAt-m.startedAt)/1000))+' on questions, excluding reflection');
+  }
   routeSummary(panel,i);
   mapOpeningEvidence(panel,i);
   const warmup=state.attempts[0]?.warmup;
@@ -1872,6 +1895,7 @@ function showEvidence(panel,i){
     add(text,'p','',label+(a.hint&&!label.includes('hint')?' · hint used':''));
     if(a.confidence)add(text,'p','sub','Prediction · '+predictionNote(task,a));
     if(practical){
+      if(state.mock&&!a.ok)continue;
       if(a.response)add(text,'p','output',a.response);
       task.criteria.forEach((item,n)=>add(text,'p','sub',(a.criteria[n]?'✓ ':'Revisit · ')+item));
     }else{
@@ -1940,7 +1964,7 @@ function finish(i){
   const plan=last?null:adjusted||(gap||recall||neutralOpening(next)?stepsFor(next)[0]:coach?.adapted?coach.adaptation:recommendation(i));
   // Count the delayed check in the summary. Keep its evidence separate when
   // deciding what to teach next and when to return to the earlier skill.
-  const scores=result.ev.slice();
+  const scores=result.ev.filter(x=>!x.unanswered);
   const opened=state.recallOpening,a=state.attempts[0];
   const task=opened&&recallTask(opened);
   const status=task&&recallOutcome(task,a);
@@ -1952,7 +1976,12 @@ function finish(i){
   const stats=[];
   if(checked.length)stats.push([checked.filter(x=>x.independent).length+' / '+checked.length,'First try · no help']);
   if(practical.length)stats.push([practical.reduce((a,x)=>a+x.a.criteria.filter(Boolean).length,0)+' / '+practical.reduce((a,x)=>a+x.task.criteria.length,0),'Self-rated criteria']);
-  if(!scores.length)stats.push(['—','Ungraded']);
+  if(state.mock){
+    const blanks=result.ev.filter(x=>x.unanswered).length;
+    if(stats.length<2)stats.push([blanks,'Unanswered']);
+    else if(blanks)add(panel,'p','sub',blanks+' unanswered');
+  }
+  else if(!scores.length)stats.push(['—','Ungraded']);
   else if(!practical.length||!checked.length)stats.push([scores.filter(x=>x.a.hint||x.a.shown).length,'Tasks with help']);
   stats.push([state.actual!==null?duration(state.actual):duration(allMinutes(i)),state.actual!==null?'Time logged':'Planned time']);
   totals(panel,stats);
@@ -1989,7 +2018,7 @@ function objectiveRecord(parent){
   const tutorLabels={independent:'On your own',supported:'With help',reported:'Self-reported',unknown:'Still to check'};
   path.lessons.forEach((unit,i)=>{
     const entry=log()[i];
-    if(!entry)return;
+    if(!entry||unit.mock&&!entry.finished)return;
     const addCheck=(task,status,detail,response)=>byObjective.get(task.objectiveId).push({
       status,detail,response,title:'Lesson '+(i+1)+' · '+task.title,claimIds:task.claimIds,number:i+1
     });
@@ -2117,7 +2146,7 @@ function historyPage(){
     add(box,'strong','','Next · '+titleAt(i)+' · '+allMinutes(i)+' min');
     if(scheduledLabel(i))add(box,'p','sub','Scheduled · '+scheduledLabel(i));
     const entry=log()[i];
-    const summary=entry&&entry.step>0?stepsFor(i)[entry.step].title:i>0?stepsFor(i)[0].prompt:sessions(path)[i][4];
+    const summary=path.lessons[i].mock?sessions(path)[i][4]:entry&&entry.step>0?stepsFor(i)[entry.step].title:i>0?stepsFor(i)[0].prompt:sessions(path)[i][4];
     add(box,'p','',summary);
     button(add(box,'div','actions'),nextLabel(),openNext);
   }else if(!mapFirst){
