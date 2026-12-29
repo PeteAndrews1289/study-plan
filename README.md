@@ -47,7 +47,7 @@ New workbooks can use these features for any subject. The market, storytelling a
 
 ## Find a gap with the knowledge map
 
-**In development for v0.3.0** · Use this checkout for the knowledge map, teaching approaches, learner profile and portable reviews. The published v0.2.0 download has the earlier interface.
+**In development for v0.3.0** · Use this checkout for the knowledge map, teaching approaches, learner profile, course memory and portable reviews. The published v0.2.0 download has the earlier interface.
 
 Open **Progress → Knowledge map** in [the market workbook](examples/market.html). Click a skill to inspect your attempts, hints and the skills that depend on it.
 
@@ -78,6 +78,18 @@ Suppose you predicted `11` for `int("4" + "7")` and got `47` after a hint. The t
 3. The workbook uses your choice immediately, even offline. The next authorized tutor review can use your explanation to write a fresh example. An earlier review stays in your history. Your score, original attempts and lessons already underway stay intact.
 
 You can also confirm a suggestion, dismiss it, remove an observation or reset the profile under **Export or reset**. Each study path has its own profile. A profile export contains a private summary. Save a workbook copy to keep the full lesson history.
+
+## Choose what carries over
+
+**Sharing starts off.** Suppose diagrams helped you plan a speech. You want to try them in math and leave your speech, rehearsal date and feedback behind.
+
+1. Open [storytelling](examples/storytelling.html) locally. Go to **Progress → Course memory → Prepare export**. Under **Add a teaching approach**, choose **Visual explanation**. Check just that item, inspect the JSON and click **Download selected**.
+2. Open [the neighborhood fair](examples/ratios.html). Under **Progress → Course memory**, choose the file. Check **Visual explanation**, select **Scale a total at a constant rate** and click **Keep selected**.
+3. Start lesson one. The workbook suggests a diagram. You still have zero math attempts. Your own choices and results here guide later lessons.
+
+You can also carry a short preference or a previous result such as a self-reported rehearsal. Choose a skill explicitly or keep it as tutor context. A previous result can prompt a fresh check. It never counts toward completion.
+
+Kept items are saved on this path and included in tutor reviews you request. **Forget** and **Forget all** remove them from future requests. Older reviews, downloads and backups remain. A full workbook copy includes all paths. Use the [selective memory file](.agents/skills/study-plan/references/workbook.md#share-selected-items-between-courses) to bring only chosen items to another workbook or assistant.
 
 ## Find current resources
 

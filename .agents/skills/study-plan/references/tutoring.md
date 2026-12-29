@@ -59,6 +59,8 @@ If the learner asks for smaller steps, respect that preference. Without a recomm
 
 ## Maintain a small private learner profile
 
+Keep selected cross-course context separate from current evidence. For example, a learner may bring a preference for visual explanations from storytelling to math. Try a diagram on the chosen skill and use a fresh problem to see how it goes. A story they rehearsed cannot establish a math result. Favor their current choices and work. Never reconstruct a forgotten import from older feedback.
+
 Keep the learner’s stated goal, relevant interests, tools, access needs, time limits and preferences separate from your inferences. For each important skill, retain the most informative example, lesson, help used, current uncertainty and next check. Record what changed since the previous review. Prefer recent independent work on a new case over an earlier guess. Mark a gap resolved when the evidence warrants it.
 
 Use a tentative claim such as “May be converting text after addition. Check with unequal input lengths.” Avoid permanent ability labels, unsupported personality judgments and irrelevant personal details. Invite corrections to assumptions that materially affect the plan.

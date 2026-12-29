@@ -33,7 +33,7 @@ The versions below describe a proposed order of work. They carry no release date
 - [x] **Persistent learner profile** · Development branch. Keep learner statements and dated attempts separate from tentative interpretations. Let learners confirm, correct, dismiss, remove, export and reset observations. Adjust the next untouched warm-up within its existing budget.
 - [x] **Knowledge map** · Development branch. Follow prerequisite links, inspect the attempts behind each skill and use the next opening to check a relevant gap. Prepared checks run offline. Reviewers receive the same map and the selected task.
 - [x] **Teaching approaches** · Development branch. Compare fresh first attempts after a worked example, visual explanation, analogy, experiment or contrasting examples. Show the evidence and let learners switch or choose a preference per skill.
-- [ ] **Optional cross-course memory.** Let the learner bring selected evidence or preferences to another course. Start with sharing off. Never carry an old deadline or a sensitive work sample into a new subject by default.
+- [x] **Optional cross-course memory** · Development branch. Choose and preview specific preferences, approaches or outcomes in a local file. Select them again on import, link them to a skill or keep them as tutor context, and forget them at any time. Imported items earn no credit.
 
 **Ready when** a learner can challenge an inaccurate observation, see the next plan change and start an unrelated course with a clean record.
 

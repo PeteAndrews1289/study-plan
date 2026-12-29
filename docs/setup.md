@@ -109,4 +109,6 @@ python .agents/skills/study-plan/scripts/tutor_server.py "path/to/course.private
 
 ## Privacy
 
+Use **Progress → Course memory** in the development workbook to [select a few items for another course](../README.md#choose-what-carries-over). A memory file is plain text. Review the text and skill labels before sharing. Each path starts with no imports. A review request includes items you chose to keep for that path. Forgetting them leaves earlier files and submitted requests intact. A full backup includes every path and its imported items. An older standalone HTML file keeps its original controls.
+
 Keep the local link, workbook, requests and replies private. These plain-text files may include answers, notes, profile corrections, confidence ratings, source details and earlier feedback. Opening or saving never calls a model. A button review sends evidence to the selected reviewer. A provider may retain it under its own terms. Review the [workflow](../.agents/skills/study-plan/references/local-tutor.md) before sharing.

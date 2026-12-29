@@ -3,7 +3,7 @@ name: study-plan
 license: MIT
 metadata:
   version: "0.2.0"
-description: "Turn a topic, goal or supplied materials into a personal study plan with timed lessons, practice and independent checks. Use for self-study in any field, mixed-subject board or exam prep, finding or refreshing reliable study resources, creating or resuming a workbook, correcting a learner profile and reviewing lesson work. Skip simple fact questions and classroom administration."
+description: "Turn a topic, goal or supplied materials into a personal study plan with timed lessons, practice and independent checks. Use for self-study in any field, mixed-subject board or exam prep, finding or refreshing reliable study resources, creating or resuming a workbook, correcting a learner profile, carrying selected preferences between courses and reviewing lesson work. Skip simple fact questions and classroom administration."
 ---
 
 # Study Plan
@@ -12,6 +12,7 @@ Help one learner do something specific in the time they have. Give them a lesson
 
 ## Start or continue
 
+- Start each new course with a clean record. When the learner asks to carry something over, follow [course memory](references/workbook.md#share-selected-items-between-courses) in a workbook or chat. Preview items individually. Use only the learner’s choices for this destination. Prior practice may suggest a fresh check here. It earns no credit.
 - For “find resources”, “is this still current?” or “refresh my sources”, follow [source research](references/source-guide.md). For a resource request only, return a short annotated reading path with direct links. For a refresh, inspect the saved evidence, search again and keep the learner’s work intact.
 - For “review my work”, “I finished my lesson” or “continue my course” in a learning context, locate the existing private workbook first. Follow [local tutor](references/local-tutor.md) and [tutoring one learner](references/tutoring.md). You are the tutor. Read the saved evidence, write feedback and teach the next lesson in the same file. Never ask for another upload when the current file is accessible.
 - For an ongoing personalized course, prefer a connected workbook when you and the learner can access the same local files and run Python. Act as tutor in the current host. For button reviews explain the data shared and use only the learner’s explicitly selected [local reviewer](references/local-tutor.md). With no shared files, teach in chat or use the [private JSON exchange](references/local-tutor.md#exchange-a-review-through-files) if the learner can run the helper. Offline study needs only the HTML.

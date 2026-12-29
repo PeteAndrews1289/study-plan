@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased · Learner profiles, knowledge maps, teaching approaches and portable reviews
+## Unreleased · Learner profiles, knowledge maps, teaching approaches, course memory and portable reviews
+
+- Choose what to carry to a new course. Preview a private memory file, keep selected items for one path and forget them individually. An imported teaching preference can guide the first explanation without adding any attempts.
 
 - Compare teaching approaches for a recurring skill. See first attempts, request a change or set a preference in the workbook. Reviewers keep the unseen check intact. Try [the neighborhood fair](examples/ratios.html).
 

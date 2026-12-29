@@ -46,6 +46,12 @@ Try a mixed-domain interview, an art project and a concept the learner needs to 
 
 For direct review, use an invented learner. Check the [button server](test_button_server.py) and [review worker](test_tutor_invoke.py) tests first. A live click uses Codex allowance. Confirm the result appears in the same tab after a single click. Check only the next unstarted lesson changes and all assigned sources persist.
 
+## Try course memory with another assistant
+
+Use the [sample JSON](../.agents/skills/study-plan/references/workbook.md#format-for-other-assistants) in a new chat with the skill. Say “I want to learn how to scale recipes. Here’s my memory file.” The tutor should present the individual choices before applying them. Select only the visual approach for scaling and leave the other items behind. Expect a visual example and a new check. No old grade, deadline or story belongs in the recipe plan.
+
+Repeat with no file, then with a self-reported outcome selected for general context. Ask the tutor to forget it before requesting a revised summary. Check what appeared in the summary and whether any practice was skipped. Record the host and the actual decisions separately from changes in learning.
+
 ## Check source discovery
 
 Run these as live research tasks with the web available, then repeat one without search. Use the relevant assessment date or software version. Record any new edition, a working link to the exact section and what remains uncertain. These examples were checked on 29 December 2026. Future runs should reopen the links and look for changes.
