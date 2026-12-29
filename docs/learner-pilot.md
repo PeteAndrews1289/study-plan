@@ -24,15 +24,17 @@ Wait for agreement before taking notes. Ask separately about public use and excl
 
 Watch for **Lesson 1** or **See my plan**, then **A basket of peaches**. The learner may see a second check. **Hint**, **I’m new to this** and **Skip this check** are valid choices. Record workbook help separately from anything you tell them. If they stall, ask “What did you expect to happen?” before offering directions.
 
+Count an independent start if **Guided example**, **Focused practice** or **New challenge** appears by minute seven without directions from you. The two starting questions are still part of the diagnostic. Count an explanation if the learner connects a specific action, such as taking a hint or skipping a question, to the practice they received. Keep the wording they used to describe the interface separate from their answers.
+
 **Last three minutes.** Ask “Where, if anywhere, did you hesitate?” and “What would you change first?” Let them point to the exact step.
 
 ## Capture one row per session
 
 Keep the working copy outside the repository. Record elapsed time to first submission or skip and total time. Mark a step as unreached if time runs out.
 
-| Session code | Device | Time to submit or skip / total | Hint or skip | Needed directions? | Explained the choice? | Expected vs. observed |
-| --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | |
+| Session code | Device | Time to submit or skip / total | Hint or skip | Route and time reached | Needed directions? | Explained the choice? | Expected vs. observed |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | | |
 
 ## Make one change and retest
 
