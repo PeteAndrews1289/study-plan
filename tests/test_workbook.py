@@ -42,6 +42,57 @@ class WorkbookTests(unittest.TestCase):
                     total += sum(step["minutes"] for step in lesson.get("diagnostic", {}).get("probes", []))
                     self.assertEqual(total + lesson.get("openingMinutes", 0), duration)
 
+    def test_teaching_fits_the_seven_planned_sessions(self):
+        source = ROOT / "examples/ratios.json"
+        course = json.loads(source.read_text(encoding="utf-8"))
+        self.assertEqual(render(course), source.with_suffix(".html").read_text(encoding="utf-8"))
+        lessons = course["paths"][0]["lessons"]
+        times = [sum(s["minutes"] for s in lesson["steps"]) + lesson.get("openingMinutes", 0)
+                 for lesson in lessons]
+        self.assertEqual(times, [5] + [6] * 6)
+        self.assertEqual(sum(times), course["limit"])
+        for unit in lessons:
+            task = unit["steps"][0]
+            self.assertEqual(task["teaching"]["minutes"], 2)
+            self.assertEqual(task["minutes"], 4)
+
+    def test_teaching_requires_distinct_options_and_a_separate_check(self):
+        course = json.loads((ROOT / "examples/ratios.json").read_text(encoding="utf-8"))
+        for defect in ("level", "minutes", "single", "method", "duplicate", "same content",
+                       "leak", "extra field", "source", "duplicate step", "second check"):
+            with self.subTest(defect=defect):
+                sample = deepcopy(course)
+                steps = sample["paths"][0]["lessons"][0]["steps"]
+                task = steps[0]
+                spec = task["teaching"]
+                first, second = spec["options"]
+                if defect == "level":
+                    spec["level"] = "Two Words"
+                elif defect == "minutes":
+                    spec["minutes"] = task["minutes"]
+                elif defect == "single":
+                    spec["options"].pop()
+                elif defect == "method":
+                    first["method"] = "guessed"
+                elif defect == "duplicate":
+                    second["method"] = first["method"]
+                elif defect == "same content":
+                    second.update(first, method="visual")
+                elif defect == "leak":
+                    second["title"] = task["prompt"].upper()
+                elif defect == "extra field":
+                    second["score"] = 1
+                elif defect == "source":
+                    task["claimIds"] = ["source"]
+                else:
+                    steps.insert(0, deepcopy(task))
+                    if defect == "second check":
+                        del steps[0]["teaching"]
+                        steps[0]["minutes"] = 1
+                        task["minutes"] -= 1
+                with self.assertRaisesRegex(ValueError, "teaching|approach|independent check|stable id|transfer question|objective check"):
+                    validate(sample)
+
     def test_mixed_course_maps_references_to_every_lesson(self):
         course = json.loads((ROOT / "examples/ang-cyber-board.json").read_text(encoding="utf8"))
         self.assertIn("practice", course["sourceNote"])

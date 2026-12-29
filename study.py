@@ -11,7 +11,7 @@ import tempfile
 VERSION = "0.2.0"
 ROOT = Path(__file__).resolve().parent
 SKILL = Path(".agents/skills/study-plan")
-EXAMPLES = ("python-with-ai", "drawing", "spanish", "ang-cyber-board", "market", "storytelling", "pluto")
+EXAMPLES = ("python-with-ai", "drawing", "spanish", "ang-cyber-board", "market", "storytelling", "pluto", "ratios")
 
 # Install only public skill files. Never copy a whole checkout or study history.
 FILES = (
@@ -21,6 +21,7 @@ FILES = (
     "assets/workbook.html",
     "assets/profile.js",
     "assets/knowledge-map.js",
+    "assets/teaching.js",
     "references/local-tutor.md",
     "references/source-guide.md",
     "references/tutoring.md",

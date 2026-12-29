@@ -257,6 +257,31 @@ section,p,h3,summary,label,.trace strong,.feedback{overflow-wrap:anywhere}
 .record-item strong{font-size:16px}
 .record-item .sub{margin-top:3px;font-size:15px}
 .objectives{margin:26px 0}
+.panel .teach-title{font-size:clamp(30px,3.4vw,46px);line-height:1.1;margin-bottom:8px}
+.teach-recommend,.teaching-progress,.teach-result{padding:clamp(16px,2.4vw,28px);border-radius:14px;margin:22px 0;overflow-wrap:anywhere}
+.teach-recommend,.teach-result{background:var(--pale)}
+.teach-recommend h2,.teaching-progress h2{font-size:clamp(28px,3vw,35px);margin:0 0 8px}
+.teach-heading{font-weight:700;margin-top:24px;color:var(--green)}
+.teach-example{line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;background:#faf2da;border-left:3px solid #dfb04a;padding:16px 20px;margin:16px 0}
+pre.teach-example{background:var(--ink);border:0;white-space:pre;overflow:auto;font-size:clamp(13px,3vw,17px);padding:16px}
+.teaching-progress{border:1px solid var(--line);background:var(--white)}
+.teaching-progress h3{margin:18px 0 10px;font-size:21px}
+.teaching-progress .label{margin:20px 0 12px}
+.teach-preview{border-left:3px solid var(--green);padding:12px 16px;background:var(--pale);margin-top:16px}
+.teach-stat{display:grid;grid-template-columns:minmax(140px,1fr) 2fr minmax(96px,auto);align-items:center;gap:20px;padding:8px 0}
+.teach-stat>span{text-align:right;font-variant-numeric:tabular-nums}
+.teach-track{height:10px;border-radius:8px;background:#e1e9e4;overflow:hidden}
+.teach-track span{height:100%;background:var(--green);display:block;border-radius:8px}
+.teach-pref{display:block;width:100%;font:inherit;color:var(--ink);border:1px solid #a2bbad;border-radius:8px;padding:10px;margin:6px 0 14px;background:white}
+.teach-result [aria-pressed=true]{background:var(--green);color:white}
+.teach-result .actions,.teach-recommend .actions,.teach-actions{margin:14px 0 8px}
+.teach-result .sub,.teach-preview .sub{margin-top:6px}
+@media(max-width:600px){
+  .teach-stat{grid-template-columns:minmax(0,1fr) auto;gap:7px 12px}
+  .teach-track{grid-area:2/1/3/3}
+  .teach-actions{gap:12px}
+  .teach-example{padding:14px}
+}
 .map-focus{padding:clamp(15px,2vw,25px);border-radius:15px;background:var(--pale);margin:18px 0;overflow-wrap:anywhere}
 .map-flow,.map-links{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .map-flow{margin:14px 0}
@@ -772,6 +797,7 @@ function personalizedOpening(plan,minutes){
 }
 /*__PROFILE_CODE__*/
 /*__KNOWLEDGE_MAP__*/
+/*__TEACHING_CODE__*/
 function stepsFor(i){
   const unit=path.lessons[i];
   if(i===0)return resolvedSteps(i);
@@ -876,6 +902,7 @@ function learnerProfile(parent,full=false){
   userField(prefs,data,'experience','What can you already do?','Tell me what feels familiar and where you get stuck.');
   userField(prefs,data,'preferences','What helps you learn?','Examples, feedback, pace, tools or access needs');
   add(prefs,'p','sub','These details guide the next tutor review. Your current lesson will stay intact.');
+  if(full)preferenceFields(prefs);
   if(!full&&page==='brief')openProfileButton(add(prefs,'div','actions'));
 }
 function learnerWork(parent,entry){
@@ -1141,6 +1168,10 @@ function printGroup(parent,g){
     else if(idx===nextIndex())button(info,log()[idx]?'Resume lesson':'Start lesson',openNext,'plain');
     const description=add(item,'p','',activity);
     if(!log()[idx])mapPlanNote(description,idx);
+    if(idx===nextIndex()&&!log()[idx]){
+      const teaching=nextTeaching();
+      if(teaching)add(description,'span','map-plan','Suggested · '+methodNames[teaching.method]);
+    }
     const check=add(item,'p','check');
     add(check,'b','','Check');
     check.append(document.createTextNode(test));
@@ -1358,11 +1389,17 @@ function lesson(index=log()[current].step){
   const task=steps[index], result=state.attempts[index];
   const start=checkMinutes(current)+steps.slice(0,index).reduce((a,x)=>a+x.minutes,0);
   add(panel,'div','label','Step '+(index+1)+' of '+steps.length+'   /   '+start+'–'+(start+task.minutes)+' min');
+  if(task.teaching&&!result.teaching?.done&&!result.ungraded&&!sourceIssue(task))
+    return explainBeforeCheck(panel,task,result,index);
   const h=add(panel,'h1','',task.title);
   h.style.fontSize='clamp(30px,3.4vw,46px)';
   if(!index)routeSummary(panel,current);
   if(task.objectiveId)add(panel,'p','sub hintline','Objective · '+course.objectives.find(o=>o.id===task.objectiveId).label);
   if(task.reason)add(panel,'div','reviewnote',task.reason);
+  if(task.teaching&&result.teaching?.done){
+    const left=task.minutes-(result.teaching.seen.length?task.teaching.minutes:0);
+    add(panel,'p','sub','Fresh task · up to '+left+' min. Try it on your own first.');
+  }
   add(panel,'p','lead',task.prompt);
   if(task.code)add(panel,'pre','',task.code);
   if(!sourceIssue(task)&&!result.ungraded){
@@ -1734,10 +1771,14 @@ function finish(i){
     if(gap&&coach)add(track,'p','sub',gapReason(gap));
     else if(!adjusted&&coach?.adaptation)add(track,'p','sub',coach.adaptation.reason);
     add(track,'p','',stepsFor(next)[0].prompt);
-    add(track,'p','sub','This uses the first '+path.lessons[next].openingMinutes+' minutes of the session.');
+    const minutes=path.lessons[next].openingMinutes;
+    add(track,'p','sub',minutes===1?'This uses the first minute of the session.':
+      'This uses the first '+minutes+' minutes of the session.');
   }else{
     add(panel,'div','feedback',result.advance?'Compare your final work with your original goal. What can you now do on your own?':'Save your progress to revisit the parts that still need practice. Finishing a course does not prove mastery.');
   }
+  if(!last&&nextIndex()===next)teachingPreview(panel);
+  teachingResult(panel,i);
   budgetNote(panel);
   const actions=add(panel,'div','actions');
   button(actions,nextIndex()<0?'View course progress':nextLabel(),nextIndex()<0?historyPage:openNext);
@@ -1884,6 +1925,7 @@ function historyPage(){
     add(view,'p','lead','All lessons complete. Revisit a result below to see your attempts, reflections and any areas for review.');
   }
   if(mapFirst&&!linked)skillRecord(view);
+  teachingProgress(view);
   profileIntro(view);
   const latest=records.length-1;
   if(latest>=0)tutorPanel(view,latest);

@@ -79,7 +79,9 @@ function profileData(){
     const value=sessionState().profile?.[key]?.trim();
     if(value)stated[key]=value;
   }
-  return {version:1,stated,observations:profileRows().map(row=>row.obs)};
+  const data={version:1,stated,observations:profileRows().map(row=>row.obs)};
+  if(sessionState().teachingPreferences)data.teachingPreferences=sessionState().teachingPreferences;
+  return data;
 }
 function pendingDecision(i){
   if(log()[i])return null;
@@ -245,8 +247,10 @@ function profilePage(message='',key='',previous=''){
     update();download(course.id+'-profile.private.json',preview.textContent);
   },'btn alt');
   button(manage,'Reset profile',()=>{
-    if(!window.confirm('Clear your stated details, corrections and observations for this path? Previous work, lesson text, historical feedback and earlier backups will remain.'))return;
+    if(!window.confirm('Clear your stated details, teaching preferences, comparison results, corrections and observations for this path? Previous work, lesson text, historical feedback and earlier backups will remain.'))return;
     sessionState().profile={};
+    delete sessionState().teachingPreferences;
+    for(const row of log())for(const attempt of row?.attempts||[])if(attempt.teaching)delete attempt.teaching.feedback;
     sessionState().personalization={version:1,clearedThrough:countDone(),decisions:[]};
     profilePage('Profile reset. New observations will begin with your next completed lesson.');
   },'plain');

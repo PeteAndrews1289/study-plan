@@ -432,6 +432,8 @@ def render(course):
     page = template.read_text(encoding="utf-8").replace("/*__PROFILE_CODE__*/", profile)
     knowledge = (template.parent / "knowledge-map.js").read_text(encoding="utf-8")
     page = page.replace("/*__KNOWLEDGE_MAP__*/", knowledge)
+    teaching = (template.parent / "teaching.js").read_text(encoding="utf-8")
+    page = page.replace("/*__TEACHING_CODE__*/", teaching)
     return page.replace("__COURSE_DATA__", data.replace("<", "\\u003c"))
 
 

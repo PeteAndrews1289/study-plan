@@ -1,0 +1,363 @@
+{
+  "id": "fair-ratios",
+  "subject": "math",
+  "title": "Run the neighborhood fair",
+  "request": "Help me adjust an order, a recipe or a schedule when the numbers change. I want to know why my new total works.",
+  "facts": ["Everyday ratios", "7 short sessions", "41 minutes total"],
+  "limit": 41,
+  "question": "The fair opens in a week. If the team changes an order, how will you work out the new total?",
+  "rhythm": "Visit one station each day. The first visit takes five minutes. Each later visit adds one minute to recall the previous decision.",
+  "lessonNote": "Use scrap paper if you like. Spend up to two minutes on the example, two on the new problem and one explaining your answer. Enter whole numbers without units.",
+  "objectives": [
+    {
+      "id": "scale",
+      "area": "Proportional reasoning",
+      "label": "Scale a total at a constant rate",
+      "criterion": "Find the amount for one unit, use it to calculate a new total and check that the rate stayed the same."
+    }
+  ],
+  "paths": [
+    {
+      "name": "Seven decisions before opening day",
+      "detail": "You’re keeping the fair on budget. Each station has an old total and a change of plans.",
+      "goal": "Use a known price, quantity, distance or time to work out a new total on your own. Explain what stays constant.",
+      "omit": "For this fair all the rates are constant and the answers are whole numbers. Discounts, fixed fees and rounding can wait.",
+      "groups": [
+        {
+          "label": "Fair week",
+          "title": "From the ticket booth to the food drive",
+          "sessions": [
+            ["Day 1", 5, 5, "Buy wristbands", "Update the ticket booth’s order.", "Check the price per wristband."],
+            ["Day 2", 6, 6, "Make lemonade", "Keep the flavor the same in a bigger batch.", "Check the lemons per pitcher."],
+            ["Day 3", 6, 6, "Paint signs", "Set aside enough paint for fewer signs.", "Explain why the new total is smaller."],
+            ["Day 4", 6, 6, "Read the site map", "Convert a map length into a walking distance.", "Keep meters and centimeters straight."],
+            ["Day 5", 6, 6, "Set up tables", "Estimate the setup time after a change to the layout.", "Recover the time per table."],
+            ["Day 6", 6, 6, "Pack craft supplies", "Change the size of a bead order.", "Check the number of beads in each kit."],
+            ["Day 7", 6, 6, "Count donations", "Update the meal count for the food drive.", "Show the team that both totals use the same rate."]
+          ]
+        }
+      ],
+      "lessons": [
+        {
+          "steps": [
+            {
+              "kind": "answer",
+              "label": "Price",
+              "objectiveId": "scale",
+              "minutes": 4,
+              "title": "Three more friends are coming",
+              "teaching": {
+                "level": "core",
+                "minutes": 2,
+                "options": [
+                  {
+                    "method": "worked",
+                    "title": "A receipt for three bags",
+                    "explanation": "Three tote bags cost $12. The booth needs five. Find the price of a single bag before changing the order.",
+                    "example": "One bag costs $12 ÷ 3 = $4.\nFive bags cost 5 × $4 = $20.\nCheck by dividing $20 among five bags. Each still costs $4."
+                  },
+                  {
+                    "method": "visual",
+                    "title": "Put a price on each bag",
+                    "explanation": "Three tote bags cost $12. Split that receipt into three equal price tags, then line up five tags for the new order.",
+                    "example": "3 bags  [$4][$4][$4]\n        └── $12 ───┘\n\n5 bags  [$4][$4][$4][$4][$4]\n        └────── $20 ───────┘"
+                  }
+                ]
+              },
+              "prompt": "Four wristbands cost $28. At the same price per wristband, how many dollars will seven wristbands cost?",
+              "field": "Total dollars",
+              "answers": ["49"],
+              "hint": "Split the original $28 equally among four wristbands. What does one cost?",
+              "retry": "Divide your new total by seven. Does the price per wristband match the original order?",
+              "success": "Each wristband costs $28 ÷ 4 = $7. Seven at $7 each cost $49."
+            },
+            {
+              "kind": "reflect",
+              "label": "Explain",
+              "minutes": 1,
+              "title": "Check the extra charge",
+              "prompt": "A friend suggests adding $3 because three more people are coming. What would you tell them?",
+              "rubric": "Each extra person needs a $7 wristband. The three extra wristbands add $21 to the original $28."
+            }
+          ]
+        },
+        {
+          "openingMinutes": 1,
+          "review": "Two raffle tickets cost $6. Split the bill equally between the tickets, then price four tickets. Check that doubling the order doubled the bill.",
+          "advance": "Invent a price for two identical snacks. Tell a friend what five would cost and how to check the price of one.",
+          "steps": [
+            {
+              "kind": "answer",
+              "label": "Mix",
+              "objectiveId": "scale",
+              "minutes": 4,
+              "title": "A longer line at the lemonade stand",
+              "teaching": {
+                "level": "core",
+                "minutes": 2,
+                "options": [
+                  {
+                    "method": "worked",
+                    "title": "Keep the punch fruity",
+                    "explanation": "Four jars of punch use 20 strawberries. We need six jars with the same flavor. First work out what goes into each jar.",
+                    "example": "Each jar gets 20 ÷ 4 = 5 berries.\nSix jars need 6 × 5 = 30 berries.\nThe extra two jars account for 10 more berries."
+                  },
+                  {
+                    "method": "visual",
+                    "title": "Count berries by the jar",
+                    "explanation": "Four jars of punch use 20 strawberries. Each dot is a berry. Add one more row of two jars with the same number of berries in each.",
+                    "example": "Original jars\n[•••••] [•••••]\n[•••••] [•••••]  20 berries\n\nExtra jars\n[•••••] [•••••]  10 berries\n\n6 jars           30 berries"
+                  }
+                ]
+              },
+              "prompt": "The lemonade recipe calls for 24 lemons for three pitchers. How many lemons do you need for five pitchers of the same size and strength?",
+              "field": "Number of lemons",
+              "answers": ["40"],
+              "hint": "How many of the 24 lemons go into just one of the three pitchers?",
+              "retry": "Share your total across five pitchers. Each should get the same number of lemons as before.",
+              "success": "Each pitcher uses 24 ÷ 3 = 8 lemons. Five pitchers use 5 × 8 = 40 lemons."
+            },
+            {
+              "kind": "reflect",
+              "label": "Explain",
+              "minutes": 1,
+              "title": "Taste the difference",
+              "prompt": "What would happen to the flavor if the team spread the original lemons across all five full pitchers? Explain using lemons per pitcher.",
+              "rubric": "Each pitcher would get fewer than eight lemons, so the lemonade would taste weaker. Keeping eight per pitcher preserves the recipe."
+            }
+          ]
+        },
+        {
+          "openingMinutes": 1,
+          "review": "Two jars each hold the same amount of juice. Together they hold 10 cups. Name the amount per jar and use it to fill three jars.",
+          "advance": "Name a recipe you could make in a smaller batch. Which quantity would you keep constant per serving?",
+          "steps": [
+            {
+              "kind": "answer",
+              "label": "Paint",
+              "objectiveId": "scale",
+              "minutes": 4,
+              "title": "The sign order shrinks",
+              "teaching": {
+                "level": "core",
+                "minutes": 2,
+                "options": [
+                  {
+                    "method": "worked",
+                    "title": "Paint fewer pennants",
+                    "explanation": "Six pennants use 24 mL of blue paint. We only need four. Keep the same coverage on each one.",
+                    "example": "One pennant uses 24 ÷ 6 = 4 mL.\nFour pennants use 4 × 4 = 16 mL.\nThat saves 8 mL, enough for the two we dropped."
+                  },
+                  {
+                    "method": "visual",
+                    "title": "Set two portions aside",
+                    "explanation": "Six pennants use 24 mL of blue paint. Each box is one pennant’s share. Follow the four boxes we still need.",
+                    "example": "6 shares of 4 mL\n[4][4][4][4]  [4][4]\n└── keep ──┘  └save┘\n    16 mL      8 mL\n\nTogether       24 mL"
+                  }
+                ]
+              },
+              "prompt": "Five identical signs take 45 mL of red paint. The team now needs three signs with the same coverage. How many milliliters of red paint should you set aside?",
+              "field": "Milliliters of paint",
+              "answers": ["27"],
+              "hint": "Find one sign’s share of the 45 mL. How many of those shares are still needed?",
+              "retry": "Your total should cover three signs and leave enough of the original paint for two more.",
+              "success": "One sign takes 45 ÷ 5 = 9 mL. Three take 3 × 9 = 27 mL."
+            },
+            {
+              "kind": "reflect",
+              "label": "Explain",
+              "minutes": 1,
+              "title": "Account for the leftover paint",
+              "prompt": "Why should your new total be smaller? Use the two canceled signs to check how much paint you saved.",
+              "rubric": "There are two fewer signs at 9 mL each. The 18 mL saved plus the 27 mL still needed gives the original 45 mL."
+            }
+          ]
+        },
+        {
+          "openingMinutes": 1,
+          "review": "Four signs use 20 pins. Give each sign the same number of pins. How many pins would you pack for three signs?",
+          "advance": "Pick two quantities from yesterday’s paint order. Say what you get when you divide one by the other and name the units.",
+          "steps": [
+            {
+              "kind": "answer",
+              "label": "Measure",
+              "objectiveId": "scale",
+              "minutes": 4,
+              "title": "The walk from the gate",
+              "teaching": {
+                "level": "core",
+                "minutes": 2,
+                "options": [
+                  {
+                    "method": "worked",
+                    "title": "Read the scale on a park map",
+                    "explanation": "On a park map, 3 cm represents 15 m on the ground. A trail measures 7 cm on the map. Find the distance each centimeter stands for.",
+                    "example": "One map centimeter represents 15 ÷ 3 = 5 m.\nSeven centimeters represent 7 × 5 = 35 m.\nDividing 35 m by 7 cm gives the same 5 m per cm."
+                  },
+                  {
+                    "method": "visual",
+                    "title": "Match two rulers",
+                    "explanation": "On a park map, 3 cm represents 15 m on the ground. Track the 5 m jumps along the bottom ruler until you reach 7 cm on top.",
+                    "example": "Map (cm)\n 0  1  2  3  4  5  6  7\n │  │  │  │  │  │  │  │\n 0  5 10 15 20 25 30 35\nGround (m)"
+                  }
+                ]
+              },
+              "prompt": "On the fair map, 4 cm represents 24 m on the ground. The route from the gate to the stage measures 9 cm on this map. How many meters will you walk?",
+              "field": "Meters on the ground",
+              "answers": ["54"],
+              "hint": "What real distance does one centimeter represent on the fair map?",
+              "retry": "Check the unit of your answer. Dividing the ground distance by nine should give the number of meters per map centimeter.",
+              "success": "Each centimeter represents 24 ÷ 4 = 6 m. A route measuring 9 cm is 9 × 6 = 54 m long."
+            },
+            {
+              "kind": "reflect",
+              "label": "Explain",
+              "minutes": 1,
+              "title": "Give directions",
+              "prompt": "A volunteer asks what the 6 in your calculation means. How would you explain it using both units?",
+              "rubric": "Every centimeter measured on the fair map stands for six meters of actual walking distance."
+            }
+          ]
+        },
+        {
+          "openingMinutes": 1,
+          "review": "A sketch uses 2 cm for a 10 m path. Match each centimeter to its share of the distance, then try 3 cm.",
+          "advance": "Think of another situation where a small measurement stands for a larger one. Name both quantities and the rate that connects them.",
+          "steps": [
+            {
+              "kind": "answer",
+              "label": "Schedule",
+              "objectiveId": "scale",
+              "minutes": 4,
+              "title": "Add three tables to the seating area",
+              "teaching": {
+                "level": "core",
+                "minutes": 2,
+                "options": [
+                  {
+                    "method": "worked",
+                    "title": "Time the tent crew",
+                    "explanation": "The crew puts up four tents in 28 minutes, one after another at a steady pace. How long would five take?",
+                    "example": "One tent takes 28 ÷ 4 = 7 minutes.\nFive tents take 5 × 7 = 35 minutes.\nThat’s one more seven-minute job after the first four."
+                  },
+                  {
+                    "method": "visual",
+                    "title": "Add a block to the timeline",
+                    "explanation": "The crew puts up four tents in 28 minutes. Read each seven-minute block as one tent. Extend the timeline by one block for a fifth tent.",
+                    "example": "Tent     1   2   3   4   5\n        [7] [7] [7] [7] [7]\nFinish   7  14  21  28  35\n        (minutes elapsed)"
+                  }
+                ]
+              },
+              "prompt": "A helper sets up six tables in 30 minutes, one at a time. At that same pace, how many minutes will nine tables take?",
+              "field": "Total minutes",
+              "answers": ["45"],
+              "hint": "Split the original 30 minutes into six equal blocks. Each block represents one table.",
+              "retry": "Nine tables take longer than six. Check whether you allowed the same number of minutes for each table.",
+              "success": "The helper needs 30 ÷ 6 = 5 minutes per table. Nine tables take 9 × 5 = 45 minutes."
+            },
+            {
+              "kind": "reflect",
+              "label": "Explain",
+              "minutes": 1,
+              "title": "Explain the finish time",
+              "prompt": "Use the extra three tables to explain why your estimate makes sense. What assumption did you make about the helper?",
+              "rubric": "Three extra tables add 15 minutes to the first 30. The helper keeps the same pace and works on one table at a time."
+            }
+          ]
+        },
+        {
+          "openingMinutes": 1,
+          "review": "A volunteer labels three boxes in 12 minutes. Find the time for one box, then for two. Check that the job takes less time than before.",
+          "advance": "Invent a packing job that takes a fixed time per kit. Say what would make that estimate unreliable.",
+          "steps": [
+            {
+              "kind": "answer",
+              "label": "Pack",
+              "objectiveId": "scale",
+              "minutes": 4,
+              "title": "Make matching bracelet kits",
+              "teaching": {
+                "level": "core",
+                "minutes": 2,
+                "options": [
+                  {
+                    "method": "worked",
+                    "title": "Decorate paper crowns",
+                    "explanation": "Five matching crowns use 30 stars. The craft table has room for three crowns. Work out the number of stars to bring.",
+                    "example": "Each crown gets 30 ÷ 5 = 6 stars.\nThree crowns get 3 × 6 = 18 stars.\nTwo unused sets of six account for the other 12 stars."
+                  },
+                  {
+                    "method": "visual",
+                    "title": "Choose three rows of stars",
+                    "explanation": "Five matching crowns use 30 stars. Each row is one crown. Count the stars in the three rows you’ll take to the craft table.",
+                    "example": "1  ★ ★ ★ ★ ★ ★  ┐\n2  ★ ★ ★ ★ ★ ★  ├ 18 to take\n3  ★ ★ ★ ★ ★ ★  ┘\n4  ★ ★ ★ ★ ★ ★  ┐\n5  ★ ★ ★ ★ ★ ★  ┘ 12 left"
+                  }
+                ]
+              },
+              "prompt": "Seven identical bracelet kits contain 28 blue beads altogether. How many blue beads should you pack for six kits?",
+              "field": "Number of blue beads",
+              "answers": ["24"],
+              "hint": "How many blue beads belong in just one of the original seven kits?",
+              "retry": "You’re packing one fewer kit. Does the difference between your total and 28 equal one kit’s share?",
+              "success": "Each kit gets 28 ÷ 7 = 4 blue beads. Six kits need 6 × 4 = 24 blue beads."
+            },
+            {
+              "kind": "reflect",
+              "label": "Explain",
+              "minutes": 1,
+              "title": "Inspect a finished kit",
+              "prompt": "If a volunteer splits your total evenly into six kits, what should they find in each? Compare that with the original kits.",
+              "rubric": "Both 24 ÷ 6 and 28 ÷ 7 give four blue beads per kit. The design stays the same."
+            }
+          ]
+        },
+        {
+          "openingMinutes": 1,
+          "review": "Five bags hold 20 apples altogether. Divide to find the apples per bag. Keep that number fixed and describe how to fill three bags.",
+          "advance": "Choose any earlier station. Explain its rate in one sentence and give an example of a change that would break that rate.",
+          "steps": [
+            {
+              "kind": "answer",
+              "label": "Report",
+              "objectiveId": "scale",
+              "minutes": 4,
+              "title": "Give the food drive its final count",
+              "teaching": {
+                "level": "core",
+                "minutes": 2,
+                "options": [
+                  {
+                    "method": "worked",
+                    "title": "Fill the pantry shelves",
+                    "explanation": "Four boxes contain 36 cans altogether. The team collects eight boxes with the same number of cans in each. How many cans is that?",
+                    "example": "One box holds 36 ÷ 4 = 9 cans.\nEight boxes hold 8 × 9 = 72 cans.\nDoubling the number of boxes also doubles the number of cans."
+                  },
+                  {
+                    "method": "visual",
+                    "title": "Stack two equal deliveries",
+                    "explanation": "Four boxes contain 36 cans altogether. Each box holds nine. Put a second row of four boxes below the first to see the total for eight.",
+                    "example": "Boxes 1–4   [9][9][9][9]  36\nBoxes 5–8   [9][9][9][9]  36\n                          ──\n8 boxes                   72"
+                  }
+                ]
+              },
+              "prompt": "Eight equal donations fund 56 meals. Another group makes six donations of the same size. At the same cost per meal, how many meals does the second group fund?",
+              "field": "Meals from the second group",
+              "answers": ["42"],
+              "hint": "Find the meals funded by one of the eight donations. Apply that rate to the second group only.",
+              "retry": "Check your total by dividing it by six. Does it give the same meals per donation as the first group?",
+              "success": "Each donation funds 56 ÷ 8 = 7 meals. Six donations fund 6 × 7 = 42 meals."
+            },
+            {
+              "kind": "reflect",
+              "label": "Explain",
+              "minutes": 1,
+              "title": "Hand the job to a teammate",
+              "prompt": "Use the food drive and one other fair station to explain your method. What did you find first, and how did you check the new total?",
+              "rubric": "Name the amount for one unit in both examples. For the food drive, 56 ÷ 8 and 42 ÷ 6 both give seven meals per donation. Show the same check for the other station."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
