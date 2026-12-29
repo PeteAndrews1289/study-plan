@@ -8,6 +8,7 @@ import uuid
 from pathlib import Path
 
 from build_workbook import CHECKS, array, render, require, required_checks, validate
+from confidence import add_event
 from diagnostics import matches_answer, resolved_steps, validate_diagnostic
 from source_check import claim_issues
 
@@ -40,13 +41,24 @@ def read_saved(page):
                     "Lesson sequence is inconsistent")
             unit = path["lessons"][i]
             validate_diagnostic(unit, entry)
-            expected = len(resolved_steps(unit, entry)) + int(i != 0)
+            steps = resolved_steps(unit, entry)
+            expected = len(steps) + int(i != 0)
             require(len(entry["attempts"]) == expected and
                     0 <= entry["step"] <= entry["unlocked"] < expected,
                     "Lesson record has the wrong number of steps")
-            for attempt in entry["attempts"]:
+            for index, attempt in enumerate(entry["attempts"]):
                 require(isinstance(attempt["tries"], list) and isinstance(attempt["criteria"], list),
                         "Unexpected attempt data")
+                if "hintAfter" in attempt:
+                    require(type(attempt["hintAfter"]) is int
+                            and 0 <= attempt["hintAfter"] <= len(attempt["tries"]),
+                            "Invalid hint timing")
+                if attempt.get("confidence") is not None:
+                    j = index - int(i != 0)
+                    require(j >= 0 and "objectiveId" in steps[j]
+                            and ("diagnostic" not in entry or entry["diagnostic"]["route"])
+                            and attempt["confidence"] in ("guessing", "unsure", "confident"),
+                            "Invalid confidence rating or check")
     return course, progress
 
 
@@ -114,7 +126,9 @@ def check_status(task, attempt):
     value = str(tries[-1]) if task["kind"] == "choice" else tries[-1]
     if not matches_answer(task, value):
         return "unknown"
-    return "supported" if attempt["hint"] or len(tries) > 1 else "independent"
+    if attempt["hint"] or len(tries) > 1:
+        return "supported"
+    return "unknown" if attempt.get("confidence") == "guessing" else "independent"
 
 
 def report(course, progress):
@@ -124,14 +138,21 @@ def report(course, progress):
     log = progress["paths"][active]["log"]
     sessions = [row for group in path["groups"] for row in group["sessions"]]
     history = []
+    predictions = []
     for i, record in enumerate(log):
         if record is None:
             continue
         evidence = []
         unit = path["lessons"][i]
         steps = resolved_steps(unit, record)
-        if record.get("diagnostic") and not record["diagnostic"]["route"]:
-            steps = []  # No variant has been selected or attempted yet.
+        if "diagnostic" in record:
+            diagnostic = diagnostic_evidence(unit, record, issues)
+            if not diagnostic["route"]:
+                steps = []  # No variant has been selected or attempted yet.
+            if record["finished"]:
+                for probe, attempt in zip(diagnostic["probes"], record["diagnostic"]["attempts"]):
+                    if not probe.get("ungraded"):
+                        add_event(predictions, i + 1, probe["task"], attempt, diagnostic=True)
         for j, task in enumerate(steps):
             if task["kind"] not in CHECKS:
                 continue
@@ -146,7 +167,10 @@ def report(course, progress):
                         checked=None if withheld else attempt["ok"], **source)
             if "objectiveId" in task:
                 item.update(objectiveId=task["objectiveId"], prompt=task["prompt"],
+                            confidence=attempt.get("confidence"),
                             status="unknown" if withheld else check_status(task, attempt))
+                if record["finished"] and not withheld and not attempt.get("ungraded"):
+                    add_event(predictions, i + 1, task, attempt)
             if "hintAfter" in attempt:
                 item["attemptsBeforeHint"] = attempt["hintAfter"]
             if task.get("skill"):
@@ -165,7 +189,7 @@ def report(course, progress):
                       finished=record["finished"], checks=evidence,
                       reflection=record["notes"], self_rating=record["self"])
         if "diagnostic" in record:
-            lesson["diagnostic"] = diagnostic_evidence(unit, record, issues)
+            lesson["diagnostic"] = diagnostic
         if "claims" in course:
             lesson["stepSources"] = [
                 dict(stepNumber=j + 1, **source_evidence(task, issues, record["attempts"][j + int(i != 0)]))
@@ -179,6 +203,7 @@ def report(course, progress):
                                              for i, entry in enumerate(log) if entry is None])
     if "objectives" in course:
         result["objectives"] = course["objectives"]
+        result["confidenceHistory"] = predictions
     if "claims" in course:
         result.update(sources=course.get("sources", []), sourceNote=course.get("sourceNote", ""),
                       claims=course["claims"], claimIssues=issues)
