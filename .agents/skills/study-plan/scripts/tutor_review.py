@@ -9,7 +9,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from build_workbook import require, required_checks, strings, render
+from build_workbook import activity_groups, require, required_checks, strings, render
 from confidence import recommend
 from diagnostics import resolved_steps
 from learner_profile import inactive_corrections, withdrawn_reviews
@@ -26,11 +26,14 @@ def read_book(page):
 
 def minimum_minutes(unit):
     """Reserve a slot for every locked task and every remaining evidence type."""
+    # The ordinary count already grants one minute for the protected check's
+    # evidence type. Keep its full duration, including the example, exactly once.
+    extra = sum(step["minutes"] - 1 for step in unit["steps"] if "teaching" in step)
     if "claimIds" not in unit["steps"][0]:
-        return 2 + max(1, len(required_checks(unit)))
+        return 2 + max(1, len(required_checks(unit))) + extra
     locked = sum(bool(task["claimIds"]) for task in unit["steps"])
     checks = independent_checks(unit["steps"])
-    return 1 + locked + len(checks) + int(not unit["steps"][-1]["claimIds"])
+    return 1 + locked + len(checks) + int(not unit["steps"][-1]["claimIds"]) + extra
 
 
 def latest_checks(record):
@@ -73,6 +76,42 @@ def reviewed_lesson(unit, issues, mappings=None):
     return dict(unit, steps=steps)
 
 
+def has_teaching(unit):
+    return any("teaching" in step for _, group in activity_groups(unit) for step in group)
+
+
+def teaching_context(unit, entry=None, cleared=False):
+    """Retain only seen examples. Keep future checks and their keys local."""
+    if entry is None:
+        if not has_teaching(unit):
+            return unit
+        # A reflection, code sample or warm-up can repeat the answer. Share only
+        # the structure needed to retain source assignments, objectives and time.
+        outline = {k: unit[k] for k in ("openingMinutes", "readings") if k in unit}
+        fields = ("kind", "minutes", "objectiveId", "claimIds", "ungraded", "claimIssues")
+        outline["steps"] = []
+        for step in unit["steps"]:
+            item = {k: step[k] for k in fields if k in step}
+            if "teaching" in step:
+                item["teaching"] = {k: step["teaching"][k] for k in ("level", "minutes")}
+            outline["steps"].append(item)
+        return outline
+
+    steps = list(unit["steps"])
+    for index, step in enumerate(steps):
+        if "teaching" not in step:
+            continue
+        config = step["teaching"]
+        if cleared:
+            steps[index] = {k: v for k, v in step.items() if k != "teaching"}
+            continue
+        attempt = entry["attempts"][index + int(bool(unit.get("openingMinutes")))]
+        seen = attempt.get("teaching", {}).get("seen", [])
+        visible = dict(config, options=[item for item in config["options"] if item["method"] in seen])
+        steps[index] = dict(step, teaching=visible)
+    return dict(unit, steps=steps)
+
+
 def evidence(course, progress):
     active = progress["active"]
     state = progress["paths"][active]
@@ -81,6 +120,10 @@ def evidence(course, progress):
     rows = [row for g in path["groups"] for row in g["sessions"]]
     latest = None
     hidden = withdrawn_reviews(state) | inactive_corrections(state, history, path["lessons"])
+    # A review may be requested after the next lesson has started. Its log
+    # includes prompts for locked checks. Keep that lesson local until finished.
+    history["history"] = [row for row in history["history"]
+                          if row["finished"] or not has_teaching(path["lessons"][row["number"] - 1])]
     skills = {}
     used = 0
     for record in history["history"]:
@@ -111,6 +154,11 @@ def evidence(course, progress):
     # Expose a correction as an opening instruction only during a new review
     # with enough time. Other decisions stay in the active learner profile.
     correction = history.pop("openingCorrection", None)
+    teaching = history.pop("teachingPlan", None)
+    # Some courses reuse the task prompt in the plain-language timetable.
+    for item in history["upcoming"]:
+        if has_teaching(path["lessons"][item["number"] - 1]):
+            item["session"] = item["session"][:3]
     if latest is not None:
         submitted = path["lessons"][latest-1]
         reviewed = bool(submitted.get("tutor"))
@@ -129,7 +177,8 @@ def evidence(course, progress):
             submitted = reviewed_lesson(submitted, history["claimIssues"], record["stepSources"])
             if "review" in record:
                 submitted["tutor"] = record["review"]
-        history["submittedLesson"] = submitted
+        cleared = latest <= state.get("personalization", {}).get("clearedThrough", 0)
+        history["submittedLesson"] = teaching_context(submitted, entry, cleared)
         if (latest < len(rows) and state["log"][latest] is None
                 and not (reviewed and latest in hidden)):
             tail = sum(r[2] for r in rows[latest+1:])
@@ -141,8 +190,10 @@ def evidence(course, progress):
             upcoming = path["lessons"][latest]
             reserved = minimum_minutes(upcoming) - 1  # Everything except the one-minute opening.
             if room > reserved:
-                history["nextLesson"] = (reviewed_lesson(upcoming, history["claimIssues"])
-                                         if "claims" in course else upcoming)
+                visible = reviewed_lesson(upcoming, history["claimIssues"]) if "claims" in course else upcoming
+                history["nextLesson"] = teaching_context(visible)
+                if teaching and not reviewed:
+                    history["teachingPlan"] = teaching
                 if correction and not reviewed:
                     history.update(openingCorrection=correction, requiredMode="review")
                 elif history.get("knowledgeMap", {}).get("recommendation") and not reviewed:
@@ -160,6 +211,8 @@ def evidence(course, progress):
     relevant = [course, active, state["log"], state.get("profile", {})]
     if "personalization" in state:
         relevant.append(state["personalization"])
+    if "teachingPreferences" in state:
+        relevant.append(state["teachingPreferences"])
     if "claimIssues" in history:
         # A source can expire while a draft is being generated, without a file edit.
         relevant.append(history["claimIssues"])
@@ -228,7 +281,8 @@ def require_fresh_opening(info, lesson, opening):
         if "warmup" in record:
             existing.append(record["warmup"]["prompt"])
     for step in info["submittedLesson"]["steps"] + original["steps"] + lesson["steps"]:
-        existing.append(step["prompt"])
+        if "prompt" in step:
+            existing.append(step["prompt"])
         if step["kind"] == "answer" and "answers" in step:
             existing.extend(step["answers"] + [step["success"]])
         elif step["kind"] == "choice" and "choices" in step:
@@ -271,6 +325,12 @@ def revised_page(page, response):
                 "Use the requested prerequisite and the objective that needs it")
     else:
         require("prerequisite" not in response, "No prerequisite opening was requested")
+    teaching = info.get("teachingPlan")
+    if teaching:
+        require(response.get("teaching") == {key: teaching[key] for key in ("objectiveId", "method")},
+                "Use the selected teaching method for the requested objective")
+    else:
+        require("teaching" not in response, "No teaching method was requested")
     feedback = response["feedback"]
     strings(feedback, "observed focus plan verify")
     require(set(feedback) == {"observed", "focus", "plan", "verify"}, "Unexpected feedback key")
@@ -286,6 +346,9 @@ def revised_page(page, response):
             reject_source_edits(change)
         replacement = deepcopy(change["lesson"])
         guard_replacement(path["lessons"][number], replacement)
+        if teaching:
+            # Compare the proposed opening against the private original locally.
+            info = dict(info, nextLesson=path["lessons"][number])
         if any(obj.get("prerequisites") for obj in info.get("objectives", [])):
             # The order of scheduled objectives is a tie-breaker for map recommendations.
             def order(lesson):
@@ -327,6 +390,9 @@ def revised_page(page, response):
         path["lessons"][number-1]["tutor"]["adaptation"] = info["adaptation"]
     if gap:
         path["lessons"][number-1]["tutor"]["prerequisite"] = gap
+    if teaching:
+        # Historical recommendation only. The attempt records actual exposure.
+        path["lessons"][number-1]["tutor"]["teaching"] = dict(response["teaching"])
     if correction:
         path["lessons"][number-1]["tutor"]["correction"] = response["correction"]
         # The reviewed prompt now owns this opening. Later edits may target it

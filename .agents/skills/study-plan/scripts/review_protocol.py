@@ -26,7 +26,7 @@ def enum(*values):
 
 
 def schema(adapt, objectives=(), claims=(), adaptation=None, required_mode=None, opening_correction=None,
-           opening_gap=None):
+           opening_gap=None, teaching_plan=None):
     string = {"type": "string"}
     integer = {"type": "integer"}
     identity = ({"objectiveId": enum(*(item["id"] for item in objectives))}
@@ -36,6 +36,9 @@ def schema(adapt, objectives=(), claims=(), adaptation=None, required_mode=None,
     fields = dict(mode=enum("review", "advance"), skills=array(skill),
                   feedback=obj(observed=string, focus=string, plan=string, verify=string))
     if adapt:
+        if teaching_plan:
+            fields["teaching"] = obj(objectiveId=enum(teaching_plan["objectiveId"]),
+                                     method=enum(teaching_plan["method"]))
         if opening_correction:
             fields["mode"] = enum("review")
             fields["correction"] = obj(
@@ -64,8 +67,8 @@ def schema(adapt, objectives=(), claims=(), adaptation=None, required_mode=None,
             step("answer", answers=array(string), hint=string, success=string, retry=string),
             step("reflect", rubric=string),
         ]
-        if claims:
-            # The worker never has to copy a key whose evidence is withheld.
+        if claims or teaching_plan:
+            # Source-linked tasks and unseen teaching checks stay in the workbook.
             variants.append(obj(kind=enum("keep"), stepNumber=integer, minutes=integer))
         fields["next"] = obj(title=string, activity=string, check=string, openingMinutes=integer,
                              review=string, advance=string, steps=array({"anyOf": variants}))
@@ -125,8 +128,36 @@ Do not infer a failure from it or award credit for dependent or related objectiv
 opening, ungraded warm-up or tutor opinion cannot establish independent work. The map's
 recommendation is context. Only openingGap requests a prerequisite exercise from you.
 """
+    if "teachingHistory" in info:
+        prompt += """
+Use teachingHistory for the approaches the learner actually tried on this path.
+Use only independent and miss outcomes on fresh checks with matching objective, level,
+kind and time allowances when comparing methods. Respect uncertainty, ungraded work,
+self-reports and explicit preferences. A pattern is provisional. Never claim a fixed
+learning style or prove an approach caused an outcome from these attempts.
+Discuss requests to change approaches. An explicit saved method preference takes priority.
+Helpful feedback can guide a practical demonstration without proving independent performance.
+Check actual exposure before relying on an earlier tutor's teaching recommendation.
+"""
     if "nextLesson" not in info:
         return prompt + "Give feedback only. Do not promise a new lesson. Respect any replan warning."
+    if "teachingPlan" in info:
+        prompt += """
+Return teaching with exactly the objectiveId and method from teachingPlan. Explain
+in feedback.plan why this method is worth trying. Cite a specific comparable outcome
+when available, acknowledge limited evidence and distinguish a preference from results.
+The learner can switch or skip. Keep any separate opening instruction in effect.
+
+Reserve the protected step exactly once in next.steps as {"kind":"keep","stepNumber":N,"minutes":M}.
+N is teachingPlan.stepNumber, counted from one in nextLesson.steps excluding the opening.
+M is that step's full minutes, including teaching.minutes. The workbook supplies both
+the example and a fresh check. Keep it ahead of other checks on the same objective.
+Tailor the surrounding practice and reflection to the learner's goal. Do not predict,
+reveal, copy or replace the hidden question, examples or answer. The kept step counts
+as an assessment and needs no extra fields. The next lesson is an outline to avoid
+giving away the answer. Write new surrounding material from the objective and learner's
+work. Keep any source-linked steps as instructed. Some sessions show only timing.
+"""
     if "openingCorrection" in info:
         prompt += """
 Use review mode. Return correction with exactly the lesson and check from openingCorrection.
@@ -221,6 +252,8 @@ def normalize(info, data):
     elif "adaptation" in info:
         response["adaptation"] = data["adaptation"]
     if "nextLesson" in info:
+        if "teachingPlan" in info:
+            response["teaching"] = data["teaching"]
         draft = data["next"]
         lesson = {k: draft[k] for k in ("openingMinutes", "review", "advance", "steps")}
         if info.get("claims"):
@@ -239,7 +272,7 @@ def normalize(info, data):
 def _response_schema(info):
     return schema("nextLesson" in info, info.get("objectives", ()), info.get("claims", ()),
                   info.get("adaptation"), info.get("requiredMode"), info.get("openingCorrection"),
-                  info.get("openingGap"))
+                  info.get("openingGap"), info.get("teachingPlan"))
 
 
 def request(info):
