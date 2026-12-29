@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 · Practice (in development)
+
+- [Try a mock exam or interview](docs/workbook-guide.md#try-a-mock-exam-or-interview). Choose a timed or untimed attempt. Answers stay editable until submission. The timer survives a reload. Practical responses are self-assessed against visible criteria after submission.
+- Keep upcoming questions and unfinished replies out of tutor reviews. Preserve the original responses and track blanks separately from checked answers.
+
 ## 0.4.0 · Remember and replan (unreleased)
 
 [Try these changes locally](docs/setup.md#try-v040-locally). The public download remains v0.3.0.

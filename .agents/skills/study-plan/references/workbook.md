@@ -63,6 +63,29 @@ Every step has `kind`, `label`, positive integer `minutes`, `title`, `prompt` an
 | `practice` | `criteria` array of visible, self-checkable results and a `hint`. Leave room to perform the task and compare. |
 | `reflect` | `rubric` describes a specific explanation or performance. The learner writes their account, self-assesses it and can log minutes. |
 
+## Build a mock session
+
+Use a mock for independent practice after the learner understands the task. Keep any worked example in an earlier lesson. A single-lesson rehearsal can start directly with the brief. Use only self-contained questions with practice criteria in this version.
+
+Add this field to a normal lesson object.
+
+```json
+{
+  "mock": {
+    "kind": "interview",
+    "brief": "Two people are staffing a welcome desk and a sorting cart. The desk must stay staffed.",
+    "followUps": [2]
+  }
+}
+```
+
+- Choose `exam` or `interview`. Write a short scenario without the solution. Optional `followUps` are distinct, increasing question numbers from 2 onward. A follow-up can show the preceding reply alongside a changed constraint. Its prompt is predetermined and should work even if the prior response was blank.
+- Write at least two standard `choice`, `answer` or `practice` steps, followed by one `reflect` step. Use an actual learner response for practical questions. State the criteria as observable decisions. Include normal step metadata and feedback. Hints stay hidden during the attempt. For a closed question write feedback explaining the calculation or decision, including why each distractor fails.
+- Time only the questions. A three-minute block plus two minutes for the final reflection is a five-minute first lesson. Later lessons still need the usual opening and its own minutes. Allow time for reading the feedback within the reflection. Keep every activity inside the session limit.
+- Keep diagnostics, traces, teaching comparisons, optional cuts and source-linked tasks in separate lessons. In a course with mapped claims, each mock step must use an empty `claimIds` array. Never detach a claim to bypass verification. Use a regular source-backed lesson for a rule that may change.
+- The workbook stores draft inputs locally or in the connected private file, withholds checks and criteria until submission, then records a single attempt per answered question. A learner can see the underlying keys in an offline file. Use this for rehearsal only. A backup contains the drafts, prepared answers and timing. Keep it private.
+- Test both routes and an interrupted attempt. Verify that a fresh copy reloads the same responses and original cutoff. Test an unanswered question and a self-rating. Use [the tutor protocol](tutoring.md#run-a-mock) when reviewing.
+
 ## Give each objective its own evidence
 
 Use the same course-wide ID for the same ability even when the activity, title, or wording changes. Choose the areas from this learner’s subject. Each objective needs a unique lowercase kebab-case `id`, a short `label`, an `area` and a specific `criterion`. Optional `readings` point to distinct IDs from the course's `sources`. Keep required readings in the lesson too. Check the claim against the source separately. The validator only checks the references.

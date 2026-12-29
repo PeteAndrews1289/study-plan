@@ -26,6 +26,7 @@ Use fictional answers, notes, goals and schedules. Do not attach actual learner 
 | Activities, layout and progress | [Workbook template](.agents/skills/study-plan/assets/workbook.html) |
 | Spaced review and retention | [Recall](.agents/skills/study-plan/scripts/recall.py) and [retention](.agents/skills/study-plan/scripts/retention.py) |
 | Schedule, deadlines and shorter lessons | [Python](.agents/skills/study-plan/scripts/scheduling.py) and [browser](.agents/skills/study-plan/assets/scheduling.js) |
+| Mock exams and interviews | [Authoring guide](.agents/skills/study-plan/references/workbook.md#build-a-mock-session), [validation](.agents/skills/study-plan/scripts/mock_practice.py), [browser](.agents/skills/study-plan/assets/mock-practice.js) and [tests](tests/browser_mock_practice.py) |
 | Calendar downloads | [Calendar export](.agents/skills/study-plan/assets/calendar.js) and [browser tests](tests/browser_calendar.py) |
 | Course structure and validation | [Workbook guide](.agents/skills/study-plan/references/workbook.md) and [renderer](.agents/skills/study-plan/scripts/build_workbook.py) |
 | Installation or example launcher | [study.py](study.py) |

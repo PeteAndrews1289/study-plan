@@ -8,10 +8,11 @@ import stat
 import sys
 import tempfile
 
-VERSION = "0.4.0"
+VERSION = "0.5.0-dev"
 ROOT = Path(__file__).resolve().parent
 SKILL = Path(".agents/skills/study-plan")
-EXAMPLES = ("python-with-ai", "drawing", "spanish", "ang-cyber-board", "market", "storytelling", "pluto", "ratios")
+EXAMPLES = ("python-with-ai", "drawing", "spanish", "ang-cyber-board", "market", "storytelling", "pluto", "ratios",
+            "mock-exam", "mock-interview")
 
 # Install only public skill files. Never copy a whole checkout or study history.
 FILES = (

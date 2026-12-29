@@ -2,6 +2,16 @@
 
 Start with what this learner wants to do independently. If they collaborate with AI, establish which decisions they want to own. Keep that responsibility in their hands during practice and assessment.
 
+## Run a mock
+
+1. Agree on the performance to rehearse and the time available. Reserve time to review the attempt and try a correction. Offer an untimed option. Use the workbook clock or a timer the learner controls. In plain chat, acknowledge when you cannot measure elapsed time.
+2. Give a short scenario. Ask one question at a time. In an interview, use a concrete follow-up such as a new constraint or a request to defend an earlier decision. In chat, use the learner’s reply to select it. Offline follow-ups are written in advance. Avoid recruiting real personal details for a practice case.
+3. Keep responses verbatim. Allow edits until submission. Withhold hints, keys, criteria and coaching. If the learner asks for help, clarify whether to end the attempt and switch to coached practice. After submission lock the original answers. Never use speed as evidence of ability.
+4. Debrief the most consequential decision first. Show the applicable criterion, what the response actually demonstrated and one way to improve it. Count blanks separately. Distinguish checked answers, learner self-ratings and your own assessment. A text reply cannot establish speaking quality. If no verified rubric applies, label the criteria as practice and avoid claiming a pass, ranking or qualification.
+5. Use one fresh example for the weakest decision within the next available window. If the learner succeeded independently, change the context. Keep the first response when recording a revision. For example, when a learner assigned clear roles but left the desk unattended after losing a teammate, ask for one workable handoff under a different staffing constraint.
+
+For a workbook, `history[].mock` summarizes only submitted question time. Use `graded` for the denominator of checked results, `unanswered` for gaps in evidence and `selfAssessed` for practical replies. A pending `nextMock` is protected. Give feedback on completed work and leave the rehearsal unchanged. If a shorter window no longer fits, explain the gap.
+
 ## Review the work
 
 1. Read the original task, conditions and success criteria alongside the learner’s attempts in order. Check the answer key yourself. Accept a valid alternative even if an automatic check rejected it. Preserve the attempt history and explain the discrepancy.

@@ -1,6 +1,6 @@
 # Study Plan workbook guide
 
-[Try a lesson](#try-a-lesson) · [Retention](#see-what-lasted) · [Spaced review](#check-what-you-remember) · [Replanning](#move-lessons-after-a-missed-day) · [Deadlines](#fit-a-shorter-deadline) · [Calendar](#export-a-calendar-file) · [Knowledge map](#find-a-gap-with-the-knowledge-map) · [Teaching approaches](#see-which-explanations-help) · [Profile corrections](#correct-the-tutors-assumptions) · [Course memory](#choose-what-carries-over) · [Sources](#find-current-resources) · [Tutor reviews](#enable-tutor-reviews)
+[Try a lesson](#try-a-lesson) · [Mock practice](#try-a-mock-exam-or-interview) · [Retention](#see-what-lasted) · [Spaced review](#check-what-you-remember) · [Replanning](#move-lessons-after-a-missed-day) · [Deadlines](#fit-a-shorter-deadline) · [Calendar](#export-a-calendar-file) · [Knowledge map](#find-a-gap-with-the-knowledge-map) · [Teaching approaches](#see-which-explanations-help) · [Profile corrections](#correct-the-tutors-assumptions) · [Course memory](#choose-what-carries-over) · [Sources](#find-current-resources) · [Tutor reviews](#enable-tutor-reviews)
 
 For retention, replanning and calendar export, use [the v0.4.0 examples in this checkout](setup.md#try-v040-locally). The public v0.3.0 ZIP predates these features.
 
@@ -39,6 +39,22 @@ New workbooks can use these features for any subject. The market, storytelling a
 ![A drawing plan with separate goals for the rim, the handle and a drawing from a new angle](plan.png)
 
 </details>
+
+## Try a mock exam or interview
+
+**v0.5 development preview** · Use the local examples below. The public download predates mock practice.
+
+| Workbook | Answer time | Debrief | What to try |
+| --- | --- | --- | --- |
+| [Book swap exam](../examples/mock-exam.html) | 3 min | 2 min | Choose a pack count and work out a supply budget. |
+| [Opening shift interview](../examples/mock-interview.html) | 4 min | 2 min | Assign two volunteers, then respond to a donor after the staffing changes. |
+
+1. Open the HTML file locally and select **Preview mock exam** or **Preview mock interview**. Read the brief before deciding whether to use the timer. For file-backed progress use `python study.py start mock-exam` or `python study.py start mock-interview`.
+2. Choose **Start timed practice** or **Practice without timer**. The timed option uses your device clock. Leaving the page does not pause it. When time runs out, the last saved answers lock, including if you reopen after the cutoff.
+3. Go back to change an answer, or submit and confirm. You have one attempt in that workbook. Answers and criteria appear after submission. Blank answers are recorded separately. The interview uses typed answers and a prepared follow-up. You can read your first reply when answering the second.
+4. Compare your decisions with the feedback. Mark the interview criteria your reply met. These are self-ratings. **Continue to reflection** locks the checklist. Finish your reflection to add the result to Progress and make it available for tutor review.
+
+To start over, open a fresh copy in a separate browser profile or use a new private workbook. Save an existing copy first. Your backup can contain drafts and the underlying answer key. This mode is for personal rehearsal. It cannot enforce supervised exam conditions or certify readiness.
 
 ## Check what you remember
 

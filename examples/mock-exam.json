@@ -1,0 +1,89 @@
+{
+  "id": "book-swap-exam",
+  "subject": "math",
+  "title": "Plan a community book swap",
+  "request": "Check two spending decisions before the library places its order.",
+  "facts": ["Mock exam", "2 questions", "5 minutes"],
+  "limit": 5,
+  "question": "How do you know an order will cover everyone and stay within budget?",
+  "rhythm": "Allow three minutes for the questions and two to review your calculations.",
+  "lessonNote": "Try each question independently. You’ll see the calculations after submission.",
+  "objectives": [
+    {
+      "id": "pack-count",
+      "label": "Order whole packs",
+      "area": "Quantities",
+      "criterion": "Choose the smallest number of packs that supplies everyone."
+    },
+    {
+      "id": "table-budget",
+      "label": "Set a spending limit",
+      "area": "Budgeting",
+      "criterion": "Find the most each table can spend from a shared budget after a fixed cost."
+    }
+  ],
+  "paths": [
+    {
+      "name": "Approve the order",
+      "detail": "You have time for one last check before the shop closes.",
+      "goal": "Order enough name tags and give each table an equal supply allowance.",
+      "omit": "Use the prices given. All costs include tax.",
+      "groups": [
+        {
+          "label": "Today",
+          "title": "Book swap supplies",
+          "sessions": [
+            ["Now", 5, 5, "Check the order", "Select one order and enter one amount.", "Can you verify both decisions from the figures?"]
+          ]
+        }
+      ],
+      "lessons": [
+        {
+          "mock": {
+            "kind": "exam",
+            "brief": "The library needs name tags and table supplies for its book swap. The two orders have separate budgets."
+          },
+          "steps": [
+            {
+              "kind": "choice",
+              "objectiveId": "pack-count",
+              "label": "Order",
+              "minutes": 1,
+              "title": "Name tags",
+              "prompt": "Each of 46 guests and 5 volunteers needs one name tag. Tags come in packs of 12. What is the smallest order that covers everyone?",
+              "choices": ["4 packs", "5 packs", "6 packs"],
+              "correct": 1,
+              "feedback": [
+                "Four packs give 48 tags. Including the five volunteers brings the total to 51, so you need a fifth pack.",
+                "You need 51 tags. Four packs give 48 and five give 60, so five is the smallest order that works.",
+                "Six packs give 72 tags. Five already give 60, enough for all 51 people."
+              ],
+              "hint": "Compare the total headcount with the number of tags in each order."
+            },
+            {
+              "kind": "answer",
+              "objectiveId": "table-budget",
+              "label": "Budget",
+              "minutes": 2,
+              "title": "Table supplies",
+              "prompt": "You have $90 for supplies. One shared sign costs $24. What is the most each of six tables can spend if you split the rest equally? Enter whole dollars.",
+              "field": "Dollars per table",
+              "answers": ["11", "$11", "11.00", "$11.00"],
+              "hint": "Set aside the cost of the shared sign first.",
+              "retry": "After the sign, $90 − $24 leaves $66. Six equal shares of $66 are $11 each.",
+              "success": "Each table gets $11. Six lots of $11 cost $66, leaving exactly $24 for the sign."
+            },
+            {
+              "kind": "reflect",
+              "label": "Review",
+              "minutes": 2,
+              "title": "Check the quote",
+              "prompt": "A shop offers six identical table kits at $12 each. What would you tell the organizer about the offer?",
+              "rubric": "The kits cost $72. With the $24 sign the total would be $96, which is $6 over budget. Ask for $1 off each kit or find a cheaper option."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
