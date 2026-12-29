@@ -23,7 +23,8 @@ jobs:
             python: "3.8"
           - os: windows-latest
             python: "3.11"
-          - os: macos-latest
+          # Avoid the ARM runner capacity failures seen on v0.1. Revisit before August 2027.
+          - os: macos-15-intel
             python: "3.14"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
