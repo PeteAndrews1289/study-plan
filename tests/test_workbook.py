@@ -26,6 +26,8 @@ class WorkbookTests(unittest.TestCase):
     def test_reproducible_courses_and_time(self):
         for source, count, duration in [(PYTHON, 15, 30), (DRAWING, 3, 20),
                                         (ROOT / "examples/spanish.json", 2, 12),
+                                        (ROOT / "examples/market.json", 2, 20),
+                                        (ROOT / "examples/storytelling.json", 1, 12),
                                         (ROOT / "examples/ang-cyber-board.json", 6, 20)]:
             with self.subTest(course=source.stem):
                 course = json.loads(source.read_text(encoding="utf-8"))
@@ -36,6 +38,7 @@ class WorkbookTests(unittest.TestCase):
                 self.assertEqual(slots, [duration] * count)
                 for lesson in path["lessons"]:
                     total = sum(step["minutes"] for step in lesson["steps"])
+                    total += sum(step["minutes"] for step in lesson.get("diagnostic", {}).get("probes", []))
                     self.assertEqual(total + lesson.get("openingMinutes", 0), duration)
 
     def test_mixed_course_maps_references_to_every_lesson(self):

@@ -2,7 +2,7 @@
 
 **Study Plan** turns a goal and a time budget into an interactive workbook. Work through a lesson, show your reasoning, and ask Codex to write the next lesson around what you just did.
 
-**v0.1.0** · [Try a lesson](#try-a-lesson) · [Use the skill](#use-the-skill) · [Enable tutor reviews](#enable-tutor-reviews) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
+**[Latest release · v0.1.0](CHANGELOG.md#010--initial-release)** · [Try a lesson](#try-a-lesson) · [Use the skill](#use-the-skill) · [Enable tutor reviews](#enable-tutor-reviews) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
 
 > I have 12 minutes today and 12 tomorrow. I can order a coffee in Spanish if I read from a script. Help me answer the server’s next question without looking down.
 
@@ -16,12 +16,22 @@ The first lesson helps you build a polite order, switch drinks and try it from m
 
 | Workbook | Study time | What you’ll try |
 | --- | --- | --- |
+| [Which stall costs less?](examples/market.html) | 2 × 20 min | Use a price tag to find your starting point. Compare two packs, then explain your choice. |
+| [A story in one minute](examples/storytelling.html) | 1 × 12 min | Tell a story aloud, check the turning point and try a different ending. |
 | [Café Spanish](examples/spanish.html) | 2 × 12 min | Order a drink and handle an unexpected follow-up. |
 | [Drawing from life](examples/drawing.html) | 3 × 20 min | Draw the same mug from different angles and spot a mismatch. |
 | [Reading Python with AI](examples/python-with-ai.html) | 15 × 30 min | Trace a study planner and catch a plausible bug in an AI edit. |
 | [Air National Guard cyber board](examples/ang-cyber-board.html) | 6 × 20 min | Combine Guard knowledge with defensive cyber reasoning in a mock briefing. This is illustrative practice. |
 
 Each example works offline. Short answers use prepared checks. For a spoken response or a sketch, you compare your work with visible criteria. The workbook records hints and retries, then chooses a prepared opening for the next session.
+
+### Try the adaptive opening on this branch
+
+The two new examples above are part of the **unreleased v0.2.0 work**. Open [the market workbook](examples/market.html) locally. Select **Lesson 1** and try the first price tag. Using a hint changes what comes next, even if you give the same answer. If the first answer is clear, a second task checks whether you can compare two offers. Choose **I’m new to this** to begin with a worked example. All routes fit the same 20-minute limit.
+
+Open **Progress** to inspect each objective. A correct calculation and a good explanation are separate skills. The [storytelling workbook](examples/storytelling.html) shows how a task works when only you can observe the performance. Your checklist is labeled **Self-reported**. What a listener understood remains **Still to check**.
+
+The skill creates these alternatives when it writes a new course. The browser picks among them offline and explains why. The original four courses retain their existing openings. See [how to author a diagnostic](.agents/skills/study-plan/references/workbook.md#choose-the-opening-inside-lesson-one).
 
 <details>
 <summary>See the three-session drawing plan</summary>
@@ -86,7 +96,7 @@ This is a real Codex review of a fictional learner’s attempts.
 | --- | --- | --- |
 | Downloaded HTML | Browser storage. **Save a copy with progress** creates a portable snapshot. | No model calls. |
 | Local launcher | A plain-text workbook under `.private/` in this checkout. | Ask in chat if you want the assistant to inspect the file. |
-| Local launcher with `--codex` | The same private workbook. | Clicking **Review my work** sends the relevant lesson content, source details, profile, attempts, notes and earlier feedback to a separate Codex run. This uses your Codex allowance. |
+| Local launcher with `--codex` | The same private workbook. | Clicking **Review my work** sends the relevant lesson content, source details, profile, starting checks, any confidence ratings, attempts, notes and earlier feedback to a separate Codex run. This uses your Codex allowance. |
 
 The review uses the workbook’s history, has no live web search and cannot see a drawing or hear a conversation. When creating a course, the skill can research sources with the tools available in your chat. Check important requirements against the issuing authority. [How sources are selected](.agents/skills/study-plan/references/source-guide.md)
 

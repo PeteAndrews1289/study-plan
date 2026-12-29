@@ -7,7 +7,8 @@ import json
 import uuid
 from pathlib import Path
 
-from build_workbook import render, require, validate
+from build_workbook import CHECKS, render, require, required_checks, validate
+from diagnostics import matches_answer, resolved_steps, validate_diagnostic
 
 
 def read_json_element(page, key):
@@ -36,7 +37,9 @@ def read_saved(page):
                 continue
             require(i == 0 or (state["log"][i-1] or {}).get("finished"),
                     "Lesson sequence is inconsistent")
-            expected = len(path["lessons"][i]["steps"]) + int(i != 0)
+            unit = path["lessons"][i]
+            validate_diagnostic(unit, entry)
+            expected = len(resolved_steps(unit, entry)) + int(i != 0)
             require(len(entry["attempts"]) == expected and
                     0 <= entry["step"] <= entry["unlocked"] < expected,
                     "Lesson record has the wrong number of steps")
@@ -44,6 +47,47 @@ def read_saved(page):
                 require(isinstance(attempt["tries"], list) and isinstance(attempt["criteria"], list),
                         "Unexpected attempt data")
     return course, progress
+
+
+def diagnostic_evidence(unit, record):
+    diagnostic = unit["diagnostic"]
+    state = record["diagnostic"]
+    route = state["route"]
+    reason = None
+    if route:
+        reason = diagnostic["guidedReason"] if route == "guided" else diagnostic[route]["reason"]
+    probes = []
+    for task, attempt in zip(diagnostic["probes"], state["attempts"]):
+        result = attempt["result"]
+        item = dict(task=task, objectiveId=task["objectiveId"], result=result,
+                    hint=attempt["hint"], confidence=attempt["confidence"], status="unknown")
+        if result not in (None, "new", "skip"):
+            value = attempt["input"]
+            item["response"] = task["choices"][int(value)] if task["kind"] == "choice" else value
+            if task["kind"] == "practice":
+                item["self_assessed"] = [list(pair) for pair in zip(task["criteria"], attempt["criteria"])]
+                item["status"] = "reported"
+            elif result == "correct":
+                if attempt["hint"]:
+                    item["status"] = "supported"
+                elif attempt["confidence"] not in ("guessing", "unsure"):
+                    item["status"] = "independent"
+        probes.append(item)
+    return dict(route=route, reason=reason, probes=probes)
+
+
+def check_status(task, attempt):
+    if not attempt["ok"] or attempt["shown"]:
+        return "unknown"
+    if task["kind"] == "practice":
+        return "reported"
+    tries = attempt["tries"]
+    if not tries:
+        return "unknown"
+    value = str(tries[-1]) if task["kind"] == "choice" else tries[-1]
+    if not matches_answer(task, value):
+        return "unknown"
+    return "supported" if attempt["hint"] or len(tries) > 1 else "independent"
 
 
 def report(course, progress):
@@ -56,8 +100,12 @@ def report(course, progress):
         if record is None:
             continue
         evidence = []
-        for j, task in enumerate(path["lessons"][i]["steps"]):
-            if task["kind"] not in ("answer", "choice", "practice"):
+        unit = path["lessons"][i]
+        steps = resolved_steps(unit, record)
+        if record.get("diagnostic") and not record["diagnostic"]["route"]:
+            steps = []  # No variant has been selected or attempted yet.
+        for j, task in enumerate(steps):
+            if task["kind"] not in CHECKS:
                 continue
             attempt = record["attempts"][j + int(i != 0)]
             responses = attempt["tries"]
@@ -65,18 +113,53 @@ def report(course, progress):
                 responses = [task["choices"][n] for n in responses]
             item = dict(task=task["title"], kind=task["kind"], attempts=responses,
                         hint=attempt["hint"], solution=attempt["shown"], checked=attempt["ok"])
+            if "objectiveId" in task:
+                item.update(objectiveId=task["objectiveId"], prompt=task["prompt"],
+                            status=check_status(task, attempt))
+            if "hintAfter" in attempt:
+                item["attemptsBeforeHint"] = attempt["hintAfter"]
+            if task.get("skill"):
+                item["skill"] = task["skill"]
             if task["kind"] == "practice":
+                item["response"] = attempt.get("response", "")
+                if "beforeCriteria" in attempt:
+                    item["beforeCriteria"] = attempt["beforeCriteria"]
                 flags = attempt["criteria"]
                 item["self_assessed"] = [
                     [name, bool(k < len(flags) and flags[k])] for k, name in enumerate(task["criteria"])
                 ]
             evidence.append(item)
-        history.append(dict(number=i+1, session=sessions[i], actual=record["actual"],
-                            finished=record["finished"], checks=evidence,
-                            reflection=record["notes"], self_rating=record["self"]))
-    return dict(course=course["title"], goal=path["goal"], minutes=course["limit"],
-                history=history, upcoming=[dict(number=i+1, session=sessions[i])
-                                           for i, entry in enumerate(log) if entry is None])
+        lesson = dict(number=i+1, session=sessions[i], actual=record["actual"],
+                      finished=record["finished"], checks=evidence,
+                      reflection=record["notes"], self_rating=record["self"])
+        if "diagnostic" in record:
+            lesson["diagnostic"] = diagnostic_evidence(unit, record)
+        history.append(lesson)
+    result = dict(course=course["title"], goal=path["goal"], minutes=course["limit"],
+                  history=history, upcoming=[dict(number=i+1, session=sessions[i])
+                                             for i, entry in enumerate(log) if entry is None])
+    if "objectives" in course:
+        result["objectives"] = course["objectives"]
+    return result
+
+
+def guard_replacement(original, replacement):
+    """Protect the scheduled targets in both offline and connected revisions."""
+    require(isinstance(replacement, dict) and "tutor" not in replacement,
+            "Do not pre-grade a future lesson")
+    if original.get("readings"):
+        replacement.setdefault("readings", original["readings"])
+    required = required_checks(original)
+    if required:
+        require(replacement.get("diagnostic") == original.get("diagnostic"),
+                "Keep the original diagnostic and its alternatives")
+        require(replacement.get("readings") == original.get("readings"),
+                "Keep the assigned sources for the next lesson")
+        require(required <= required_checks(replacement),
+                "Keep every required objectiveId and evidence type in the replacement lesson")
+    elif original.get("readings"):
+        require(set(original["readings"]) <= set(replacement["readings"]),
+                "Keep assigned sources for the next lesson")
 
 
 def revise(page, change):
@@ -89,7 +172,9 @@ def revise(page, change):
     i = number - 1
     require(progress["paths"][active]["log"][i] is None,
             "Keep work already started. Choose an untouched lesson")
-    path["lessons"][i] = dict(change["lesson"], revised=True)
+    replacement = dict(change["lesson"], revised=True)
+    guard_replacement(path["lessons"][i], replacement)
+    path["lessons"][i] = replacement
     slots = [row for group in path["groups"] for row in group["sessions"]]
     if "summary" in change:
         summary = change["summary"]

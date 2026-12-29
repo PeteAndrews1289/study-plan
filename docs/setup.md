@@ -49,7 +49,7 @@ python study.py start python-with-ai --codex
 
 The browser opens a local address. Keep the terminal open while you work. Use `--no-open` to print the link instead. You can stop the launcher with Ctrl+C after the workbook says it has saved, or let it stop after three idle hours. The address changes each time. The file stays at `.private/python-with-ai.private.html` inside this download. The same command opens your existing file.
 
-The starter command accepts the four bundled IDs shown by `list`. Ask the skill in Codex to **create a connected workbook** for other topics. Give your goal, experience, real study windows and any required sources. The assistant can build a course using [the workbook format](../.agents/skills/study-plan/references/workbook.md).
+The starter command accepts the bundled IDs shown by `list`. Ask the skill in Codex to **create a connected workbook** for other topics. Give your goal, experience, real study windows and any required sources. The assistant can build a course using [the workbook format](../.agents/skills/study-plan/references/workbook.md).
 
 ## When something goes wrong
 

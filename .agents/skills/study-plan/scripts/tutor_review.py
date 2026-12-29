@@ -9,8 +9,9 @@ import hashlib
 import json
 from pathlib import Path
 
-from build_workbook import require, strings, render
-from revise_workbook import read_saved, read_json_element, report
+from build_workbook import require, required_checks, strings, render
+from diagnostics import resolved_steps
+from revise_workbook import guard_replacement, read_saved, read_json_element, report
 from tutor_server import atomic_write, book_lock
 
 
@@ -36,22 +37,11 @@ def evidence(course, progress):
         record["learner"] = {k: entry[k] for k in ("work", "question", "pace") if entry.get(k)}
         if "beforeRubric" in entry:
             record["firstExplanation"] = entry["beforeRubric"]
-        assessed = [j for j, task in enumerate(unit["steps"])
-                    if task["kind"] in ("answer", "choice", "practice")]
-        for check, j in zip(record["checks"], assessed):
-            attempt = entry["attempts"][j + int(number > 1)]
-            if check["kind"] == "practice":
-                check["response"] = attempt.get("response", "")
-                if "beforeCriteria" in attempt:
-                    check["beforeCriteria"] = attempt["beforeCriteria"]
-            if "hintAfter" in attempt:
-                check["attemptsBeforeHint"] = attempt["hintAfter"]
-            if unit["steps"][j].get("skill"):
-                check["skill"] = unit["steps"][j]["skill"]
         if unit.get("tutor"):
             record["review"] = unit["tutor"]
             for item in unit["tutor"].get("skills", []):
-                skills[item["skill"].casefold()] = dict(item, lesson=number)
+                key = item["objectiveId"] if "objectives" in course else item["skill"].casefold()
+                skills[key] = dict(item, lesson=number)
         if record["finished"]:
             latest = number
             used += record["actual"] if record["actual"] is not None else record["session"][2]
@@ -62,7 +52,12 @@ def evidence(course, progress):
     if course.get("sources"):
         history.update(sources=course["sources"], sourceNote=course.get("sourceNote", ""))
     if latest is not None:
-        history["submittedLesson"] = path["lessons"][latest-1]
+        submitted = path["lessons"][latest-1]
+        if "diagnostic" in submitted:
+            # The attempted probes are already in history. Exclude unchosen exercises.
+            submitted = dict(submitted, steps=resolved_steps(submitted, state["log"][latest-1]))
+            del submitted["diagnostic"]
+        history["submittedLesson"] = submitted
         if latest < len(rows) and state["log"][latest] is None:
             tail = sum(r[2] for r in rows[latest+1:])
             window = state["log"][latest-1].get("nextMinutes", rows[latest][2])
@@ -70,15 +65,45 @@ def evidence(course, progress):
                     "Check the requested next lesson duration")
             room = min(window, rows[latest][2], max(0, history["minutesRemaining"] - tail))
             history["availableNextMinutes"] = room
-            if room >= 3:  # Opening, practice and reflection each need at least a minute.
-                history["nextLesson"] = path["lessons"][latest]
+            upcoming = path["lessons"][latest]
+            # One minute each for the opening, every required check and the reflection.
+            if room >= 2 + max(1, len(required_checks(upcoming))):
+                history["nextLesson"] = upcoming
             else:
-                history["replan"] = "Too little time remains for this slot after reserving later sessions."
+                history["replan"] = "Too little time remains for all required checks after reserving later sessions."
     # Exclude routine navigation and status updates. Any learner edits invalidate a draft.
     relevant = [course, active, state["log"], state.get("profile", {})]
     data = json.dumps(relevant, sort_keys=True, ensure_ascii=True).encode()
     history["basis"] = hashlib.sha256(data).hexdigest()
     return history
+
+
+def observations(info, items):
+    require(isinstance(items, list) and 1 <= len(items) <= 3, "Choose 1 to 3 skill observations")
+    if "objectives" in info:
+        labels = {obj["id"]: obj["label"] for obj in info["objectives"]}
+        record = info["history"][info["number"] - 1]
+        checks = record.get("diagnostic", {}).get("probes", []) + record["checks"]
+        # A successful opening cannot override a later attempt that needed help.
+        latest = {check["objectiveId"]: check["status"] for check in checks}
+        result = []
+        for item in items:
+            strings(item, "objectiveId status evidence probe")
+            key = item["objectiveId"]
+            require(key in labels, "Use a known objectiveId for each observation")
+            require(item["status"] in ("unknown", latest.get(key)),
+                    "Tie each status to the latest check of that objective in the completed lesson")
+            result.append(dict(item, skill=labels[key]))
+        return result  # The course validator checks distinct IDs on render.
+    seen = set()
+    for item in items:
+        strings(item, "skill status evidence probe")
+        key = item["skill"].casefold()
+        require(key not in seen, "Record a skill once per review")
+        seen.add(key)
+        require(item["status"] in ("independent", "supported", "reported", "unknown"),
+                "Choose an evidence status for each skill")
+    return items
 
 
 def revised_page(page, response):
@@ -97,26 +122,14 @@ def revised_page(page, response):
     require(set(feedback) == {"observed", "focus", "plan", "verify"}, "Unexpected feedback key")
     path = course["paths"][progress["active"]]
     require(not path["lessons"][number-1].get("tutor"), "This lesson was already reviewed")
-    if "skills" in response:
-        items = response["skills"]
-        require(isinstance(items, list) and 1 <= len(items) <= 3, "Choose 1 to 3 skill observations")
-        seen = set()
-        for item in items:
-            strings(item, "skill status evidence probe")
-            key = item["skill"].casefold()
-            require(key not in seen, "Record a skill once per review")
-            seen.add(key)
-            require(item["status"] in ("independent", "supported", "reported", "unknown"),
-                    "Choose an evidence status for each skill")
+    skills = None
+    if "skills" in response or "objectives" in info:
+        skills = observations(info, response.get("skills"))
     change = response.get("next")
     if "nextLesson" in info:
         require(isinstance(change, dict), "Provide the full next lesson and a summary")
         replacement = deepcopy(change["lesson"])
-        require("tutor" not in replacement, "Do not pre-grade a future lesson")
-        if info["nextLesson"].get("readings"):
-            assigned = info["nextLesson"]["readings"]
-            replacement.setdefault("readings", assigned)
-            require(set(assigned) <= set(replacement["readings"]), "Keep assigned sources for the next lesson")
+        guard_replacement(info["nextLesson"], replacement)
         summary = change["summary"]
         require(isinstance(summary, list) and len(summary) == 3,
                 "Supply a short title, activity and success check")
@@ -136,8 +149,8 @@ def revised_page(page, response):
     else:
         require(change is None, "No unstarted immediate next lesson. Return feedback only")
     path["lessons"][number-1]["tutor"] = dict(feedback, mode=mode, adapted=bool(change))
-    if "skills" in response:
-        path["lessons"][number-1]["tutor"]["skills"] = response["skills"]
+    if skills:
+        path["lessons"][number-1]["tutor"]["skills"] = skills
     course["version"] = progress["version"] = progress["version"] + 1
     progress["revision"] += 1
     if not any(r and not r["finished"] for r in progress["paths"][progress["active"]]["log"]):

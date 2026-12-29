@@ -76,15 +76,19 @@ def enum(*values):
     return dict(type="string", enum=list(values))
 
 
-def schema(adapt):
+def schema(adapt, objectives=()):
     string = {"type": "string"}
     integer = {"type": "integer"}
-    skill = obj(skill=string, status=enum("independent", "supported", "reported", "unknown"),
+    identity = ({"objectiveId": enum(*(item["id"] for item in objectives))}
+                if objectives else {"skill": string})
+    skill = obj(**identity, status=enum("independent", "supported", "reported", "unknown"),
                 evidence=string, probe=string)
     fields = dict(mode=enum("review", "advance"), skills=array(skill),
                   feedback=obj(observed=string, focus=string, plan=string, verify=string))
     if adapt:
         def step(kind, **extra):
+            if objectives and kind in ("choice", "answer", "practice"):
+                extra.update(identity)
             return obj(kind=enum(kind), label=string, minutes=integer, title=string,
                        prompt=string, skill=string, **extra)
         variants = [
@@ -118,8 +122,24 @@ and why, verify = a fresh check. Include one to three skill observations with di
 names, evidence and a probe. Mark an unaided demonstration independent, assisted work supported,
 self-assessment reported, and insufficient evidence unknown. Do not grade unstarted work.
 """
+    if info.get("objectives"):
+        prompt += """
+Use objectiveId from objectives for every observation, even if a task title changed or two labels
+match. For each ID use its latest status in the submitted lesson (diagnostic probes first, then
+checks in order), or unknown if uncertain. Name the exercise. A practical checklist is reported.
+A skip, guess or viewed solution cannot establish independent success. Use a diagnostic route
+to plan teaching. Evaluate only the work actually submitted against each objective's criterion.
+"""
     if "nextLesson" not in info:
         return prompt + "Give feedback only. Do not promise a new lesson. Respect any replan warning."
+    if info.get("objectives"):
+        prompt += """
+Keep every objectiveId assessed by nextLesson. Include one known objectiveId on each choice,
+answer or practice step. Split combined work into separate checks for different objectives.
+Keep each practical objective in a practice step. Keep each prepared check objective in a
+choice or answer step. If an objective uses both types, retain both.
+Do not attach an objectiveId to a trace or reflection. Keep assigned readings unchanged.
+"""
     return prompt + """
 Produce a full replacement for nextLesson. Keep its objective, prerequisites, source assignments
 and future course sequence coherent while adapting examples, support, application and final check.
@@ -164,7 +184,8 @@ def generate(exe, info):
         folder = Path(tmp)
         output = folder / "review.json"
         shape = folder / "shape.json"
-        shape.write_text(json.dumps(schema("nextLesson" in info)), encoding="utf-8")
+        shape.write_text(json.dumps(schema("nextLesson" in info, info.get("objectives", ()))),
+                         encoding="utf-8")
         executable = list(exe) if isinstance(exe, tuple) else [exe]
         command = executable + ["-a", "never", "exec", "--ephemeral", "--skip-git-repo-check",
                    "--sandbox", "read-only", "--ignore-user-config", "--no-read-memories",

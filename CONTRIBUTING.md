@@ -39,6 +39,8 @@ git diff --check
 
 For workbook changes, open an example in a fresh browser profile. Try a wrong answer, request a hint, reload, finish and resume. Check keyboard navigation and a phone-sized screen. A live review uses Codex allowance and is optional for routine contributions.
 
+To exercise the adaptive opening, use `python -B tests/browser_diagnostics.py -v` with the optional Playwright Python package and Chromium installed. Set `CHROMIUM_PATH` to use an existing Chromium executable. These tests use temporary workbooks and a local review draft. The regular test suite needs only Python.
+
 ## Change a course
 
 Edit its JSON source. Keep every exercise and opening inside the session budget. Give learners a way to try a fresh case independently. For open-ended tasks, write criteria that allow more than one good answer.
@@ -49,7 +51,7 @@ To preview a change, choose a new output filename. The renderer refuses to overw
 python .agents/skills/study-plan/scripts/build_workbook.py examples/drawing.json preview.html
 ```
 
-After checking the preview, replace the matching generated example HTML with the clean result. For a template change, repeat for each of the four JSON courses. Leave `rate-changes.html` alone unless its standalone lesson changes. Do not use **Save a copy with progress** to build a public example. The tests compare each checked-in workbook to the renderer output.
+After checking the preview, replace the matching generated example HTML with the clean result. For a template change, repeat for each JSON course. Leave `rate-changes.html` alone unless its standalone lesson changes. Do not use **Save a copy with progress** to build a public example. The tests compare each checked-in workbook to the renderer output.
 
 If you add a file the installed skill needs, update the explicit file list in `study.py` and test a clean install. Keep the license in the skill and generated workbook.
 

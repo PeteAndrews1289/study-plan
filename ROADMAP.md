@@ -17,10 +17,14 @@ The versions below describe a proposed order of work. They carry no release date
 
 **First experiment.** Give two learners the same final answer. One got there directly. The other needed a hint and still has the wrong explanation. Ask each a short, unfamiliar question. The result should change what each learner practices.
 
-- [ ] **Adaptive diagnostic.** Choose a small question or practical task that can change the starting lesson. End the diagnostic as soon as it stops helping. Charge it against the learner’s time.
-- [ ] **Confidence checks.** Let learners predict how sure they are before seeing feedback. Compare confidence with evidence, especially correct guesses and confident errors.
+Work checked below is on the development branch until it appears in a release.
+
+- [x] **Learning objectives.** Keep a stable ID, subject area, success criterion and optional readings for each skill. Preserve the difference between practical and prepared checks during a rewrite.
+- [x] **Adaptive diagnostic.** Choose a small question or practical task that can change the starting lesson. End the diagnostic as soon as it stops helping. Charge it against the learner’s time.
+- [x] **Opening confidence.** Let learners flag guesses and uncertainty before feedback. Offer focused practice after an uncertain correct answer.
+- [ ] **Confidence over time.** Compare predictions with later independent work and test how the tutor responds to confident errors.
 - [ ] **Source verification.** Track the issuing body, edition, effective date, relevant section and last check. Flag replaced or conflicting material. Keep provisional examples separate from official requirements.
-- [ ] **Mixed-subject coverage.** Map assessment objectives to readings and exercises. Show gaps when, for example, good technical answers hide weak oral explanations.
+- [x] **Mixed-subject coverage.** Map assessment objectives to readings and exercises. Show gaps when, for example, good technical answers hide weak oral explanations.
 
 **Ready when** two different starting points produce different, justified first lessons within the same time cap, and a disputed source cannot silently become an answer key.
 

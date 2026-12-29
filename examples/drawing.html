@@ -218,6 +218,22 @@ section,p,h3,summary,label,.trace strong,.feedback{overflow-wrap:anywhere}
 .profile .sub{margin-top:10px}
 #liveStatus{margin:12px auto -10px;color:var(--green);font-size:14px;text-align:center}
 @media(max-width:500px){.tutorCard{padding:17px}}
+.probe h1{font-size:clamp(30px,3.4vw,46px)}
+.probe .btn{transition:none}
+.probe .choice[aria-pressed=true],.confidence button[aria-pressed=true]{background:var(--pale);border-color:var(--green);color:#075142}
+.probe .btn:disabled{background:#dce5de;color:#4e6258;cursor:default}
+.confidence{margin:18px 0 0;border:0;padding:0;display:flex;gap:7px;flex-wrap:wrap;min-width:0}
+.confidence legend{font-size:15px;font-weight:650;padding:0;margin-bottom:8px}
+.confidence button,.objectives .status{padding:6px 12px;font-size:14px;font-weight:600;border:1px solid #afc1b6;border-radius:18px}
+.confidence button:hover{background:var(--pale)}
+.objectives{margin:26px 0}
+.objectives h2{font-size:34px;margin-bottom:6px}
+.objectives>details{padding:14px 0;border-bottom:1px solid var(--line);margin:0}
+.objectives summary{line-height:1.9;font-size:16px}
+.objectives .status{display:inline-block;margin-left:10px;line-height:1.3;background:var(--white);color:var(--ink)}
+.objectives p+p,.start-note p,.start-note details{margin-top:6px}
+.start-note{font-size:15px}
+.rail .checktime{margin-bottom:10px;color:var(--green);font-size:14px}
 </style>
 </head>
 <body>
@@ -308,6 +324,86 @@ const edition=course.version||1;
 const storageKey='study-plan:v2:'+course.id+':'+edition+':'+(seed?.copy||'local');
 const fresh=()=>({format:2,id:course.id,version:edition,active:0,page:'brief',revision:0,
   paths:course.paths.map(p=>({week:0,log:p.lessons.map(()=>null)}))});
+// Keep the decision rule in sync with scripts/diagnostics.py. Each check gets one submission.
+function nextRoute(config,attempts){
+  const last=attempts[attempts.length-1];
+  if(!last?.result)return null;
+  if(['new','skip'].includes(last.result))return 'guided';
+  if(['incorrect','retry'].includes(last.result))return attempts.length===1?'guided':'practice';
+  if(last.result==='met'||last.hint||['guessing','unsure'].includes(last.confidence))return 'practice';
+  return attempts.length<config.probes.length?null:'challenge';
+}
+function compatibleCheck(unit,entry){
+  const config=unit.diagnostic,d=entry.diagnostic;
+  if(!config)return d===undefined;
+  if(!d||!Array.isArray(d.attempts)||d.attempts.length>config.probes.length)return false;
+  const valid=d.attempts.every((a,j)=>{
+    const task=config.probes[j];
+    if(!a||typeof a.input!=='string'||typeof a.hint!=='boolean'||(a.hint&&!task.hint)||
+        ![null,'guessing','unsure','confident'].includes(a.confidence))return false;
+    if(j&&(!d.attempts[0].result||nextRoute(config,d.attempts.slice(0,j))))return false;
+    if(task.kind==='choice'&&a.input!==''&&!task.choices.some((_,n)=>String(n)===a.input))return false;
+    if(a.criteria!==null&&!(task.kind==='practice'&&Array.isArray(a.criteria)&&
+        a.criteria.length===task.criteria.length&&a.criteria.every(v=>typeof v==='boolean')))return false;
+    if([null,'new','skip'].includes(a.result))return true;
+    if(task.kind==='practice')return a.criteria&&a.result===(a.criteria.every(Boolean)?'met':'retry');
+    return a.input.trim()&&a.result===(matchesAnswer(task,a.input)?'correct':'incorrect');
+  });
+  return valid&&d.route===nextRoute(config,d.attempts)&&
+    (!!d.route||(!entry.finished&&!entry.unlocked&&!entry.step));
+}
+function normalizeAnswer(task,value){
+  return task.spacing==='expression'?value.trim().replace(/\s*([()+])\s*/g,'$1'):value.trim();
+}
+function matchesAnswer(task,value){
+  if(task.kind==='choice')return value===String(task.correct);
+  return task.answers.some(x=>normalizeAnswer(task,x)===normalizeAnswer(task,value));
+}
+function checkMinutes(i){
+  const config=path.lessons[i].diagnostic;
+  if(!config)return 0;
+  return log()[i].diagnostic.attempts.reduce((total,a,j)=>
+    total+(['new','skip'].includes(a.result)?0:config.probes[j].minutes),0);
+}
+function routeSummary(parent,i){
+  const d=log()[i]?.diagnostic;
+  if(!d?.route)return;
+  const config=path.lessons[i].diagnostic;
+  const last=d.attempts[d.attempts.length-1];
+  const titles={guided:'Guided example',practice:'Focused practice',challenge:'New challenge'};
+  const reason=last.result==='new'?'You asked to start from the beginning.':
+    last.result==='skip'?'You skipped a starting check.':
+    last.result==='met'?'You reported meeting the criteria.':
+    last.result==='retry'?'You marked a part to work on.':
+    last.result==='incorrect'&&last.confidence==='confident'?'You felt sure about this one. Compare your prediction with the explanation below.':
+    last.result==='incorrect'?'Your answer didn’t match the prepared answer.':
+    last.hint?'You got the answer with a hint.':
+    ['guessing','unsure'].includes(last.confidence)?'You got it right and flagged some uncertainty.':
+    d.attempts.length===2?'You answered both checks on your own.':'You answered the check on your own.';
+  const box=add(parent,'div','feedback start-note');
+  add(box,'strong','',titles[d.route]);
+  add(box,'p','',reason+' '+(d.route==='guided'?config.guidedReason:config[d.route].reason));
+  const spare=config.probes.reduce((total,t)=>total+t.minutes,0)-checkMinutes(i);
+  if(spare)add(box,'p','sub','Up to '+duration(spare)+' free for practice or an early finish.');
+  const record=details(box,'Your starting checks');
+  record.open=last.result==='incorrect';
+  d.attempts.forEach((a,j)=>{
+    const task=config.probes[j];
+    add(record,'p','',task.title+' · '+task.prompt);
+    if(task.code)add(record,'pre','',task.code);
+    const response=task.kind==='choice'?task.choices[a.input]:a.input;
+    const label={skip:'Skipped',new:'Started from the beginning',incorrect:'Check again',correct:'Correct',
+      met:'Self-check met',retry:'Self-check needs work'}[a.result];
+    if(response&&!['new','skip'].includes(a.result))add(record,'p','output',response);
+    add(record,'p','sub',[label,a.hint?'Hint used':'',a.confidence].filter(Boolean).join(' · '));
+    if(['correct','incorrect'].includes(a.result)){
+      const feedback=task.kind==='choice'?task.feedback[a.input]:a.result==='correct'?task.success:task.retry;
+      add(record,'p','',feedback);
+    }
+    if(a.criteria&&['met','retry'].includes(a.result))task.criteria.forEach((criterion,k)=>
+      add(record,'p','sub',(a.criteria[k]?'✓ ':'Revisit · ')+criterion));
+  });
+}
 function compatible(x){
   return x?.format===2&&x.id===course.id&&x.version===edition&&
     Number.isInteger(x.active)&&!!course.paths[x.active]&&Array.isArray(x.paths)&&
@@ -317,7 +413,7 @@ function compatible(x){
         s.log.every((entry,j)=>{
           if(entry===null)return true;
           const count=p.lessons[j].steps.length+(j?1:0);
-          return (j===0||s.log[j-1]?.finished)&&Number.isInteger(entry.step)&&entry.step>=0&&
+          return compatibleCheck(p.lessons[j],entry)&&(j===0||s.log[j-1]?.finished)&&Number.isInteger(entry.step)&&entry.step>=0&&
             entry.step<count&&entry.unlocked>=entry.step&&entry.unlocked<count&&
             Array.isArray(entry.attempts)&&entry.attempts.length===count&&
             entry.attempts.every(a=>a&&Array.isArray(a.tries)&&Array.isArray(a.criteria));
@@ -460,13 +556,14 @@ const groupAt=i=>path.groups.findIndex(g=>g.sessions.includes(sessions(path)[i])
 const newAttempt=()=>({input:'',hint:false,ok:false,shown:false,lines:1,selection:-1,criteria:[],tries:[],message:''});
 function startRecord(i){
   return {step:0,unlocked:0,notes:'',self:'',started:new Date().toISOString(),finished:null,actual:null,
+    ...(path.lessons[i].diagnostic?{diagnostic:{route:null,attempts:[]}}:{}),
     attempts:Array.from({length:path.lessons[i].steps.length+(i?1:0)},newAttempt)};
 }
 // An attempted response and a revealed answer are distinct evidence.
 function outcomes(i){
   const record=log()[i];
   if(!record)return [];
-  return path.lessons[i].steps.flatMap((task,n)=>{
+  return resolvedSteps(i).flatMap((task,n)=>{
     const a=record.attempts[n+(i?1:0)];
     if(!['choice','answer','practice'].includes(task.kind))return [];
     const practical=task.kind==='practice';
@@ -495,9 +592,13 @@ function verdict(i){
     'You answered each check on the first try and checked your explanation.';
   return {advance,reason,ev,focus};
 }
+function resolvedSteps(i){
+  const unit=path.lessons[i],route=log()[i]?.diagnostic?.route;
+  return route==='practice'||route==='challenge'?unit.diagnostic[route].steps:unit.steps;
+}
 function stepsFor(i){
   const unit=path.lessons[i];
-  if(i===0)return unit.steps;
+  if(i===0)return resolvedSteps(i);
   const coach=path.lessons[i-1].tutor;
   const last=verdict(i-1);
   if(coach?.adapted)return [{kind:'opening',label:coach.mode==='review'?'Revisit':'Apply',minutes:unit.openingMinutes,
@@ -623,10 +724,10 @@ async function sendForReview(number){
   }finally{reviewSending=false;paintReview();checkUpdate()}
 }
 if(linked)setInterval(()=>{if(reviewStatus.state==='running'||reviewStatus.state==='checking')refreshTutor()},2200);
-function showReadings(parent,ids){
+function showReadings(parent,ids,heading){
   if(!course.sources?.length||ids?.length===0)return;
   const list=ids?course.sources.filter(item=>ids.includes(item.id)):course.sources;
-  const block=details(parent,(ids?'Lesson sources':'Course sources')+' · '+list.length);
+  const block=details(parent,(heading||(ids?'Lesson sources':'Course sources'))+' · '+list.length);
   block.className='readings';
   if(course.sourceNote)add(block,'p','sub',course.sourceNote);
   for(const item of list){
@@ -665,10 +766,10 @@ function tutorPanel(parent,i){
       }
       input.value=record.nextMinutes||minutes;
       input.onchange=()=>{record.nextMinutes=Number(input.value);save()};
-      add(schedule,'p','sub','The tutor will fit the next lesson into this window. Later sessions keep their original lengths.');
+      add(schedule,'p','sub','Later sessions keep their original lengths. If the required checks won’t fit, the tutor will give feedback and flag the need to replan.');
     }
     const consent=add(box,'p','',adapting?
-      'Send saved course evidence, profile, answers and notes to Codex for feedback and a tailored next lesson. This uses your Codex allowance.':
+      'Send saved course evidence, profile, answers and notes to Codex for feedback and a tailored next lesson if time allows. This uses your Codex allowance.':
       'Send saved course evidence, profile, answers and notes to Codex for feedback. This uses your Codex allowance. Started lessons stay intact.');
     consent.id='reviewConsent';
     const action=button(box,'Review my work',()=>sendForReview(i+1),'btn review');
@@ -759,10 +860,19 @@ function plan(){
   const rows=sessions(path), used=sum(rows);
   const grid=add(view,'section','overview');
   const intro=add(grid,'div');
-  add(intro,'div','label','Your plan   /   '+rows.length+' sessions');
+  add(intro,'div','label','Your plan   /   '+rows.length+(rows.length===1?' session':' sessions'));
   add(intro,'h1','',path.name);
   add(intro,'p','lead',path.goal);
   add(intro,'p','sub',path.omit);
+  if(course.objectives){
+    const goals=details(intro,'Learning objectives');
+    const scheduled=new Set(path.lessons.flatMap(unit=>
+      [...unit.steps,...(unit.diagnostic?.probes||[])].map(task=>task.objectiveId)));
+    for(const goal of course.objectives){
+      const label=scheduled.has(goal.id)?goal.label:goal.label+' (outside this plan)';
+      add(goals,'p','',label+' · '+goal.criterion);
+    }
+  }
   showReadings(intro);
   const box=add(grid,'div','timebox');
   add(box,'small','','Time planned');
@@ -800,6 +910,11 @@ function rail(container,steps,state){
   add(aside,'div','label','Lesson '+pad(current+1)+'   /   '+allMinutes(current)+' min');
   add(aside,'h3','',titleAt(current));
   const meter=add(aside,'div','progress');
+  if(state.diagnostic){
+    const minutes=checkMinutes(current);
+    if(minutes)add(meter,'span','done').style.flex=minutes;
+    add(aside,'p','checktime',minutes?'Starting check · '+duration(minutes):'Starting check skipped');
+  }
   const menu=add(aside,'div','stepmenu');
   steps.forEach((task,i)=>{
     add(meter,'span',i===state.step?'now':i<state.unlocked?'done':'').style.flex=task.minutes;
@@ -823,9 +938,101 @@ function sourceCard(parent,i){
   const filename='lesson-'+pad(i+1)+'.py';
   button(add(sample,'div','actions'),'Save '+filename,()=>download(filename,unit.source),'btn alt');
 }
+function startingCheck(state){
+  const config=path.lessons[current].diagnostic,d=state.diagnostic;
+  const index=d.attempts.filter(a=>a.result).length;
+  const task=config.probes[index];
+  const a=d.attempts[index]??={input:'',hint:false,confidence:null,result:null,criteria:null};
+  screen('lesson');
+  const box=add(view,'div','lesson');
+  const aside=add(box,'aside','rail');
+  add(aside,'div','label','Lesson 01   /   '+duration(allMinutes(current)));
+  add(aside,'h3','',titleAt(current));
+  const meter=add(aside,'div','progress');
+  config.probes.forEach((p,n)=>add(meter,'span',n<index?'done':n===index?'now':'').style.flex=p.minutes);
+  const budget=config.probes.reduce((m,p)=>m+p.minutes,0);
+  add(meter,'span').style.flex=allMinutes(current)-budget;
+  add(aside,'p','sub','Set aside up to '+duration(budget)+' to find your starting point. Skip the check to see a worked example.');
+  const panel=add(box,'article','panel probe');
+  add(panel,'div','label',(index?'One more check':'Find your starting point')+'   /   '+duration(task.minutes));
+  add(panel,'h1','',task.title);
+  add(panel,'p','lead',task.prompt);
+  if(task.code)add(panel,'pre','',task.code);
+  const practical=task.kind==='practice';
+  const comparing=a.criteria!==null;
+  const body=add(panel,'div');
+  const hint=add(panel,'p','feedback warm',task.hint||'');
+  hint.setAttribute('role','status');
+  hint.hidden=!a.hint;
+  let submit;
+  if(task.kind==='choice'){
+    task.choices.forEach((option,n)=>{
+      const b=button(body,'',()=>{
+        a.input=String(n);
+        for(const item of body.children)item.setAttribute('aria-pressed',String(item===b));
+        submit.disabled=false;save();
+      },'choice');
+      b.setAttribute('aria-pressed',String(a.input===String(n)));
+      add(b,'span','',String.fromCharCode(65+n));
+      b.append(document.createTextNode(option));
+    });
+  }else{
+    const label=add(body,'label','',practical?'What did you try? · optional':task.field||'Your answer');
+    const field=add(label,practical?'textarea':'input',course.subject==='code'?'codeinput':'');
+    field.value=a.input;field.autocomplete='off';field.disabled=comparing;
+    if(practical)field.maxLength=14000;
+    field.oninput=()=>{a.input=field.value;submit.disabled=!practical&&!a.input.trim();save()};
+    if(!practical)field.onkeydown=event=>{if(event.key==='Enter')submit.click()};
+  }
+  if(comparing){
+    add(body,'p','hintline','Mark what you could demonstrate. This records your own assessment.');
+    const list=add(body,'div','checklist');
+    task.criteria.forEach((criterion,k)=>{
+      const label=add(list,'label');
+      const checkbox=add(label,'input');checkbox.type='checkbox';checkbox.checked=a.criteria[k];
+      label.append(document.createTextNode(criterion));
+      checkbox.onchange=()=>{a.criteria[k]=checkbox.checked;save()};
+    });
+  }else{
+    const confidence=add(panel,'fieldset','confidence');
+    add(confidence,'legend','','How sure are you? · optional');
+    for(const [value,label] of [['guessing','Guessing'],['unsure','Unsure'],['confident','Confident']]){
+      const b=button(confidence,label,()=>{
+        a.confidence=a.confidence===value?null:value;
+        for(const item of confidence.querySelectorAll('button'))item.setAttribute('aria-pressed',String(item===b&&!!a.confidence));
+        save();
+      },'');
+      b.setAttribute('aria-pressed',String(a.confidence===value));
+    }
+  }
+  function record(result){
+    a.result=result;
+    d.route=nextRoute(config,d.attempts);
+    // lesson() saves the decision before it renders any route-specific work.
+    lesson();
+  }
+  const actions=add(panel,'div','actions');
+  submit=button(actions,practical?(comparing?'Record my self-check':'Compare with criteria'):'Check my answer',()=>{
+    if(!practical)return record(matchesAnswer(task,a.input)?'correct':'incorrect');
+    if(comparing)return record(a.criteria.every(Boolean)?'met':'retry');
+    a.criteria=task.criteria.map(()=>false);
+    startingCheck(state);
+  });
+  submit.disabled=!practical&&!a.input.trim();
+  if(task.hint&&!a.hint&&!comparing)button(actions,'Hint',event=>{
+    a.hint=true;hint.hidden=false;event.currentTarget.hidden=true;save();
+  },'plain');
+  const skip=add(panel,'div','actions');
+  if(!index)button(skip,'I’m new to this',()=>record('new'),'plain');
+  button(skip,'Skip this check',()=>record('skip'),'plain');
+  add(panel,'p','sub hintline',index?'This example helps choose between practice and a challenge.':
+    'Your response helps choose the first exercise. This check fits inside your lesson time.');
+  focusTitle();
+}
 function lesson(index=log()[current].step){
   const state=log()[current];
   if(state.finished)return finish(current);
+  if(state.diagnostic&&!state.diagnostic.route)return startingCheck(state);
   const steps=stepsFor(current);
   state.step=index;
   screen('lesson');
@@ -833,10 +1040,12 @@ function lesson(index=log()[current].step){
   rail(box,steps,state);
   const panel=add(box,'article','panel');
   const task=steps[index], result=state.attempts[index];
-  const start=steps.slice(0,index).reduce((a,x)=>a+x.minutes,0);
+  const start=checkMinutes(current)+steps.slice(0,index).reduce((a,x)=>a+x.minutes,0);
   add(panel,'div','label','Step '+(index+1)+' of '+steps.length+'   /   '+start+'–'+(start+task.minutes)+' min');
   const h=add(panel,'h1','',task.title);
   h.style.fontSize='clamp(30px,3.4vw,46px)';
+  if(!index)routeSummary(panel,current);
+  if(task.objectiveId)add(panel,'p','sub hintline','Objective · '+course.objectives.find(o=>o.id===task.objectiveId).label);
   if(task.reason)add(panel,'div','reviewnote',task.reason);
   add(panel,'p','lead',task.prompt);
   if(task.code)add(panel,'pre','',task.code);
@@ -928,8 +1137,7 @@ function lesson(index=log()[current].step){
     const input=add(label,'input',course.subject==='code'?'codeinput':'');
     input.autocomplete='off';input.spellcheck=false;input.value=result.input;
     input.addEventListener('input',()=>{result.input=input.value;save()});
-    const normalize=text=>task.spacing==='expression'
-        ?text.trim().replace(/\s*([()+])\s*/g,'$1'):text.trim();
+    const normalize=text=>normalizeAnswer(task,text);
     function solved(){
       input.disabled=true;
       say((result.shown?'Worked solution shown. ':'')+task.success);
@@ -940,7 +1148,7 @@ function lesson(index=log()[current].step){
       const value=input.value.trim();
       if(!value){say('Give it a try or use the hint.',true);return}
       result.tries.push(value);
-      if(task.answers.some(x=>normalize(x)===normalize(value))){
+      if(matchesAnswer(task,value)){
         result.ok=true;
         solved();
       }else{
@@ -966,7 +1174,7 @@ function lesson(index=log()[current].step){
     }
   }else if(task.kind==='practice'){
     let checklist=body;
-    if(linked){
+    if(linked||task.objectiveId){
       userField(body,result,'response','Your attempt · optional','Write what you said, your reasoning or the work you want reviewed. Use public, non-sensitive examples only.',4);
       checklist=details(body,'Compare with the criteria');
       checklist.open=!!result.compared;
@@ -988,7 +1196,7 @@ function lesson(index=log()[current].step){
       checkbox.onchange=()=>{result.criteria[k]=checkbox.checked;save()};
     });
     if(result.hint)say(task.hint,true);
-    button(linked?checklist:actions,'Record my self-check  →',()=>{result.ok=true;next()});
+    button(checklist===body?actions:checklist,'Record my self-check  →',()=>{result.ok=true;next()});
     button(actions,'Hint',()=>{if(!result.hint)result.hintAfter=result.tries.length;result.hint=true;save();say(task.hint,true)},'plain');
   }else{
     const label=add(body,'label','','Explain it in your own words');
@@ -1040,9 +1248,10 @@ function showEvidence(panel,i){
   const state=log()[i];
   const data=verdict(i);
   add(panel,'h3','','What you did');
+  routeSummary(panel,i);
   for(const {task,a,label,practical} of data.ev){
     const line=add(panel,'div','worked');
-    add(line,'strong','',task.skill||task.label);
+    add(line,'strong','',course.objectives?.find(o=>o.id===task.objectiveId)?.label||task.skill||task.label);
     const text=add(line,'div');
     add(text,'p','',label+(a.hint&&!label.includes('hint')?' · hint used':''));
     if(practical){
@@ -1121,7 +1330,54 @@ function finish(i){
   showEvidence(panel,i);
   focusTitle();
 }
+// Preserve the individual checks. A status describes the latest task only.
+function objectiveRecord(parent){
+  const byObjective=new Map(course.objectives.map(o=>[o.id,[]]));
+  const tutorLabels={independent:'On your own',supported:'With help',reported:'Self-reported',unknown:'Still to check'};
+  path.lessons.forEach((unit,i)=>{
+    const entry=log()[i];
+    if(!entry)return;
+    const addCheck=(task,status,detail)=>byObjective.get(task.objectiveId).push({
+      status,detail,title:'Lesson '+(i+1)+' · '+task.title
+    });
+    entry.diagnostic?.attempts.forEach((a,j)=>{
+      if(!a.result||['new','skip'].includes(a.result))return;
+      const task=unit.diagnostic.probes[j];
+      const status=task.kind==='practice'?'Self-reported':a.result==='incorrect'?'Check again':
+        a.hint?'With help':['guessing','unsure'].includes(a.confidence)?'Check again':'On your own';
+      const result={correct:'Correct',incorrect:'Incorrect',met:'Criteria met',retry:'Criteria to revisit'}[a.result];
+      addCheck(task,status,['Starting check',result,a.hint?'Hint used':'',a.confidence].filter(Boolean).join(' · '));
+    });
+    for(const {task,a,label,practical,independent} of outcomes(i)){
+      if(!a.ok&&!a.shown&&!a.tries.length)continue;
+      const status=practical?'Self-reported':a.shown?'Solution viewed':!a.ok?'Check again':
+        independent?'On your own':'With help';
+      addCheck(task,status,(a.ok?label:'Try again')+(a.hint&&!label.includes('hint')?' · hint used':''));
+    }
+    for(const item of unit.tutor?.skills||[]){
+      byObjective.get(item.objectiveId).push({status:tutorLabels[item.status],title:'Lesson '+(i+1)+' · Tutor review',
+        detail:item.evidence,probe:item.probe});
+    }
+  });
+  const box=add(parent,'section','objectives');
+  add(box,'h2','','Learning objectives');
+  add(box,'p','sub','Each label describes your latest check. Open an objective to see the evidence.');
+  for(const goal of course.objectives){
+    const checks=byObjective.get(goal.id);
+    const latest=checks[checks.length-1];
+    const row=details(box,goal.label);
+    add(row.querySelector('summary'),'span','status',latest?.status||'Still to check');
+    add(row,'p','sub',goal.area+' · '+goal.criterion);
+    if(goal.readings)showReadings(row,goal.readings,'Objective sources');
+    for(const item of checks){
+      add(row,'p','',item.title+' · '+item.status);
+      add(row,'p','sub',item.detail);
+      if(item.probe)add(row,'p','', 'Next check · '+item.probe);
+    }
+  }
+}
 function skillRecord(parent){
+  if(course.objectives)return objectiveRecord(parent);
   const latest=new Map();
   path.lessons.forEach((unit,i)=>{
     for(const item of unit.tutor?.skills||[])latest.set(item.skill.toLowerCase(),{...item,number:i+1});

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased · v0.2.0 in development
+
+- Define learning objectives with stable IDs, observable criteria and optional readings. Inspect the latest check and earlier evidence for each objective in Progress.
+- Use one or two optional checks inside lesson one. Hints, confidence, results and practical self-checks can change the first exercise. The chosen route survives a reload and a portable save.
+- Give the tutor the exercises the learner saw. Preserve required objectives, practical assessments, prepared checks and assigned readings when adapting a lesson.
+- Try the new market and storytelling workbooks. Existing v0.1.0 courses keep their original openings and saved records.
+
 ## 0.1.0 · Initial release
 
 Study Plan creates personal lessons from a topic, a starting point and the time available. This release includes a Codex skill, a browser workbook and four courses you can try without an account.

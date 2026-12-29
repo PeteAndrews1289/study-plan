@@ -1,0 +1,1457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--
+MIT License
+
+Copyright (c) 2026 PeteAndrews1289
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; connect-src 'self'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Study Plan · Workbook</title>
+<style>
+:root{--page:#f8f7f0;--ink:#183633;--muted:#50655e;--green:#096853;--mint:#c4edd1;--pale:#e6f2e9;--line:#cdd9cf;--sun:#ffd180;--white:#fffefa}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--page);font:16px/1.5 system-ui,sans-serif}
+header,main,footer{width:min(1100px,91%);margin:auto}
+header,nav,.brand,.row,.btn,.stats,.actions{display:flex;align-items:center;gap:12px}
+header,.row{justify-content:space-between}
+header{padding:21px 0;border-bottom:1px solid var(--line)}
+.brand{font-size:20px;font-weight:760;letter-spacing:-.6px}
+button,input,textarea{color:inherit;font:inherit}
+button{border:0;background:transparent;padding:0;cursor:pointer;transition:background .18s}
+button:hover{color:var(--green)}
+:focus-visible{outline:3px solid #c56111;outline-offset:4px}
+nav button{padding:9px 14px;border-radius:7px;color:var(--muted);font-size:15px;font-weight:650}
+nav button[aria-current]{background:var(--pale);color:#075142}
+nav b{font:700 12px monospace;margin-right:7px}
+h1,h2,h3,p,blockquote,pre{margin:0}
+h1,h2,.quote{font:400 clamp(42px,5vw,67px)/1.05 Georgia,serif;letter-spacing:-.045em;text-wrap:balance}
+h2{font-size:clamp(30px,3.2vw,44px);line-height:1.12}
+h3{font-size:18px;line-height:1.32;letter-spacing:-.3px}
+h1:focus,h2:focus{outline:0}
+main{padding:34px 0 44px}
+small,.label,.minute,dt{font:700 12px/1.45 ui-monospace,Consolas,monospace;letter-spacing:1.2px;text-transform:uppercase;color:var(--green)}
+small{font-size:11px}
+.label{margin-bottom:13px}
+p+p{margin-top:10px}
+.lead{font-size:18px;line-height:1.52;margin-top:16px;max-width:69ch}
+.sub,footer{color:var(--muted);font-size:15px}
+footer{border-top:1px solid var(--line);padding:16px 0 24px;font-size:13px}
+.btn{font-weight:680;border-radius:7px;padding:12px 19px;justify-content:center;background:var(--green);color:white;border:1px solid transparent;text-align:center}
+.btn:hover{background:#064b3d;color:white}
+.btn.alt{color:var(--ink);background:transparent;border-color:#99afa4}
+.btn.alt:hover{background:var(--pale)}
+.actions,.stats{flex-wrap:wrap;margin-top:22px}
+.actions .sub{font-size:14px}
+.plain{color:var(--green);text-decoration:underline;text-underline-offset:4px;font-weight:600;font-size:15px}
+.hero{color:white;background:var(--ink);border-radius:18px;padding:38px 42px;display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:32px;overflow:hidden}
+.hero .label{color:var(--sun)}
+.hero h1{font-size:clamp(43px,5.3vw,73px)}
+.hero .lead{color:#e2eee7;max-width:48ch}
+.hero .stats{color:var(--mint);font-weight:640;gap:5px 16px;font-size:15px}
+.art{display:block;width:100%;max-height:260px}
+.brief{display:grid;grid-template-columns:1.1fr 1fr;gap:52px;padding:32px 12px 0}
+.quote{font-size:clamp(25px,2.8vw,36px);line-height:1.22;margin:7px 0 14px}
+.break{border-top:1px solid var(--line);margin:20px 0}
+.summary{border-left:1px solid var(--line);padding-left:36px}
+details{margin-top:15px}
+summary{cursor:pointer;color:var(--green);font-weight:650;font-size:15px}
+details p{font-size:15px;margin-top:10px}
+code,pre,.codeinput{font-family:Consolas,"Liberation Mono",monospace}
+code{background:var(--pale);padding:2px 4px;border-radius:3px;overflow-wrap:anywhere}
+pre{padding:19px 21px;background:var(--ink);color:#f0f8f0;border-radius:9px;line-height:1.65;font-size:17px;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:16px;tab-size:4}
+.overview{display:grid;grid-template-columns:1fr minmax(240px,300px);gap:40px;align-items:start}
+.overview h1{font-size:clamp(38px,4.5vw,60px)}
+.timebox{background:var(--pale);padding:19px 24px;border-radius:12px}
+.timebox strong{font:38px Georgia,serif;letter-spacing:-1px}
+.timebox .btn{width:100%;margin-top:16px}
+.strip{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 18px}
+.strip button{border:1px solid var(--line);text-align:left;padding:12px 18px;border-radius:9px;flex:1;min-width:155px}
+.strip button strong{display:block}
+.strip [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+.strip [aria-pressed=true] small{color:var(--sun)}
+.day{display:grid;grid-template-columns:82px 1fr 1.14fr 1fr;gap:20px;border-top:1px solid var(--line);padding:18px 6px;align-items:baseline}
+.day h3{font-size:16px}
+.day p{font-size:15px}
+.day small{display:block;margin-top:3px}
+.check{color:#135d4a}
+.check b{display:block}
+.lesson{display:grid;grid-template-columns:250px 1fr;gap:38px;align-items:start}
+.rail{padding:15px 0}
+.rail h3{margin:6px 0 18px;font-size:20px}
+.rail button{display:flex;gap:10px;align-items:center;text-align:left;width:100%;padding:13px 10px;color:var(--muted);border-radius:6px;font-size:15px;font-weight:620}
+.rail button[aria-current]{background:var(--pale);color:var(--green)}
+.rail button:disabled{cursor:default;font-weight:450}
+.rail .minute{margin-left:auto;letter-spacing:0;white-space:nowrap;font-size:11px}
+.rail i{border:1px solid #a7b9ae;font:600 12px/22px monospace;border-radius:50%;width:24px;text-align:center}
+.rail button[aria-current] i{color:white;background:var(--green);border-color:var(--green)}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,3.3vw,40px);min-width:0}
+.choice{display:block;border-radius:7px;text-align:left;padding:13px 16px;width:100%;margin-top:10px;font-weight:580;background:white;border:1px solid #afc1b6;white-space:pre-wrap;overflow-wrap:anywhere}
+.choice:hover{background:var(--pale)}
+.choice.selected{background:var(--pale);border-color:var(--green)}
+.choice span{font:650 14px monospace;color:var(--green);margin-right:14px}
+.feedback,.trace{background:var(--pale);border-left:4px solid var(--green);margin:16px 0 10px;padding:15px 18px;border-radius:5px}
+.feedback.warm{background:#fff1d7;border-color:#c98028}
+[hidden]{display:none!important}
+.trace{background:#f0f5ed}
+.trace strong{display:block;margin-bottom:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.trace code{color:var(--green);padding:0;background:none}
+label{display:block;font-size:15px;font-weight:650;margin-top:16px}
+input,textarea{margin-top:6px;display:block;width:100%;border:1px solid #9cb3a6;border-radius:7px;padding:12px 14px;background:white;font-size:17px}
+textarea{resize:vertical;min-height:105px}
+.output{white-space:pre-wrap;margin-top:13px;background:#f1f4ee;border-radius:7px;padding:15px}
+.panel .lead{font-size:17px}
+.progress{display:flex;gap:5px;margin-bottom:12px}.progress span{height:6px;border-radius:3px;background:#d8e1d9}
+.progress span.done{background:var(--green)}.progress span.now{background:#d99730}
+@media(max-width:850px){
+.hero{padding:27px;grid-template-columns:1.25fr 1fr;gap:10px}.brief{gap:24px;padding-inline:0}.summary{padding-left:22px}
+.lesson{grid-template-columns:190px 1fr;gap:20px}.rail button{padding:11px 5px;font-size:14px}
+.day{grid-template-columns:68px 1fr 1fr;gap:10px}.day .check{grid-column:2/-1}.check b{display:inline;margin-right:6px}
+.overview{grid-template-columns:1fr 220px;gap:18px}.timebox{padding:17px}.timebox .btn{padding:10px}
+}
+@media(max-width:690px){
+nav{gap:3px}nav button{font-size:14px;padding:8px}nav b{display:none}
+.brand{font-size:16px;gap:6px}.brand svg{width:22px}header{padding:14px 0;gap:6px}
+main{padding:20px 0 30px}.hero,.brief,.overview,.lesson{grid-template-columns:minmax(0,1fr)}
+.hero{padding:23px;gap:17px}.hero h1{font-size:41px}.hero .stats{margin-top:10px;font-size:14px}.lead{font-size:16px}.art{max-height:150px}
+.summary{border:0;padding:0}.brief{padding-top:24px;gap:22px}.timebox{padding:15px 18px}.timebox strong{font-size:30px}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:20px 0 14px}.strip button{min-width:0;font-size:13px;padding:10px}
+.day{grid-template-columns:66px 1fr;gap:6px;padding:15px 0}.day p{grid-column:2}
+.rail{padding:0}.rail .stepmenu{display:none}.rail .break,.rail .sub{display:none}.rail h3{margin:0 0 9px}.rail .label{margin-bottom:4px}
+.rail .progress{margin-bottom:0}.panel{padding:20px 16px}pre{padding:14px;font-size:15px}
+.btn{padding:11px 13px;font-size:15px}.actions{gap:12px}.choice{padding:12px}
+}
+@media(max-width:380px){nav button{padding:6px 5px;font-size:13px}.brand{font-size:15px}.hero h1{font-size:36px}.strip button{padding:8px 5px}}
+@media print{header,nav,footer,.actions,.strip,.btn,.rail{display:none}body{background:white}.printgroup{break-inside:avoid;margin:18px 0}.day{padding:9px 0}.lesson{display:block}.panel{border:0}}
+
+nav{gap:4px}nav button{padding:9px 13px}
+#savebar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+#savebar .plain{font-size:14px}
+#saveStatus{display:inline-flex;align-items:center;gap:8px}
+#saveStatus::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0}
+#saveStatus.unsaved{font-weight:700;color:#8e3914}
+#saveStatus.unsaved::before{background:#bf5f25}
+.checklist label{display:flex;align-items:flex-start;gap:12px;font-weight:500;cursor:pointer;padding:10px 12px;border-radius:6px;background:#f1f5ed;margin-top:8px}
+.checklist input{accent-color:var(--green);margin:2px 0;width:19px;height:19px;flex-shrink:0}
+.meter{height:9px;background:#cfdfd4;border-radius:9px;overflow:hidden;margin:9px 0}
+.meter span{display:block;height:100%;background:var(--green)}
+.totals{display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:12px;margin:20px 0}
+.total{padding:17px;background:var(--pale);border-radius:10px}
+.total strong{display:block;font:34px/1.2 Georgia,serif;letter-spacing:-1px}
+.total small{display:block;margin-top:4px;letter-spacing:.6px}
+.entry{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;padding:17px 0;border-bottom:1px solid var(--line)}
+.entry .num{font:650 13px/31px monospace;border-radius:50%;width:32px;text-align:center;color:var(--muted);background:#eaeae2}
+.entry .done{background:var(--mint);color:var(--green)}
+.entry .now{background:var(--sun);color:var(--ink)}
+.entry h3{font-size:17px}.entry p{margin-top:3px}.entry .btn{font-size:15px}
+.day .plain{margin-top:5px;font-size:14px}.hintline{font-size:14px;margin-top:12px}
+section,p,h3,summary,label,.trace strong,.feedback{overflow-wrap:anywhere}
+#sessionMinutes{max-width:130px;display:inline-block;margin-right:10px}
+#sessionMinutes+span{font-size:14px}
+.report{max-width:840px;margin:auto}.report h1{font-size:clamp(33px,4.4vw,52px)}
+.report .output,.report .sub{margin-bottom:11px}
+.report h3{margin-top:20px}
+.report details{border-top:1px solid var(--line);padding-top:13px}
+.report .feedback>p{margin-top:8px}
+.report summary{overflow-wrap:anywhere}
+.reviewnote{margin:8px 0 14px;font-weight:500;color:var(--muted)}
+.trace strong{font-family:inherit}
+#saveAlert{width:min(1100px,91%);margin:14px auto 0;padding:13px;background:#ffebc8;border-radius:8px}
+.worked{display:grid;grid-template-columns:170px 1fr;gap:18px;border-top:1px solid var(--line);padding:12px 0;font-size:15px}
+.worked p{white-space:pre-wrap}
+.rail .plain{padding-left:0;color:var(--green);font-size:14px}
+@media(max-width:690px){
+ header{flex-wrap:wrap;justify-content:space-between}
+ nav button{padding:7px}nav{flex-wrap:wrap}
+ .totals{gap:6px}.total{padding:11px}.total strong{font-size:24px}.total small{font-size:10px;letter-spacing:0}
+ .entry{gap:9px;grid-template-columns:32px minmax(0,1fr)}
+ .entry .btn{grid-column:2;justify-self:start;padding:7px 12px}
+ .worked{display:block}.worked p{margin-top:6px}
+ .strip{display:flex}.strip button{flex:1;min-width:70px}
+ .day .plain{display:block}.row{flex-wrap:wrap}
+ .rail .plain{display:none}
+}
+@media(max-width:470px){header{justify-content:center}nav{justify-content:space-between;width:100%}nav button{font-size:14px}}
+@media print{.day button,#saveAlert{display:none}.day{break-inside:avoid}}
+.tutorCard{margin:18px 0;padding:22px 24px;border-radius:12px;background:var(--ink);color:#f5f9f2}
+.tutorCard .label,.tutorCard strong{color:var(--sun)}
+.tutorCard strong{display:block;margin:14px 0 3px}
+.tutorCard .sub,.tutorCard .sync-status,.tutorCard summary{color:var(--mint)}
+.tutorCard .sync-status{font-size:14px;margin-top:7px}
+.tutorCard p{white-space:pre-wrap}
+.tutorCard h3{margin-top:0}
+.tutorCard .nextMinutes{display:block;max-width:100%;margin:6px 0;padding:7px;border-radius:5px;color:var(--ink);background:#fff}
+.tutorCard .review{background:var(--sun);color:var(--ink);margin:17px 0 9px}
+.tutorCard .review:hover{background:#ffe7b8}
+.tutorCard .review:disabled{opacity:.7;cursor:wait}
+.tutorCard .review[hidden]{display:none}
+.tutorCard .reviewState{color:var(--sun);font-weight:600}
+.readings{margin:14px 0}
+.reading{padding:12px 0;border-top:1px solid var(--line)}
+.reading a{display:inline-block;color:var(--green);font-weight:650;text-underline-offset:3px;overflow-wrap:anywhere}
+.reading p{margin:3px 0 0;font-size:15px}
+.tutorCard textarea{color:var(--ink)}
+.profile{border-top:1px solid var(--line);margin-top:15px;padding-top:12px}
+.profile textarea{min-height:62px;font-weight:400;font-size:16px;line-height:1.4}
+.profile label{font-size:15px}
+.profile select{display:block;font:inherit;color:var(--ink);background:white;border-radius:7px;border:1px solid #9cb3a6;padding:8px;margin-top:6px;max-width:100%}
+.profile .sub{margin-top:10px}
+#liveStatus{margin:12px auto -10px;color:var(--green);font-size:14px;text-align:center}
+@media(max-width:500px){.tutorCard{padding:17px}}
+.probe h1{font-size:clamp(30px,3.4vw,46px)}
+.probe .btn{transition:none}
+.probe .choice[aria-pressed=true],.confidence button[aria-pressed=true]{background:var(--pale);border-color:var(--green);color:#075142}
+.probe .btn:disabled{background:#dce5de;color:#4e6258;cursor:default}
+.confidence{margin:18px 0 0;border:0;padding:0;display:flex;gap:7px;flex-wrap:wrap;min-width:0}
+.confidence legend{font-size:15px;font-weight:650;padding:0;margin-bottom:8px}
+.confidence button,.objectives .status{padding:6px 12px;font-size:14px;font-weight:600;border:1px solid #afc1b6;border-radius:18px}
+.confidence button:hover{background:var(--pale)}
+.objectives{margin:26px 0}
+.objectives h2{font-size:34px;margin-bottom:6px}
+.objectives>details{padding:14px 0;border-bottom:1px solid var(--line);margin:0}
+.objectives summary{line-height:1.9;font-size:16px}
+.objectives .status{display:inline-block;margin-left:10px;line-height:1.3;background:var(--white);color:var(--ink)}
+.objectives p+p,.start-note p,.start-note details{margin-top:6px}
+.start-note{font-size:15px}
+.rail .checktime{margin-bottom:10px;color:var(--green);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 34 30" width="32" height="30" fill="#086855"><rect x="0" y="17" width="8" height="13" rx="2"/><rect x="12" y="9" width="8" height="21" rx="2"/><rect x="24" y="0" width="8" height="30" rx="2"/></svg>Study Plan</div>
+<nav aria-label="Workbook"><button id="brief"><b>01</b>Brief</button><button id="plan"><b>02</b>Plan</button><button id="lesson"><b>03</b>Learn</button><button id="history"><b>04</b>Progress</button></nav>
+</header>
+<p role="status" id="saveAlert" hidden></p>
+<p id="liveStatus" hidden>Local tutor &nbsp; · &nbsp; <span class="sync-status"></span></p>
+<main id="view"></main>
+<footer>
+<div id="savebar"><span id="saveStatus" role="status"></span><button id="backup" class="plain">Save a copy with progress</button></div>
+<p id="localInfo">Works offline. A saved copy includes your answers and notes. Keep it private. Use a new copy when switching browsers or devices.</p>
+</footer>
+<noscript>This interactive workbook needs JavaScript enabled in your browser.</noscript>
+<template id="drawing">
+<svg viewBox="0 0 450 265" class="art" aria-hidden="true">
+ <defs><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="#98c5ad" opacity=".37"/></pattern></defs>
+ <rect width="450" height="265" fill="url(#dots)"/>
+ <g transform="translate(85 25) rotate(-6 130 96)" stroke="#173732" stroke-width="2.5" stroke-linejoin="round">
+  <rect x="16" y="14" width="265" height="193" rx="11" fill="#0d201e"/>
+  <rect x="9" y="7" width="265" height="193" rx="11" fill="#8dc1aa"/>
+  <rect width="265" height="193" rx="11" fill="#f9f6e9"/>
+  <path d="M0 33H265" fill="none"/>
+  <circle cx="19" cy="17" r="4" fill="#ffcc70"/><circle cx="35" cy="17" r="4" fill="#91d2b5"/><circle cx="51" cy="17" r="4" fill="#f9f6e9"/>
+  <path stroke="#b0cbb9" stroke-width="1" d="M36 34V193M0 73H265M0 113H265M0 153H265"/>
+  <path stroke-linecap="round" d="M17 54h4m-4 39h4m-4 40h4m-4 40h4"/>
+  <path stroke-width="8" stroke-linecap="round" stroke="#127058" d="M54 54h38m16 0h70M73 94h51m16 0h60M73 134h30m16 0h82M54 173h67"/>
+  <path stroke-width="8" stroke="#eda849" stroke-linecap="round" d="M196 54h37M217 94h13M139 173h38"/>
+ </g>
+ <g stroke="#142e29" stroke-width="3" stroke-linejoin="round">
+  <g transform="translate(17 86) rotate(-10)">
+   <rect x="4" y="6" width="87" height="72" rx="12" fill="#142e29"/>
+   <rect width="87" height="72" rx="12" fill="#ffce77"/>
+   <path class="badge" d="M14 17q16-4 29 4 13-8 29-4v38q-15-4-29 3-13-7-29-3ZM43 21v37" stroke-width="4" stroke-linecap="round" fill="none"/>
+  </g>
+  <g transform="translate(317 146) rotate(9)">
+   <rect x="5" y="7" width="99" height="78" rx="12" fill="#142e29"/><rect width="99" height="78" rx="12" fill="#aff0be"/>
+   <path d="m24 38 18 18 34-35" fill="none" stroke-width="8" stroke-linecap="round"/>
+  </g>
+ </g>
+ <path d="M381 26v34m-17-17h34M48 205v25m-13-12h25" stroke="#ffd180" stroke-width="3.5" stroke-linecap="round"/>
+</svg>
+</template>
+<script id="progress" type="application/json">null</script>
+<script id="data" type="application/json">{"id":"market-labels","subject":"math","title":"Which stall costs less?","request":"Two stalls sell the same produce in different pack sizes. I want to compare the prices quickly and explain my choice to a friend.","facts":["Everyday arithmetic","2 visits","20 minutes each"],"limit":40,"question":"When the cheaper bag holds fewer pieces, how will you decide which stall charges less per piece?","rhythm":"Set aside 20 minutes today and another 20 tomorrow. The opening check takes up to 3 minutes of the first visit. Stop at the end of each visit, even if you finish early.","lessonNote":"Use a calculator or scratch paper. The labels are fictional. Assume the produce is the same size and quality at both stalls.","objectives":[{"id":"one-piece","label":"Find the price of one piece","area":"Unit prices","criterion":"Use the pack price and the number of pieces to give the price of one piece in cents."},{"id":"compare-packs","label":"Compare two packs","area":"Unit prices","criterion":"Pick the lower price per piece or recognize a tie, even when pack sizes differ."},{"id":"explain-pick","label":"Explain your choice","area":"Communication","criterion":"Tell a friend what each stall charges per piece and how the two prices support your choice."},{"id":"by-weight","label":"Compare prices by weight","area":"Next steps","criterion":"Compare a price per kilogram with a price per 100 grams using the same weight for both."}],"paths":[{"name":"Two trips to the market","detail":"Work with whole cents and counts of fruit or vegetables. You can check your arithmetic by multiplying back.","goal":"Read two unfamiliar signs, work out which stall charges less per piece and explain the comparison in one sentence.","omit":"Leave weights for another day. The question here is price per piece, regardless of how many pieces you need.","groups":[{"label":"Market days","title":"From one price tag to a pair of signs","sessions":[["Day 1",20,20,"Read the price per piece","Try a short check, then work through labels chosen for your starting point.","Choose the lower price per piece on a fresh pair of signs."],["Day 2",20,20,"Explain your pick","Check a tie and talk a friend through a new comparison.","Give both prices in cents per piece and say which is lower."]]}],"lessons":[{"diagnostic":{"probes":[{"kind":"answer","label":"One price","minutes":1,"objectiveId":"one-piece","title":"A basket of peaches","prompt":"Maya sells 4 peaches for $3.20. How many cents does one peach cost? Type a whole number in cents.","field":"Cents per peach","answers":["80","80¢","80 cents"],"hint":"The basket costs 320 cents. Split those cents evenly among four peaches.","success":"Four lots of 80 cents make $3.20.","retry":"One peach costs 80 cents. Check by multiplying 80 by 4."},{"kind":"choice","label":"Two prices","minutes":2,"objectiveId":"compare-packs","title":"The corn stands","prompt":"Eli sells 5 ears of corn for $2.25. Rosa sells 8 for $3.44. Who charges less per ear?","choices":["Eli","Rosa","They charge the same"],"correct":1,"feedback":["Eli’s pack costs less in total, but each ear costs 45 cents. Rosa charges 43 cents per ear.","Rosa charges 43 cents per ear. Eli charges 45 cents.","Check each pack separately. Eli charges 45 cents per ear and Rosa charges 43 cents."]}],"guidedReason":"Start by sharing the cost of a bag across its pieces. Then compare two bags of different sizes.","practice":{"reason":"Practice comparing two prices on the same scale, then check your work by multiplying back.","steps":[{"kind":"trace","label":"Check","minutes":3,"title":"Catch a swapped label","prompt":"A handwritten sign reads “5 apples for $2.70, just 45 cents each.” Check that claim before revealing the steps.","lines":[["Try the sign’s price","Multiply the claimed 45 cents per apple by the number of apples. The result falls short of 270 cents.","45 × 5 = 225 cents"],["Write a matching price","Divide 270 cents by 5. Multiply your result by 5 to verify the bag price.","54 cents per apple × 5 = 270 cents"]]},{"kind":"answer","label":"Repair","minutes":4,"objectiveId":"one-piece","skill":"Correct a label","title":"Fix the plum sign","prompt":"An old tag says 50 cents per plum. Today a box of 8 costs $3.76. Work out the new price per plum and multiply back to check it. Enter the new price in whole cents.","field":"Cents per plum","answers":["47","47¢","47 cents"],"hint":"A price of 50 cents would make the box cost $4.00. How much of the 24-cent difference belongs to each plum?","errors":[["3","That’s how far the price has fallen. Subtract it from the old price."]],"retry":"Divide 376 cents by 8. Check that eight of your prices add up to 376.","success":"At 47 cents per plum, eight plums cost 376 cents."},{"kind":"choice","label":"Verify","minutes":5,"objectiveId":"compare-packs","skill":"Check two claims","title":"Two signs, one claim","prompt":"Fran sells 5 pears for $3.15. Kit sells 8 for $4.96. Each claims to charge less than the other per pear. Calculate both prices, then multiply each back to check the sign. Whose claim holds?","choices":["Fran’s","Kit’s","Neither, because the unit prices match"],"correct":1,"feedback":["Fran’s smaller pack costs less in total. Compare 315 ÷ 5 with 496 ÷ 8.","Kit charges 62 cents and Fran charges 63 per pear. The checks are 62 × 8 = 496 and 63 × 5 = 315.","At Fran’s price of 63 cents, eight pears would cost 504 cents. Kit charges 496 cents for eight."]},{"kind":"choice","label":"Fresh signs","minutes":3,"objectiveId":"compare-packs","skill":"A new comparison","title":"One last stop for limes","prompt":"Noah sells 6 limes for $2.82. Ivy sells 4 for $1.92. Work out each price on your own. Who charges less per lime?","choices":["Ivy","The prices per lime are equal","Noah"],"correct":2,"feedback":["Ivy’s bag costs less in total. Each lime costs 48 cents there, compared with 47 cents at Noah’s stall.","The prices are close. Divide 282 by 6 and 192 by 4 to see the one-cent difference.","Noah charges 47 cents per lime and Ivy charges 48. The larger bag costs more in total and one cent less per lime."]},{"kind":"reflect","label":"Review","minutes":2,"title":"What did you compare?","prompt":"Write down your two lime prices with units. Which number on the signs could have tempted you to choose the other stall?","rubric":"Look for 47 cents per lime at Noah’s stall and 48 at Ivy’s. The $1.92 bag is cheaper to buy, but each lime in it costs a cent more."}]},"challenge":{"reason":"Try the problem in reverse. Set a price that just beats the stall next door, then test it on a different pack size.","steps":[{"kind":"trace","label":"Reverse","minutes":2,"title":"Name a price that wins by a cent","prompt":"A stall charges $2.16 for 4 apples. You have bags of 6. How would you set a price exactly one cent lower per apple?","lines":[["Find the target per apple","Divide 216 cents by 4 to get 54. Reduce that by one cent per apple.","53 cents per apple"],["Price the new bag","Six apples at 53 cents cost 318 cents. The price of the bag can be higher even when each apple costs less.","$3.18 for 6 apples"]]},{"kind":"answer","label":"Set a target","minutes":5,"objectiveId":"one-piece","skill":"Set a unit price","title":"Price a bag of pears","prompt":"Sana offers 8 pears for $4.08. Your bags hold 5. On paper, price a bag that costs exactly one cent less per pear than Sana’s. Enter your price for just one pear in whole cents.","field":"Your cents per pear","answers":["50","50¢","50 cents"],"hint":"Divide 408 cents by 8, then subtract one cent. Multiply your price by 5 for the bag.","errors":[["51","That matches Sana’s price. Your target is one cent lower."],["250","That buys the whole bag. Enter your price for a single pear."]],"retry":"Find the price of one of Sana’s pears, then take off a cent.","success":"Sana charges 51 cents per pear. Your price of 50 cents makes a bag of five cost $2.50."},{"kind":"choice","label":"Test offers","minutes":5,"objectiveId":"compare-packs","skill":"Break a tie","title":"A new rival at the market","prompt":"Your sign says “5 pears for $2.50.” Sana now offers 8 for $4.00. Leo offers 7 for $3.43. Work out the price of one pear at each stall. Which sign has the lowest price per pear?","choices":["Yours alone","You and Sana tie for lowest","Leo’s alone"],"correct":2,"feedback":["Your price is 50 cents per pear. Another stall charges less. Try dividing 343 by 7.","You and Sana tie at 50 cents. Check what seven pears would cost at that price and compare with Leo’s sign.","Leo charges 49 cents per pear, beating both 50-cent offers by one cent."]},{"kind":"choice","label":"Fresh signs","minutes":3,"objectiveId":"compare-packs","skill":"A new comparison","title":"One last stop for limes","prompt":"Noah sells 6 limes for $2.82. Ivy sells 4 for $1.92. Work out each price on your own. Who charges less per lime?","choices":["Ivy","The prices per lime are equal","Noah"],"correct":2,"feedback":["Ivy’s bag costs less in total. Each lime costs 48 cents there, compared with 47 cents at Noah’s stall.","The prices are close. Divide 282 by 6 and 192 by 4 to see the one-cent difference.","Noah charges 47 cents per lime and Ivy charges 48. The larger bag costs more in total and one cent less per lime."]},{"kind":"reflect","label":"Review","minutes":2,"title":"What did you compare?","prompt":"Write down your two lime prices with units. Which number on the signs could have tempted you to choose the other stall?","rubric":"Look for 47 cents per lime at Noah’s stall and 48 at Ivy’s. The $1.92 bag is cheaper to buy, but each lime in it costs a cent more."}]}},"steps":[{"kind":"trace","label":"Share out","minutes":6,"title":"Put a price under each apple","prompt":"Draw three apples. A bag costs $1.80. Predict what to write under each apple before opening each step.","lines":[["Start with the whole bag","One dollar is 100 cents. Add the remaining 80 cents to keep everything in the same unit.","180 cents for 3 apples"],["Share the cost equally","Divide the total cents by the number of apples. Write 60 under each apple.","180 ÷ 3 = 60 cents per apple"],["Check the bag price","Add up the three labels. The sum should match the sign.","60 + 60 + 60 = 180 cents"],["Compare with the next stall","A pair of apples costs $1.30. Divide 130 cents by 2. Each apple costs 65 cents, so the three-apple bag has the lower price per apple.","60 cents per apple beats 65"]]},{"kind":"answer","label":"Divide","minutes":3,"objectiveId":"one-piece","skill":"Split the pack price","title":"Six oranges in a net","prompt":"A net of 6 oranges costs $3.90. What does one orange cost? Enter a whole number in cents.","field":"Cents per orange","answers":["65","65¢","65 cents"],"hint":"First write $3.90 as 390 cents. Share it evenly across 6 oranges.","errors":[["390","That buys the whole net. What does one of the six cost?"]],"retry":"Try 390 divided by 6. Enter the price for one orange in cents.","success":"Six oranges at 65 cents each cost 390 cents."},{"kind":"choice","label":"Compare","minutes":3,"objectiveId":"compare-packs","skill":"Compare with another stall","title":"The stall across the aisle","prompt":"The first net works out to 65 cents per orange. Ben sells 4 oranges for $2.68. Which has the lower price per orange?","choices":["The first net","Ben’s pack","They cost the same per orange"],"correct":0,"feedback":["Ben charges 268 ÷ 4 = 67 cents per orange. The first net is two cents less per orange.","Ben’s pack costs less in total. Divide 268 cents by 4 and compare the result with 65 cents.","Four oranges at 65 cents would cost $2.60. Ben charges eight cents more for four."]},{"kind":"choice","label":"Fresh signs","minutes":3,"objectiveId":"compare-packs","skill":"A new comparison","title":"One last stop for limes","prompt":"Noah sells 6 limes for $2.82. Ivy sells 4 for $1.92. Work out each price on your own. Who charges less per lime?","choices":["Ivy","The prices per lime are equal","Noah"],"correct":2,"feedback":["Ivy’s bag costs less in total. Each lime costs 48 cents there, compared with 47 cents at Noah’s stall.","The prices are close. Divide 282 by 6 and 192 by 4 to see the one-cent difference.","Noah charges 47 cents per lime and Ivy charges 48. The larger bag costs more in total and one cent less per lime."]},{"kind":"reflect","label":"Review","minutes":2,"title":"What did you compare?","prompt":"Write down your two lime prices with units. Which number on the signs could have tempted you to choose the other stall?","rubric":"Look for 47 cents per lime at Noah’s stall and 48 at Ivy’s. The $1.92 bag is cheaper to buy, but each lime in it costs a cent more."}]},{"openingMinutes":3,"review":"Draw five circles for five tomatoes at $2.10. Divide 210 cents by 5 and write the result in each circle. Multiply back to check. A second stall charges 45 cents each. Which is lower? Check your work against 42 cents per tomato at the first stall.","advance":"A sign says “7 tomatoes for $2.94.” Set a price for 4 tomatoes that ties the first stall per tomato. Check your answer by dividing both totals by their counts. Each tomato should cost 42 cents.","steps":[{"kind":"trace","label":"Explain","minutes":3,"title":"A small bag can win, too","prompt":"Omar sells 3 pears for $1.74. Tess sells 5 for $3.00. A friend says bigger packs are always cheaper per piece. What would you say?","lines":[["Name both rates","Divide each total in cents by the number of pears. Give the unit so your friend knows what the numbers mean.","Omar charges 58 cents per pear. Tess charges 60."],["Make a claim the numbers support","Put the winner and the evidence in a sentence you could say at the stall.","“I’d pick Omar’s pears because they cost 58 cents each and Tess charges 60 cents each.”"]]},{"kind":"choice","label":"Test a tie","minutes":4,"objectiveId":"compare-packs","skill":"Spot equal prices","title":"Two bags of sweet peppers","prompt":"Nia sells 4 peppers for $3.12. Sam sells 7 for $5.46. Write both prices per pepper before choosing the claim the signs support.","choices":["Nia charges less per pepper.","Sam charges less per pepper.","Each charges the same per pepper."],"correct":2,"feedback":["Nia’s bag costs less. Divide 312 by 4 and compare it with 546 divided by 7.","The larger bag has three more peppers. Compare the two prices per pepper before deciding.","Both charge 78 cents per pepper. Check by multiplying 78 first by 4 and then by 7."]},{"kind":"practice","label":"Tell a friend","minutes":7,"objectiveId":"explain-pick","skill":"Explain the comparison","title":"Meet a friend at the lemon stalls","prompt":"Ava offers 5 lemons for $2.35. Luis offers 8 for $3.60. Your friend is reaching for Ava’s bag because it costs less in total. Explain in one sentence which stall charges less per lemon and why. Say it aloud, then write the sentence you used.","criteria":["I named Luis as the seller with the lower price per lemon.","I gave both prices with a unit. Ava charges 47 cents per lemon and Luis charges 45.","I used those prices to explain my choice without claiming Luis’s whole bag costs less."],"hint":"Work out 235 ÷ 5 and 360 ÷ 8. Try “I’d choose ___ because each lemon costs ___ there and ___ at the other stall.”"},{"kind":"reflect","label":"Review","minutes":3,"title":"What if your friend only needs five?","prompt":"Your friend says, “I know Luis charges less per lemon, but I only need five.” The stalls sell whole bags only. Write one sentence explaining why your friend might still choose Ava’s bag.","rubric":"Ava sells the five lemons your friend needs for $2.35. Luis’s bag costs $3.60 and includes three extra lemons. Distinguish the amount paid at the stall from the cost per lemon."}]}]}]}</script>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const course=JSON.parse(byId('data').textContent);
+const view=byId('view');
+const make=(tag,cls='',text='')=>{
+  const e=document.createElement(tag);
+  if(cls)e.className=cls;
+  e.textContent=text;
+  return e;
+};
+function add(parent,tag,cls,text){
+  const e=make(tag,cls,text);
+  parent.append(e);
+  return e;
+}
+function button(parent,text,handler,cls='btn'){
+  const b=add(parent,'button',cls,text);
+  b.type='button';
+  b.onclick=handler;
+  return b;
+}
+function details(parent,title){
+  const e=add(parent,'details');
+  add(e,'summary','',title);
+  return e;
+}
+function download(file,contents){
+  const link=make('a');
+  link.href=URL.createObjectURL(new Blob([contents],{type:'text/plain;charset=utf-8'}));
+  link.download=file;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+}
+const sessions=path=>path.groups.flatMap(group=>group.sessions);
+const sum=rows=>rows.reduce((a,r)=>a+r[2],0);
+const duration=m=>m>=60?Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':''):m+' min';
+// Retain a clean template for an explicit portable save. Never serialize a live form.
+const original=document.documentElement.cloneNode(true);
+const seed=JSON.parse(byId('progress').textContent);
+const edition=course.version||1;
+const storageKey='study-plan:v2:'+course.id+':'+edition+':'+(seed?.copy||'local');
+const fresh=()=>({format:2,id:course.id,version:edition,active:0,page:'brief',revision:0,
+  paths:course.paths.map(p=>({week:0,log:p.lessons.map(()=>null)}))});
+// Keep the decision rule in sync with scripts/diagnostics.py. Each check gets one submission.
+function nextRoute(config,attempts){
+  const last=attempts[attempts.length-1];
+  if(!last?.result)return null;
+  if(['new','skip'].includes(last.result))return 'guided';
+  if(['incorrect','retry'].includes(last.result))return attempts.length===1?'guided':'practice';
+  if(last.result==='met'||last.hint||['guessing','unsure'].includes(last.confidence))return 'practice';
+  return attempts.length<config.probes.length?null:'challenge';
+}
+function compatibleCheck(unit,entry){
+  const config=unit.diagnostic,d=entry.diagnostic;
+  if(!config)return d===undefined;
+  if(!d||!Array.isArray(d.attempts)||d.attempts.length>config.probes.length)return false;
+  const valid=d.attempts.every((a,j)=>{
+    const task=config.probes[j];
+    if(!a||typeof a.input!=='string'||typeof a.hint!=='boolean'||(a.hint&&!task.hint)||
+        ![null,'guessing','unsure','confident'].includes(a.confidence))return false;
+    if(j&&(!d.attempts[0].result||nextRoute(config,d.attempts.slice(0,j))))return false;
+    if(task.kind==='choice'&&a.input!==''&&!task.choices.some((_,n)=>String(n)===a.input))return false;
+    if(a.criteria!==null&&!(task.kind==='practice'&&Array.isArray(a.criteria)&&
+        a.criteria.length===task.criteria.length&&a.criteria.every(v=>typeof v==='boolean')))return false;
+    if([null,'new','skip'].includes(a.result))return true;
+    if(task.kind==='practice')return a.criteria&&a.result===(a.criteria.every(Boolean)?'met':'retry');
+    return a.input.trim()&&a.result===(matchesAnswer(task,a.input)?'correct':'incorrect');
+  });
+  return valid&&d.route===nextRoute(config,d.attempts)&&
+    (!!d.route||(!entry.finished&&!entry.unlocked&&!entry.step));
+}
+function normalizeAnswer(task,value){
+  return task.spacing==='expression'?value.trim().replace(/\s*([()+])\s*/g,'$1'):value.trim();
+}
+function matchesAnswer(task,value){
+  if(task.kind==='choice')return value===String(task.correct);
+  return task.answers.some(x=>normalizeAnswer(task,x)===normalizeAnswer(task,value));
+}
+function checkMinutes(i){
+  const config=path.lessons[i].diagnostic;
+  if(!config)return 0;
+  return log()[i].diagnostic.attempts.reduce((total,a,j)=>
+    total+(['new','skip'].includes(a.result)?0:config.probes[j].minutes),0);
+}
+function routeSummary(parent,i){
+  const d=log()[i]?.diagnostic;
+  if(!d?.route)return;
+  const config=path.lessons[i].diagnostic;
+  const last=d.attempts[d.attempts.length-1];
+  const titles={guided:'Guided example',practice:'Focused practice',challenge:'New challenge'};
+  const reason=last.result==='new'?'You asked to start from the beginning.':
+    last.result==='skip'?'You skipped a starting check.':
+    last.result==='met'?'You reported meeting the criteria.':
+    last.result==='retry'?'You marked a part to work on.':
+    last.result==='incorrect'&&last.confidence==='confident'?'You felt sure about this one. Compare your prediction with the explanation below.':
+    last.result==='incorrect'?'Your answer didn’t match the prepared answer.':
+    last.hint?'You got the answer with a hint.':
+    ['guessing','unsure'].includes(last.confidence)?'You got it right and flagged some uncertainty.':
+    d.attempts.length===2?'You answered both checks on your own.':'You answered the check on your own.';
+  const box=add(parent,'div','feedback start-note');
+  add(box,'strong','',titles[d.route]);
+  add(box,'p','',reason+' '+(d.route==='guided'?config.guidedReason:config[d.route].reason));
+  const spare=config.probes.reduce((total,t)=>total+t.minutes,0)-checkMinutes(i);
+  if(spare)add(box,'p','sub','Up to '+duration(spare)+' free for practice or an early finish.');
+  const record=details(box,'Your starting checks');
+  record.open=last.result==='incorrect';
+  d.attempts.forEach((a,j)=>{
+    const task=config.probes[j];
+    add(record,'p','',task.title+' · '+task.prompt);
+    if(task.code)add(record,'pre','',task.code);
+    const response=task.kind==='choice'?task.choices[a.input]:a.input;
+    const label={skip:'Skipped',new:'Started from the beginning',incorrect:'Check again',correct:'Correct',
+      met:'Self-check met',retry:'Self-check needs work'}[a.result];
+    if(response&&!['new','skip'].includes(a.result))add(record,'p','output',response);
+    add(record,'p','sub',[label,a.hint?'Hint used':'',a.confidence].filter(Boolean).join(' · '));
+    if(['correct','incorrect'].includes(a.result)){
+      const feedback=task.kind==='choice'?task.feedback[a.input]:a.result==='correct'?task.success:task.retry;
+      add(record,'p','',feedback);
+    }
+    if(a.criteria&&['met','retry'].includes(a.result))task.criteria.forEach((criterion,k)=>
+      add(record,'p','sub',(a.criteria[k]?'✓ ':'Revisit · ')+criterion));
+  });
+}
+function compatible(x){
+  return x?.format===2&&x.id===course.id&&x.version===edition&&
+    Number.isInteger(x.active)&&!!course.paths[x.active]&&Array.isArray(x.paths)&&
+    x.paths.length===course.paths.length&&x.paths.every((s,i)=>{
+      const p=course.paths[i];
+      return s && !!p.groups[s.week]&&Array.isArray(s.log)&&s.log.length===p.lessons.length&&
+        s.log.every((entry,j)=>{
+          if(entry===null)return true;
+          const count=p.lessons[j].steps.length+(j?1:0);
+          return compatibleCheck(p.lessons[j],entry)&&(j===0||s.log[j-1]?.finished)&&Number.isInteger(entry.step)&&entry.step>=0&&
+            entry.step<count&&entry.unlocked>=entry.step&&entry.unlocked<count&&
+            Array.isArray(entry.attempts)&&entry.attempts.length===count&&
+            entry.attempts.every(a=>a&&Array.isArray(a.tries)&&Array.isArray(a.criteria));
+        });
+    });
+}
+const saveStatus=byId('saveStatus');
+function warning(text){
+  const alert=byId('saveAlert');
+  alert.hidden=false;
+  alert.textContent=text;
+  saveStatus.textContent='In this tab only · save a copy before leaving';
+  saveStatus.className='unsaved';
+}
+let canStore=true,snapshot=compatible(seed)?seed:fresh();
+// The launcher supplies an unguessable loopback path. Offline copies never make requests.
+const linked=location.protocol==='http:'&&location.hostname==='127.0.0.1'&&
+  /^\/[A-Za-z0-9_-]{32,}\/$/.test(location.pathname);
+let pending=false,writing=false,hydrating=true,saveTimer,checkRunning=false;
+let connectedLabel='';
+function indicate(text){
+  if(connectedLabel===text)return;
+  connectedLabel=text;
+  saveStatus.textContent=text;
+  document.querySelectorAll('.sync-status').forEach(e=>e.textContent=text);
+}
+function conflict(message){
+  canStore=false;
+  warning(message);
+  indicate('Changes not synced · save a copy before leaving');
+}
+function queueWrite(){
+  if(!canStore||hydrating)return;
+  indicate('Saving to your private workbook…');
+  pending=true;
+  paintReview();
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(writeProgress,100);
+}
+async function writeProgress(){
+  if(!canStore||!pending||writing)return;
+  writing=true;pending=false;
+  const revision=snapshot.revision;
+  const payload=JSON.stringify({version:edition,revision,progress:{...snapshot,revision:revision+1}});
+  try{
+    const response=await fetch('save',{method:'POST',headers:{'Content-Type':'application/json'},body:payload,cache:'no-store'});
+    if(response.status===409){
+      conflict('The workbook changed while you were editing. Save a copy to keep these changes, then reload the updated workbook.');
+      return;
+    }
+    if(!response.ok)throw new Error('save failed');
+    const result=await response.json();
+    if(result.version!==edition||result.revision!==revision+1)throw new Error('save mismatch');
+    snapshot.revision=result.revision;
+    if(!pending)indicate('Saved to your private workbook');
+  }catch(err){
+    conflict('The local study session stopped saving. Save a copy before closing this page, then reopen the local tutor.');
+  }finally{
+    writing=false;
+    if(pending&&canStore)writeProgress();
+    paintReview();
+  }
+}
+async function checkUpdate(){
+  if(!canStore||pending||writing||checkRunning||document.hidden)return;
+  checkRunning=true;
+  const revision=snapshot.revision;
+  try{
+    const response=await fetch('status',{cache:'no-store'});
+    if(!response.ok)throw new Error('offline');
+    const latest=await response.json();
+    if(pending||writing||snapshot.revision!==revision)return;
+    if(latest.version!==edition||latest.revision!==revision){
+      location.reload();
+    }else indicate('Saved to your private workbook');
+  }catch(err){
+    if(!pending&&!writing)indicate('Session unavailable · reopen the local tutor');
+  }finally{checkRunning=false}
+}
+if(linked){
+  byId('localInfo').textContent='Local tutor mode. Your answers and notes are stored in a private workbook on this computer. Request a review after a lesson when you’re ready.';
+  byId('liveStatus').hidden=false;
+  indicate('Connected to your private workbook');
+  setInterval(checkUpdate,2500);
+  document.addEventListener('visibilitychange',()=>document.hidden?writeProgress():checkUpdate());
+  window.addEventListener('focus',checkUpdate);
+  window.addEventListener('beforeunload',event=>{
+    if(pending||writing||!canStore){event.preventDefault();event.returnValue=''}
+  });
+}
+if(!linked)try{
+  const existing=localStorage.getItem(storageKey);
+  if(existing){
+    const data=JSON.parse(existing);
+    if(!compatible(data))throw new Error('incompatible');
+    snapshot=data;
+  }
+  localStorage.setItem(storageKey,JSON.stringify(snapshot));
+  saveStatus.textContent='Autosave on · this browser';
+}catch(err){
+  canStore=false;
+  warning('Browser storage is unavailable or incompatible. You can keep working. Save a copy with progress before closing this tab.');
+}
+const sessionState=()=>snapshot.paths[snapshot.active];
+let path=course.paths[snapshot.active], page=snapshot.page, current=0;
+function save(){
+  snapshot.page=page;
+  snapshot.updated=new Date().toISOString();
+  if(linked){queueWrite();return}
+  if(!canStore)return;
+  try{
+    const existing=JSON.parse(localStorage.getItem(storageKey)||'null');
+    if(existing?.revision!==snapshot.revision){
+      canStore=false;
+      warning('This workbook changed in another tab. Save a copy here to keep both versions, or reload for the other tab’s progress.');
+      return;
+    }
+    snapshot.revision++;
+    localStorage.setItem(storageKey,JSON.stringify(snapshot));
+    saveStatus.textContent='Saved in this browser · '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  }catch(err){
+    canStore=false;
+    warning('Your browser could not save the latest changes. Save a copy with progress before closing.');
+  }
+}
+function backup(){
+  const clone=original.cloneNode(true);
+  const payload={...snapshot,copy:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),revision:0};
+  clone.querySelector('#progress').textContent=JSON.stringify(payload).replace(/</g,'\\u003c');
+  download(course.id+'.private.html','<!doctype html>\n'+clone.outerHTML);
+}
+byId('backup').onclick=backup;
+const log=()=>sessionState().log;
+const nextIndex=()=>log().findIndex(x=>!x?.finished);
+const countDone=()=>log().filter(x=>x?.finished).length;
+const pad=n=>String(n).padStart(2,'0');
+const titleAt=i=>sessions(path)[i][3];
+const allMinutes=i=>sessions(path)[i][2];
+const groupAt=i=>path.groups.findIndex(g=>g.sessions.includes(sessions(path)[i]));
+const newAttempt=()=>({input:'',hint:false,ok:false,shown:false,lines:1,selection:-1,criteria:[],tries:[],message:''});
+function startRecord(i){
+  return {step:0,unlocked:0,notes:'',self:'',started:new Date().toISOString(),finished:null,actual:null,
+    ...(path.lessons[i].diagnostic?{diagnostic:{route:null,attempts:[]}}:{}),
+    attempts:Array.from({length:path.lessons[i].steps.length+(i?1:0)},newAttempt)};
+}
+// An attempted response and a revealed answer are distinct evidence.
+function outcomes(i){
+  const record=log()[i];
+  if(!record)return [];
+  return resolvedSteps(i).flatMap((task,n)=>{
+    const a=record.attempts[n+(i?1:0)];
+    if(!['choice','answer','practice'].includes(task.kind))return [];
+    const practical=task.kind==='practice';
+    const met=practical?task.criteria.filter((_,j)=>a.criteria[j]).length:0;
+    const independent=practical?met===task.criteria.length&&!a.hint:
+      a.ok&&!a.shown&&!a.hint&&a.tries.length===1;
+    const label=practical?met+' / '+task.criteria.length+' criteria met · self-check':
+      a.shown?'Solution viewed':!a.ok?'In progress':independent?'First try':
+      a.hint?'With a hint':'After feedback';
+    return [{task,a,independent,label,practical}];
+  });
+}
+function verdict(i){
+  const ev=outcomes(i);
+  const gaps=ev.filter(x=>!x.independent);
+  const advance=!gaps.length&&log()[i].self==='ready';
+  let reason,focus;
+  if(gaps.length){
+    const gap=gaps.find(g=>g.a.shown)||gaps.find(g=>g.practical)||gaps[gaps.length-1];
+    focus=gap.task.revisit;
+    const missing=gap.practical&&gap.task.criteria.find((c,j)=>!gap.a.criteria[j]);
+    reason=missing?'Revisit this self-check from lesson '+(i+1)+' — '+missing:
+      (gap.a.shown?'You viewed the solution to “':gap.a.hint?'You used a hint for “':'You retried “')+gap.task.title+'”';
+  }else if(!advance)reason='You asked for another try with your explanation.';
+  else reason=ev.some(x=>x.practical)?'You reported meeting all criteria without hints and checked your explanation.':
+    'You answered each check on the first try and checked your explanation.';
+  return {advance,reason,ev,focus};
+}
+function resolvedSteps(i){
+  const unit=path.lessons[i],route=log()[i]?.diagnostic?.route;
+  return route==='practice'||route==='challenge'?unit.diagnostic[route].steps:unit.steps;
+}
+function stepsFor(i){
+  const unit=path.lessons[i];
+  if(i===0)return resolvedSteps(i);
+  const coach=path.lessons[i-1].tutor;
+  const last=verdict(i-1);
+  if(coach?.adapted)return [{kind:'opening',label:coach.mode==='review'?'Revisit':'Apply',minutes:unit.openingMinutes,
+    title:coach.mode==='review'?'Practice the key decision':'Try a new challenge',reason:coach.plan,
+    prompt:coach.mode==='review'?unit.review:unit.advance},...unit.steps];
+  return [{kind:'opening',label:last.advance?'Apply':'Revisit',minutes:unit.openingMinutes,
+           title:last.advance?'Try a new case':'Start with a review',reason:last.reason,
+           prompt:last.advance?unit.advance:unit.revised?unit.review:(last.focus||unit.review)},...unit.steps];
+}
+function openNext(){
+  const i=nextIndex();
+  if(i===-1)return historyPage();
+  current=i;
+  if(linked&&(reviewSending||reviewStatus.state==='running')&&!log()[i]){
+    window.alert('Your review is in progress. Wait for the updated lesson to appear.');return;
+  }
+  if(linked&&i>0&&!log()[i]&&!path.lessons[i-1].tutor){
+    if(!window.confirm('Start the planned lesson now? For a personalized lesson, cancel and request a review in Progress first. Once you start, the tutor will preserve this lesson.'))return;
+  }
+  if(!log()[i])log()[i]=startRecord(i);
+  sessionState().week=groupAt(i);
+  lesson();
+}
+function nextLabel(){
+  const i=nextIndex();
+  if(i===-1)return 'See my results  →';
+  if(linked&&i>0&&!log()[i]&&!path.lessons[i-1].tutor)return 'Use planned lesson '+(i+1)+' without review';
+  return (log()[i]?'Resume':'Start')+' lesson '+(i+1)+'  →';
+}
+function meter(parent){
+  const text=countDone()+' of '+path.lessons.length+' lessons complete';
+  add(parent,'p','sub',text);
+  const bar=add(parent,'div','meter');
+  add(bar,'span').style.width=(100*countDone()/path.lessons.length)+'%';
+}
+document.title=course.title+' · Study Plan';
+function screen(name){
+  page=name;
+  view.replaceChildren();
+  ['brief','plan','lesson','history'].forEach(id=>{
+    if(id===name)byId(id).setAttribute('aria-current','page');
+    else byId(id).removeAttribute('aria-current');
+  });
+  const i=nextIndex();
+  byId('lesson').lastChild.textContent=i===-1?'Results':'Lesson '+(i+1);
+  snapshot.current=current;
+  save();
+}
+function focusTitle(){
+  const title=view.querySelector('h1');
+  if(title){title.tabIndex=-1;title.focus({preventScroll:true})}
+  window.scrollTo(0,0);
+}
+function userField(parent,target,key,title,placeholder,lines=2){
+  const label=add(parent,'label','',title);
+  const input=add(label,'textarea','personal');
+  input.rows=lines;input.value=target[key]||'';input.placeholder=placeholder;
+  input.maxLength=key==='work'||key==='response'?14000:1800;
+  input.oninput=()=>{target[key]=input.value;save()};
+}
+function learnerProfile(parent){
+  if(!linked&&!sessionState().profile)return;
+  const prefs=details(parent,'Personalize my lessons');
+  prefs.className='profile';
+  add(prefs,'p','sub','Optional. Use examples that matter to you. You can correct these details as you learn. Keep private or confidential information out.');
+  const data=sessionState().profile??={};
+  userField(prefs,data,'goal','What do you want to do independently?',path.detail);
+  userField(prefs,data,'project','Which project or situation should we use?',path.name);
+  userField(prefs,data,'experience','What can you already do?','Tell me what feels familiar and where you get stuck.');
+  userField(prefs,data,'preferences','What helps you learn?','Examples, feedback, pace, tools or access needs');
+  add(prefs,'p','sub','These details guide the next tutor review. Your current lesson will stay intact.');
+}
+function learnerWork(parent,entry){
+  const block=details(parent,'Add your work or a question for the tutor');
+  block.className='profile';
+  userField(block,entry,'work','Work to review','Paste your draft, calculations or code. You can also describe what you made. The review button can only see what you enter here.',4);
+  userField(block,entry,'question','What should the tutor focus on?','Where did the task become confusing? What would you like to try next?');
+  const label=add(block,'label','','How was the pace?');
+  const select=add(label,'select');
+  for(const [value,title] of [['','No preference'],['faster','I could take on more'],['same','About right'],['slower','I need smaller steps']]){
+    const option=add(select,'option','',title);option.value=value;
+  }
+  select.value=entry.pace||'';
+  select.onchange=()=>{entry.pace=select.value;save()};
+}
+let reviewStatus={state:'checking',message:'Checking the local tutor…'};
+let reviewSending=false,reviewPolling=false;
+function paintReview(){
+  const action=byId('reviewButton'), note=byId('reviewState');
+  if(!action||!note)return;
+  const state=reviewStatus.state;
+  const active=reviewSending||state==='running';
+  action.disabled=active||pending||writing||!canStore||!['ready','failed'].includes(state);
+  action.hidden=state==='off'||state==='unavailable';
+  action.textContent=active?'Reviewing…':state==='failed'?'Try review again':'Review my work';
+  const detail=byId('reviewConsent');
+  detail.hidden=action.hidden;
+  note.textContent=active?'Your tutor is reviewing the saved work. You can leave this tab open. The new review will appear here automatically.':
+    (state==='ready'?'':reviewStatus.message);
+  document.querySelectorAll('.tutorCard select,.tutorCard textarea').forEach(x=>{x.disabled=active});
+  if(!canStore)note.textContent='Reconnect your workbook before requesting a review.';
+}
+async function refreshTutor(){
+  if(!linked||reviewPolling||reviewSending||document.hidden||!byId('reviewButton'))return;
+  reviewPolling=true;
+  try{
+    const res=await fetch('review',{cache:'no-store'});
+    if(!res.ok)throw new Error();
+    if(!reviewSending)reviewStatus=await res.json();
+  }catch(err){
+    reviewStatus={state:'off',message:'Could not reach the tutor. Reopen the local launcher or request a review in your study chat.'};
+  }finally{reviewPolling=false;paintReview()}
+}
+async function sendForReview(number){
+  if(!linked||!canStore||reviewSending||pending||writing||!['ready','failed'].includes(reviewStatus.state))return;
+  reviewSending=true;paintReview();
+  try{
+    const res=await fetch('review',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({version:edition,revision:snapshot.revision,number})});
+    reviewStatus=await res.json();
+  }catch(err){
+    reviewStatus={state:'failed',message:'Could not confirm the review. Check the connection before retrying.'};
+  }finally{reviewSending=false;paintReview();checkUpdate()}
+}
+if(linked)setInterval(()=>{if(reviewStatus.state==='running'||reviewStatus.state==='checking')refreshTutor()},2200);
+function showReadings(parent,ids,heading){
+  if(!course.sources?.length||ids?.length===0)return;
+  const list=ids?course.sources.filter(item=>ids.includes(item.id)):course.sources;
+  const block=details(parent,(heading||(ids?'Lesson sources':'Course sources'))+' · '+list.length);
+  block.className='readings';
+  if(course.sourceNote)add(block,'p','sub',course.sourceNote);
+  for(const item of list){
+    const row=add(block,'div','reading');
+    add(row,'div','label',item.issuer);
+    const anchor=add(row,'a','',item.title+' ↗');
+    if(/^https:\/\/[^\s]+$/i.test(item.url)){
+      anchor.href=item.url;anchor.target='_blank';anchor.rel='noopener noreferrer';
+    }
+    add(row,'p','',item.section);
+    add(row,'p','sub',item.scope);
+  }
+}
+function tutorPanel(parent,i){
+  const review=path.lessons[i].tutor;
+  if(!review&&!linked)return;
+  const box=add(parent,'section','tutorCard');
+  if(!review){
+    add(box,'div','label','Tutor review   /   Optional');
+    if(i!==countDone()-1){
+      add(box,'p','','Open the latest completed lesson to request your next review.');
+      return;
+    }
+    const adapting=nextIndex()>=0&&!log()[i+1];
+    add(box,'h3','',adapting?'Shape your next lesson':'Get feedback on this lesson');
+    add(box,'p','sync-status',connectedLabel);
+    if(adapting&&allMinutes(i+1)>3){
+      const minutes=allMinutes(i+1);
+      const schedule=details(box,'Less time for the next lesson?');
+      const label=add(schedule,'label','','Time available for this review’s next lesson');
+      const input=add(label,'select','nextMinutes');
+      const record=log()[i];
+      for(let n=minutes;n>=3;n--){
+        const option=add(input,'option','',n+' min'+(n===minutes?' · planned':''));
+        option.value=n;
+      }
+      input.value=record.nextMinutes||minutes;
+      input.onchange=()=>{record.nextMinutes=Number(input.value);save()};
+      add(schedule,'p','sub','Later sessions keep their original lengths. If the required checks won’t fit, the tutor will give feedback and flag the need to replan.');
+    }
+    const consent=add(box,'p','',adapting?
+      'Send saved course evidence, profile, answers and notes to Codex for feedback and a tailored next lesson if time allows. This uses your Codex allowance.':
+      'Send saved course evidence, profile, answers and notes to Codex for feedback. This uses your Codex allowance. Started lessons stay intact.');
+    consent.id='reviewConsent';
+    const action=button(box,'Review my work',()=>sendForReview(i+1),'btn review');
+    action.id='reviewButton';
+    const state=add(box,'p','reviewState');state.id='reviewState';state.setAttribute('role','status');
+    add(box,'p','sub','You can also ask for a review in your study chat. Keep sensitive information out of your work.');
+    paintReview();refreshTutor();
+    learnerProfile(box);
+  }else{
+    add(box,'div','label','Tutor feedback   /   Lesson '+pad(i+1));
+    for(const [key,label] of [['observed','What you showed'],['focus','What to work on'],['plan','How this changes the plan'],['verify','Your next check']]){
+      add(box,'strong','',label);
+      add(box,'p','',review[key]);
+    }
+  }
+}
+function brief(){
+  screen('brief');
+  const hero=add(view,'section','hero');
+  const text=add(hero,'div');
+  add(text,'div','label','Personal workbook   /   01');
+  add(text,'h1','',course.title);
+  add(text,'p','lead',course.request);
+  const facts=add(text,'div','stats');
+  course.facts.forEach(x=>add(facts,'span','',x));
+  hero.append(byId('drawing').content.cloneNode(true));
+  if(course.subject==='interview')hero.querySelector('.badge').setAttribute('d','M17 20H69V51H43L30 62V51H17Z M29 33H57 M29 41H46');
+  if(course.subject==='code')hero.querySelector('.badge').setAttribute('d','m32 20-15 16 15 16m23-32 15 16-15 16M49 14 38 58');
+  const columns=add(view,'section','brief');
+  const left=add(columns,'div');
+  add(left,'div','label','Your starting point');
+  add(left,'h2','quote',course.question);
+  const right=add(columns,'div','summary');
+  function summary(){
+    right.replaceChildren();
+    add(right,'div','label','Your project');
+    add(right,'h3','',path.name);
+    add(right,'p','lead',path.goal);
+    if(log().some(Boolean)){
+      const progress=add(right,'div','actions');
+      button(progress,nextLabel(),openNext);
+      button(progress,'See my plan',plan,'plain');
+      meter(right);
+    }else button(add(right,'div','actions'),'See my plan  →',plan);
+  }
+  if(course.paths.length===1){
+    add(left,'p','lead',path.detail);
+  }else{
+    course.paths.forEach((p,i)=>{
+      const b=button(left,p.detail,()=>{
+        path=p;snapshot.active=i;current=0;save();
+        left.querySelectorAll('button').forEach(item=>{item.classList.toggle('selected',item===b);item.setAttribute('aria-pressed',String(item===b))});
+        summary();byId('lesson').lastChild.textContent=nextIndex()<0?'Results':'Lesson '+(nextIndex()+1);
+        left.querySelector('.profile')?.remove();learnerProfile(left);
+      },'choice'+(p===path?' selected':''));
+      b.setAttribute('aria-pressed',String(p===path));
+    });
+  }
+  if(course.context){
+    const why=details(left,'How the questions shaped this plan');
+    course.context.forEach(line=>add(why,'p','',line));
+  }
+  summary();
+  learnerProfile(left);
+  showReadings(left);
+  focusTitle();
+}
+function printGroup(parent,g){
+  const card=add(parent,'section','printgroup');
+  add(card,'h3','',g.label+' · '+g.title+' · '+duration(sum(g.sessions)));
+  g.sessions.forEach(([when,cap,minutes,name,activity,test],k)=>{
+    const item=add(card,'div','day');
+    const tag=add(item,'div','minute',when);
+    add(tag,'small','',cap===minutes?minutes+' min':minutes+'/'+cap+'m');
+    const idx=sessions(path).indexOf(g.sessions[k]);
+    const info=add(item,'div');
+    add(info,'h3','',name);
+    if(log()[idx]?.finished)button(info,'✓ Review results',()=>finish(idx),'plain');
+    else if(idx===nextIndex())button(info,log()[idx]?'Resume lesson':'Start lesson',openNext,'plain');
+    add(item,'p','',activity);
+    const check=add(item,'p','check');
+    add(check,'b','','Check');
+    check.append(document.createTextNode(test));
+  });
+}
+function plan(){
+  screen('plan');
+  const rows=sessions(path), used=sum(rows);
+  const grid=add(view,'section','overview');
+  const intro=add(grid,'div');
+  add(intro,'div','label','Your plan   /   '+rows.length+(rows.length===1?' session':' sessions'));
+  add(intro,'h1','',path.name);
+  add(intro,'p','lead',path.goal);
+  add(intro,'p','sub',path.omit);
+  if(course.objectives){
+    const goals=details(intro,'Learning objectives');
+    const scheduled=new Set(path.lessons.flatMap(unit=>
+      [...unit.steps,...(unit.diagnostic?.probes||[])].map(task=>task.objectiveId)));
+    for(const goal of course.objectives){
+      const label=scheduled.has(goal.id)?goal.label:goal.label+' (outside this plan)';
+      add(goals,'p','',label+' · '+goal.criterion);
+    }
+  }
+  showReadings(intro);
+  const box=add(grid,'div','timebox');
+  add(box,'small','','Time planned');
+  add(box,'div').append(make('strong','',duration(used)));
+  add(box,'p','sub',used+' of '+course.limit+' minutes');
+  meter(box);
+  button(box,nextLabel(),openNext);
+  const strip=add(view,'div','strip');
+  const area=add(view,'div');
+  function pick(i){
+    sessionState().week=i;save();
+    Array.from(strip.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+    area.replaceChildren();
+    printGroup(area,path.groups[i]);
+  }
+  path.groups.forEach((g,i)=>{
+    const b=button(strip,'',()=>pick(i),'');
+    add(b,'small','',g.label);
+    add(b,'strong','',g.title);
+  });
+  pick(sessionState().week);
+  window.onbeforeprint=()=>{
+    if(page==='plan'){area.replaceChildren();path.groups.forEach(g=>printGroup(area,g))}
+  };
+  window.onafterprint=()=>{if(page==='plan')pick(sessionState().week)};
+  add(view,'div','break');
+  add(view,'p','sub',course.rhythm);
+  const actions=add(view,'div','actions');
+  button(actions,'View progress',historyPage);
+  button(actions,'Print full plan',()=>window.print(),'btn alt');
+  focusTitle();
+}
+function rail(container,steps,state){
+  const aside=add(container,'aside','rail');
+  add(aside,'div','label','Lesson '+pad(current+1)+'   /   '+allMinutes(current)+' min');
+  add(aside,'h3','',titleAt(current));
+  const meter=add(aside,'div','progress');
+  if(state.diagnostic){
+    const minutes=checkMinutes(current);
+    if(minutes)add(meter,'span','done').style.flex=minutes;
+    add(aside,'p','checktime',minutes?'Starting check · '+duration(minutes):'Starting check skipped');
+  }
+  const menu=add(aside,'div','stepmenu');
+  steps.forEach((task,i)=>{
+    add(meter,'span',i===state.step?'now':i<state.unlocked?'done':'').style.flex=task.minutes;
+    const b=button(menu,'',()=>lesson(i),'');
+    b.disabled=i>state.unlocked;
+    if(i===state.step)b.setAttribute('aria-current','step');
+    add(b,'i','',String(i+1));
+    add(b,'span','',task.label);
+    add(b,'span','minute',task.minutes+'m');
+  });
+  add(aside,'div','break');
+  add(aside,'p','sub',course.lessonNote||'Use the minutes as a guide. Move on when the block ends.');
+  button(aside,'View my progress',historyPage,'plain');
+}
+function sourceCard(parent,i){
+  const unit=path.lessons[i];
+  if(!unit?.source)return;
+  const sample=details(parent,'Try the example in Python 3');
+  add(sample,'p','',unit.run);
+  add(sample,'pre','',unit.source);
+  const filename='lesson-'+pad(i+1)+'.py';
+  button(add(sample,'div','actions'),'Save '+filename,()=>download(filename,unit.source),'btn alt');
+}
+function startingCheck(state){
+  const config=path.lessons[current].diagnostic,d=state.diagnostic;
+  const index=d.attempts.filter(a=>a.result).length;
+  const task=config.probes[index];
+  const a=d.attempts[index]??={input:'',hint:false,confidence:null,result:null,criteria:null};
+  screen('lesson');
+  const box=add(view,'div','lesson');
+  const aside=add(box,'aside','rail');
+  add(aside,'div','label','Lesson 01   /   '+duration(allMinutes(current)));
+  add(aside,'h3','',titleAt(current));
+  const meter=add(aside,'div','progress');
+  config.probes.forEach((p,n)=>add(meter,'span',n<index?'done':n===index?'now':'').style.flex=p.minutes);
+  const budget=config.probes.reduce((m,p)=>m+p.minutes,0);
+  add(meter,'span').style.flex=allMinutes(current)-budget;
+  add(aside,'p','sub','Set aside up to '+duration(budget)+' to find your starting point. Skip the check to see a worked example.');
+  const panel=add(box,'article','panel probe');
+  add(panel,'div','label',(index?'One more check':'Find your starting point')+'   /   '+duration(task.minutes));
+  add(panel,'h1','',task.title);
+  add(panel,'p','lead',task.prompt);
+  if(task.code)add(panel,'pre','',task.code);
+  const practical=task.kind==='practice';
+  const comparing=a.criteria!==null;
+  const body=add(panel,'div');
+  const hint=add(panel,'p','feedback warm',task.hint||'');
+  hint.setAttribute('role','status');
+  hint.hidden=!a.hint;
+  let submit;
+  if(task.kind==='choice'){
+    task.choices.forEach((option,n)=>{
+      const b=button(body,'',()=>{
+        a.input=String(n);
+        for(const item of body.children)item.setAttribute('aria-pressed',String(item===b));
+        submit.disabled=false;save();
+      },'choice');
+      b.setAttribute('aria-pressed',String(a.input===String(n)));
+      add(b,'span','',String.fromCharCode(65+n));
+      b.append(document.createTextNode(option));
+    });
+  }else{
+    const label=add(body,'label','',practical?'What did you try? · optional':task.field||'Your answer');
+    const field=add(label,practical?'textarea':'input',course.subject==='code'?'codeinput':'');
+    field.value=a.input;field.autocomplete='off';field.disabled=comparing;
+    if(practical)field.maxLength=14000;
+    field.oninput=()=>{a.input=field.value;submit.disabled=!practical&&!a.input.trim();save()};
+    if(!practical)field.onkeydown=event=>{if(event.key==='Enter')submit.click()};
+  }
+  if(comparing){
+    add(body,'p','hintline','Mark what you could demonstrate. This records your own assessment.');
+    const list=add(body,'div','checklist');
+    task.criteria.forEach((criterion,k)=>{
+      const label=add(list,'label');
+      const checkbox=add(label,'input');checkbox.type='checkbox';checkbox.checked=a.criteria[k];
+      label.append(document.createTextNode(criterion));
+      checkbox.onchange=()=>{a.criteria[k]=checkbox.checked;save()};
+    });
+  }else{
+    const confidence=add(panel,'fieldset','confidence');
+    add(confidence,'legend','','How sure are you? · optional');
+    for(const [value,label] of [['guessing','Guessing'],['unsure','Unsure'],['confident','Confident']]){
+      const b=button(confidence,label,()=>{
+        a.confidence=a.confidence===value?null:value;
+        for(const item of confidence.querySelectorAll('button'))item.setAttribute('aria-pressed',String(item===b&&!!a.confidence));
+        save();
+      },'');
+      b.setAttribute('aria-pressed',String(a.confidence===value));
+    }
+  }
+  function record(result){
+    a.result=result;
+    d.route=nextRoute(config,d.attempts);
+    // lesson() saves the decision before it renders any route-specific work.
+    lesson();
+  }
+  const actions=add(panel,'div','actions');
+  submit=button(actions,practical?(comparing?'Record my self-check':'Compare with criteria'):'Check my answer',()=>{
+    if(!practical)return record(matchesAnswer(task,a.input)?'correct':'incorrect');
+    if(comparing)return record(a.criteria.every(Boolean)?'met':'retry');
+    a.criteria=task.criteria.map(()=>false);
+    startingCheck(state);
+  });
+  submit.disabled=!practical&&!a.input.trim();
+  if(task.hint&&!a.hint&&!comparing)button(actions,'Hint',event=>{
+    a.hint=true;hint.hidden=false;event.currentTarget.hidden=true;save();
+  },'plain');
+  const skip=add(panel,'div','actions');
+  if(!index)button(skip,'I’m new to this',()=>record('new'),'plain');
+  button(skip,'Skip this check',()=>record('skip'),'plain');
+  add(panel,'p','sub hintline',index?'This example helps choose between practice and a challenge.':
+    'Your response helps choose the first exercise. This check fits inside your lesson time.');
+  focusTitle();
+}
+function lesson(index=log()[current].step){
+  const state=log()[current];
+  if(state.finished)return finish(current);
+  if(state.diagnostic&&!state.diagnostic.route)return startingCheck(state);
+  const steps=stepsFor(current);
+  state.step=index;
+  screen('lesson');
+  const box=add(view,'div','lesson');
+  rail(box,steps,state);
+  const panel=add(box,'article','panel');
+  const task=steps[index], result=state.attempts[index];
+  const start=checkMinutes(current)+steps.slice(0,index).reduce((a,x)=>a+x.minutes,0);
+  add(panel,'div','label','Step '+(index+1)+' of '+steps.length+'   /   '+start+'–'+(start+task.minutes)+' min');
+  const h=add(panel,'h1','',task.title);
+  h.style.fontSize='clamp(30px,3.4vw,46px)';
+  if(!index)routeSummary(panel,current);
+  if(task.objectiveId)add(panel,'p','sub hintline','Objective · '+course.objectives.find(o=>o.id===task.objectiveId).label);
+  if(task.reason)add(panel,'div','reviewnote',task.reason);
+  add(panel,'p','lead',task.prompt);
+  if(task.code)add(panel,'pre','',task.code);
+  if(path.lessons[current].readings)showReadings(panel,path.lessons[current].readings);
+  const body=add(panel,'div');
+  const message=add(panel,'div','feedback');
+  message.hidden=true;
+  message.setAttribute('role','status');
+  const actions=add(panel,'div','actions');
+  const below=add(panel,'div','actions');
+  if(index>0)button(below,'← Previous step',()=>lesson(index-1),'plain');
+  function say(text,warm=false){
+    message.hidden=false;
+    message.textContent=text;
+    message.classList.toggle('warm',warm);
+  }
+  function next(){
+    if(index+1===steps.length){
+      state.finished=new Date().toISOString();
+      if(current+1<path.lessons.length)sessionState().week=groupAt(current+1);
+      finish(current);
+    }else{
+      state.unlocked=Math.max(index+1,state.unlocked);
+      lesson(index+1);
+    }
+  }
+  function proceed(){
+    actions.replaceChildren();
+    button(actions,'Continue  →',next);
+  }
+  if(task.kind==='opening'){
+    if(current>0){
+      const previous=log()[current-1];
+      if(previous.notes){
+        const note=details(body,'My last reflection');
+        add(note,'p','output',previous.notes);
+      }
+      sourceCard(body,current-1);
+    }
+    add(body,'p','hintline','This warm-up is included in today’s '+allMinutes(current)+' minutes.');
+    proceed();
+  }else if(task.kind==='choice'){
+    const show=()=>{
+      Array.from(body.children).forEach((el,i)=>{
+        el.classList.toggle('selected',result.selection===i);
+        el.setAttribute('aria-pressed',String(result.selection===i));
+        el.disabled=result.ok;
+      });
+      if(result.selection>=0)say((result.shown?'Solution shown. ':'')+task.feedback[result.selection],!result.ok);
+      if(result.ok)proceed();
+    };
+    task.choices.forEach((option,i)=>{
+      const b=button(body,'',()=>{
+        result.selection=i;
+        result.tries.push(i);
+        result.ok=i===task.correct;
+        save();show();
+      },'choice');
+      add(b,'span','',String.fromCharCode(65+i));
+      b.append(document.createTextNode(option));
+    });
+    show();
+    if(!result.ok)button(actions,'Show the explanation',()=>{
+      result.shown=true;result.selection=task.correct;result.ok=true;save();show();
+    },'plain');
+  }else if(task.kind==='trace'){
+    function reveal(){
+      body.replaceChildren();actions.replaceChildren();
+      const shown=task.lines.slice(0,result.lines);
+      if(course.subject==='code')add(body,'pre','',shown.map(row=>row[0]).join('\n'));
+      else{
+        const list=add(body,'ol','');
+        shown.forEach(row=>add(list,'li','',row[0]));
+      }
+      const trace=add(body,'div','trace');
+      trace.setAttribute('aria-live','polite');
+      const [,explain,value]=shown[shown.length-1];
+      add(trace,'strong','',value);
+      add(trace,'p','',explain);
+      if(result.lines<task.lines.length){
+        button(actions,course.subject==='code'?'Next line  →':'Next step  →',()=>{result.lines++;save();reveal()});
+      }else proceed();
+      if(result.lines>1)button(actions,'Start again',()=>{result.lines=1;save();reveal()},'plain');
+    }
+    reveal();
+    if(current>0)sourceCard(panel,current);
+  }else if(task.kind==='answer'){
+    const label=add(body,'label','',task.field||'Your answer');
+    const input=add(label,'input',course.subject==='code'?'codeinput':'');
+    input.autocomplete='off';input.spellcheck=false;input.value=result.input;
+    input.addEventListener('input',()=>{result.input=input.value;save()});
+    const normalize=text=>normalizeAnswer(task,text);
+    function solved(){
+      input.disabled=true;
+      say((result.shown?'Worked solution shown. ':'')+task.success);
+      proceed();
+    }
+    function check(){
+      if(result.ok)return;
+      const value=input.value.trim();
+      if(!value){say('Give it a try or use the hint.',true);return}
+      result.tries.push(value);
+      if(matchesAnswer(task,value)){
+        result.ok=true;
+        solved();
+      }else{
+        const specific=(task.errors||[]).find(row=>normalize(row[0])===normalize(value));
+        result.message=specific?specific[1]:task.retry;
+        say(result.message,true);
+        offerKey();
+      }
+      save();
+    }
+    function offerKey(){
+      if(!actions.querySelector('.key'))button(actions,'Show a solution',()=>{
+        result.shown=true;result.ok=true;result.input=task.answers[0];
+        input.value=result.input;save();solved();
+      },'plain key');
+    }
+    if(result.ok)solved();
+    else{
+      button(actions,'Check answer',check);
+      button(actions,'Hint',()=>{if(!result.hint)result.hintAfter=result.tries.length;result.hint=true;result.message=task.hint;save();say(task.hint,true);offerKey()},'plain');
+      input.onkeydown=event=>{if(event.key==='Enter')check()};
+      if(result.message){say(result.message,true);offerKey()}
+    }
+  }else if(task.kind==='practice'){
+    let checklist=body;
+    if(linked||task.objectiveId){
+      userField(body,result,'response','Your attempt · optional','Write what you said, your reasoning or the work you want reviewed. Use public, non-sensitive examples only.',4);
+      checklist=details(body,'Compare with the criteria');
+      checklist.open=!!result.compared;
+      checklist.ontoggle=()=>{
+        if(checklist.open&&!result.compared){
+          result.compared=true;
+          result.beforeCriteria=result.response||'';
+          save();
+        }
+      };
+    }
+    add(checklist,'p','reviewnote','After trying it, tick what you can demonstrate. This is your own assessment.');
+    const list=add(checklist,'div','checklist');
+    task.criteria.forEach((criterion,k)=>{
+      const label=add(list,'label');
+      const checkbox=add(label,'input');checkbox.type='checkbox';
+      checkbox.checked=!!result.criteria[k];
+      label.append(document.createTextNode(criterion));
+      checkbox.onchange=()=>{result.criteria[k]=checkbox.checked;save()};
+    });
+    if(result.hint)say(task.hint,true);
+    button(checklist===body?actions:checklist,'Record my self-check  →',()=>{result.ok=true;next()});
+    button(actions,'Hint',()=>{if(!result.hint)result.hintAfter=result.tries.length;result.hint=true;save();say(task.hint,true)},'plain');
+  }else{
+    const label=add(body,'label','','Explain it in your own words');
+    const text=add(label,'textarea');
+    text.value=state.notes;
+    text.oninput=()=>{state.notes=text.value;save()};
+    if(linked)learnerWork(body,state);
+    const timing=add(body,'label','','Minutes spent on this lesson');
+    const time=add(timing,'input');time.id='sessionMinutes';time.type='number';time.min='0';time.max='1440';time.step='1';
+    time.placeholder='Optional';time.value=state.actual??'';
+    add(timing,'span','sub','Planned · '+allMinutes(current)+' min');
+    time.oninput=()=>{state.actual=time.value&&time.validity.valid?Number(time.value):null;save()};
+    function done(level){
+      if(!time.reportValidity())return;
+      if(level==='ready'&&!state.notes.trim()){say('Add a sentence or request another try.',true);return}
+      state.self=level;next();
+    }
+    function compare(){
+      if(!state.notes.trim()){say('Try a sentence first, or choose another try.',true);return}
+      if(!result.shown)state.beforeRubric=state.notes;
+      result.shown=true;save();
+      say(task.rubric);
+      actions.replaceChildren();
+      button(actions,'I can explain it',()=>done('ready'));
+      button(actions,'I need another try',()=>done('review'),'btn alt');
+    }
+    button(actions,'Compare my reasoning',compare);
+    button(actions,'I need another try',()=>done('review'),'btn alt');
+    if(result.shown&&state.notes.trim())compare();
+  }
+  focusTitle();
+}
+function totals(parent,items){
+  const grid=add(parent,'div','totals');
+  for(const [value,label] of items){
+    const item=add(grid,'div','total');
+    add(item,'strong','',value);
+    add(item,'small','',label);
+  }
+}
+function budgetNote(parent){
+  const rows=sessions(path);
+  const used=log().reduce((total,entry,i)=>total+(entry?.finished?(entry.actual??rows[i][2]):0),0);
+  const left=rows.reduce((total,row,i)=>total+(log()[i]?.finished?0:row[2]),0);
+  const extra=left+used-course.limit;
+  if(extra>0)add(parent,'div','feedback warm','Time check · '+used+' min used with planned durations for missing logs. The current plan exceeds your original limit by '+extra+' min. Stop at the limit. Save a copy to replan the remaining work with the skill.');
+}
+function showEvidence(panel,i){
+  const state=log()[i];
+  const data=verdict(i);
+  add(panel,'h3','','What you did');
+  routeSummary(panel,i);
+  for(const {task,a,label,practical} of data.ev){
+    const line=add(panel,'div','worked');
+    add(line,'strong','',course.objectives?.find(o=>o.id===task.objectiveId)?.label||task.skill||task.label);
+    const text=add(line,'div');
+    add(text,'p','',label+(a.hint&&!label.includes('hint')?' · hint used':''));
+    if(practical){
+      if(a.response)add(text,'p','output',a.response);
+      task.criteria.forEach((item,n)=>add(text,'p','sub',(a.criteria[n]?'✓ ':'Revisit · ')+item));
+    }else{
+      const attempts=a.tries.map(x=>task.kind==='choice'?task.choices[x]:x);
+      if(attempts.length)add(text,'p','sub','Attempts · '+attempts.join(' → '));
+      if(a.shown)add(text,'p','sub','Shown · '+(task.kind==='choice'?task.choices[task.correct]:task.answers[0]));
+    }
+  }
+  const reflection=add(panel,'div','worked');
+  add(reflection,'strong','','Your reflection');
+  const words=add(reflection,'div');
+  if(state.notes)add(words,'p','',state.notes);
+  add(words,'p','sub',state.self==='ready'?'Self-checked against the rubric':'Another try requested');
+  if(state.work||state.question||state.pace){
+    const work=details(panel,'Work and questions for the tutor');
+    if(state.work)add(work,'p','output',state.work);
+    if(state.question)add(work,'p','',state.question);
+    if(state.pace)add(work,'p','sub','Preferred pace · '+state.pace);
+  }
+  const recap=details(panel,'Review the completed lesson');
+  stepsFor(i).forEach(step=>{
+    add(recap,'h3','',step.title);
+    add(recap,'p','',step.prompt);
+    if(step.code)add(recap,'pre','',step.code);
+    if(step.kind==='trace'){
+      step.lines.forEach(([line,explain])=>{
+        if(course.subject==='code')add(recap,'pre','',line);
+        else add(recap,'p','',line);
+        add(recap,'p','sub',explain);
+      });
+    }
+    if(step.kind==='choice')add(recap,'p','sub',step.feedback[step.correct]);
+    if(step.kind==='answer')add(recap,'p','sub',step.answers[0]+' · '+step.success);
+    if(step.kind==='practice')add(recap,'p','sub',step.hint);
+    if(step.kind==='reflect')add(recap,'p','sub',step.rubric);
+  });
+  if(path.lessons[i].readings)showReadings(panel,path.lessons[i].readings);
+  sourceCard(panel,i);
+}
+function finish(i){
+  current=i;
+  screen('history');
+  page='result';save();
+  const result=verdict(i), state=log()[i], next=i+1;
+  const panel=add(view,'article','panel report');
+  const last=next===path.lessons.length;
+  add(panel,'div','label','Lesson '+pad(i+1)+' complete   /   '+titleAt(i));
+  const coach=path.lessons[i].tutor;
+  add(panel,'h1','',coach?'Your tutor’s review':last?'You’ve reached the final check':result.advance?'Ready for a new challenge':'Start with a short review');
+  const checked=result.ev.filter(x=>!x.practical);
+  const practical=result.ev.filter(x=>x.practical);
+  const stats=[];
+  if(checked.length)stats.push([checked.filter(x=>x.independent).length+' / '+checked.length,'First try · no help']);
+  if(practical.length)stats.push([practical.reduce((a,x)=>a+x.a.criteria.filter(Boolean).length,0)+' / '+practical.reduce((a,x)=>a+x.task.criteria.length,0),'Self-rated criteria']);
+  if(!practical.length||!checked.length)stats.push([result.ev.filter(x=>x.a.hint||x.a.shown).length,'Tasks with help']);
+  stats.push([state.actual!==null?duration(state.actual):duration(allMinutes(i)),state.actual!==null?'Time logged':'Planned time']);
+  totals(panel,stats);
+  if(!coach)add(panel,'p','',result.reason);
+  tutorPanel(panel,i);
+  if(!last){
+    const track=add(panel,'div','feedback');
+    if(linked&&!coach&&!log()[next])add(track,'div','label','Provisional · before tutor review');
+    add(track,'strong','','Lesson '+(next+1)+' · '+titleAt(next)+' · '+allMinutes(next)+' min');
+    add(track,'p','',stepsFor(next)[0].prompt);
+    add(track,'p','sub','This uses the first '+path.lessons[next].openingMinutes+' minutes of the session.');
+  }else{
+    add(panel,'div','feedback',result.advance?'Compare your final work with your original goal. What can you now do on your own?':'Save your progress to revisit the parts that still need practice. Finishing a course does not prove mastery.');
+  }
+  budgetNote(panel);
+  const actions=add(panel,'div','actions');
+  button(actions,nextIndex()<0?'View course progress':nextLabel(),nextIndex()<0?historyPage:openNext);
+  if(nextIndex()>=0)button(actions,'View progress',historyPage,'btn alt');
+  showEvidence(panel,i);
+  focusTitle();
+}
+// Preserve the individual checks. A status describes the latest task only.
+function objectiveRecord(parent){
+  const byObjective=new Map(course.objectives.map(o=>[o.id,[]]));
+  const tutorLabels={independent:'On your own',supported:'With help',reported:'Self-reported',unknown:'Still to check'};
+  path.lessons.forEach((unit,i)=>{
+    const entry=log()[i];
+    if(!entry)return;
+    const addCheck=(task,status,detail)=>byObjective.get(task.objectiveId).push({
+      status,detail,title:'Lesson '+(i+1)+' · '+task.title
+    });
+    entry.diagnostic?.attempts.forEach((a,j)=>{
+      if(!a.result||['new','skip'].includes(a.result))return;
+      const task=unit.diagnostic.probes[j];
+      const status=task.kind==='practice'?'Self-reported':a.result==='incorrect'?'Check again':
+        a.hint?'With help':['guessing','unsure'].includes(a.confidence)?'Check again':'On your own';
+      const result={correct:'Correct',incorrect:'Incorrect',met:'Criteria met',retry:'Criteria to revisit'}[a.result];
+      addCheck(task,status,['Starting check',result,a.hint?'Hint used':'',a.confidence].filter(Boolean).join(' · '));
+    });
+    for(const {task,a,label,practical,independent} of outcomes(i)){
+      if(!a.ok&&!a.shown&&!a.tries.length)continue;
+      const status=practical?'Self-reported':a.shown?'Solution viewed':!a.ok?'Check again':
+        independent?'On your own':'With help';
+      addCheck(task,status,(a.ok?label:'Try again')+(a.hint&&!label.includes('hint')?' · hint used':''));
+    }
+    for(const item of unit.tutor?.skills||[]){
+      byObjective.get(item.objectiveId).push({status:tutorLabels[item.status],title:'Lesson '+(i+1)+' · Tutor review',
+        detail:item.evidence,probe:item.probe});
+    }
+  });
+  const box=add(parent,'section','objectives');
+  add(box,'h2','','Learning objectives');
+  add(box,'p','sub','Each label describes your latest check. Open an objective to see the evidence.');
+  for(const goal of course.objectives){
+    const checks=byObjective.get(goal.id);
+    const latest=checks[checks.length-1];
+    const row=details(box,goal.label);
+    add(row.querySelector('summary'),'span','status',latest?.status||'Still to check');
+    add(row,'p','sub',goal.area+' · '+goal.criterion);
+    if(goal.readings)showReadings(row,goal.readings,'Objective sources');
+    for(const item of checks){
+      add(row,'p','',item.title+' · '+item.status);
+      add(row,'p','sub',item.detail);
+      if(item.probe)add(row,'p','', 'Next check · '+item.probe);
+    }
+  }
+}
+function skillRecord(parent){
+  if(course.objectives)return objectiveRecord(parent);
+  const latest=new Map();
+  path.lessons.forEach((unit,i)=>{
+    for(const item of unit.tutor?.skills||[])latest.set(item.skill.toLowerCase(),{...item,number:i+1});
+  });
+  if(!latest.size)return;
+  const labels={independent:'On your own',supported:'With help',reported:'Self-reported',unknown:'Still to check'};
+  const box=add(parent,'section','feedback');
+  add(box,'h3','','What you can do so far');
+  add(box,'p','sub','Latest evidence for each skill. See earlier reviews for the full history.');
+  for(const item of latest.values()){
+    const row=details(box,item.skill+' · '+labels[item.status]);
+    add(row,'p','','Lesson '+item.number+' · '+item.evidence);
+    add(row,'strong','','Next check');
+    add(row,'p','',item.probe);
+  }
+}
+function historyPage(){
+  screen('history');
+  add(view,'div','label','Your progress   /   '+course.title);
+  add(view,'h1','','Your learning record');
+  const records=log().filter(x=>x?.finished);
+  const entries=records.filter(r=>r.actual!==null);
+  const logged=entries.reduce((total,r)=>total+r.actual,0);
+  const planned=sessions(path).slice(records.length);
+  totals(view,[[records.length+' / '+path.lessons.length,'Lessons finished'],[duration(sum(planned)),'Planned time left'],[entries.length?duration(logged):'—','Logged · '+entries.length+(entries.length===1?' session':' sessions')]]);
+  budgetNote(view);
+  if(nextIndex()!==-1){
+    const i=nextIndex();
+    const box=add(view,'div','feedback');
+    add(box,'strong','','Next · '+titleAt(i)+' · '+allMinutes(i)+' min');
+    add(box,'p','',i>0?stepsFor(i)[0].prompt:sessions(path)[i][4]);
+    button(add(box,'div','actions'),nextLabel(),openNext);
+  }else{
+    add(view,'p','lead','All lessons complete. Revisit a result below to see your attempts, reflections and any areas for review.');
+  }
+  const latest=records.length-1;
+  if(latest>=0)tutorPanel(view,latest);
+  if(latest<0||path.lessons[latest].tutor||!linked)learnerProfile(view);
+  skillRecord(view);
+  const reminders=records.map((r,i)=>[i,verdict(i)]).filter(([,v])=>!v.advance);
+  if(reminders.length){
+    const detailsBox=details(view,'Review history · '+reminders.length+(reminders.length===1?' lesson':' lessons'));
+    for(const [i,v] of reminders)add(detailsBox,'p','',titleAt(i)+' — '+v.reason);
+  }
+  sessions(path).forEach(([when,cap,mins,title],i)=>{
+    const card=add(view,'div','entry'), record=log()[i], done=!!record?.finished;
+    add(card,'div','num '+(done?'done':nextIndex()===i?'now':''),done?'✓':pad(i+1));
+    const text=add(card,'div');
+    add(text,'h3','',title);
+    const timing=record?.actual!=null?record.actual+' min logged':mins+' min planned';
+    const date=done?new Date(record.finished).toLocaleDateString()+' · ':'';
+    const status=path.lessons[i].tutor?'Tutor reviewed':done?(verdict(i).advance?'Completed':'Completed · review suggested'):record?'In progress':'Upcoming';
+    add(text,'p','sub',date+status+' · '+timing);
+    if(done)button(card,'View results',()=>finish(i),'btn alt');
+    else if(i===nextIndex())button(card,record?'Resume':'Start',openNext,'btn alt');
+  });
+  const info=details(view,'How saving and feedback work');
+  add(info,'p','','Objective checks compare with prepared answers. Hints, retries, shown solutions and any criteria you leave unchecked select a review for the next opening. Your explanations and practical work are self-assessed.');
+  if(linked)add(info,'p','','The local tutor saves to your private workbook file. Request a review after completing a lesson. Use the review button when enabled or ask in your study chat. The tutor receives your saved evidence on request.');
+  else add(info,'p','','This browser saves your place, attempts and notes when storage is available. A private copy includes the whole workbook and your current history. It is a snapshot, so save again after making progress on another device.');
+  if(!linked)add(info,'p','','To request a newly written lesson, share that copy with $study-plan and say what needs to change. No answers are sent automatically.');
+  button(add(info,'div','actions'),'Save a copy with progress',backup,'btn alt');
+  focusTitle();
+}
+byId('brief').onclick=brief;
+byId('plan').onclick=plan;
+byId('lesson').onclick=openNext;
+byId('history').onclick=historyPage;
+if(page==='lesson'&&nextIndex()>=0&&log()[nextIndex()])openNext();
+else if(page==='result'&&log()[snapshot.current]?.finished)finish(snapshot.current);
+else if(page==='history')historyPage();
+else if(page==='plan')plan();
+else brief();
+hydrating=false;
+</script>
+</body>
+</html>

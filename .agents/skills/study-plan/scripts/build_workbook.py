@@ -49,10 +49,18 @@ def identifier(value):
     return value
 
 
-def validate_step(step):
+CHECKS = ("choice", "answer", "practice")
+
+
+def validate_step(step, objectives=frozenset()):
     strings(step, "kind label title prompt", "skill code revisit")
     require(positive(step.get("minutes")), "Step minutes must be a positive integer")
     kind = step["kind"]
+    if objectives and kind in CHECKS:
+        key = step.get("objectiveId")
+        require(text(key) and key in objectives, "Each check needs a known objectiveId")
+    else:
+        require("objectiveId" not in step, "Only checks with course objectives may use objectiveId")
     if kind == "choice":
         choices = array(step, "choices", of_text=True)
         feedback = array(step, "feedback", of_text=True)
@@ -75,20 +83,22 @@ def validate_step(step):
         raise ValueError(f"Unknown activity {kind}")
 
 
-def validate_lesson(lesson, number, planned):
-    require(isinstance(lesson, dict), "Expected a lesson object")
-    if "source" in lesson or "run" in lesson:
-        strings(lesson, "source run")
-    opening = lesson.get("openingMinutes", 0)
-    if number == 1:
-        require(type(opening) is int and opening == 0, "The first lesson starts with its steps")
-    else:
-        require(positive(opening), "Include positive openingMinutes for the adaptive start")
-        strings(lesson, "review advance")
-    steps = array(lesson, "steps")
+def required_checks(unit):
+    """Keep the evidence type as well as the objective, even in a rewritten lesson."""
+    required = set()
+    for step in array(unit, "steps"):
+        strings(step, "kind", "objectiveId")
+        if step["kind"] in CHECKS and "objectiveId" in step:
+            method = "performance" if step["kind"] == "practice" else "prepared"
+            required.add((step["objectiveId"], method))
+    return required
+
+
+def validate_steps(container, opening, planned, objectives):
+    steps = array(container, "steps")
     for i, step in enumerate(steps, 1):
         try:
-            validate_step(step)
+            validate_step(step, objectives)
             require(step["kind"] != "reflect" or i == len(steps),
                     "Only the final step may be a reflection")
         except ValueError as exc:
@@ -96,11 +106,76 @@ def validate_lesson(lesson, number, planned):
     used = opening + sum(step["minutes"] for step in steps)
     require(used == planned, f"Opening and steps use {used} minutes, expected {planned}")
     require(steps[-1]["kind"] == "reflect", "End each lesson with a reflection")
-    require(any(step["kind"] in ("choice", "answer", "practice") for step in steps),
+    require(any(step["kind"] in CHECKS for step in steps),
             "Include a choice, written answer or practical task before reflection")
+    return required_checks(container)
 
 
-def validate_path(path, limit):
+def validate_tutor_skills(items, objectives):
+    require(isinstance(items, list) and 1 <= len(items) <= 3, "Choose 1 to 3 skill observations")
+    seen = set()
+    for item in items:
+        strings(item, "objectiveId skill status evidence probe")
+        key = item["objectiveId"]
+        require(key in objectives, "Unknown tutor objectiveId")
+        require(key not in seen, "Record an objective once per review")
+        seen.add(key)
+        require(item["status"] in ("independent", "supported", "reported", "unknown"),
+                "Choose an evidence status for each objective")
+
+
+def validate_lesson(lesson, number, planned, objectives=frozenset()):
+    require(isinstance(lesson, dict), "Expected a lesson object")
+    if "source" in lesson or "run" in lesson:
+        strings(lesson, "source run")
+    if objectives and "tutor" in lesson:
+        tutor = lesson["tutor"]
+        require(isinstance(tutor, dict), "Expected a tutor review")
+        if "skills" in tutor:
+            validate_tutor_skills(tutor["skills"], objectives)
+    opening = lesson.get("openingMinutes", 0)
+    if number == 1:
+        require(type(opening) is int and opening == 0, "The first lesson starts with its steps")
+    else:
+        require(positive(opening), "Include positive openingMinutes for the adaptive start")
+        strings(lesson, "review advance")
+    if "diagnostic" not in lesson:
+        validate_steps(lesson, opening, planned, objectives)
+        return
+
+    require(number == 1 and objectives, "A diagnostic needs lesson one and course objectives")
+    diagnostic = lesson["diagnostic"]
+    strings(diagnostic, "guidedReason")
+    probes = array(diagnostic, "probes")
+    require(len(probes) <= 2, "Use one or two diagnostic probes")
+    for i, probe in enumerate(probes, 1):
+        try:
+            validate_step(probe, objectives)
+            require(probe["kind"] in CHECKS, "A diagnostic probe must be a check")
+            if "hint" in probe:
+                strings(probe, "hint")
+            require(probe["kind"] != "practice" or len(probes) == 1,
+                    "A practical self-check must be the only diagnostic probe")
+        except ValueError as exc:
+            raise ValueError(f"Diagnostic probe {i} — {exc}") from exc
+
+    # Reserve both checks even when an early decision lets the learner finish sooner.
+    budget = sum(probe["minutes"] for probe in probes)
+    coverage = validate_steps(lesson, budget, planned, objectives)
+    for route in ("practice", "challenge"):
+        if route == "challenge" and probes[0]["kind"] == "practice" and route not in diagnostic:
+            continue
+        try:
+            variant = diagnostic.get(route)
+            strings(variant, "reason")
+            tested = validate_steps(variant, budget, planned, objectives)
+            require(len(variant["steps"]) == len(lesson["steps"]), "Keep the same step count")
+            require(tested == coverage, "Keep the same assessed objectives and evidence types")
+        except ValueError as exc:
+            raise ValueError(f"Diagnostic {route} route — {exc}") from exc
+
+
+def validate_path(path, limit, objectives=frozenset()):
     strings(path, "name detail goal omit")
     slots = []
     for group in array(path, "groups"):
@@ -118,9 +193,16 @@ def validate_path(path, limit):
     require(len(lessons) == len(slots), f"Expected {len(slots)} lessons, got {len(lessons)}")
     for i, (lesson, minutes) in enumerate(zip(lessons, slots), 1):
         try:
-            validate_lesson(lesson, i, minutes)
+            validate_lesson(lesson, i, minutes, objectives)
         except ValueError as exc:
             raise ValueError(f"Lesson {i} — {exc}") from exc
+
+
+def validate_readings(item, references):
+    if "readings" in item:
+        assigned = array(item, "readings", of_text=True)
+        require(len(assigned) == len(set(assigned)) and set(assigned) <= references,
+                "Readings must refer to distinct known source IDs")
 
 
 def validate(course):
@@ -144,6 +226,14 @@ def validate(course):
             require(url.scheme == "https" and url.hostname and url.username is None
                     and not any(c.isspace() or c == "\\" for c in item["url"]),
                     "Use a direct HTTPS source URL without credentials")
+    objectives = set()
+    if "objectives" in course:
+        for item in array(course, "objectives"):
+            strings(item, "id label area criterion")
+            key = identifier(item["id"])
+            require(key not in objectives, f"Duplicate objective id {key}")
+            objectives.add(key)
+            validate_readings(item, references)
     ids = set()
     for index, path in enumerate(array(course, "paths")):
         try:
@@ -151,12 +241,9 @@ def validate(course):
             path_id = identifier(path.get("id", str(index)))
             require(path_id not in ids, f"Duplicate path id {path_id}")
             ids.add(path_id)
-            validate_path(path, course["limit"])
+            validate_path(path, course["limit"], objectives)
             for lesson in path["lessons"]:
-                if "readings" in lesson:
-                    assigned = array(lesson, "readings", of_text=True)
-                    require(len(assigned) == len(set(assigned)) and set(assigned) <= references,
-                            "Lesson readings must refer to distinct known source IDs")
+                validate_readings(lesson, references)
         except ValueError as exc:
             raise ValueError(f"Path {index + 1} — {exc}") from exc
 

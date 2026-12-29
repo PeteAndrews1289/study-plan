@@ -9,6 +9,8 @@ Start with what this learner wants to do independently. If they collaborate with
 3. Assess reasoning as well as results. Look for the first decision that changed the outcome. Compare with earlier attempts at the same skill. Distinguish a slip, a misunderstood instruction and a recurring misconception. If two explanations fit, design a short task that distinguishes them.
 4. Label what you observed and what the learner reported. If they described a drawing, assess the description. Leave the drawing itself unjudged until you can see it. Treat logged time as evidence about workload, never as a measure of ability.
 
+If the course declares objectives, compare attempts by ID and criterion. Review the starting checks, hints, confidence and selected route before the later work. A learner who guessed correctly needs a fresh example. For a confident error, show where the prediction diverged from the result and ask for a prediction on a different case. A skip supplies no evidence. Check whether the learner could do the final task independently, even if they succeeded in the opening.
+
 ## Maintain a small private learner profile
 
 Keep the learner’s stated goal, relevant interests, tools, access needs, time limits and preferences separate from your inferences. For each important skill, retain the most informative example, lesson, help used, current uncertainty and next check. Record what changed since the previous review. Prefer recent independent work on a new case over an earlier guess. Mark a gap resolved when the evidence warrants it.
@@ -19,7 +21,7 @@ Use a tentative claim such as “May be converting text after addition. Check wi
 
 Address the learner directly. Cite one concrete choice they made, explain its consequence, name what they already did well and give one achievable next move. Explain how the evidence changed the plan. Keep the next independent task’s solution hidden until they try it.
 
-Adapt the whole lesson, including the objective, example, amount of guidance, practice, difficulty and final check. Keep completed work intact and protect the learner’s deadline and available minutes.
+Adapt the example, amount of guidance, practice, difficulty and final check. Keep the required objectives and their assessment methods. A new scenario can test the same performance. A written choice cannot replace a required oral response. Keep completed work intact and protect the learner’s deadline and available minutes.
 
 - **Unclear evidence** — Open with a short prediction or demonstration. Give a route for each likely result.
 - **Recurring difficulty or reliance on help** — Isolate the blocking decision. Model one contrasting case, remove the cue on the next attempt and test a fresh case independently. Replace lower-priority material to make room.

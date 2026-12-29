@@ -1,0 +1,332 @@
+{
+  "id": "market-labels",
+  "subject": "math",
+  "title": "Which stall costs less?",
+  "request": "Two stalls sell the same produce in different pack sizes. I want to compare the prices quickly and explain my choice to a friend.",
+  "facts": ["Everyday arithmetic", "2 visits", "20 minutes each"],
+  "limit": 40,
+  "question": "When the cheaper bag holds fewer pieces, how will you decide which stall charges less per piece?",
+  "rhythm": "Set aside 20 minutes today and another 20 tomorrow. The opening check takes up to 3 minutes of the first visit. Stop at the end of each visit, even if you finish early.",
+  "lessonNote": "Use a calculator or scratch paper. The labels are fictional. Assume the produce is the same size and quality at both stalls.",
+  "objectives": [
+    {
+      "id": "one-piece",
+      "label": "Find the price of one piece",
+      "area": "Unit prices",
+      "criterion": "Use the pack price and the number of pieces to give the price of one piece in cents."
+    },
+    {
+      "id": "compare-packs",
+      "label": "Compare two packs",
+      "area": "Unit prices",
+      "criterion": "Pick the lower price per piece or recognize a tie, even when pack sizes differ."
+    },
+    {
+      "id": "explain-pick",
+      "label": "Explain your choice",
+      "area": "Communication",
+      "criterion": "Tell a friend what each stall charges per piece and how the two prices support your choice."
+    },
+    {
+      "id": "by-weight",
+      "label": "Compare prices by weight",
+      "area": "Next steps",
+      "criterion": "Compare a price per kilogram with a price per 100 grams using the same weight for both."
+    }
+  ],
+  "paths": [
+    {
+      "name": "Two trips to the market",
+      "detail": "Work with whole cents and counts of fruit or vegetables. You can check your arithmetic by multiplying back.",
+      "goal": "Read two unfamiliar signs, work out which stall charges less per piece and explain the comparison in one sentence.",
+      "omit": "Leave weights for another day. The question here is price per piece, regardless of how many pieces you need.",
+      "groups": [
+        {
+          "label": "Market days",
+          "title": "From one price tag to a pair of signs",
+          "sessions": [
+            ["Day 1", 20, 20, "Read the price per piece", "Try a short check, then work through labels chosen for your starting point.", "Choose the lower price per piece on a fresh pair of signs."],
+            ["Day 2", 20, 20, "Explain your pick", "Check a tie and talk a friend through a new comparison.", "Give both prices in cents per piece and say which is lower."]
+          ]
+        }
+      ],
+      "lessons": [
+        {
+          "diagnostic": {
+            "probes": [
+              {
+                "kind": "answer",
+                "label": "One price",
+                "minutes": 1,
+                "objectiveId": "one-piece",
+                "title": "A basket of peaches",
+                "prompt": "Maya sells 4 peaches for $3.20. How many cents does one peach cost? Type a whole number in cents.",
+                "field": "Cents per peach",
+                "answers": ["80", "80¢", "80 cents"],
+                "hint": "The basket costs 320 cents. Split those cents evenly among four peaches.",
+                "success": "Four lots of 80 cents make $3.20.",
+                "retry": "One peach costs 80 cents. Check by multiplying 80 by 4."
+              },
+              {
+                "kind": "choice",
+                "label": "Two prices",
+                "minutes": 2,
+                "objectiveId": "compare-packs",
+                "title": "The corn stands",
+                "prompt": "Eli sells 5 ears of corn for $2.25. Rosa sells 8 for $3.44. Who charges less per ear?",
+                "choices": ["Eli", "Rosa", "They charge the same"],
+                "correct": 1,
+                "feedback": ["Eli’s pack costs less in total, but each ear costs 45 cents. Rosa charges 43 cents per ear.", "Rosa charges 43 cents per ear. Eli charges 45 cents.", "Check each pack separately. Eli charges 45 cents per ear and Rosa charges 43 cents."]
+              }
+            ],
+            "guidedReason": "Start by sharing the cost of a bag across its pieces. Then compare two bags of different sizes.",
+            "practice": {
+              "reason": "Practice comparing two prices on the same scale, then check your work by multiplying back.",
+              "steps": [
+                {
+                  "kind": "trace",
+                  "label": "Check",
+                  "minutes": 3,
+                  "title": "Catch a swapped label",
+                  "prompt": "A handwritten sign reads “5 apples for $2.70, just 45 cents each.” Check that claim before revealing the steps.",
+                  "lines": [
+                    ["Try the sign’s price", "Multiply the claimed 45 cents per apple by the number of apples. The result falls short of 270 cents.", "45 × 5 = 225 cents"],
+                    ["Write a matching price", "Divide 270 cents by 5. Multiply your result by 5 to verify the bag price.", "54 cents per apple × 5 = 270 cents"]
+                  ]
+                },
+                {
+                  "kind": "answer",
+                  "label": "Repair",
+                  "minutes": 4,
+                  "objectiveId": "one-piece",
+                  "skill": "Correct a label",
+                  "title": "Fix the plum sign",
+                  "prompt": "An old tag says 50 cents per plum. Today a box of 8 costs $3.76. Work out the new price per plum and multiply back to check it. Enter the new price in whole cents.",
+                  "field": "Cents per plum",
+                  "answers": ["47", "47¢", "47 cents"],
+                  "hint": "A price of 50 cents would make the box cost $4.00. How much of the 24-cent difference belongs to each plum?",
+                  "errors": [
+                    ["3", "That’s how far the price has fallen. Subtract it from the old price."]
+                  ],
+                  "retry": "Divide 376 cents by 8. Check that eight of your prices add up to 376.",
+                  "success": "At 47 cents per plum, eight plums cost 376 cents."
+                },
+                {
+                  "kind": "choice",
+                  "label": "Verify",
+                  "minutes": 5,
+                  "objectiveId": "compare-packs",
+                  "skill": "Check two claims",
+                  "title": "Two signs, one claim",
+                  "prompt": "Fran sells 5 pears for $3.15. Kit sells 8 for $4.96. Each claims to charge less than the other per pear. Calculate both prices, then multiply each back to check the sign. Whose claim holds?",
+                  "choices": ["Fran’s", "Kit’s", "Neither, because the unit prices match"],
+                  "correct": 1,
+                  "feedback": ["Fran’s smaller pack costs less in total. Compare 315 ÷ 5 with 496 ÷ 8.", "Kit charges 62 cents and Fran charges 63 per pear. The checks are 62 × 8 = 496 and 63 × 5 = 315.", "At Fran’s price of 63 cents, eight pears would cost 504 cents. Kit charges 496 cents for eight."]
+                },
+                {
+                  "kind": "choice",
+                  "label": "Fresh signs",
+                  "minutes": 3,
+                  "objectiveId": "compare-packs",
+                  "skill": "A new comparison",
+                  "title": "One last stop for limes",
+                  "prompt": "Noah sells 6 limes for $2.82. Ivy sells 4 for $1.92. Work out each price on your own. Who charges less per lime?",
+                  "choices": ["Ivy", "The prices per lime are equal", "Noah"],
+                  "correct": 2,
+                  "feedback": ["Ivy’s bag costs less in total. Each lime costs 48 cents there, compared with 47 cents at Noah’s stall.", "The prices are close. Divide 282 by 6 and 192 by 4 to see the one-cent difference.", "Noah charges 47 cents per lime and Ivy charges 48. The larger bag costs more in total and one cent less per lime."]
+                },
+                {
+                  "kind": "reflect",
+                  "label": "Review",
+                  "minutes": 2,
+                  "title": "What did you compare?",
+                  "prompt": "Write down your two lime prices with units. Which number on the signs could have tempted you to choose the other stall?",
+                  "rubric": "Look for 47 cents per lime at Noah’s stall and 48 at Ivy’s. The $1.92 bag is cheaper to buy, but each lime in it costs a cent more."
+                }
+              ]
+            },
+            "challenge": {
+              "reason": "Try the problem in reverse. Set a price that just beats the stall next door, then test it on a different pack size.",
+              "steps": [
+                {
+                  "kind": "trace",
+                  "label": "Reverse",
+                  "minutes": 2,
+                  "title": "Name a price that wins by a cent",
+                  "prompt": "A stall charges $2.16 for 4 apples. You have bags of 6. How would you set a price exactly one cent lower per apple?",
+                  "lines": [
+                    ["Find the target per apple", "Divide 216 cents by 4 to get 54. Reduce that by one cent per apple.", "53 cents per apple"],
+                    ["Price the new bag", "Six apples at 53 cents cost 318 cents. The price of the bag can be higher even when each apple costs less.", "$3.18 for 6 apples"]
+                  ]
+                },
+                {
+                  "kind": "answer",
+                  "label": "Set a target",
+                  "minutes": 5,
+                  "objectiveId": "one-piece",
+                  "skill": "Set a unit price",
+                  "title": "Price a bag of pears",
+                  "prompt": "Sana offers 8 pears for $4.08. Your bags hold 5. On paper, price a bag that costs exactly one cent less per pear than Sana’s. Enter your price for just one pear in whole cents.",
+                  "field": "Your cents per pear",
+                  "answers": ["50", "50¢", "50 cents"],
+                  "hint": "Divide 408 cents by 8, then subtract one cent. Multiply your price by 5 for the bag.",
+                  "errors": [
+                    ["51", "That matches Sana’s price. Your target is one cent lower."],
+                    ["250", "That buys the whole bag. Enter your price for a single pear."]
+                  ],
+                  "retry": "Find the price of one of Sana’s pears, then take off a cent.",
+                  "success": "Sana charges 51 cents per pear. Your price of 50 cents makes a bag of five cost $2.50."
+                },
+                {
+                  "kind": "choice",
+                  "label": "Test offers",
+                  "minutes": 5,
+                  "objectiveId": "compare-packs",
+                  "skill": "Break a tie",
+                  "title": "A new rival at the market",
+                  "prompt": "Your sign says “5 pears for $2.50.” Sana now offers 8 for $4.00. Leo offers 7 for $3.43. Work out the price of one pear at each stall. Which sign has the lowest price per pear?",
+                  "choices": ["Yours alone", "You and Sana tie for lowest", "Leo’s alone"],
+                  "correct": 2,
+                  "feedback": ["Your price is 50 cents per pear. Another stall charges less. Try dividing 343 by 7.", "You and Sana tie at 50 cents. Check what seven pears would cost at that price and compare with Leo’s sign.", "Leo charges 49 cents per pear, beating both 50-cent offers by one cent."]
+                },
+                {
+                  "kind": "choice",
+                  "label": "Fresh signs",
+                  "minutes": 3,
+                  "objectiveId": "compare-packs",
+                  "skill": "A new comparison",
+                  "title": "One last stop for limes",
+                  "prompt": "Noah sells 6 limes for $2.82. Ivy sells 4 for $1.92. Work out each price on your own. Who charges less per lime?",
+                  "choices": ["Ivy", "The prices per lime are equal", "Noah"],
+                  "correct": 2,
+                  "feedback": ["Ivy’s bag costs less in total. Each lime costs 48 cents there, compared with 47 cents at Noah’s stall.", "The prices are close. Divide 282 by 6 and 192 by 4 to see the one-cent difference.", "Noah charges 47 cents per lime and Ivy charges 48. The larger bag costs more in total and one cent less per lime."]
+                },
+                {
+                  "kind": "reflect",
+                  "label": "Review",
+                  "minutes": 2,
+                  "title": "What did you compare?",
+                  "prompt": "Write down your two lime prices with units. Which number on the signs could have tempted you to choose the other stall?",
+                  "rubric": "Look for 47 cents per lime at Noah’s stall and 48 at Ivy’s. The $1.92 bag is cheaper to buy, but each lime in it costs a cent more."
+                }
+              ]
+            }
+          },
+          "steps": [
+            {
+              "kind": "trace",
+              "label": "Share out",
+              "minutes": 6,
+              "title": "Put a price under each apple",
+              "prompt": "Draw three apples. A bag costs $1.80. Predict what to write under each apple before opening each step.",
+              "lines": [
+                ["Start with the whole bag", "One dollar is 100 cents. Add the remaining 80 cents to keep everything in the same unit.", "180 cents for 3 apples"],
+                ["Share the cost equally", "Divide the total cents by the number of apples. Write 60 under each apple.", "180 ÷ 3 = 60 cents per apple"],
+                ["Check the bag price", "Add up the three labels. The sum should match the sign.", "60 + 60 + 60 = 180 cents"],
+                ["Compare with the next stall", "A pair of apples costs $1.30. Divide 130 cents by 2. Each apple costs 65 cents, so the three-apple bag has the lower price per apple.", "60 cents per apple beats 65"]
+              ]
+            },
+            {
+              "kind": "answer",
+              "label": "Divide",
+              "minutes": 3,
+              "objectiveId": "one-piece",
+              "skill": "Split the pack price",
+              "title": "Six oranges in a net",
+              "prompt": "A net of 6 oranges costs $3.90. What does one orange cost? Enter a whole number in cents.",
+              "field": "Cents per orange",
+              "answers": ["65", "65¢", "65 cents"],
+              "hint": "First write $3.90 as 390 cents. Share it evenly across 6 oranges.",
+              "errors": [
+                ["390", "That buys the whole net. What does one of the six cost?"]
+              ],
+              "retry": "Try 390 divided by 6. Enter the price for one orange in cents.",
+              "success": "Six oranges at 65 cents each cost 390 cents."
+            },
+            {
+              "kind": "choice",
+              "label": "Compare",
+              "minutes": 3,
+              "objectiveId": "compare-packs",
+              "skill": "Compare with another stall",
+              "title": "The stall across the aisle",
+              "prompt": "The first net works out to 65 cents per orange. Ben sells 4 oranges for $2.68. Which has the lower price per orange?",
+              "choices": ["The first net", "Ben’s pack", "They cost the same per orange"],
+              "correct": 0,
+              "feedback": ["Ben charges 268 ÷ 4 = 67 cents per orange. The first net is two cents less per orange.", "Ben’s pack costs less in total. Divide 268 cents by 4 and compare the result with 65 cents.", "Four oranges at 65 cents would cost $2.60. Ben charges eight cents more for four."]
+            },
+            {
+              "kind": "choice",
+              "label": "Fresh signs",
+              "minutes": 3,
+              "objectiveId": "compare-packs",
+              "skill": "A new comparison",
+              "title": "One last stop for limes",
+              "prompt": "Noah sells 6 limes for $2.82. Ivy sells 4 for $1.92. Work out each price on your own. Who charges less per lime?",
+              "choices": ["Ivy", "The prices per lime are equal", "Noah"],
+              "correct": 2,
+              "feedback": ["Ivy’s bag costs less in total. Each lime costs 48 cents there, compared with 47 cents at Noah’s stall.", "The prices are close. Divide 282 by 6 and 192 by 4 to see the one-cent difference.", "Noah charges 47 cents per lime and Ivy charges 48. The larger bag costs more in total and one cent less per lime."]
+            },
+            {
+              "kind": "reflect",
+              "label": "Review",
+              "minutes": 2,
+              "title": "What did you compare?",
+              "prompt": "Write down your two lime prices with units. Which number on the signs could have tempted you to choose the other stall?",
+              "rubric": "Look for 47 cents per lime at Noah’s stall and 48 at Ivy’s. The $1.92 bag is cheaper to buy, but each lime in it costs a cent more."
+            }
+          ]
+        },
+        {
+          "openingMinutes": 3,
+          "review": "Draw five circles for five tomatoes at $2.10. Divide 210 cents by 5 and write the result in each circle. Multiply back to check. A second stall charges 45 cents each. Which is lower? Check your work against 42 cents per tomato at the first stall.",
+          "advance": "A sign says “7 tomatoes for $2.94.” Set a price for 4 tomatoes that ties the first stall per tomato. Check your answer by dividing both totals by their counts. Each tomato should cost 42 cents.",
+          "steps": [
+            {
+              "kind": "trace",
+              "label": "Explain",
+              "minutes": 3,
+              "title": "A small bag can win, too",
+              "prompt": "Omar sells 3 pears for $1.74. Tess sells 5 for $3.00. A friend says bigger packs are always cheaper per piece. What would you say?",
+              "lines": [
+                ["Name both rates", "Divide each total in cents by the number of pears. Give the unit so your friend knows what the numbers mean.", "Omar charges 58 cents per pear. Tess charges 60."],
+                ["Make a claim the numbers support", "Put the winner and the evidence in a sentence you could say at the stall.", "“I’d pick Omar’s pears because they cost 58 cents each and Tess charges 60 cents each.”"]
+              ]
+            },
+            {
+              "kind": "choice",
+              "label": "Test a tie",
+              "minutes": 4,
+              "objectiveId": "compare-packs",
+              "skill": "Spot equal prices",
+              "title": "Two bags of sweet peppers",
+              "prompt": "Nia sells 4 peppers for $3.12. Sam sells 7 for $5.46. Write both prices per pepper before choosing the claim the signs support.",
+              "choices": ["Nia charges less per pepper.", "Sam charges less per pepper.", "Each charges the same per pepper."],
+              "correct": 2,
+              "feedback": ["Nia’s bag costs less. Divide 312 by 4 and compare it with 546 divided by 7.", "The larger bag has three more peppers. Compare the two prices per pepper before deciding.", "Both charge 78 cents per pepper. Check by multiplying 78 first by 4 and then by 7."]
+            },
+            {
+              "kind": "practice",
+              "label": "Tell a friend",
+              "minutes": 7,
+              "objectiveId": "explain-pick",
+              "skill": "Explain the comparison",
+              "title": "Meet a friend at the lemon stalls",
+              "prompt": "Ava offers 5 lemons for $2.35. Luis offers 8 for $3.60. Your friend is reaching for Ava’s bag because it costs less in total. Explain in one sentence which stall charges less per lemon and why. Say it aloud, then write the sentence you used.",
+              "criteria": ["I named Luis as the seller with the lower price per lemon.", "I gave both prices with a unit. Ava charges 47 cents per lemon and Luis charges 45.", "I used those prices to explain my choice without claiming Luis’s whole bag costs less."],
+              "hint": "Work out 235 ÷ 5 and 360 ÷ 8. Try “I’d choose ___ because each lemon costs ___ there and ___ at the other stall.”"
+            },
+            {
+              "kind": "reflect",
+              "label": "Review",
+              "minutes": 3,
+              "title": "What if your friend only needs five?",
+              "prompt": "Your friend says, “I know Luis charges less per lemon, but I only need five.” The stalls sell whole bags only. Write one sentence explaining why your friend might still choose Ava’s bag.",
+              "rubric": "Ava sells the five lemons your friend needs for $2.35. Luis’s bag costs $3.60 and includes three extra lemons. Distinguish the amount paid at the stall from the cost per lemon."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -43,10 +43,12 @@ python -B scripts/tutor_review.py "/workspace/.private/garden.private.html"
 | `basis`, `number` | Copy these two values exactly from the report. |
 | `mode` | `review` or `advance`. |
 | `feedback` | Object with four short, direct strings. Use `observed` for a concrete success, `focus` for the key decision or gap, `plan` for what changed and why, and `verify` for the next independent check. |
-| `skills` | Include one to three observations when supported. Each has `skill` (reuse its name across lessons), `status` (independent, supported, reported or unknown), `evidence` (specific observation), and `probe` (the next test). A learner’s checklist alone supports “reported”. |
+| `skills` | With `objectives`, supply one to three distinct observations keyed by `objectiveId`. For older workbooks use `skill` with a consistent name. Include `status` (independent, supported, reported or unknown), `evidence` (specific observation), and `probe` (the next test). |
 | `next.summary` | Array of three strings giving a short title, a concrete activity and an observable success check. |
 | `next.minutes` | Planned integer minutes. Keep the original duration or shorten it to fit. |
 | `next.lesson` | Complete [lesson object](workbook.md) with both openings and all steps. Opening minutes plus step minutes must equal the chosen duration. |
+
+When the report has `objectives`, use the latest status for each ID in the submitted lesson, or `unknown` if uncertain. Read `history[].diagnostic.probes` first, then `checks` in order. The selected route is already reflected in `submittedLesson.steps`. Self-assessments remain `reported`. Skips, guesses and viewed solutions cannot establish independence. Keep every required `objectiveId` and its evidence type in `next.lesson`. Preserve practical steps for performances, prepared checks for closed answers, and the exact assigned readings. If the shortened window cannot hold these checks, the report requests a replan and feedback only.
 
 ## Apply and verify
 
