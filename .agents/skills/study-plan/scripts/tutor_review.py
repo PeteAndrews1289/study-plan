@@ -347,17 +347,10 @@ def revised_page(page, response):
         if "claims" in course:
             reject_source_edits(change)
         replacement = deepcopy(change["lesson"])
-        guard_replacement(path["lessons"][number], replacement)
+        guard_replacement(path["lessons"][number], replacement, course.get("objectives", ()))
         if teaching:
             # Compare the proposed opening against the private original locally.
             info = dict(info, nextLesson=path["lessons"][number])
-        if any(obj.get("prerequisites") for obj in info.get("objectives", [])):
-            # The order of scheduled objectives is a tie-breaker for map recommendations.
-            def order(lesson):
-                return list(dict.fromkeys(s["objectiveId"] for s in lesson["steps"] if "objectiveId" in s))
-
-            require(order(replacement) == order(info["nextLesson"]),
-                    "Keep the scheduled objectives in their original order")
         if "adaptation" in info:
             validate_opening(info, response, skills, replacement)
         if "openingProbe" in info:

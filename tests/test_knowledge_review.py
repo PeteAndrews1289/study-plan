@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / ".agents/skills/study-plan/scripts"))
 from learner_cases import attempt, cases, written
 from review_exchange import exchange
 from review_protocol import decode_response, request
+from revise_workbook import revise
 import test_source_review
 from tutor_invoke import generate
 from tutor_review import evidence, read_saved, revised_page
@@ -185,6 +186,17 @@ class KnowledgeReviewTests(unittest.TestCase):
         self.draft["next"]["steps"][0]["objectiveId"] = "check"
         with self.assertRaisesRegex(ValueError, "original order"):
             self.apply(self.reply())
+
+    def test_saved_copy_revision_cannot_change_the_map_tie_breaker(self):
+        self.course["objectives"].append(dict(id="check", area="Scaling", label="Verify", criterion="Check."))
+        extra = dict(deepcopy(self.second["steps"][0]), objectiveId="check", minutes=1)
+        self.second["steps"][0]["minutes"] -= 1
+        self.second["steps"].insert(1, extra)
+        page = _render(self.course, self.progress)
+        changed = deepcopy(self.second)
+        changed["steps"][:2] = reversed(changed["steps"][:2])
+        with self.assertRaisesRegex(ValueError, "original order"):
+            revise(page, dict(number=2, lesson=changed))
 
     def test_unresolved_source_cannot_supply_a_prerequisite(self):
         sample = test_source_review.SourceReviewTests()

@@ -316,13 +316,20 @@ def protect_steps(original, replacement):
             "Keep self-contained checks separate from source-linked objectives")
 
 
-def guard_replacement(original, replacement):
+def guard_replacement(original, replacement, objectives):
     """Protect the scheduled targets in both offline and connected revisions."""
     require(isinstance(replacement, dict) and "tutor" not in replacement,
             "Do not pre-grade a future lesson")
     if "claimIds" in original["steps"][0]:
         reject_source_edits(replacement)
     protect_steps(original, replacement)
+    if any(obj.get("prerequisites") for obj in objectives):
+        # The first occurrence of each skill breaks ties in map recommendations.
+        def order(lesson):
+            return list(dict.fromkeys(s["objectiveId"] for s in lesson["steps"] if "objectiveId" in s))
+
+        require(order(replacement) == order(original),
+                "Keep the scheduled objectives in their original order")
     if original.get("readings"):
         replacement.setdefault("readings", original["readings"])
     required = required_checks(original)
@@ -351,7 +358,7 @@ def revise(page, change):
     require(progress["paths"][active]["log"][i] is None,
             "Keep work already started. Choose an untouched lesson")
     replacement = dict(change["lesson"], revised=True)
-    guard_replacement(path["lessons"][i], replacement)
+    guard_replacement(path["lessons"][i], replacement, course.get("objectives", ()))
     path["lessons"][i] = replacement
     slots = [row for group in path["groups"] for row in group["sessions"]]
     if "summary" in change:
