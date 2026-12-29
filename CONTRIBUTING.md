@@ -41,6 +41,8 @@ For workbook changes, open an example in a fresh browser profile. Try a wrong an
 
 To exercise the adaptive opening, use `python -B tests/browser_diagnostics.py -v` with the optional Playwright Python package and Chromium installed. Set `CHROMIUM_PATH` to use an existing Chromium executable. These tests use temporary workbooks and a local review draft. The regular test suite needs only Python.
 
+For confidence or tutor changes, run `python -B tests/test_learner_cases.py` to replay the [15 fictional histories](docs/tutor-evaluation.md). Run `python -B tests/browser_confidence.py` with the same Playwright setup to compare the offline and tutor decisions. New cases should include an expected teaching choice written before looking at the result. Keep the original evaluation drafts unchanged for comparison.
+
 For source changes also run `python -B tests/browser_sources.py -v`. Check the demo with `python .agents/skills/study-plan/scripts/source_check.py examples/pluto.json --as-of 2026-12-30`. Expect one unverified event requirement. Try the same command with `--as-of 2027-12-29` to exercise the scheduled review. These commands inspect saved evidence offline. Test actual discovery using the [research scenarios](tests/scenarios.md#check-source-discovery) in a search-enabled session.
 
 ## Change a course

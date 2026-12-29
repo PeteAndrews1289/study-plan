@@ -22,7 +22,7 @@ The first lesson helps you build a polite order, switch drinks and try it from m
 | [Café Spanish](examples/spanish.html) | 2 × 12 min | Order a drink and handle an unexpected follow-up. |
 | [Drawing from life](examples/drawing.html) | 3 × 20 min | Draw the same mug from different angles and spot a mismatch. |
 | [Reading Python with AI](examples/python-with-ai.html) | 15 × 30 min | Trace a study planner and catch a plausible bug in an AI edit. |
-| [Air National Guard cyber board](examples/ang-cyber-board.html) | 6 × 20 min | Combine Guard knowledge with defensive cyber reasoning in a mock briefing. This is illustrative practice. |
+| [Air National Guard cyber board](examples/ang-cyber-board.html) | 6 × 20 min | Rehearse a fictional briefing that combines Guard knowledge and defensive cyber reasoning. This sample uses public sources and carries no official endorsement. |
 
 Each example works offline. Short answers use prepared checks. For a spoken response or a sketch, you compare your work with visible criteria. The workbook records hints and retries, then chooses a prepared opening for the next session.
 
@@ -31,6 +31,10 @@ Each example works offline. Short answers use prepared checks. For a spoken resp
 The market, storytelling and Pluto examples are part of the **unreleased v0.2.0 work**. Open [the market workbook](examples/market.html) locally. Select **Lesson 1** and try the first price tag. Using a hint changes what comes next, even if you give the same answer. If the first answer is clear, a second task checks whether you can compare two offers. Choose **I’m new to this** to begin with a worked example. All routes fit the same 20-minute limit.
 
 Open **Progress** to inspect each objective. A correct calculation and a good explanation are separate skills. The [storytelling workbook](examples/storytelling.html) shows how a task works when only you can observe the performance. Your checklist is labeled **Self-reported**. What a listener understood remains **Still to check**.
+
+On later checks, try **Guessing**, **Unsure** or **Confident** before checking your work. It’s optional. In **Progress**, open the objective to compare those predictions with your first attempts. An uncertain correct answer can lead to another example without hints. A confident error can lead to a comparison of two possible rules. After independent successes in separate lessons the tutor can change one condition to stretch you. The warm-up stays inside the time you already set aside.
+
+**How well did this work?** In [15 fictional learner cases](docs/tutor-evaluation.md), the decision rules matched all 15 written expectations. A separate AI reviewer accepted 13 of 15 complete first drafts. See the two misses, the original drafts and how to replay the checks. This exercise covers teaching decisions. Learning gains still need testing with people.
 
 The skill creates these alternatives when it writes a new course. The browser picks among them offline and explains why. The original four courses retain their existing openings. See [how to author a diagnostic](.agents/skills/study-plan/references/workbook.md#choose-the-opening-inside-lesson-one).
 

@@ -2,6 +2,9 @@
 
 ## Unreleased · v0.2.0 in development
 
+- Optionally predict confidence before a check. Compare it with first attempts by objective in Progress. Preserve hints, retries and ungraded practical reports separately.
+- Adapt the next warm-up inside its existing minutes. Save an optional response for the following review. [See the 15-learner evaluation](docs/tutor-evaluation.md).
+- Fix a Windows connection reset when the local workbook server rejects a small request before its body arrives.
 - Find readings in chat, record what each source supports and check editions, applicability and review dates. Try the new [Pluto example](examples/pluto.html).
 - Keep disputed, superseded, out-of-scope and overdue material out of grading. Continue independent tasks in the same lesson.
 - Audit saved evidence offline. Apply a researched refresh to untouched lessons with a backup, preserving earlier attempts and source records.
