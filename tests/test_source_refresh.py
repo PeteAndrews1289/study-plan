@@ -167,6 +167,27 @@ class SourceRefreshTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Stale"):
             save(self.book, dict(version=1, revision=7, progress=self.progress))
 
+    def test_repeated_checks_cannot_swap_disputed_and_verified_claims(self):
+        second = self.course["paths"][0]["lessons"][1]
+        self.course["claims"].append(dict(self.course["claims"][0], id="intro",
+                                          statement="Introduction time", status="conflict",
+                                          issue="Confirm the introduction limit."))
+        second["steps"][1]["minutes"] -= 1
+        second["steps"].insert(1, dict(second["steps"][0], title="Introduction",
+                                       prompt="How long can the introduction be?",
+                                       claimIds=["intro"]))
+        page = _render(self.course, self.progress)
+        replacement = deepcopy(second)
+        change = dict(basis=inspect(page)["basis"],
+                      lessons=[dict(path=1, number=2, lesson=replacement)])
+        replacement["steps"][1]["prompt"] = "How much time is allowed to introduce yourself?"
+        refresh(page, change)
+        for swapped in (["limit"], []):
+            replacement["steps"][1]["claimIds"] = swapped
+            replacement["steps"][0]["claimIds"] = ["intro"]
+            with self.subTest(swapped=swapped), self.assertRaises(ValueError):
+                refresh(page, change)
+
     def test_existing_target_and_failed_update_never_destroy_work(self):
         self.target.write_bytes(b"before")
         for in_place in (False, True):

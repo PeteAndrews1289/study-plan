@@ -49,14 +49,16 @@ def inspect(page):
 
 
 def bindings(lesson):
-    """Keep each claim attached to its route, objective and kind of evidence."""
-    result = defaultdict(set)
+    """Keep claim links distinct even for repeated checks of one objective."""
+    result = {}
+    counts = defaultdict(int)
     for group, steps in activity_groups(lesson):
         for step in steps:
             kind = step["kind"]
             method = "prepared" if kind in ("choice", "answer") else kind
-            refs = step["claimIds"]
-            result[group, step.get("objectiveId"), method, bool(refs)].update(refs)
+            key = (group, step.get("objectiveId"), method)
+            result[key + (counts[key],)] = set(step["claimIds"])
+            counts[key] += 1
     return result
 
 
@@ -66,12 +68,15 @@ def check_replacement(course, original, replacement):
     old, new = bindings(original), bindings(replacement)
     claims = {c["id"]: c for c in course["claims"]}
     retired = {key for key, item in claims.items() if item["status"] == "superseded"}
-    for group, objective, method, linked in new:
-        if objective and not linked and (group, objective, method, True) in old:
-            require((group, objective, method, False) in old,
+    linked = {key[:3] for key, refs in old.items() if refs}
+    for key, refs in new.items():
+        if key[1] and not refs and key[:3] in linked:
+            require(key in old and not old[key],
                     "Do not bypass a source-dependent check with a self-contained duplicate")
     for key, refs in old.items():
-        require(key in new or (key[1] is None and not refs), "Keep the assessed routes and probes")
+        if key[1] is None and not refs:
+            continue
+        require(key in new and bool(new[key]) == bool(refs), "Keep the assessed routes and probes")
         require(refs - retired <= new[key], "Retain unrelated claim links on the same checks")
         old_roles = {claims[c]["role"] for c in refs}
         require(old_roles <= {claims[c]["role"] for c in new[key]},
