@@ -11,6 +11,10 @@ Start with what this learner wants to do independently. If they collaborate with
 
 If the course declares objectives, compare attempts by ID and criterion. Review the starting checks, hints, confidence and selected route before the later work. A learner who guessed correctly needs a fresh example. For a confident error, show where the prediction diverged from the result and ask for a prediction on a different case. A skip supplies no evidence. Check whether the learner could do the final task independently, even if they succeeded in the opening.
 
+When a learner corrects a result, state exactly what changed. Attribute a method to them only if their work or explanation shows it. Otherwise offer the method as one possibility and ask how they got there. After an unaided recovery, base the plan on the latest success and its prediction. Keep earlier misses and retries in the evidence section. A prediction belongs to the first attempt. Never assign it to a retry.
+
+Read any `history[].warmup` as an optional ungraded response to the previous opening. Acknowledge a concrete detail, compare it with the subsequent check and ask about any disagreement. Never use a warm-up note as a scored attempt or infer anything from a missing note.
+
 If the saved source record marks a task ungraded, explain what needs confirmation. Never penalize it, reward it or infer a weakness from it. Keep discussion notes separate from evidence of skill. Rely on the remaining supported exercises. Research changed requirements separately in chat.
 
 ## Compare predictions with later work

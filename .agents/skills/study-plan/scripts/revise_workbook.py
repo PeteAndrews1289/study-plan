@@ -49,6 +49,13 @@ def read_saved(page):
             for index, attempt in enumerate(entry["attempts"]):
                 require(isinstance(attempt["tries"], list) and isinstance(attempt["criteria"], list),
                         "Unexpected attempt data")
+                if "warmup" in attempt:
+                    note = attempt["warmup"]
+                    require(i > 0 and index == 0 and isinstance(note, dict)
+                            and set(note) == {"objectiveId", "prompt", "response"}
+                            and all(isinstance(value, str) for value in note.values())
+                            and any(obj["id"] == note["objectiveId"] for obj in course.get("objectives", [])),
+                            "Invalid warm-up response")
                 if "hintAfter" in attempt:
                     require(type(attempt["hintAfter"]) is int
                             and 0 <= attempt["hintAfter"] <= len(attempt["tries"]),
@@ -188,6 +195,9 @@ def report(course, progress):
         lesson = dict(number=i+1, session=sessions[i], actual=record["actual"],
                       finished=record["finished"], checks=evidence,
                       reflection=record["notes"], self_rating=record["self"])
+        if i and record["attempts"][0].get("warmup", {}).get("response", "").strip():
+            # Warm-up notes can inform teaching but cannot establish a checked result.
+            lesson["warmup"] = dict(record["attempts"][0]["warmup"], ungraded=True)
         if "diagnostic" in record:
             lesson["diagnostic"] = diagnostic
         if "claims" in course:

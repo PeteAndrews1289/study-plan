@@ -109,6 +109,15 @@ class ConfidenceBrowserTest(unittest.TestCase):
         self.click("Start lesson 2")
         self.assertEqual(p.inner_text(".panel .lead"), prompt)
         self.assertIn("You felt confident", p.inner_text(".panel"))
+        p.fill(".panel textarea", "I would split 210 equally.")
+        p.reload()
+        self.assertEqual(p.input_value(".panel textarea"), "I would split 210 equally.")
+        saved = evidence(*read_saved(self.export()))
+        self.assertEqual(saved["history"][1]["warmup"],
+                         dict(prompt=prompt, response="I would split 210 equally.",
+                              objectiveId="one-piece", ungraded=True))
+        self.assertEqual(saved["confidenceHistory"], info["confidenceHistory"])
+        self.assertNotIn("nextLesson", saved)
 
     def test_hint_first_and_shown_solution_cannot_be_rated_afterwards(self):
         p = self.page

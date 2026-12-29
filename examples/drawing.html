@@ -708,7 +708,7 @@ function personalizedOpening(plan,minutes){
     stretch:['Change one condition','Change one condition in this task. Predict how the result will change, then test your prediction without help.']
   };
   const [title,move]=moves[plan.action];
-  return {kind:'opening',label:plan.mode==='advance'?'Apply':'Revisit',minutes,title,reason:plan.reason,
+  return {kind:'opening',target:plan.objectiveId,label:plan.mode==='advance'?'Apply':'Revisit',minutes,title,reason:plan.reason,
     prompt:goal.label+' · '+move,example:task};
 }
 function stepsFor(i){
@@ -725,7 +725,7 @@ function stepsFor(i){
     }
     return [opening,...unit.steps];
   }
-  if(coach?.adapted)return [{kind:'opening',label:coach.mode==='review'?'Revisit':'Apply',minutes:unit.openingMinutes,
+  if(coach?.adapted)return [{kind:'opening',target:plan?.objectiveId,label:coach.mode==='review'?'Revisit':'Apply',minutes:unit.openingMinutes,
     title:coach.mode==='review'?'Practice the key decision':'Try a new challenge',reason:plan?plan.reason+' '+coach.plan:coach.plan,
     prompt:coach.mode==='review'?unit.review:unit.advance},...unit.steps];
   return [{kind:'opening',label:last.advance?'Apply':'Revisit',minutes:unit.openingMinutes,
@@ -1328,6 +1328,11 @@ function lesson(index=log()[current].step){
       }
       if(ex.claimIds?.length)evidenceNotes(body,ex.claimIds);
     }
+    if(task.target){
+      const note=result.warmup??={objectiveId:task.target,prompt:task.prompt,response:''};
+      if(note.objectiveId===task.target&&note.prompt===task.prompt)
+        userField(body,note,'response','Your warm-up response · optional','Try it here or note what you did. Saved for review, with no automatic score.');
+    }
     if(current>0){
       const previous=log()[current-1];
       if(previous.notes){
@@ -1515,6 +1520,12 @@ function showEvidence(panel,i){
   const data=verdict(i);
   add(panel,'h3','','What you did');
   routeSummary(panel,i);
+  const warmup=state.attempts[0]?.warmup;
+  if(warmup?.response){
+    const note=details(panel,'Your warm-up response · ungraded');
+    add(note,'p','',warmup.prompt);
+    add(note,'p','output',warmup.response);
+  }
   for(const {task,a,label,practical} of data.ev){
     const line=add(panel,'div','worked');
     add(line,'strong','',course.objectives?.find(o=>o.id===task.objectiveId)?.label||task.skill||task.label);

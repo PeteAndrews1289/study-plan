@@ -88,6 +88,21 @@ class HistoryTests(unittest.TestCase):
                 self.assertEqual(recommend(events, 2, False)["action"],
                                  "contrast" if expected == "miss" else "fade")
 
+    def test_opening_response_is_ungraded_and_cannot_replace_a_check(self):
+        original = self.data()
+        note = dict(objectiveId="count", prompt="Show a pair.", response="I used buttons.")
+        self.log[1]["attempts"][0] = dict(self.log[1]["attempts"][0], warmup=note)
+        data = self.data()
+        self.assertEqual(data["history"][1]["warmup"], dict(note, ungraded=True))
+        self.assertEqual(data["confidenceHistory"], original["confidenceHistory"])
+        self.answer["warmup"] = note
+        with self.assertRaisesRegex(ValueError, "warm-up"):
+            self.data()
+        del self.answer["warmup"]
+        note["objectiveId"] = "missing"
+        with self.assertRaisesRegex(ValueError, "warm-up"):
+            self.data()
+
     def test_declared_guess_records_a_match_without_establishing_independence(self):
         self.answer["confidence"] = "guessing"
         data = self.data()
