@@ -3663,9 +3663,10 @@ function tutorPanel(parent,i){
   }
 }
 function sessionPreview(parent){
+  clearInterval(mockTimer);
   parent.replaceChildren();
   const next=nextIndex(),rows=sessions(path);
-  let action=nextLabel();
+  let action=nextLabel(),deadline=Infinity;
   if(next<0){
     add(parent,'h2','','Course complete');
     meter(parent);
@@ -3684,12 +3685,25 @@ function sessionPreview(parent){
       const attempt=entry?.mock;
       if(!attempt)action='Preview mock '+unit.mock.kind+'  →';
       else if(attempt.reviewed)action='Resume reflection  →';
-      else if(attempt.submittedAt!==null||Date.now()>=mockEnd(unit,attempt))action='Review answers  →';
-      else action='Resume practice  →';
+      else if(attempt.submittedAt!==null)action='Review answers  →';
+      else{
+        action='Resume practice  →';
+        deadline=mockEnd(unit,attempt);
+      }
     }
   }
   const actions=add(parent,'div','actions');
-  button(actions,action,openNext);
+  const primary=button(actions,action,openNext);
+  if(Number.isFinite(deadline)){
+    // Update the label only. Opening practice still enforces the original cutoff.
+    function checkDeadline(){
+      if(Date.now()<deadline)return;
+      clearInterval(mockTimer);
+      primary.textContent='Review answers  →';
+    }
+    mockTimer=setInterval(checkDeadline,1000);
+    checkDeadline();
+  }
   button(actions,'See my plan',plan,'plain');
   if(next<0)return;
   if(next>0)meter(parent);

@@ -141,6 +141,20 @@ class MockPracticeBrowserTest(unittest.TestCase):
         self.assertTrue(record["mock"]["reviewed"])
         return record
 
+    def test_brief_tracks_deadline_without_opening_the_answers(self):
+        self.open()
+        self.click("Start timed practice")
+        self.choices.first.check()
+        self.page.click("#brief")
+        self.assertTrue(self.page.get_by_role("button", name="Resume practice").is_visible())
+        self.page.clock.set_fixed_time(self.start + timedelta(minutes=3))
+        review = self.page.get_by_role("button", name="Review answers")
+        review.wait_for()
+        self.assertNotIn("Double sixty.", self.page.inner_text("main"))
+        review.click()
+        self.debrief.wait_for()
+        self.assertEqual(self.page.evaluate("log()[0].mock.submittedAt - log()[0].mock.startedAt"), 120000)
+
     def test_timed_exam_round_trip_and_single_submission(self):
         self.open()
         self.page.clock.set_fixed_time(self.start + timedelta(minutes=4))
