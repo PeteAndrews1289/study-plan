@@ -1,14 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 · Remember and replan (unreleased)
 
-- [See what lasted](docs/workbook-guide.md#see-what-lasted) after a week or a month. Inspect the actual practice gaps and first attempts behind each result. A delayed miss can bring back a simpler case. An independent return after at least a week can unlock a new application within the existing warm-up.
-- [Check recall after a delay](docs/workbook-guide.md#check-what-you-remember) inside existing lesson minutes. New tasks return sooner after help and later after independent success. See the reason in Progress. The fair and market examples include fresh questions.
-- Keep future review questions out of tutor and source review packets. Portable reviews and offline workbooks use the same evidence and timing. Preserve self-assessments as learner reports.
-- Set an optional limit per study window. When a six-minute window is a hard limit, the planner won’t suggest extending it to twelve minutes.
+[Try these changes locally](docs/setup.md#try-v040-locally). The public download remains v0.3.0.
 
-- [Move remaining lessons after a missed day](docs/workbook-guide.md#move-lessons-after-a-missed-day). Preview changes, see time left, and try extending a single study window when that would let every lesson fit.
-- Keep answers and started lessons intact across schedule edits, backups and tutor reviews. Reviews reserve time for other lessons sharing a window and reject drafts based on an older schedule.
+- [Check recall after a delay](docs/workbook-guide.md#check-what-you-remember) inside an existing warm-up. Fresh questions return sooner after help and later after independent success. Try the fair or market workbook.
+- [See what lasted](docs/workbook-guide.md#see-what-lasted) across a week or a month. Compare first attempts and the actual gaps between them. A delayed miss can bring back a simpler case. Independent success after a week can unlock a new application. Self-assessments stay separate.
+- [Move lessons after a missed day](docs/workbook-guide.md#move-lessons-after-a-missed-day). Preview how whole lessons fit, including time already spent and any per-window limit. Set an optional deadline and date each available window through that day.
+- When the full course won’t fit, compare shorter versions prepared by the course author. See what you would give up and how many minutes you would save. You choose what to defer and when to apply the plan. Started lessons and the full final check stay intact.
+- Keep answers and schedule decisions across backups and tutor reviews. The tutor reserves time for other lessons in the same window. A changed schedule or scope invalidates an earlier draft. Future recall questions stay out of review requests.
+- Choose **Plan → Export to calendar**. Enter local dates and times, choose **Review events**, then **Download .ics**. You decide whether to import the private file. The workbook never connects to your calendar.
 
 ## 0.3.0 · Learner profiles and adaptive teaching
 

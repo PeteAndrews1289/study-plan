@@ -39,15 +39,17 @@ The versions below describe a proposed order of work. They carry no release date
 
 **Ready when** a learner can challenge an inaccurate observation, see the next plan change and start an unrelated course with a clean record.
 
-## v0.4 · Remember and replan
+## v0.4.0 · Remember and replan
+
+[Local build · unreleased](CHANGELOG.md) · [Try the new examples](docs/setup.md#try-v040-locally)
 
 - [x] **Delayed recall and spaced repetition.** [Use fresh checks](docs/workbook-guide.md#check-what-you-remember) inside existing warm-ups. Adjust timing from first attempts, show the reason and preserve evidence across assistants.
 - [x] **Replan after a missed day.** [Preview and move whole lessons](docs/workbook-guide.md#move-lessons-after-a-missed-day) within the remaining budget. Protect started work and the final check. Show a feasible extension when one window can cover the gap.
-- [ ] **Adapt scope to a deadline.** When moving lessons cannot solve a shortfall, propose a shorter path with explicit tradeoffs. Let the learner decide what to defer and keep the final check achievable.
+- [x] **Adapt scope to a deadline.** [Preview a shorter plan](docs/workbook-guide.md#fit-a-shorter-deadline) with an optional deadline and dated study windows. When the full course won’t fit, compare shorter lessons where the author supplied them. Let the learner choose what to defer and preserve the full final check.
 - [x] **Long-term retention checks.** [Compare the first attempt with delayed work](docs/workbook-guide.md#see-what-lasted), measure gaps since the last recorded practice and use the result to choose a fresh exercise within the same time budget.
-- [ ] **Calendar export.** Explore opt-in, local calendar files if learners need them. Keep importing events under learner control.
+- [x] **Calendar export.** Let learners [review and export](docs/workbook-guide.md#export-a-calendar-file) selected study windows, download a private `.ics` file and decide whether to import it.
 
-**Ready when** losing Thursday’s session triggers a feasible plan with a final check, a clear explanation of tradeoffs and no double counting of time already spent.
+**Ready when** losing Thursday’s session triggers a feasible plan with a final check, a clear explanation of tradeoffs and no double counting of time already spent. If no plan fits, show the remaining shortfall.
 
 ## v0.5 · Practice the way the skill will be used
 

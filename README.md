@@ -2,9 +2,9 @@
 
 **[Try it now](https://peteandrews1289.github.io/study-plan/examples/market.html)** · [All lessons](https://peteandrews1289.github.io/study-plan/) · [Download v0.3.0](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.3.0/study-plan-v0.3.0.zip) · [Setup](docs/setup.md)
 
-Turn a goal and a time budget into an interactive workbook. Try **Lesson 1** in the market demo. Answer the first question on your own or ask for a hint. Even with the same correct answer, you’ll get different practice.
+Turn a goal and time budget into an interactive workbook. In the market demo, try **Lesson 1** with and without a hint. The same correct answer leads to different practice.
 
-**13 of 15** complete first drafts passed a separate AI review for 15 fictional learners. [See the two misses and replay the evaluation](docs/tutor-evaluation.md). The evaluation tested teaching decisions. Learning outcomes with real people remain unmeasured.
+**13 of 15** first drafts for fictional learners passed a separate AI review of teaching decisions. [Replay the evaluation and see the two misses](docs/tutor-evaluation.md). Learning outcomes with real people remain unmeasured.
 
 ![A fictional learner’s first attempts after two kinds of explanation, with a suggestion to try a diagram next](docs/teaching.png)
 
@@ -19,6 +19,8 @@ Help me answer the server’s next question without looking down.
 ```
 
 The examples use prepared feedback and save progress in your browser. To have an AI tutor review your answers and write the next lesson in the same workbook, [choose a review setup](docs/setup.md#choose-a-setup). You decide [what carries between courses](docs/workbook-guide.md#choose-what-carries-over).
+
+**[Try v0.4.0 locally](docs/setup.md#try-v040-locally)** for spaced review, retention tracking, shorter lessons when deadlines move and private calendar export. This build is unreleased.
 
 ## How it was built
 
