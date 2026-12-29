@@ -136,6 +136,48 @@ class SourceBrowserTests(unittest.TestCase):
         self.assertIn("Guided example", self.page.inner_text(".start-note"))
         self.assertIn("needs source confirmation", self.page.inner_text(".start-note"))
 
+    def open_followup(self):
+        course = confirmed()
+        unit = course["paths"][0]["lessons"][0]
+        first = unit["steps"].pop(0)
+        second = dict(first, title="Add", prompt="One plus one?", answers=["2"], claimIds=[])
+        unit["steps"][0]["minutes"] -= 1
+        unit["diagnostic"] = dict(probes=[first, second], guidedReason="Go slowly.",
+                                  practice=dict(reason="More.", steps=unit["steps"]),
+                                  challenge=dict(reason="Try harder.", steps=unit["steps"]))
+        self.set_date("2026-03-31")
+        self.open_course(course)
+        self.page.fill(".probe input", "30")
+        self.click("Check my answer")
+        self.page.fill(".probe input", "2")
+
+    def test_expired_first_probe_cannot_unlock_challenge_via_independent_followup(self):
+        self.open_followup()
+        self.set_date("2026-04-01")
+        self.click("Check my answer")
+        self.assertIn("Review due", self.page.inner_text(".source-warning"))
+        self.page.reload()
+        self.click("Continue with guidance")
+        self.assertIn("Guided example", self.page.inner_text(".start-note"))
+        self.assertNotIn("both checks on your own", self.page.inner_text(".start-note"))
+        with self.page.expect_download() as download:
+            self.page.locator("#backup").click()
+        with patch("source_check._as_of", return_value="2026-04-01"):
+            info = evidence(*read_saved(download.value.path().read_text(encoding="utf-8")))
+        first, second = info["history"][0]["diagnostic"]["probes"]
+        self.assertEqual((first["result"], second["result"]), ("ungraded", "skip"))
+
+    def test_historical_route_survives_expired_first_probe_without_claiming_success(self):
+        self.open_followup()
+        self.click("Check my answer")
+        self.assertIn("both checks on your own", self.page.inner_text(".start-note"))
+        self.set_date("2026-04-01")
+        self.page.reload()
+        summary = self.page.inner_text(".start-note")
+        self.assertIn("New challenge", summary)
+        self.assertIn("saved route", summary)
+        self.assertNotIn("both checks on your own", summary)
+
     def test_connected_example_records_only_the_unconfirmed_rule_as_ungraded(self):
         p = self.page
         self.set_date("2026-12-30")

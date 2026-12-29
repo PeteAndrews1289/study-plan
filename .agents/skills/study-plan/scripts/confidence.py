@@ -52,7 +52,8 @@ def _action(event, previous, gap, can_advance):
     rating, outcome = event["confidence"], event["outcome"]
     if not rating:
         return None
-    prior_success = previous and previous["outcome"] == "independent"
+    prior_success = (previous and previous["outcome"] == "independent"
+                     and previous["confidence"] != "guessing")
     if outcome == "miss":
         if rating == "confident":
             return "contrast"
@@ -65,8 +66,7 @@ def _action(event, previous, gap, can_advance):
         return "observe"
     if rating in ("guessing", "unsure"):
         return "confirm"
-    if (can_advance and prior_success and not previous["diagnostic"]
-            and previous["confidence"] != "guessing"):
+    if can_advance and prior_success and not previous["diagnostic"]:
         return "stretch"
     return None
 
@@ -103,7 +103,9 @@ def recommend(events, number, can_advance):
                 reason = "Two confident predictions missed this target in different lessons."
             elif (action == "confirm" and prior.get("outcome") == "independent"
                   and prior["confidence"] in ("guessing", "unsure")):
-                reason = "You solved this independently in two lessons, even though you felt unsure."
+                reason = "Your first answers were correct in two lessons, even though you felt unsure."
+            elif action == "confirm" and latest[key]["confidence"] == "guessing":
+                reason = "Your first answer was correct and you marked it as a guess."
             return dict(objectiveId=key, action=action, reason=reason,
                         mode="advance" if action == "stretch" else "review")
     return None

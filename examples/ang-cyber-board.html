@@ -385,7 +385,8 @@ function routeSummary(parent,i){
   const config=path.lessons[i].diagnostic;
   const last=d.attempts[d.attempts.length-1];
   const titles={guided:'Guided example',practice:'Focused practice',challenge:'New challenge'};
-  const reason=sourceIssue(config.probes[d.attempts.length-1])?
+  const held=d.attempts.some((_,j)=>sourceIssue(config.probes[j]));
+  const reason=held?
     (last.result==='skip'?'This check needs source confirmation.':'This is your saved route. The sources now need another check.'):
     last.result==='new'?'You asked to start from the beginning.':
     last.result==='skip'?'You skipped a starting check.':
@@ -398,7 +399,7 @@ function routeSummary(parent,i){
     d.attempts.length===2?'You answered both checks on your own.':'You answered the check on your own.';
   const box=add(parent,'div','feedback start-note');
   add(box,'strong','',titles[d.route]);
-  add(box,'p','',reason+' '+(d.route==='guided'?config.guidedReason:config[d.route].reason));
+  add(box,'p','',held?reason:reason+' '+(d.route==='guided'?config.guidedReason:config[d.route].reason));
   const spare=config.probes.reduce((total,t)=>total+t.minutes,0)-checkMinutes(i);
   if(spare)add(box,'p','sub','Up to '+duration(spare)+' free for practice or an early finish.');
   const record=details(box,'Your starting checks');
@@ -648,7 +649,7 @@ function recommendation(i){
   log()[0].diagnostic?.attempts.forEach((a,k)=>{
     const task=unit.diagnostic.probes[k];
     if(a.confidence&&!a.hint&&['correct','incorrect'].includes(a.result)&&!sourceIssue(task))
-      baseline.set(task.objectiveId,{outcome:a.result==='correct'?'independent':'miss'});
+      baseline.set(task.objectiveId,{outcome:a.result==='correct'?'independent':'miss',confidence:a.confidence});
   });
   const ineligible=new Map();
   resolvedSteps(i).forEach((task,j)=>{
@@ -677,13 +678,15 @@ function recommendation(i){
   for(const [key,{confidence,outcome,task}] of latest){
     if(!confidence)continue;
     const prior=previous.get(key);
+    const earlier=prior||baseline.get(key);
+    const priorSuccess=earlier?.outcome==='independent'&&earlier.confidence!=='guessing';
     let action,reason;
     if(outcome==='miss'&&confidence==='confident'){
       action='contrast';
       reason=prior?.outcome==='miss'&&prior.confidence==='confident'?
         'Two confident predictions missed this target in different lessons.':
         'You felt confident, but your first try missed the target.';
-    }else if(outcome==='miss'&&(prior||baseline.get(key))?.outcome==='independent'){
+    }else if(outcome==='miss'&&priorSuccess){
       action='revisit';reason='You got this independently before and missed it this time.';
     }else if(outcome==='supported'||outcome==='miss'){
       action='fade';reason='Your first try needed another step. Try again before taking a hint.';
@@ -693,9 +696,10 @@ function recommendation(i){
     }else if(confidence!=='confident'){
       action='confirm';
       reason=prior?.outcome==='independent'&&['guessing','unsure'].includes(prior.confidence)?
-        'You solved this independently in two lessons, even though you felt unsure.':
+        'Your first answers were correct in two lessons, even though you felt unsure.':
+        confidence==='guessing'?'Your first answer was correct and you marked it as a guess.':
         'You got it on your own despite some uncertainty.';
-    }else if(ready&&prior?.outcome==='independent'&&prior.confidence!=='guessing'){
+    }else if(ready&&prior&&priorSuccess){
       action='stretch';reason='You got this independently in two lessons and now feel confident.';
     }else continue;
     if(!best||priorities.indexOf(action)<=priorities.indexOf(best.action))
@@ -1187,12 +1191,16 @@ function startingCheck(state){
   add(panel,'h1','',task.title);
   add(panel,'p','lead',task.prompt);
   if(task.code)add(panel,'pre','',task.code);
-  if(sourceIssue(task)){
-    ungradedNotice(panel,task);
+  // The follow-up can only select a challenge while the first check is still eligible.
+  const required=config.probes.slice(0,index+1);
+  const blocked=required.find(probe=>sourceIssue(probe));
+  if(blocked){
+    if(blocked!==task)add(panel,'p','caution','The earlier check needs confirmation. Skip this follow-up to continue with guidance.');
+    ungradedNotice(panel,blocked);
     button(add(panel,'div','actions'),'Continue with guidance',()=>record('skip'));
     focusTitle();return;
   }
-  watchEvidence(panel,task);
+  for(const probe of required)watchEvidence(panel,probe);
   const practical=task.kind==='practice';
   const comparing=a.criteria!==null;
   const body=add(panel,'div');
@@ -1228,7 +1236,6 @@ function startingCheck(state){
       label.append(document.createTextNode(criterion));
       checkbox.onchange=()=>{a.criteria[k]=checkbox.checked;save()};
     });
-  }else{
   }
   const lockPrediction=comparing?null:prediction(panel,a);
   function record(result){

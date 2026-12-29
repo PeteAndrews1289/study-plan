@@ -147,6 +147,17 @@ class RecommendationTests(unittest.TestCase):
             for baseline in [event(1, None, outcome), event(1, rating, outcome, diagnostic=True)]:
                 self.assertEqual(recommend([baseline, current], 2, True), single)
 
+    def test_correct_guesses_do_not_establish_or_lose_independence(self):
+        for diagnostic in (False, True):
+            prior = event(1, "guessing", diagnostic=diagnostic)
+            setback = recommend([prior, event(2, "unsure", "miss")], 2, False)
+            self.assertEqual(setback["action"], "fade")
+        for ratings in [("unsure", "guessing"), ("guessing", "unsure"), ("guessing", "guessing")]:
+            history = [event(i, rating) for i, rating in enumerate(ratings, 1)]
+            plan = recommend(history, 2, False)
+            self.assertEqual(plan["action"], "confirm")
+            self.assertNotIn("independently", plan["reason"])
+
     def test_stretch_requires_separate_lessons_and_permission(self):
         latest = event(2, "confident")
         for prior in [event(1, "confident", diagnostic=True), event(2, "confident"),
