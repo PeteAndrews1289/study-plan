@@ -42,7 +42,36 @@
         "choices": ["The small pack", "The large pack", "They cost the same per cucumber"],
         "correct": 1,
         "feedback": ["The small pack costs less at checkout. Divide each price by its count to compare one cucumber.", "The large pack costs 58 cents per cucumber. The small pack costs 60 cents each.", "At the small pack’s rate, seven cucumbers would cost $4.20. Compare that with $4.06."]
-      }
+      },
+      "recallChecks": [
+        {
+          "kind": "practice",
+          "label": "Compare",
+          "minutes": 1,
+          "title": "Two signs for kiwis",
+          "prompt": "Your friend spots 3 kiwis for $1.80 and 5 for $2.75. They point to the smaller pack and say it must cost less per kiwi. Give your verdict aloud and back it up with both prices per kiwi.",
+          "criteria": [
+            "I got 60 cents per kiwi for the pack of three.",
+            "I got 55 cents per kiwi for the pack of five.",
+            "I explained that the larger pack saves 5 cents per kiwi."
+          ],
+          "hint": "Work in cents. Divide the cost of each pack by its own number of kiwis."
+        },
+        {
+          "kind": "choice",
+          "label": "Compare",
+          "minutes": 1,
+          "title": "The onion special",
+          "prompt": "A stall sells 4 onions for $1.60 and marks a bag of 6 for $2.52 as a special. Which offer costs less per onion?",
+          "choices": ["The bag of 4", "The bag of 6", "Both cost the same per onion"],
+          "correct": 0,
+          "feedback": [
+            "The smaller bag costs 40 cents per onion. The special costs 42 cents per onion.",
+            "Check the sign by working out how many cents one onion costs in each bag.",
+            "At the smaller bag’s rate, six onions would cost $2.40. Compare that with $2.52."
+          ]
+        }
+      ]
     },
     {
       "id": "explain-pick",

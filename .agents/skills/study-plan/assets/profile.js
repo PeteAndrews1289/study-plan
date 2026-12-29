@@ -20,9 +20,9 @@ function lessonChecks(i){
     const eligible=!a.ungraded&&!sourceIssue(task)&&(task.kind==='practice'?a.ok:a.tries.length>0);
     items.push({lesson:i+1,check:items.length+1,task,a,eligible});
   });
-  if(entry.mapOpening?.quickCheck){
-    const objectiveId=entry.mapOpening.objectiveId;
-    const task={...mapGoals.get(objectiveId).quickCheck,objectiveId};
+  if(entry.mapOpening?.quickCheck||entry.recallOpening){
+    const objectiveId=(entry.mapOpening||entry.recallOpening).objectiveId;
+    const task=entry.recallOpening?recallTask(entry.recallOpening):{...mapGoals.get(objectiveId).quickCheck,objectiveId};
     const a=entry.attempts[0];
     const eligible=!a.skipped&&(task.kind==='practice'?a.ok:a.tries.length>0);
     items.push({lesson:i+1,check:items.length+1,task,a,eligible,opening:true});
@@ -123,6 +123,7 @@ function reviewNeedsSourceCheck(i){
     blocked.set(task.objectiveId,sourceIssue(task));
   });
   if(entry.mapOpening?.quickCheck)blocked.set(entry.mapOpening.objectiveId,false);
+  if(entry.recallOpening&&!entry.attempts[0].skipped)blocked.set(entry.recallOpening.objectiveId,false);
   resolvedSteps(i).forEach((task,j)=>{
     if(task.objectiveId)blocked.set(task.objectiveId,sourceIssue(task)||entry.attempts[j+(i?1:0)].ungraded);
   });

@@ -443,6 +443,8 @@ def render(course):
     page = page.replace("/*__MEMORY_CODE__*/", memory)
     scheduling = (template.parent / "scheduling.js").read_text(encoding="utf-8")
     page = page.replace("/*__SCHEDULING_CODE__*/", scheduling)
+    recall = (template.parent / "recall.js").read_text(encoding="utf-8")
+    page = page.replace("/*__RECALL_CODE__*/", recall)
     return page.replace("__COURSE_DATA__", data.replace("<", "\\u003c"))
 
 

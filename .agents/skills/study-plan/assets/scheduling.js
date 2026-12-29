@@ -31,7 +31,7 @@ function previewSchedule(windows){
 }
 // Find the smallest increase to one available window. Pack the suffix
 // backwards and the prefix forwards, then price only the lessons in between.
-function suggestExtension(windows,durations){
+function suggestExtension(windows,durations,cap=1440){
   const totals=[0],end=[];
   for(const n of durations)totals.push(totals[totals.length-1]+n);
   let last=durations.length;
@@ -44,13 +44,13 @@ function suggestExtension(windows,durations){
   windows.forEach((w,i)=>{
     if(!w.minutes)return; // Never revive a missed window.
     const minutes=totals[end[i]]-totals[first],extra=minutes-w.minutes;
-    if(extra>0&&minutes<=1440&&(!best||extra<best.extra))best={i,minutes,extra};
+    if(extra>0&&minutes<=cap&&(!best||extra<best.extra))best={i,minutes,extra};
     let room=w.minutes;
     while(first<durations.length&&durations[first]<=room)room-=durations[first++];
   });
   return best;
 }
-function windowIssue(windows,total){
+function windowIssue(windows,total,cap=1440){
   if(!Array.isArray(windows)||!windows.length||windows.length>Math.max(100,total))
     return 'Use 1 to '+Math.max(100,total)+' study windows.';
   const seen=new Set();
@@ -58,8 +58,8 @@ function windowIssue(windows,total){
     if(!memoryFields(w,['label','minutes'])||!memoryText(w.label,80))
       return 'Give each window a short name on one line.';
     if(seen.has(w.label))return 'Choose distinct names, such as Monday morning and Monday evening.';
-    if(!Number.isInteger(w.minutes)||w.minutes<0||w.minutes>1440)
-      return 'Enter whole minutes from 0 to 1440. Use 0 for a missed window.';
+    if(!Number.isInteger(w.minutes)||w.minutes<0||w.minutes>cap)
+      return 'Enter whole minutes from 0 to '+cap+'. Use 0 for a missed window.';
     seen.add(w.label);
   }
   return '';
@@ -68,7 +68,7 @@ function validSchedule(state,active){
   const s=state.schedule,rows=sessions(active);
   if(!memoryFields(s,['version','fromLesson','windows','slots'])||s.version!==1||
      !Number.isInteger(s.fromLesson)||s.fromLesson<1||s.fromLesson>rows.length||
-     windowIssue(s.windows,rows.length)||!Array.isArray(s.slots)||
+     windowIssue(s.windows,rows.length,active.maxWindowMinutes)||!Array.isArray(s.slots)||
      s.slots.length!==rows.length-s.fromLesson+1||!state.log.slice(0,s.fromLesson-1).every(Boolean))return false;
   if(state.log.some(r=>r?.actual!=null&&(!Number.isInteger(r.actual)||r.actual<0||r.actual>1440)))return false;
   const loads=s.windows.map(()=>0);
@@ -156,6 +156,7 @@ function editSchedule(parent){
   editor.id='scheduleEditor';
   const heading=add(editor,'h2','','Replan remaining lessons');
   add(editor,'p','sub','Enter the windows you still have in time order. Enter only the time left after any lesson you’ve started. A missed window has zero minutes. Lessons stay in order and can share a window.');
+  if(path.maxWindowMinutes)add(editor,'p','sub','Limit · '+path.maxWindowMinutes+' min per window. Add a replacement window if you miss one.');
   const split=add(editor,'div','schedule-split');
   const form=add(split,'div');
   const labels=add(form,'div','schedule-columns');
@@ -187,7 +188,7 @@ function editSchedule(parent){
     const label=add(row,'input');
     label.type='text';label.value=w.label;label.maxLength=80;
     const minutes=add(row,'input');
-    minutes.type='number';minutes.min='0';minutes.max='1440';minutes.step='1';minutes.value=w.minutes;
+    minutes.type='number';minutes.min='0';minutes.max=path.maxWindowMinutes||1440;minutes.step='1';minutes.value=w.minutes;
     button(row,'Missed',()=>{minutes.value=0;update()},'plain');
     const remove=button(row,'Remove',()=>{
       fields.splice(fields.indexOf(field),1);row.remove();update();
@@ -207,7 +208,7 @@ function editSchedule(parent){
     more.disabled=fields.length>=Math.max(100,rows.length);
     preview.replaceChildren();
     apply.disabled=true;
-    const problem=windowIssue(windows,rows.length);
+    const problem=windowIssue(windows,rows.length,path.maxWindowMinutes);
     if(problem){add(preview,'div','feedback warm',problem);return null}
     const p=previewSchedule(windows);
     add(preview,'div','label','Before you apply');
@@ -221,7 +222,7 @@ function editSchedule(parent){
       const i=p.unplaced-1;
       add(preview,'p','feedback warm','Lesson '+p.unplaced+' needs '+rows[i][2]+' minutes in one sitting. It won’t fit after the earlier lessons.');
       if(!p.shortfall){
-        const option=suggestExtension(windows,rows.slice(first).map(row=>row[2]));
+        const option=suggestExtension(windows,rows.slice(first).map(row=>row[2]),path.maxWindowMinutes);
         if(option){
           const {i,minutes,extra}=option;
           add(preview,'p','sub','If you have '+extra+' more min on '+windows[i].label+', everything fits.');

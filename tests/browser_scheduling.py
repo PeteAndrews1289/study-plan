@@ -82,6 +82,22 @@ class SchedulingBrowserTest(unittest.TestCase):
         self.assertTrue(self.page.inner_text("#schedulePreview").strip())
         return expected
 
+    def test_hard_six_minute_cap_offers_a_replacement_window_without_extending(self):
+        self.course["paths"][0]["maxWindowMinutes"] = 6
+        capped = self.copy.parent / "six.html"
+        capped.write_text(render(self.course), encoding="utf-8")
+        self.page.goto(capped.as_uri())
+        self.edit()
+        self.button("Missed").first.click()
+        self.assertEqual(self.page.locator("#schedulePreview button").count(), 0)
+        self.minutes(1, 11)
+        self.assertTrue(self.button("Apply schedule").is_disabled())
+        self.minutes(1, 6)
+        self.button("Add window").click()
+        self.minutes(7, 6)
+        self.button("Apply schedule").click()
+        self.assertEqual(self.export()["schedule"]["slots"], [1, 2, 3, 4, 5, 6, 7])
+
     def test_missed_day_preview_cancel_and_apply(self):
         self.edit()
         before = self.export()

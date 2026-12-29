@@ -50,6 +50,7 @@ function knowledgeMap(route=null){
       used.add(id);
       record(mapGoals.get(id).quickCheck,entry.attempts[0],'opening',1,id);
     }
+    if(entry.recallOpening)record(recallTask(entry.recallOpening),entry.attempts[0],'recall',1);
     let ordinal=0;
     resolvedSteps(i).forEach((task,j)=>{
       if(task.objectiveId)record(task,entry.attempts[j+(i?1:0)],'check',++ordinal);
@@ -145,9 +146,10 @@ function mapResponse(task,a){
 }
 function mapOpeningEvidence(parent,i){
   const state=log()[i],gap=state?.mapOpening;
-  if(!gap?.quickCheck)return;
-  const a=state.attempts[0],task=mapGoals.get(gap.objectiveId).quickCheck;
-  const box=details(parent,'Prerequisite check · '+task.title);
+  const recall=state?.recallOpening;
+  if(!gap?.quickCheck&&!recall)return;
+  const a=state.attempts[0],task=recall?recallTask(recall):mapGoals.get(gap.objectiveId).quickCheck;
+  const box=details(parent,(recall?'Spaced review · ':'Prerequisite check · ')+task.title);
   add(box,'p','',task.prompt);
   if(task.code)add(box,'pre','',task.code);
   if(task.choices){

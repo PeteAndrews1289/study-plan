@@ -388,6 +388,15 @@ pre.teach-example{background:var(--ink);border:0;white-space:pre;overflow:auto;f
  .schedule-panel .actions .btn{width:100%}
 }
 @media print{.schedule-editor,.schedule-panel .actions{display:none}}
+.recall-panel,.recall-note{margin:20px 0;padding:clamp(16px,2vw,24px);border-radius:12px;border:1px solid var(--line);background:var(--white);overflow-wrap:anywhere}
+.recall-panel .label,.recall-note .label{margin-bottom:6px}
+.recall-panel p,.recall-note p{margin:4px 0}
+.recall-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:12px;padding:14px 0 4px;margin:12px 0;border-top:1px solid var(--line)}
+.recall-item .sub{font-size:15px}
+.recall-date{grid-column:2;grid-row:1;display:block;font-size:14px;padding:4px 10px;border-radius:6px;background:var(--pale);color:var(--green)}
+.recall-date.due{background:var(--sun);color:var(--ink)}
+.recall-panel details{margin-top:8px}
+@media(max-width:600px){.recall-item{grid-template-columns:minmax(0,1fr);gap:8px}.recall-date{grid-column:1;justify-self:start}}
 </style>
 </head>
 <body>
@@ -571,11 +580,12 @@ function compatible(x){
   return x?.format===2&&x.id===course.id&&x.version===edition&&
     Number.isInteger(x.active)&&!!course.paths[x.active]&&Array.isArray(x.paths)&&
     x.paths.length===course.paths.length&&x.paths.every((s,i)=>{
-      const p=course.paths[i];
+      const p=course.paths[i],seenRecall=new Set();
       return s && !!p.groups[s.week]&&Array.isArray(s.log)&&s.log.length===p.lessons.length&&
         s.log.every((entry,j)=>{
           if(entry===null)return true;
           const count=p.lessons[j].steps.length+(j?1:0);
+          if(Object.hasOwn(entry,'recallOpening')&&!validRecallChoice(entry,p.lessons[j],seenRecall))return false;
           return compatibleCheck(p.lessons[j],entry)&&(j===0||s.log[j-1]?.finished)&&Number.isInteger(entry.step)&&entry.step>=0&&
             entry.step<count&&entry.unlocked>=entry.step&&entry.unlocked<count&&
             Array.isArray(entry.attempts)&&entry.attempts.length===count&&
@@ -867,6 +877,7 @@ function personalizedOpening(plan,minutes){
 /*__TEACHING_CODE__*/
 /*__MEMORY_CODE__*/
 /*__SCHEDULING_CODE__*/
+/*__RECALL_CODE__*/
 // Ignore malformed imported context without discarding the learner’s work.
 snapshot.paths.forEach((state,i)=>{
   for(const entry of state.log){
@@ -894,6 +905,8 @@ function stepsFor(i){
   if(adjusted)return [adjusted,...unit.steps];
   const gap=plannedGap(i);
   if(gap)return [gapOpening(i,gap),...unit.steps];
+  const recall=plannedRecall(i);
+  if(recall)return [recallOpening(i,recall),...unit.steps];
   const coach=log()[i]?path.lessons[i-1].tutor:currentCoach(i-1);
   const last=verdict(i-1);
   if(neutralOpening(i)){
@@ -931,10 +944,12 @@ function openNext(){
     const change=pendingDecision(i);
     const gap=plannedGap(i);
     const neutral=neutralOpening(i);
+    const recall=plannedRecall(i);
     const scheduled=scheduledLabel(i);
     const record=log()[i]=startRecord(i);
     if(scheduled)record.scheduledFor=scheduled;
     if(gap)record.mapOpening={...gap};
+    else if(recall)record.recallOpening=recall;
     else if(!change&&neutral)record.neutralOpening=true;
     if(change){
       const {lesson,check,status,approach}=change;
@@ -1264,6 +1279,8 @@ function printGroup(parent,g){
     const description=add(item,'p','',activity);
     if(!log()[idx])mapPlanNote(description,idx);
     if(idx===nextIndex()&&!log()[idx]){
+      const recall=plannedRecall(idx);
+      if(recall)add(description,'span','map-plan','Spaced review · '+mapGoals.get(recall.objectiveId).label+' · within the opening');
       const teaching=nextTeaching();
       if(teaching)add(description,'span','map-plan','Suggested · '+methodNames[teaching.method]);
     }
@@ -1511,7 +1528,7 @@ function lesson(index=log()[current].step){
     }else if(!course.claims&&path.lessons[current].readings)showReadings(panel,path.lessons[current].readings);
   }
   const body=add(panel,'div');
-  const mapProbe=index===0&&state.mapOpening?.quickCheck;
+  const openingCheck=index===0&&(state.mapOpening?.quickCheck||state.recallOpening);
   const lockPrediction=task.objectiveId&&!sourceIssue(task)&&!result.ungraded&&!result.skipped&&
       ['answer','choice','practice'].includes(task.kind)?prediction(panel,result):()=>{};
   const message=add(panel,'div','feedback');
@@ -1539,7 +1556,7 @@ function lesson(index=log()[current].step){
     actions.replaceChildren();
     button(actions,'Continue  →',next);
   }
-  if(mapProbe&&!result.skipped&&!result.ok&&!result.tries.length){
+  if(openingCheck&&!result.skipped&&!result.ok&&!result.tries.length){
     const skip=button(below,'Skip this check',()=>{
       if(!canSkip())return;
       result.skipped=true;
@@ -1553,7 +1570,7 @@ function lesson(index=log()[current].step){
     panel.addEventListener('keydown',update);
     update();
   }
-  if(mapProbe&&result.skipped){
+  if(openingCheck&&result.skipped){
     add(body,'p','sub','You skipped this check. Your earlier evidence stays on the map.');
     proceed();
   }else if(sourceIssue(task)||result.ungraded){
@@ -1848,26 +1865,36 @@ function finish(i){
   const coach=currentCoach(i);
   const adjusted=last?null:adjustedOpening(next);
   const gap=last?null:plannedGap(next);
-  const plan=last?null:adjusted||(gap||neutralOpening(next)?stepsFor(next)[0]:coach?.adapted?coach.adaptation:recommendation(i));
-  add(panel,'h1','',coach?'Your tutor’s review':!result.ev.length?'Your notes are saved':last?'You’ve reached the final check':
-    plan?stepsFor(next)[0].title:result.advance?'Ready for a new challenge':'Start with a short review');
-  const checked=result.ev.filter(x=>!x.practical);
-  const practical=result.ev.filter(x=>x.practical);
+  const recall=last?null:plannedRecall(next);
+  const plan=last?null:adjusted||(gap||recall||neutralOpening(next)?stepsFor(next)[0]:coach?.adapted?coach.adaptation:recommendation(i));
+  // Count the delayed check in the summary. Keep its evidence separate when
+  // deciding what to teach next and when to return to the earlier skill.
+  const scores=result.ev.slice();
+  const opened=state.recallOpening,a=state.attempts[0];
+  const task=opened&&recallTask(opened);
+  const status=task&&recallOutcome(task,a);
+  if(status)scores.push({task,a,practical:task.kind==='practice',independent:status==='independent'});
+  add(panel,'h1','',coach?'Your tutor’s review':!scores.length?'Your notes are saved':last?'You’ve reached the final check':
+    status?'Your recall and practice results':plan?stepsFor(next)[0].title:result.advance?'Ready for a new challenge':'Start with a short review');
+  const checked=scores.filter(x=>!x.practical);
+  const practical=scores.filter(x=>x.practical);
   const stats=[];
   if(checked.length)stats.push([checked.filter(x=>x.independent).length+' / '+checked.length,'First try · no help']);
   if(practical.length)stats.push([practical.reduce((a,x)=>a+x.a.criteria.filter(Boolean).length,0)+' / '+practical.reduce((a,x)=>a+x.task.criteria.length,0),'Self-rated criteria']);
-  if(!result.ev.length)stats.push(['—','Ungraded']);
-  else if(!practical.length||!checked.length)stats.push([result.ev.filter(x=>x.a.hint||x.a.shown).length,'Tasks with help']);
+  if(!scores.length)stats.push(['—','Ungraded']);
+  else if(!practical.length||!checked.length)stats.push([scores.filter(x=>x.a.hint||x.a.shown).length,'Tasks with help']);
   stats.push([state.actual!==null?duration(state.actual):duration(allMinutes(i)),state.actual!==null?'Time logged':'Planned time']);
   totals(panel,stats);
-  if(!coach)add(panel,'p','',plan?.reason||result.reason);
+  if(!coach&&(!status||plan?.reason||!result.advance))
+    add(panel,'p','',plan?.reason||result.reason);
+  recallResult(panel,i);
   tutorPanel(panel,i);
   if(!last){
     const track=add(panel,'div','feedback');
     if(linked&&!path.lessons[i].tutor&&!log()[next])add(track,'div','label','Provisional · before tutor review');
     add(track,'strong','','Lesson '+(next+1)+' · '+titleAt(next)+' · '+allMinutes(next)+' min');
     if(gap&&coach)add(track,'p','sub',gapReason(gap));
-    else if(!adjusted&&coach?.adaptation)add(track,'p','sub',coach.adaptation.reason);
+    else if(!recall&&!adjusted&&coach?.adaptation)add(track,'p','sub',coach.adaptation.reason);
     add(track,'p','',stepsFor(next)[0].prompt);
     const minutes=path.lessons[next].openingMinutes;
     add(track,'p','sub',minutes===1?'This uses the first minute of the session.':
@@ -1905,12 +1932,13 @@ function objectiveRecord(parent){
       addCheck(task,status,['Starting check',result,a.hint?'Hint used':'',a.confidence].filter(Boolean).join(' · '),
         task.kind==='choice'?task.choices[a.input]:a.input);
     });
-    if(entry.mapOpening?.quickCheck){
-      const key=entry.mapOpening.objectiveId;
-      const task={...mapGoals.get(key).quickCheck,objectiveId:key},a=entry.attempts[0];
+    if(entry.mapOpening?.quickCheck||entry.recallOpening){
+      const key=(entry.mapOpening||entry.recallOpening).objectiveId;
+      const task=entry.recallOpening?recallTask(entry.recallOpening):{...mapGoals.get(key).quickCheck,objectiveId:key};
+      const a=entry.attempts[0];
       const result=mapAttempt(task,a);
       if(result){
-        const detail=['Prerequisite check',predictionNote(task,a),a.hint?'Hint used':'',a.tries.length>1?'Retried':''].filter(Boolean).join(' · ');
+        const detail=[entry.recallOpening?'Spaced review':'Prerequisite check',predictionNote(task,a),a.hint?'Hint used':'',a.tries.length>1?'Retried':''].filter(Boolean).join(' · ');
         addCheck(task,mapStatus({...result,lesson:i+1}),detail,mapResponse(task,a));
       }
     }
@@ -1948,7 +1976,7 @@ function objectiveRecord(parent){
   mapOverview(box,gap,rows);
   const coach=done?currentCoach(done-1):null;
   const adjusted=done&&done<path.lessons.length?adjustedOpening(done):null;
-  const plan=done&&done<path.lessons.length&&!log()[done]?
+  const plan=done&&done<path.lessons.length&&!log()[done]&&!plannedRecall(done)?
     (adjusted?{objectiveId:adjusted.target,reason:adjusted.reason}:neutralOpening(done)?null:coach?.adapted?coach.adaptation:recommendation(done-1)):null;
   for(const goal of course.objectives){
     const checks=byObjective.get(goal.id);
@@ -2011,6 +2039,7 @@ function historyPage(){
   totals(view,[[records.length+' / '+path.lessons.length,'Lessons finished'],[duration(sum(planned)),'Planned time left'],[entries.length?duration(logged):'—','Logged · '+entries.length+(entries.length===1?' session':' sessions')]]);
   budgetNote(view);
   const mapFirst=!log()[nextIndex()]&&!!plannedGap(nextIndex());
+  reviewPanel(view);
   if(!mapFirst&&nextIndex()!==-1){
     const i=nextIndex();
     const box=add(view,'div','feedback');

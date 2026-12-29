@@ -13,7 +13,72 @@
       "id": "scale",
       "area": "Proportional reasoning",
       "label": "Scale a total at a constant rate",
-      "criterion": "Find the amount for one unit, use it to calculate a new total and check that the rate stayed the same."
+      "criterion": "Find the amount for one unit, use it to calculate a new total and check that the rate stayed the same.",
+      "recallChecks": [
+        {
+          "kind": "answer",
+          "label": "Recall",
+          "minutes": 1,
+          "title": "Set out the napkins",
+          "prompt": "Six picnic baskets need 30 napkins altogether. With the same number in each basket, how many napkins do four baskets need?",
+          "field": "Number of napkins",
+          "answers": ["20"],
+          "hint": "Imagine sharing the original 30 napkins equally among six baskets.",
+          "retry": "Divide your total by four. Does each basket get as many napkins as before?",
+          "success": "Each basket gets 30 ÷ 6 = 5 napkins. Four baskets need 4 × 5 = 20 napkins."
+        },
+        {
+          "kind": "answer",
+          "label": "Recall",
+          "minutes": 1,
+          "title": "Shorten the stage rehearsal",
+          "prompt": "Five acts get 30 minutes of rehearsal time altogether. Two acts cancel. If each remaining act keeps its original equal share, how many minutes of rehearsal are left on the schedule?",
+          "field": "Minutes",
+          "answers": ["18"],
+          "hint": "How long did one act have before anyone canceled?",
+          "retry": "Count the acts still performing. Each gets the same number of minutes as before.",
+          "success": "Each act has 30 ÷ 5 = 6 minutes. Three acts remain, so the rehearsal takes 3 × 6 = 18 minutes."
+        },
+        {
+          "kind": "choice",
+          "label": "Recall",
+          "minutes": 1,
+          "title": "Check a print quote",
+          "prompt": "The printer charged $18 for 6 posters. Which quote for a different order keeps the same price per poster?",
+          "choices": ["10 posters for $22", "10 posters for $30", "10 posters for $36"],
+          "correct": 1,
+          "feedback": [
+            "This adds one dollar per extra poster. Check what one poster cost in the original order.",
+            "Each poster costs $18 ÷ 6 = $3. Ten posters at that same price cost $30.",
+            "At the original price, doubling the bill to $36 would buy 12 posters. This quote only covers 10."
+          ]
+        },
+        {
+          "kind": "answer",
+          "label": "Recall",
+          "minutes": 1,
+          "title": "Buy ribbon for prizes",
+          "prompt": "Four prize ribbons take 8 meters of fabric. You need seven ribbons of the same length. How many meters of fabric should you buy in all?",
+          "field": "Meters",
+          "answers": ["14"],
+          "hint": "Divide the fabric for the first four ribbons into equal lengths.",
+          "retry": "Check that seven equal pieces of your total would each be as long as one of the original ribbons.",
+          "success": "One ribbon takes 8 ÷ 4 = 2 meters. Seven ribbons take 7 × 2 = 14 meters."
+        },
+        {
+          "kind": "practice",
+          "label": "Explain",
+          "minutes": 1,
+          "title": "Double-check the seating chart",
+          "prompt": "Three equal rows seat 24 guests. A volunteer says that adding two more rows like those will seat 26 guests altogether. Tell the volunteer how many guests will fit and how they can check your count.",
+          "criteria": [
+            "I found 8 seats per row by sharing 24 seats among three rows.",
+            "I counted five rows of 8 seats, giving 40 seats in all.",
+            "I checked the count, for example by adding 16 seats to the original 24."
+          ],
+          "hint": "What does one extra row add to the room?"
+        }
+      ]
     }
   ],
   "paths": [
