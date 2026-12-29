@@ -11,7 +11,7 @@ import sys
 import tempfile
 import threading
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / ".agents/skills/study-plan/scripts"
@@ -57,6 +57,13 @@ class TutorServerTest(unittest.TestCase):
         request.update(changes)
         return self.request("POST", "save", json.dumps(request),
                             {"Origin": self.server.origin, "Content-Type": "application/json"})
+
+    def test_local_launcher_never_needs_a_hostname_lookup(self):
+        with patch("socket.getfqdn", side_effect=AssertionError("Unexpected DNS lookup")):
+            with WorkbookServer(self.book) as server:
+                self.assertEqual(server.server_address, ("127.0.0.1", server.server_port))
+                self.assertEqual(server.server_name, "127.0.0.1")
+                self.assertEqual(server.origin, "http://127.0.0.1:" + str(server.server_port))
 
     def test_saved_progress_reopens_without_leaking_route_or_original_markup(self):
         self.book.write_text(self.book.read_text(encoding="utf-8") + "<p>untrusted</p>", encoding="utf-8")

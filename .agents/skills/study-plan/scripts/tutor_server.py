@@ -8,6 +8,7 @@ import math
 import os
 from pathlib import Path
 import secrets
+from socketserver import TCPServer
 import tempfile
 import threading
 import time
@@ -230,10 +231,16 @@ class WorkbookServer(ThreadingHTTPServer):
     daemon_threads = False
     timeout = 0.5
 
+    def server_bind(self):
+        # HTTPServer resolves a hostname here, which can stall an offline launch.
+        # This server always uses the numeric loopback address, even in the URL.
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address
+
     def __init__(self, path, reviewer=None):
         super().__init__(("127.0.0.1", 0), Handler)
         self.book = Path(path)
-        self.host = f"127.0.0.1:{self.server_port}"
+        self.host = f"{self.server_name}:{self.server_port}"
         self.origin = "http://" + self.host
         self.route = "/" + secrets.token_urlsafe(32) + "/"
         self.last_use = time.monotonic()
