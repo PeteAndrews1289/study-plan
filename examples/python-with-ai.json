@@ -331,6 +331,11 @@
           "advance": "Your planner receives \"12\" and the day count 5. Predict the result of multiplying before and after conversion. Name the type of each result.",
           "source": "minutes_text = \"12\"\ndays = 5\nprint(minutes_text * days)\nminutes = int(minutes_text)\ntotal = minutes * days\nprint(total)\n",
           "run": "Open this day’s example in a Python 3 editor. Predict what the final line will do. Run the sample, make one change, and run it again.",
+          "flex": {
+            "steps": [1],
+            "activity": "Predict and run the sample for 12 minutes on five days. Change the minutes and check again.",
+            "tradeoff": "You skip the line-by-line walkthrough. Choose this if you can already run the sample or trace it on paper."
+          },
           "steps": [
             {
               "kind": "trace",
@@ -503,6 +508,11 @@
           "advance": "Choose a pair of inputs where a mistaken plus sign and a correct star produce different totals. Predict both totals before testing.",
           "source": "def total_minutes(text, days):\n    return int(text) * days\nassert total_minutes(\"20\", 3) == 60\nprint(\"Check passed\")\n",
           "run": "Open this day’s example in a Python 3 editor. Predict what the final line will do. Run the sample, make one change, and run it again.",
+          "flex": {
+            "steps": [1],
+            "activity": "Run the sample test, swap * for + and test again. Restore * and check that the test passes.",
+            "tradeoff": "You diagnose the failed test yourself without a guided explanation of the assertion."
+          },
           "steps": [
             {
               "kind": "trace",
@@ -584,6 +594,11 @@
           "advance": "Write down all the days you can study next week. Cross one out. Which input in yesterday’s function would you have to update by hand?",
           "source": "days = [\"Mon\", \"Wed\", \"Fri\"]\ndef total_minutes(text, days):\n    return int(text) * len(days)\nprint(total_minutes(\"30\", days))\nassert total_minutes(\"30\", []) == 0\n",
           "run": "Open this day’s example in a Python 3 editor. Predict what the final line will do. Run the sample, make one change, and run it again.",
+          "flex": {
+            "steps": [1],
+            "activity": "Use len(days) to count entries in a list of study days. Check a schedule with a repeated day.",
+            "tradeoff": "You skip building the function step by step. Keep the walkthrough if Python lists are new to you."
+          },
           "steps": [
             {
               "kind": "trace",
@@ -938,6 +953,11 @@
           "advance": "A user asks to change the word “Practice” to “Hands-on time.” Which piece of the planner should change? Sketch a check that would notice a changed total.",
           "source": "def practice_minutes(minutes, review):\n    if minutes <= review:\n        return 0\n    return minutes - review\ndef make_plan(text, days, review):\n    minutes = int(text)\n    total = minutes * len(days)\n    practice = practice_minutes(minutes, review) * len(days)\n    return {\"total\": total, \"practice\": practice}\ndef show_plan(plan):\n    print(\"Total\", plan[\"total\"], \"Practice\", plan[\"practice\"])\nplan = make_plan(\"20\", [\"Mon\", \"Wed\"], 5)\nshow_plan(plan)\nassert plan[\"total\"] == 40\nassert plan[\"practice\"] == 30\n",
           "run": "Open this day’s example in a Python 3 editor. Predict what the final line will do. Run the sample, make one change, and run it again.",
+          "flex": {
+            "steps": [1],
+            "activity": "Choose where to edit a display label, then check that the saved total stays the same.",
+            "tradeoff": "You skip editing the display and running the before-and-after checks yourself."
+          },
           "steps": [
             {
               "kind": "trace",
@@ -1024,6 +1044,11 @@
           "advance": "Predict the two outputs for 15 minutes on three days with a four-minute daily allowance. Sketch the order in which the functions will be called.",
           "source": "def practice_minutes(minutes, review):\n    if minutes <= review:\n        return 0\n    return minutes - review\ndef make_plan(text, days, review):\n    minutes = int(text)\n    total = minutes * len(days)\n    practice = practice_minutes(minutes, review) * len(days)\n    return {\"total\": total, \"practice\": practice}\ndef show_plan(plan):\n    print(\"Total\", plan[\"total\"], \"Practice\", plan[\"practice\"])\ndays = [\"Mon\", \"Wed\", \"Fri\"]\nplan = make_plan(\"15\", days, 4)\nshow_plan(plan)\n",
           "run": "Open this day’s example in a Python 3 editor. Predict what the final line will do. Run the sample, make one change, and run it again.",
+          "flex": {
+            "steps": [1],
+            "activity": "Map a short session from input to display. Explain how the functions work together.",
+            "tradeoff": "You draw one diagram on your own and skip the guided diagram for a longer session."
+          },
           "steps": [
             {
               "kind": "trace",
@@ -1110,6 +1135,11 @@
           "advance": "Write two calls for identical days. In one you want the usual review time. In the other you want 10 minutes. Which input should be optional?",
           "source": "def practice_minutes(minutes, review):\n    if minutes <= review:\n        return 0\n    return minutes - review\ndef make_plan(text, days, review=5):\n    minutes = int(text)\n    total = minutes * len(days)\n    practice = practice_minutes(minutes, review) * len(days)\n    return {\"total\": total, \"practice\": practice}\ndays = [\"Mon\", \"Fri\"]\nusual = make_plan(\"30\", days)\ncustom = make_plan(\"30\", days, 10)\nprint(usual[\"practice\"], custom[\"practice\"])\n",
           "run": "Open this day’s example in a Python 3 editor. Predict what the final line will do. Run the sample, make one change, and run it again.",
+          "flex": {
+            "steps": [1],
+            "activity": "Review a five-minute default and test what happens when a caller sets review time to zero.",
+            "tradeoff": "You skip comparing the old and new function headers line by line."
+          },
           "steps": [
             {
               "kind": "trace",
@@ -1196,6 +1226,11 @@
           "advance": "Look at the proposed edit practice = total - review. Find the smallest positive number of 20-minute days that exposes its mistake when review is 5.",
           "source": "def practice_minutes(minutes, review):\n    if minutes <= review:\n        return 0\n    return minutes - review\ndef make_plan(text, days, review=5):\n    minutes = int(text)\n    total = minutes * len(days)\n    practice = practice_minutes(minutes, review) * len(days)\n    return {\"total\": total, \"practice\": practice}\ndef shortcut(total, review):\n    return total - review\none = make_plan(\"20\", [\"Mon\"])\nprint(one[\"practice\"], shortcut(one[\"total\"], 5))\nthree = make_plan(\"20\", [\"Mon\", \"Wed\", \"Fri\"])\nprint(three[\"practice\"], shortcut(three[\"total\"], 5))\nassert three[\"practice\"] == 45\n",
           "run": "Open this day’s example in a Python 3 editor. Predict what the final line will do. Run the sample, make one change, and run it again.",
+          "flex": {
+            "steps": [1],
+            "activity": "Test an AI shortcut that subtracts review time once for the whole plan. Find a case that exposes the error.",
+            "tradeoff": "You skip the worked comparison of one day and three days before testing a fresh case."
+          },
           "steps": [
             {
               "kind": "trace",

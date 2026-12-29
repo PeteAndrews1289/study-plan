@@ -377,6 +377,17 @@ pre.teach-example{background:var(--ink);border:0;white-space:pre;overflow:auto;f
 .schedule-changes{max-height:min(65vh,640px);overflow:auto;margin:14px 0}
 .schedule-window{border-top:1px solid #bfd4c6;padding:10px 0;font-size:15px}
 .schedule-window p{margin:3px 0 0}
+.scope-options{margin:24px 0 0}
+.scope-choice{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 12px;padding:14px 0;border-top:1px solid var(--line)}
+.scope-choice p{grid-column:1/-1;margin:0;font-size:15px}
+.scope-choice select,.schedule-deadline input{padding:8px;max-width:100%;background:var(--white);color:var(--ink);border:1px solid #869b90;border-radius:6px;font:inherit}
+.scope-saved{padding-left:12px;border-left:3px solid var(--green);font-size:15px}
+.schedule-deadline{display:block;font-weight:650;margin:12px 0}
+.schedule-deadline input{display:inline-block;margin:0 0 0 10px;width:min(100%,205px)}
+.scope-options>p{margin-bottom:14px}
+.scope-total{font-weight:650;color:var(--green)}
+.schedule-input .window-date{grid-column:1/-1;width:min(100%,195px);margin-bottom:5px}
+@media(max-width:520px){.scope-choice{grid-template-columns:minmax(0,1fr)}.schedule-deadline input{display:block;margin:6px 0}.schedule-input .plain:nth-of-type(2){justify-self:end}}
 @media(max-width:900px){.schedule-split{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){
  .schedule-columns,.schedule-input{grid-template-columns:minmax(0,1fr) 80px;gap:4px 10px}
@@ -387,7 +398,17 @@ pre.teach-example{background:var(--ink);border:0;white-space:pre;overflow:auto;f
  .schedule-row span:first-of-type{grid-column:1/-1;grid-row:2}
  .schedule-panel .actions .btn{width:100%}
 }
-@media print{.schedule-editor,.schedule-panel .actions{display:none}}
+.calendar-panel{margin:18px 0;border:1px solid var(--line);background:var(--white);padding:16px;border-radius:12px;overflow-wrap:anywhere}
+.calendar-row{display:grid;grid-template-columns:minmax(0,1fr) 165px 135px;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.calendar-row label,.calendar-title{display:block;min-width:0;font-size:14px}
+.calendar-panel input{display:block;width:100%;min-width:0;padding:9px;background:var(--white);border:1px solid #869b90;border-radius:6px}
+.calendar-row label{margin:0}
+.calendar-title{margin-bottom:12px}
+.calendar-preview{margin:12px 0}
+.calendar-panel .actions{flex-wrap:wrap}
+.calendar-panel button:disabled{opacity:.5;cursor:default}
+@media(max-width:720px){.calendar-row{grid-template-columns:minmax(0,1fr)}}
+@media print{.schedule-editor,.schedule-panel .actions,.calendar-panel{display:none}}
 .recall-panel,.recall-note{margin:20px 0;padding:clamp(16px,2vw,24px);border-radius:12px;border:1px solid var(--line);background:var(--white);overflow-wrap:anywhere}
 .recall-panel .label,.recall-note .label{margin-bottom:6px}
 .recall-panel p,.recall-note p{margin:4px 0}
@@ -471,7 +492,7 @@ pre.teach-example{background:var(--ink);border:0;white-space:pre;overflow:auto;f
 </svg>
 </template>
 <script id="progress" type="application/json">null</script>
-<script id="data" type="application/json">{"id":"spanish-cafe","subject":"language","title":"Order in a Spanish-speaking café","request":"Ask for a drink in Spanish, then keep the conversation going when the server asks a question.","facts":["Beginner","2 sessions","12 minutes each"],"limit":24,"question":"Which part of ordering a drink do you want to handle on your own?","rhythm":"Say each new phrase aloud. On the second day, start with two minutes of recall or supported practice. Each session includes time to repeat the exchange and check your own work.","lessonNote":"The workbook checks short written answers. You assess your own speech. It uses no microphone and cannot judge pronunciation. A coin or a clock helps you pick a surprise question.","objectives":[{"id":"polite-request","label":"Make a request politely","area":"Café phrases","criterion":"Supply the two Spanish words for please when asking for a drink.","quickCheck":{"kind":"answer","label":"Recall","minutes":1,"title":"Before the drink arrives","prompt":"Your friend remembers gracias for thanking the server. Which two words would you add to “Un café” to say please when ordering? Type just those words.","answers":["por favor","Por favor","por favor.","Por favor.","POR FAVOR","POR FAVOR."],"hint":"Begin with por. The next word looks like the English word favor.","retry":"Use the phrase for please and leave a space between the words.","success":"Un café, por favor. You can say gracias when the coffee arrives."}},{"id":"place-order","label":"Order a drink aloud","area":"Speaking","criterion":"Greet the server, ask for the intended drink politely and thank them when it arrives.","prerequisites":["polite-request"],"quickCheck":{"kind":"practice","label":"Speak","minutes":1,"title":"An evening visit","prompt":"You arrive at the café in the evening and want tea with milk. Look away, greet the server and place the order in Spanish. Imagine receiving your drink and finish the exchange.","criteria":["I used a greeting that fits the evening, such as Hola.","I asked for un té con leche and included por favor.","I said gracias when I received the drink."],"hint":"Start with Hola. Combine un té with the words for with milk from the coffee order."}},{"id":"choose-location","label":"Answer for here or to go","area":"Café phrases","criterion":"Pick the words in the server’s question that mean to go."},{"id":"whole-exchange","label":"Handle a surprise follow-up","area":"Speaking","criterion":"Place a polite order and give a spoken reply that fits the question drawn and the intended order.","prerequisites":["place-order"]}],"paths":[{"name":"A café exchange in Spanish","detail":"You want to order politely and answer a follow-up even when you don’t know which question will come next.","goal":"Greet the server, order a drink and respond to one unannounced follow-up from two familiar possibilities. Try it without reading your replies.","omit":"Keep the menu to coffee and tea. Save prices, payment and longer conversations for later.","groups":[{"label":"Week 1","title":"At the counter","sessions":[["Day 1",12,12,"Order a drink","Build a polite order, then switch drinks without reading a script.","Give a greeting, name your drink and say please."],["Day 2",12,12,"Answer the server","Place your order and draw one of two possible follow-up questions.","Answer the question asked and keep your order consistent."]]}],"lessons":[{"steps":[{"kind":"trace","label":"Rehearse","minutes":3,"title":"Build one order","prompt":"Imagine the server has just turned toward you. Read each part aloud, then say the whole exchange at a comfortable pace.","lines":[["Buenos días.","Use this greeting in the morning. For a greeting at any time, try “Hola.”","Good morning."],["Un café con leche, por favor.","Un café is a coffee. Con leche means with milk. At the counter, naming the drink and adding por favor is a natural way to order.","A coffee with milk, please."],["Gracias.","Say this when the server hands you your drink.","Thank you."]]},{"kind":"answer","label":"Recall","objectiveId":"polite-request","skill":"Polite requests","minutes":2,"title":"Switch to tea","prompt":"Un té means a tea. Finish “Un té, ___” with the two Spanish words for “please.” Type only the missing phrase.","field":"Missing phrase","answers":["por favor","Por favor","por favor.","Por favor.","POR FAVOR","POR FAVOR."],"hint":"The first word is por. The second looks like the English word favor.","errors":[["gracias","Gracias means thank you. Here you’re making a request. Try the two words for please."],["porfavor","You have the sounds. Leave a space between the two words."]],"retry":"Try the two-word phrase alone, with a space between the words.","success":"Un té, por favor. You changed the drink and kept the request polite."},{"kind":"practice","label":"Speak","objectiveId":"place-order","skill":"Ordering a drink","minutes":5,"title":"Two visits to the counter","prompt":"Look away from the screen. First, imagine a morning visit and order a coffee with milk. Then imagine an afternoon visit and order a tea. In each scene, greet the server, ask for the drink and thank them when it arrives. Repeat the harder scene once.","criteria":["I greeted the server in Spanish at both visits.","I asked for coffee with milk in the first scene and tea in the second.","I included a polite request and thanked the server when the drink arrived."],"hint":"Try “Buenos días. Un café con leche, por favor.” For the afternoon, begin with “Hola” and change the drink to “un té.”"},{"kind":"reflect","label":"Review","minutes":2,"title":"Which part stayed the same?","prompt":"Write the two requests you said. What did you swap out? Mention any part you needed to look up.","rubric":"Compare your requests with “Un café con leche, por favor” and “Un té, por favor.” The drink changes while por favor can stay at the end. If you missed a part, name the words you want to recall next time."}]},{"openingMinutes":2,"review":"Read “Hola. Un café con leche, por favor. Gracias.” Say it again without looking. Now change the drink to un té. If you pause, repeat just the drink and por favor before trying the full order.","advance":"From memory, greet the server and ask for a tea. Now switch to a coffee with milk. Say both requests without reading. Check that you kept the polite ending each time.","steps":[{"kind":"trace","label":"Notice","minutes":2,"title":"Listen for the clue","prompt":"Say the server’s question aloud, then read its meaning. Practice putting the reply in your own voice.","lines":[["¿Para aquí o para llevar?","The server asks whether you’ll stay or take the drink away. Aquí means here. To stay, say “Para aquí, por favor.”","For here or to go?"],["Para llevar, por favor.","Use para llevar when you plan to leave with the drink.","To go, please."],["¿Algo más?","The server is asking if you want anything else. If your order is complete, say “No, gracias.”","Anything else?"]]},{"kind":"answer","label":"Choose","objectiveId":"choose-location","skill":"Understanding café questions","minutes":2,"title":"You have a train to catch","prompt":"You want to take your tea with you. The server asks “¿Para aquí o para llevar?” Type the two words from the question that express your choice.","field":"Your reply","answers":["Para llevar","para llevar","Para llevar.","para llevar.","PARA LLEVAR","PARA LLEVAR.","Para llevar, por favor.","Para llevar, por favor","para llevar, por favor.","para llevar, por favor"],"hint":"The second option in the question is the phrase for taking your order away.","errors":[["Para aquí","That means for here. You need to leave with the tea. Try the other option."],["para aquí","Aquí means here. You need to leave with the tea. Try the other option."],["No, gracias","That declines an offer. This server is asking you to choose a location."]],"retry":"Copy the two words that mean to go. In conversation, you can add por favor.","success":"Para llevar, por favor. This tells the server you’ll take your tea with you."},{"kind":"practice","label":"Respond","objectiveId":"whole-exchange","skill":"Handling an unexpected question","minutes":4,"title":"One question you can’t predict","prompt":"This time you’re staying in the café and want only a coffee with milk. Place your order aloud first. Then flip a coin. For heads, read “¿Algo más?” For tails, read “¿Para aquí o para llevar?” You can also use an even or odd second on a clock. Look away and answer in Spanish. If you get stuck, use the hint, then try again.","criteria":["I greeted the server and ordered a coffee with milk politely.","I waited until after ordering to draw my question.","My reply told the server I wanted nothing else or that I was staying, depending on the question."],"hint":"Answer “¿Algo más?” with “No, gracias.” If asked “¿Para aquí o para llevar?”, choose “Para aquí, por favor.”"},{"kind":"reflect","label":"Review","minutes":2,"title":"Did your reply fit?","prompt":"Write the question you drew and the reply you gave. Which word helped you decide? Record whether you needed the hint.","rubric":"Más means more. For “¿Algo más?” a fitting reply is “No, gracias.” Aquí means here. For “¿Para aquí o para llevar?” you were staying, so “Para aquí, por favor” fits. Check the meaning of your own reply. This is a self-check of the exchange, with no pronunciation score."}]}]}]}</script>
+<script id="data" type="application/json">{"id":"spanish-cafe","subject":"language","title":"Order in a Spanish-speaking café","request":"Ask for a drink in Spanish, then keep the conversation going when the server asks a question.","facts":["Beginner","2 sessions","12 minutes each"],"limit":24,"question":"Which part of ordering a drink do you want to handle on your own?","rhythm":"Say each new phrase aloud. On the second day, start with two minutes of recall or supported practice. Each session includes time to repeat the exchange and check your own work.","lessonNote":"The workbook checks short written answers. You assess your own speech. It uses no microphone and cannot judge pronunciation. A coin or a clock helps you pick a surprise question.","objectives":[{"id":"polite-request","label":"Make a request politely","area":"Café phrases","criterion":"Supply the two Spanish words for please when asking for a drink.","quickCheck":{"kind":"answer","label":"Recall","minutes":1,"title":"Before the drink arrives","prompt":"Your friend remembers gracias for thanking the server. Which two words would you add to “Un café” to say please when ordering? Type just those words.","answers":["por favor","Por favor","por favor.","Por favor.","POR FAVOR","POR FAVOR."],"hint":"Begin with por. The next word looks like the English word favor.","retry":"Use the phrase for please and leave a space between the words.","success":"Un café, por favor. You can say gracias when the coffee arrives."}},{"id":"place-order","label":"Order a drink aloud","area":"Speaking","criterion":"Greet the server, ask for the intended drink politely and thank them when it arrives.","prerequisites":["polite-request"],"quickCheck":{"kind":"practice","label":"Speak","minutes":1,"title":"An evening visit","prompt":"You arrive at the café in the evening and want tea with milk. Look away, greet the server and place the order in Spanish. Imagine receiving your drink and finish the exchange.","criteria":["I used a greeting that fits the evening, such as Hola.","I asked for un té con leche and included por favor.","I said gracias when I received the drink."],"hint":"Start with Hola. Combine un té with the words for with milk from the coffee order."}},{"id":"choose-location","label":"Answer for here or to go","area":"Café phrases","criterion":"Pick the words in the server’s question that mean to go."},{"id":"whole-exchange","label":"Handle a surprise follow-up","area":"Speaking","criterion":"Place a polite order and give a spoken reply that fits the question drawn and the intended order.","prerequisites":["place-order"]}],"paths":[{"name":"A café exchange in Spanish","detail":"You want to order politely and answer a follow-up even when you don’t know which question will come next.","goal":"Greet the server, order a drink and respond to one unannounced follow-up from two familiar possibilities. Try it without reading your replies.","omit":"Keep the menu to coffee and tea. Save prices, payment and longer conversations for later.","groups":[{"label":"Week 1","title":"At the counter","sessions":[["Day 1",12,12,"Order a drink","Build a polite order, then switch drinks without reading a script.","Give a greeting, name your drink and say please."],["Day 2",12,12,"Answer the server","Place your order and draw one of two possible follow-up questions.","Answer the question asked and keep your order consistent."]]}],"lessons":[{"flex":{"steps":[1],"activity":"Recall the polite phrase, then order two different drinks aloud.","tradeoff":"You skip the model conversation. Choose this if you already know how to greet and thank the server in Spanish."},"steps":[{"kind":"trace","label":"Rehearse","minutes":3,"title":"Build one order","prompt":"Imagine the server has just turned toward you. Read each part aloud, then say the whole exchange at a comfortable pace.","lines":[["Buenos días.","Use this greeting in the morning. For a greeting at any time, try “Hola.”","Good morning."],["Un café con leche, por favor.","Un café is a coffee. Con leche means with milk. At the counter, naming the drink and adding por favor is a natural way to order.","A coffee with milk, please."],["Gracias.","Say this when the server hands you your drink.","Thank you."]]},{"kind":"answer","label":"Recall","objectiveId":"polite-request","skill":"Polite requests","minutes":2,"title":"Switch to tea","prompt":"Un té means a tea. Finish “Un té, ___” with the two Spanish words for “please.” Type only the missing phrase.","field":"Missing phrase","answers":["por favor","Por favor","por favor.","Por favor.","POR FAVOR","POR FAVOR."],"hint":"The first word is por. The second looks like the English word favor.","errors":[["gracias","Gracias means thank you. Here you’re making a request. Try the two words for please."],["porfavor","You have the sounds. Leave a space between the two words."]],"retry":"Try the two-word phrase alone, with a space between the words.","success":"Un té, por favor. You changed the drink and kept the request polite."},{"kind":"practice","label":"Speak","objectiveId":"place-order","skill":"Ordering a drink","minutes":5,"title":"Two visits to the counter","prompt":"Look away from the screen. First, imagine a morning visit and order a coffee with milk. Then imagine an afternoon visit and order a tea. In each scene, greet the server, ask for the drink and thank them when it arrives. Repeat the harder scene once.","criteria":["I greeted the server in Spanish at both visits.","I asked for coffee with milk in the first scene and tea in the second.","I included a polite request and thanked the server when the drink arrived."],"hint":"Try “Buenos días. Un café con leche, por favor.” For the afternoon, begin with “Hola” and change the drink to “un té.”"},{"kind":"reflect","label":"Review","minutes":2,"title":"Which part stayed the same?","prompt":"Write the two requests you said. What did you swap out? Mention any part you needed to look up.","rubric":"Compare your requests with “Un café con leche, por favor” and “Un té, por favor.” The drink changes while por favor can stay at the end. If you missed a part, name the words you want to recall next time."}]},{"openingMinutes":2,"review":"Read “Hola. Un café con leche, por favor. Gracias.” Say it again without looking. Now change the drink to un té. If you pause, repeat just the drink and por favor before trying the full order.","advance":"From memory, greet the server and ask for a tea. Now switch to a coffee with milk. Say both requests without reading. Check that you kept the polite ending each time.","steps":[{"kind":"trace","label":"Notice","minutes":2,"title":"Listen for the clue","prompt":"Say the server’s question aloud, then read its meaning. Practice putting the reply in your own voice.","lines":[["¿Para aquí o para llevar?","The server asks whether you’ll stay or take the drink away. Aquí means here. To stay, say “Para aquí, por favor.”","For here or to go?"],["Para llevar, por favor.","Use para llevar when you plan to leave with the drink.","To go, please."],["¿Algo más?","The server is asking if you want anything else. If your order is complete, say “No, gracias.”","Anything else?"]]},{"kind":"answer","label":"Choose","objectiveId":"choose-location","skill":"Understanding café questions","minutes":2,"title":"You have a train to catch","prompt":"You want to take your tea with you. The server asks “¿Para aquí o para llevar?” Type the two words from the question that express your choice.","field":"Your reply","answers":["Para llevar","para llevar","Para llevar.","para llevar.","PARA LLEVAR","PARA LLEVAR.","Para llevar, por favor.","Para llevar, por favor","para llevar, por favor.","para llevar, por favor"],"hint":"The second option in the question is the phrase for taking your order away.","errors":[["Para aquí","That means for here. You need to leave with the tea. Try the other option."],["para aquí","Aquí means here. You need to leave with the tea. Try the other option."],["No, gracias","That declines an offer. This server is asking you to choose a location."]],"retry":"Copy the two words that mean to go. In conversation, you can add por favor.","success":"Para llevar, por favor. This tells the server you’ll take your tea with you."},{"kind":"practice","label":"Respond","objectiveId":"whole-exchange","skill":"Handling an unexpected question","minutes":4,"title":"One question you can’t predict","prompt":"This time you’re staying in the café and want only a coffee with milk. Place your order aloud first. Then flip a coin. For heads, read “¿Algo más?” For tails, read “¿Para aquí o para llevar?” You can also use an even or odd second on a clock. Look away and answer in Spanish. If you get stuck, use the hint, then try again.","criteria":["I greeted the server and ordered a coffee with milk politely.","I waited until after ordering to draw my question.","My reply told the server I wanted nothing else or that I was staying, depending on the question."],"hint":"Answer “¿Algo más?” with “No, gracias.” If asked “¿Para aquí o para llevar?”, choose “Para aquí, por favor.”"},{"kind":"reflect","label":"Review","minutes":2,"title":"Did your reply fit?","prompt":"Write the question you drew and the reply you gave. Which word helped you decide? Record whether you needed the hint.","rubric":"Más means more. For “¿Algo más?” a fitting reply is “No, gracias.” Aquí means here. For “¿Para aquí o para llevar?” you were staying, so “Para aquí, por favor” fits. Check the meaning of your own reply. This is a self-check of the exchange, with no pronunciation score."}]}]}]}</script>
 <script>
 'use strict';
 const byId=id=>document.getElementById(id);
@@ -499,13 +520,14 @@ function details(parent,title){
   add(e,'summary','',title);
   return e;
 }
-function download(file,contents){
+function download(file,contents,type='text/plain;charset=utf-8'){
   const link=make('a');
-  link.href=URL.createObjectURL(new Blob([contents],{type:'text/plain;charset=utf-8'}));
+  link.href=URL.createObjectURL(new Blob([contents],{type}));
   link.download=file;
   link.click();
   setTimeout(()=>URL.revokeObjectURL(link.href),5000);
 }
+const sourcePaths=course.paths;
 const sessions=path=>path.groups.flatMap(group=>group.sessions);
 const sum=rows=>rows.reduce((a,r)=>a+r[2],0);
 const duration=m=>m>=60?Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':''):m+' min';
@@ -609,7 +631,8 @@ function compatible(x){
   return x?.format===2&&x.id===course.id&&x.version===edition&&
     Number.isInteger(x.active)&&!!course.paths[x.active]&&Array.isArray(x.paths)&&
     x.paths.length===course.paths.length&&x.paths.every((s,i)=>{
-      const p=course.paths[i],seenRecall=new Set();
+      if(!validScope(sourcePaths[i],s))return false;
+      const p=effectivePath(sourcePaths[i],s.scope?.deferred),seenRecall=new Set();
       return s && !!p.groups[s.week]&&Array.isArray(s.log)&&s.log.length===p.lessons.length&&
         s.log.every((entry,j)=>{
           if(entry===null)return true;
@@ -721,6 +744,7 @@ if(!linked)try{
   warning('Browser storage is unavailable or incompatible. You can keep working. Save a copy with progress before closing this tab.');
 }
 const sessionState=()=>snapshot.paths[snapshot.active];
+course.paths=sourcePaths.map((p,i)=>effectivePath(p,snapshot.paths[i].scope?.deferred));
 let path=course.paths[snapshot.active], page=snapshot.page, current=0;
 function save(){
   snapshot.page=page;
@@ -2078,8 +2102,8 @@ function scheduleBudget(rows,records,limit){
   return {used,reserved,remaining:Math.max(0,limit-used-reserved),needed,
     shortfall:Math.max(0,used+reserved+needed-limit)};
 }
-function previewSchedule(windows){
-  const rows=sessions(path),records=log(),budget=scheduleBudget(rows,records,course.limit);
+function previewSchedule(windows,rows=sessions(path)){
+  const records=log(),budget=scheduleBudget(rows,records,course.limit);
   const slots=[];
   let w=0,filled=0,unplaced=null;
   for(let i=0;i<rows.length;i++){
@@ -2113,25 +2137,36 @@ function suggestExtension(windows,durations,cap=1440){
   });
   return best;
 }
-function windowIssue(windows,total,cap=1440){
+function windowIssue(windows,total,cap=1440,deadline){
+  if(deadline!==undefined&&!validStudyDate(deadline))return 'Enter a valid deadline with a four-digit year.';
+  let previous='';
   if(!Array.isArray(windows)||!windows.length||windows.length>Math.max(100,total))
     return 'Use 1 to '+Math.max(100,total)+' study windows.';
   const seen=new Set();
   for(const w of windows){
-    if(!memoryFields(w,['label','minutes'])||!memoryText(w.label,80))
+    const dated=!!w&&Object.hasOwn(w,'date');
+    if(!memoryFields(w,dated?['label','minutes','date']:['label','minutes'])||!memoryText(w.label,80))
       return 'Give each window a short name on one line.';
     if(seen.has(w.label))return 'Choose distinct names, such as Monday morning and Monday evening.';
     if(!Number.isInteger(w.minutes)||w.minutes<0||w.minutes>cap)
       return 'Enter whole minutes from 0 to '+cap+'. Use 0 for a missed window.';
+    if(dated){
+      if(!deadline||!validStudyDate(w.date))return 'Enter a valid study date for '+w.label+'.';
+      if(w.date>deadline)return w.label+' falls after the deadline. Change the date or mark it missed.';
+      if(previous>w.date)return 'Enter the study windows in date order.';
+      previous=w.date;
+    }else if(deadline&&w.minutes)return 'Choose a date for each available window, including '+w.label+'.';
     seen.add(w.label);
   }
   return '';
 }
 function validSchedule(state,active){
   const s=state.schedule,rows=sessions(active);
-  if(!memoryFields(s,['version','fromLesson','windows','slots'])||s.version!==1||
+  const keys=['version','fromLesson','windows','slots'];
+  if(s&&Object.hasOwn(s,'deadline'))keys.push('deadline');
+  if(!memoryFields(s,keys)||s.version!==1||
      !Number.isInteger(s.fromLesson)||s.fromLesson<1||s.fromLesson>rows.length||
-     windowIssue(s.windows,rows.length,active.maxWindowMinutes)||!Array.isArray(s.slots)||
+     windowIssue(s.windows,rows.length,active.maxWindowMinutes,s.deadline)||!Array.isArray(s.slots)||
      s.slots.length!==rows.length-s.fromLesson+1||!state.log.slice(0,s.fromLesson-1).every(Boolean))return false;
   if(state.log.some(r=>r?.actual!=null&&(!Number.isInteger(r.actual)||r.actual<0||r.actual>1440)))return false;
   const loads=s.windows.map(()=>0);
@@ -2144,6 +2179,10 @@ function validSchedule(state,active){
 function scheduledLabel(i){
   const s=sessionState().schedule;
   return log()[i]?.scheduledFor||s?.windows[s.slots[i-s.fromLesson+1]]?.label;
+}
+function scheduledDate(i){
+  const s=sessionState().schedule;
+  return log()[i]?.scheduledDate||s?.windows[s.slots[i-s.fromLesson+1]]?.date;
 }
 function bookedWindows(){
   const s=sessionState().schedule,rows=sessions(path);
@@ -2168,7 +2207,7 @@ function suggestedWindows(){
     const index=first-s.fromLesson+1,previous=s.slots[index-1];
     const past=index===0?0:previous+(s.slots[index]===previous?0:1);
     return bookedWindows().slice(past).map(w=>({
-      label:w.label,minutes:Math.max(0,w.minutes-w.used-w.reserved)
+      label:w.label,date:w.date,minutes:Math.max(0,w.minutes-w.used-w.reserved)
     }));
   }
   const labels=new Set();
@@ -2190,11 +2229,13 @@ function scheduleNote(parent){
 function scheduleSummary(parent){
   const state=sessionState(),summary=add(parent,'section','schedule-summary');
   summary.id='scheduleSummary';
+  scopeSummary(summary);
   if(state.schedule){
     add(summary,'div','label','Your revised schedule');
+    if(state.schedule.deadline)add(summary,'p','','Finish by '+state.schedule.deadline);
     for(const w of bookedWindows()){
       const row=add(summary,'div','schedule-row');
-      add(row,'strong','',w.label);
+      add(row,'strong','',w.label+(w.date?' · '+w.date:''));
       add(row,'span','',w.lessons.length?w.lessons.map(i=>pad(i+1)+' · '+titleAt(i)).join('  /  '):
         w.minutes?'Free':'Missed');
       add(row,'span','',w.minutes?(w.used+w.reserved+w.needed)+' of '+w.minutes+' min':'0 min');
@@ -2205,7 +2246,7 @@ function scheduleSummary(parent){
   const actions=add(summary,'div','actions');
   button(actions,'Replan remaining lessons',()=>editSchedule(parent),'btn alt');
   if(state.schedule)button(actions,'Restore original dates',()=>{
-    if(!window.confirm('Return untouched lessons to the original study windows? Lessons you started will keep their dates.'))return;
+    if(!window.confirm('Restore original study windows and clear the deadline? Started lessons keep their dates. Your shorter lessons stay selected.'))return;
     delete state.schedule;
     plan();
   },'plain');
@@ -2213,13 +2254,18 @@ function scheduleSummary(parent){
 function editSchedule(parent){
   const first=log().findIndex(entry=>!entry);
   if(first<0)return;
-  const rows=sessions(path),fields=[];
+  const originalRows=sessions(path),fields=[];
   parent.replaceChildren();
   const editor=add(parent,'section','schedule-editor');
   editor.id='scheduleEditor';
   const heading=add(editor,'h2','','Replan remaining lessons');
   add(editor,'p','sub','Enter the windows you still have in time order. Enter only the time left after any lesson you’ve started. A missed window has zero minutes. Lessons stay in order and can share a window.');
   if(path.maxWindowMinutes)add(editor,'p','sub','Limit · '+path.maxWindowMinutes+' min per window. Add a replacement window if you miss one.');
+  const deadline=add(add(editor,'label','schedule-deadline','Finish by (optional)'),'input');
+  deadline.type='date';deadline.id='scheduleDeadline';deadline.min='1000-01-01';deadline.max='9999-12-31';
+  deadline.value=sessionState().schedule?.deadline||'';
+  deadline.oninput=update;
+  add(editor,'p','sub','With a deadline, date each available window. A window on the final day counts. Clear the deadline to use labels alone.');
   const split=add(editor,'div','schedule-split');
   const form=add(split,'div');
   const labels=add(form,'div','schedule-columns');
@@ -2234,14 +2280,16 @@ function editSchedule(parent){
     row.label.select();
     update();
   },'btn alt');
+  const candidates=scopeControls(form,first,update);
   const side=add(split,'aside','schedule-result');
   const preview=add(side,'div');
   preview.id='schedulePreview';preview.setAttribute('aria-live','polite');
   const choices=add(side,'div','actions');
   const apply=button(choices,'Apply schedule',()=>{
-    const schedule=update();
-    if(!schedule)return;
-    sessionState().schedule=schedule;
+    const proposal=update();
+    if(!proposal)return;
+    applyScope(proposal.deferred);
+    sessionState().schedule=proposal.schedule;
     plan();
     byId('scheduleSummary').scrollIntoView({block:'nearest'});
   });
@@ -2256,26 +2304,47 @@ function editSchedule(parent){
     const remove=button(row,'Remove',()=>{
       fields.splice(fields.indexOf(field),1);row.remove();update();
     },'plain');
-    const field={label,minutes,remove};
+    const date=add(row,'input','window-date');
+    date.type='date';date.min='1000-01-01';date.value=w.date||'';date.oninput=update;
+    const field={label,minutes,remove,date};
     fields.push(field);
     label.oninput=minutes.oninput=update;
     return field;
   }
   function update(){
-    const windows=fields.map(({label,minutes,remove},i)=>{
+    const end=deadline.value||undefined;
+    const windows=fields.map(({label,minutes,remove,date},i)=>{
+      date.hidden=!end;
+      date.disabled=!minutes.valueAsNumber;
+      date.max=end||'9999-12-31';
+      date.setAttribute('aria-label','Date for study window '+(i+1));
       label.setAttribute('aria-label','Study window '+(i+1));
       minutes.setAttribute('aria-label','Minutes for window '+(i+1));
       remove.disabled=fields.length===1;
-      return {label:label.value.trim(),minutes:minutes.valueAsNumber};
+      const item={label:label.value.trim(),minutes:minutes.valueAsNumber};
+      if(end&&item.minutes&&date.value)item.date=date.value;
+      return item;
     });
-    more.disabled=fields.length>=Math.max(100,rows.length);
+    more.disabled=fields.length>=Math.max(100,originalRows.length);
     preview.replaceChildren();
     apply.disabled=true;
-    const problem=windowIssue(windows,rows.length,path.maxWindowMinutes);
-    if(problem){add(preview,'div','feedback warm',problem);return null}
-    const p=previewSchedule(windows);
+    const problem=deadline.validity.badInput?'Complete the deadline or clear it.':
+      windowIssue(windows,originalRows.length,path.maxWindowMinutes,end);
+    if(problem){
+      add(preview,'div','feedback warm',problem);
+      if(end&&windows.some(w=>w.date>end))button(preview,'Exclude later windows',()=>{
+        for(const field of fields)if(field.date.value>end)field.minutes.value=0;
+        update();
+      },'plain');
+      return null;
+    }
+    const proposal=proposeScope(windows,candidates,first);
+    const {rows,plan:p,deferred}=proposal;
     add(preview,'div','label','Before you apply');
-    add(preview,'h3','',p.feasible?'All lessons fit':'More time needed');
+    const missing=p.needed-windows.reduce((sum,w)=>sum+w.minutes,0);
+    const fit=proposal.shorter.length?'Shorter plan fits':'All lessons fit';
+    add(preview,'h3','',p.feasible?fit:missing>0?'Study windows are '+missing+' min short':'More time needed');
+    showScopePreview(preview,proposal,candidates,first);
     add(preview,'p','sub',course.limit+' min total · '+p.used+' used · '+p.reserved+' reserved for work underway');
     add(preview,'p','',p.remaining+' min left in your budget. New lessons need '+p.needed+' min.');
     const estimated=log().filter(r=>r?.finished&&r.actual==null).length;
@@ -2304,7 +2373,7 @@ function editSchedule(parent){
       const row=add(list,'div','schedule-window');
       const lessons=fills[index];
       const load=lessons.reduce((total,i)=>total+rows[i][2],0);
-      add(row,'strong','',w.label+' · '+(w.minutes?load+' of '+w.minutes+' min':'Missed · 0 min'));
+      add(row,'strong','',w.label+(w.date?' · '+w.date:'')+' · '+(w.minutes?load+' of '+w.minutes+' min':'Missed · 0 min'));
       if(!lessons.length&&w.minutes)add(row,'p','sub','Free');
       for(const i of lessons){
         const before=scheduledLabel(i)||originalWindowLabel(i);
@@ -2315,7 +2384,9 @@ function editSchedule(parent){
     if(p.feasible){
       add(preview,'p','sub','No lessons dropped. Final check · '+rows[rows.length-1][5]);
       apply.disabled=false;
-      return {version:1,fromLesson:first+1,windows,slots:p.slots};
+      const schedule={version:1,fromLesson:first+1,windows,slots:p.slots};
+      if(end)schedule.deadline=end;
+      return {schedule,deferred};
     }
     add(preview,'p','sub','Your saved plan is unchanged. No skipped work receives credit.');
     return null;
@@ -2323,6 +2394,144 @@ function editSchedule(parent){
   suggestedWindows().forEach(appendWindow);
   update();
   heading.tabIndex=-1;heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});
+}
+
+// Project approved choices without changing the course JSON or lesson numbers.
+// The same checks run in scheduling.py for portable copies and local reviews.
+function scopeSaving(unit){
+  return unit.flex.steps.reduce((sum,n)=>sum+unit.steps[n-1].minutes,0);
+}
+function validScope(raw,state){
+  if(!state||!Array.isArray(state.log))return false;
+  const scope=state.scope;
+  if(Object.hasOwn(state,'scope')&&(!memoryFields(scope,['version','deferred'])||scope.version!==1||
+     !Array.isArray(scope.deferred)||!scope.deferred.every((n,i,a)=>
+       Number.isInteger(n)&&n>(a[i-1]||0)&&!!raw.lessons[n-1]?.flex)))return false;
+  const chosen=new Set(scope?.deferred);
+  return state.log.every((r,i)=>r===null||(r&&
+    (Object.hasOwn(r,'shortened')?r.shortened:false)===chosen.has(i+1)));
+}
+function effectivePath(raw,deferred=[]){
+  if(!deferred.length)return raw;
+  const working={...raw,lessons:raw.lessons.slice(),groups:raw.groups.map(g=>({...g,sessions:g.sessions.map(row=>row.slice())}))};
+  const rows=sessions(working);
+  for(const n of deferred){
+    const i=n-1,{flex,...unit}=raw.lessons[i],omit=new Set(flex.steps);
+    rows[i][2]-=scopeSaving(raw.lessons[i]);
+    rows[i][4]=flex.activity;
+    working.lessons[i]={...unit,steps:unit.steps.filter((_,j)=>!omit.has(j+1))};
+  }
+  return working;
+}
+function applyScope(deferred){
+  const state=sessionState();
+  if(deferred.length)state.scope={version:1,deferred};
+  else delete state.scope;
+  path=course.paths[snapshot.active]=effectivePath(sourcePaths[snapshot.active],deferred);
+}
+function scopeSummary(parent){
+  const deferred=new Set(sessionState().scope?.deferred);
+  sourcePaths[snapshot.active].lessons.forEach((unit,i)=>{
+    const item=deferred.has(i+1)?{tradeoff:unit.flex.tradeoff,minutesSaved:scopeSaving(unit)}:unit.deferredActivity;
+    if(item)add(parent,'p','scope-saved','Lesson '+(i+1)+' · '+item.minutesSaved+' min deferred · '+item.tradeoff);
+  });
+}
+// Prioritize practice tied to a gap or a due check. A missing result is never
+// proof of mastery. Without comparable evidence, preserve the earlier lesson.
+function scopePriorities(){
+  const map=knowledgeMap(),priority=new Map(),due=new Set(),rebuild=new Set();
+  for(const item of spacedReview().items)if(item.due&&!item.pausedUntil)due.add(item.objectiveId);
+  for(const item of retentionReport().items)if(item.action==='rebuild')rebuild.add(item.objectiveId);
+  for(const {objectiveId:id,status} of map.nodes){
+    const label=mapGoals.get(id).label;
+    const result=map.recommendation?.objectiveId===id?[6,'Prerequisite to revisit']:
+      rebuild.has(id)||status==='retry'?[5,'Needs more practice']:
+      ['supported','uncertain'].includes(status)?[4,'Last check needed help or verification']:
+      due.has(id)?[3,'Review due']:
+      status==='independent'?[1,'Last check passed independently']:[2,'No independent result yet'];
+    priority.set(id,{rank:result[0],reason:result[1]+' · '+label});
+  }
+  return priority;
+}
+function scopeControls(form,first,update){
+  const raw=sourcePaths[snapshot.active],candidates=[];
+  const available=raw.lessons.flatMap((unit,i)=>i>=first&&unit.flex?[i]:[]);
+  if(!available.length)return candidates;
+  const priority=scopePriorities();
+  const section=add(form,'section','scope-options');
+  add(section,'h3','','Which practice should stay?');
+  add(section,'p','sub','Auto tries full lessons first. When time is short it keeps practice for gaps and due reviews first, then earlier lessons in a tie. Choose what to keep or defer before applying.');
+  for(const i of available){
+    const unit=raw.lessons[i],saving=scopeSaving(unit);
+    const optional=unit.flex.steps.map(n=>unit.steps[n-1]);
+    const focus=optional.some(s=>s.objectiveId)?optional:unit.steps;
+    const linked=focus.map(s=>priority.get(s.objectiveId)).filter(Boolean);
+    const need=linked.sort((a,b)=>b.rank-a.rank)[0]||{rank:2,reason:'No linked skill result · use your judgment'};
+    const row=add(section,'div','scope-choice');
+    add(row,'strong','',pad(i+1)+' · '+titleAt(i));
+    const select=add(row,'select');
+    select.setAttribute('aria-label','Practice for lesson '+(i+1));
+    for(const [value,label] of [['auto','Auto'],['keep','Keep full'],['defer','Defer '+saving+' min']]){
+      add(select,'option','',label).value=value;
+    }
+    add(row,'p','sub',need.reason);
+    add(row,'p','sub','If shorter · '+unit.flex.tradeoff);
+    select.onchange=update;
+    candidates.push({i,saving,select,...need});
+  }
+  return candidates;
+}
+function proposeScope(windows,candidates,first){
+  const rows=sessions(sourcePaths[snapshot.active]).map(r=>r.slice());
+  const fixed=(sessionState().scope?.deferred||[]).filter(n=>n<=first);
+  for(const n of fixed)rows[n-1][2]-=scopeSaving(sourcePaths[snapshot.active].lessons[n-1]);
+  const chosen=new Set();
+  function defer(c){
+    rows[c.i][2]-=c.saving;
+    chosen.add(c.i);
+  }
+  for(const c of candidates)if(c.select.value==='defer')defer(c);
+  let plan=previewSchedule(windows,rows),impossible=false;
+  if(!plan.feasible){
+    const automatic=candidates.filter(c=>c.select.value==='auto').sort((a,b)=>b.rank-a.rank||a.i-b.i);
+    for(const c of automatic)defer(c);
+    plan=previewSchedule(windows,rows);
+    impossible=!plan.feasible;
+    // With whole lessons a spare minute in the wrong window may not help.
+    // Restore each higher-priority option only if the entire suffix still fits.
+    if(!impossible)for(const c of automatic){
+      rows[c.i][2]+=c.saving;
+      const trial=previewSchedule(windows,rows);
+      if(trial.feasible){chosen.delete(c.i);plan=trial}
+      else rows[c.i][2]-=c.saving;
+    }
+  }
+  const shorter=candidates.filter(c=>chosen.has(c.i));
+  return {rows,plan,shorter,impossible,deferred:fixed.concat(shorter.map(c=>c.i+1))};
+}
+function showScopePreview(parent,proposal,candidates,first){
+  const {shorter,impossible,deferred}=proposal;
+  if(shorter.length){
+    const saved=shorter.reduce((total,c)=>total+c.saving,0);
+    add(parent,'p','scope-total',impossible?'Even the shorter plan needs more time':'Defer '+saved+' min of practice');
+    for(const {i,saving} of shorter){
+      const unit=sourcePaths[snapshot.active].lessons[i];
+      add(parent,'p','','Lesson '+(i+1)+' · '+saving+' min less. '+unit.flex.tradeoff);
+      add(parent,'p','sub','Keep · '+unit.flex.activity);
+    }
+    for(const c of candidates)if(!deferred.includes(c.i+1)){
+      add(parent,'p','sub','Keep lesson '+(c.i+1)+' in full · '+(c.select.value==='keep'?'Your choice':c.reason));
+    }
+  }
+  for(const n of sessionState().scope?.deferred||[]){
+    if(n>first&&!deferred.includes(n))add(parent,'p','','Restore full practice in lesson '+n+'.');
+  }
+  if(impossible)add(parent,'p','sub','The final check stays intact. Adjust your windows or ask the tutor to narrow the goal.');
+}
+function validStudyDate(day){
+  if(typeof day!=='string'||!/^[1-9]\d{3}-\d\d-\d\d$/.test(day))return false;
+  const date=new Date(day);
+  return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===day;
 }
 
 // Match scripts/recall.py. Rebuild the queue from this path, never from a
@@ -2705,9 +2914,135 @@ function retentionResult(parent,i,key){
   },'plain');
 }
 
+// Keep calendar choices out of saved progress. Each original session is a
+// window until the learner groups lessons in a revised schedule.
+function calendarWindows(){
+  const rows=sessions(path),records=log(),schedule=sessionState().schedule;
+  const windows=[];
+  function include(label,indices,date=''){
+    const pending=indices.filter(i=>!records[i]?.finished);
+    if(!pending.length)return;
+    const minutes=pending.reduce((total,i)=>total+rows[i][2],0);
+    windows.push({label,date,minutes,started:pending.some(i=>records[i])});
+  }
+  // Replanning only moves untouched lessons. An earlier lesson may still
+  // be underway on its original date, outside the new slots.
+  const end=schedule?schedule.fromLesson-1:rows.length;
+  for(let i=0;i<end;i++)if(!records[i]?.finished)include(scheduledLabel(i)||originalWindowLabel(i),[i],records[i]?.scheduledDate);
+  if(schedule)for(const w of bookedWindows())include(w.label,w.lessons,w.date);
+  return windows;
+}
+
+// RFC 5545 §§3.1, 3.3.11. The continuation space counts toward 75 bytes.
+function calendarSummary(title){
+  const encoder=new TextEncoder();
+  let line='SUMMARY:',bytes=line.length;
+  for(const c of title.replace(/[\\;,]/g,'\\$&')){
+    const n=encoder.encode(c).length;
+    if(bytes+n>75){line+='\r\n ';bytes=1}
+    line+=c;
+    bytes+=n;
+  }
+  return line;
+}
+function calendarFile(title,events){
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Study Plan//Workbook//EN'];
+  const stamp=new Date().toISOString().slice(0,19).replace(/[-:]/g,'')+'Z';
+  const summary=calendarSummary(title);
+  for(const {date,time,minutes} of events){
+    const uid=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+    // Floating local times, with no device-zone offset or UTC conversion.
+    const start=date.replace(/-/g,'')+'T'+time.replace(':','')+'00';
+    lines.push('BEGIN:VEVENT','UID:'+uid+'@study-plan.invalid','DTSTAMP:'+stamp,
+      'DTSTART:'+start,'DURATION:PT'+minutes+'M','CLASS:PRIVATE',summary,'END:VEVENT');
+  }
+  lines.push('END:VCALENDAR','');
+  return lines.join('\r\n');
+}
+
+function calendarPanel(parent){
+  const windows=calendarWindows();
+  if(!windows.length)return;
+  const deadline=sessionState().schedule?.deadline;
+  const panel=details(parent,'Export to calendar');
+  panel.id='calendarPanel';
+  panel.className='calendar-panel';
+  add(panel,'p','sub','Choose dates and start times in your calendar’s local time. Leave a window blank to skip it. A prefilled date alone won’t create an event.');
+  if(deadline)add(panel,'p','sub','Finish by the end of '+deadline+'.');
+  if(windows.some(w=>w.started))add(panel,'p','sub','Lessons in progress count for their full planned time.');
+  add(panel,'p','sub','Only the event title, times and durations go into the file. These edits won’t change your plan and clear when you leave this page.');
+  const title=add(add(panel,'label','calendar-title','Event title'),'input');
+  title.type='text';title.maxLength=100;title.autocomplete='off';
+  title.value='Study session';
+  const fields=windows.map((w,i)=>{
+    const row=add(panel,'div','calendar-row');
+    add(row,'strong','',w.label+' · '+w.minutes+' min'+(w.started?' · in progress':''));
+    function field(type,name){
+      const input=add(add(row,'label','',name),'input');
+      input.type=type;
+      input.setAttribute('aria-label',name+' for window '+(i+1)+' · '+w.label);
+      return input;
+    }
+    const date=field('date','Date'),time=field('time','Start time');
+    date.max=deadline||'9999-12-31';
+    date.value=w.date;
+    return {w,date,time};
+  });
+  const preview=add(panel,'div','calendar-preview');
+  preview.id='calendarPreview';
+  preview.setAttribute('aria-live','polite');
+  const actions=add(panel,'div','actions');
+  button(actions,'Review events',review,'btn alt');
+  const saveFile=button(actions,'Download .ics',()=>{
+    if(reviewed)download('study-sessions.private.ics',calendarFile(reviewed.title,reviewed.events),'text/calendar;charset=utf-8');
+  });
+  let reviewed=null;
+  function reset(){
+    reviewed=null;
+    saveFile.disabled=true;
+    preview.replaceChildren();
+  }
+  panel.oninput=reset;
+  reset();
+  function review(){
+    reset();
+    const issue=message=>add(preview,'p','feedback warm',message);
+    const name=title.value.trim();
+    if(!memoryText(name,100))return issue('Use a short event title on one line.');
+    const events=[];
+    let previousEnd=-Infinity;
+    for(const {w,date,time} of fields){
+      if(!time.value&&!time.validity.badInput&&!date.validity.badInput&&(!date.value||date.value===w.date))continue;
+      if(!date.value||!time.value||!time.validity.valid||date.validity.badInput)
+        return issue('Enter a date and time for '+w.label+' or clear both fields.');
+      // Numeric HTML date and time inputs compare wall clocks even across
+      // midnight, independent of the browser's offset and daylight saving.
+      const start=date.valueAsNumber+time.valueAsNumber;
+      if(start<previousEnd)return issue('Keep events in lesson order without overlap. Check '+w.label+'.');
+      previousEnd=start+w.minutes*60000;
+      if(deadline&&previousEnd>Date.parse(deadline)+86400000)
+        return issue(w.label+' would finish after the deadline of '+deadline+'.');
+      if(!date.validity.valid)return issue('Use a four-digit year for '+w.label+'.');
+      events.push({date:date.value,time:time.value.slice(0,5),minutes:w.minutes});
+    }
+    if(!events.length)return issue('Choose a date and time for at least one study window.');
+    add(preview,'h3','',name);
+    for(const event of events)add(preview,'p','',event.date+' · '+event.time+' · '+event.minutes+' min');
+    add(preview,'p','sub','Download the file, then import it yourself. Check the times before saving. Importing again can create duplicates.');
+    reviewed={title:name,events};
+    saveFile.disabled=false;
+  }
+}
+
 // Ignore malformed imported context without discarding the learner’s work.
 snapshot.paths.forEach((state,i)=>{
   for(const entry of state.log){
+    if(entry&&Object.hasOwn(entry,'scheduledDate')&&
+       (!validStudyDate(entry.scheduledDate)||!memoryText(entry.scheduledFor,80))){
+      delete entry.scheduledDate;
+      canStore=false;
+      warning('An invalid study date was ignored. Save a copy to keep your work without it.');
+    }
     if(entry&&Object.hasOwn(entry,'scheduledFor')&&!memoryText(entry.scheduledFor,80)){
       delete entry.scheduledFor;
       canStore=false;
@@ -2775,6 +3110,9 @@ function openNext(){
     const scheduled=scheduledLabel(i);
     const record=log()[i]=startRecord(i);
     if(scheduled)record.scheduledFor=scheduled;
+    const date=scheduledDate(i);
+    if(date)record.scheduledDate=date;
+    if(sessionState().scope?.deferred.includes(i+1))record.shortened=true;
     if(gap)record.mapOpening={...gap};
     else if(recall)record.recallOpening=recall;
     else if(!change&&neutral)record.neutralOpening=true;
@@ -3098,6 +3436,7 @@ function printGroup(parent,g){
     const idx=sessions(path).indexOf(g.sessions[k]);
     const booked=scheduledLabel(idx);
     const tag=add(item,'div','minute',booked||when);
+    if(scheduledDate(idx))add(tag,'small','',scheduledDate(idx));
     add(tag,'small','',booked||cap===minutes?minutes+' min':minutes+'/'+cap+'m');
     const info=add(item,'div');
     add(info,'h3','',name);
@@ -3147,6 +3486,7 @@ function plan(){
   const schedulePanel=add(view,'div','schedule-panel');
   budgetNote(schedulePanel);
   scheduleSummary(schedulePanel);
+  calendarPanel(view);
   const strip=add(view,'div','strip');
   const area=add(view,'div');
   function pick(i){
@@ -3338,6 +3678,10 @@ function lesson(index=log()[current].step){
   const h=add(panel,'h1','',task.title);
   h.style.fontSize='clamp(30px,3.4vw,46px)';
   if(!index)routeSummary(panel,current);
+  if(state.shortened){
+    if(!index)add(panel,'p','reviewnote','Shorter lesson · '+sessions(path)[current][4]);
+    if(index===(current?1:0))sourceCard(panel,current);
+  }
   if(task.objectiveId)add(panel,'p','sub hintline','Objective · '+course.objectives.find(o=>o.id===task.objectiveId).label);
   if(task.reason)add(panel,'div','reviewnote',task.reason);
   if(task.teaching&&result.teaching?.done){

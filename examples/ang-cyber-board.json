@@ -455,6 +455,11 @@
             "security",
             "response"
           ],
+          "flex": {
+            "steps": [2],
+            "activity": "Give a recommendation, then revise it for two listeners when the organizer confirms the facts.",
+            "tradeoff": "You skip the separate calendar example that models how to change your wording for each listener."
+          },
           "steps": [
             {
               "kind": "practice",

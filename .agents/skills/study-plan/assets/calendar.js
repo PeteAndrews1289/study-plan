@@ -12,7 +12,7 @@ function calendarWindows(){
   // Replanning only moves untouched lessons. An earlier lesson may still
   // be underway on its original date, outside the new slots.
   const end=schedule?schedule.fromLesson-1:rows.length;
-  for(let i=0;i<end;i++)if(!records[i]?.finished)include(scheduledLabel(i)||originalWindowLabel(i),[i]);
+  for(let i=0;i<end;i++)if(!records[i]?.finished)include(scheduledLabel(i)||originalWindowLabel(i),[i],records[i]?.scheduledDate);
   if(schedule)for(const w of bookedWindows())include(w.label,w.lessons,w.date);
   return windows;
 }

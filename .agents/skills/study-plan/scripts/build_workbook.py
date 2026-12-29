@@ -485,6 +485,8 @@ def render(course):
     page = page.replace("/*__MEMORY_CODE__*/", memory)
     scheduling = (template.parent / "scheduling.js").read_text(encoding="utf-8")
     page = page.replace("/*__SCHEDULING_CODE__*/", scheduling)
+    restructuring = (template.parent / "restructuring.js").read_text(encoding="utf-8")
+    page = page.replace("/*__RESTRUCTURING_CODE__*/", restructuring)
     recall = (template.parent / "recall.js").read_text(encoding="utf-8")
     page = page.replace("/*__RECALL_CODE__*/", recall)
     retention = (template.parent / "retention.js").read_text(encoding="utf-8")

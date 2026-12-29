@@ -377,6 +377,17 @@ pre.teach-example{background:var(--ink);border:0;white-space:pre;overflow:auto;f
 .schedule-changes{max-height:min(65vh,640px);overflow:auto;margin:14px 0}
 .schedule-window{border-top:1px solid #bfd4c6;padding:10px 0;font-size:15px}
 .schedule-window p{margin:3px 0 0}
+.scope-options{margin:24px 0 0}
+.scope-choice{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 12px;padding:14px 0;border-top:1px solid var(--line)}
+.scope-choice p{grid-column:1/-1;margin:0;font-size:15px}
+.scope-choice select,.schedule-deadline input{padding:8px;max-width:100%;background:var(--white);color:var(--ink);border:1px solid #869b90;border-radius:6px;font:inherit}
+.scope-saved{padding-left:12px;border-left:3px solid var(--green);font-size:15px}
+.schedule-deadline{display:block;font-weight:650;margin:12px 0}
+.schedule-deadline input{display:inline-block;margin:0 0 0 10px;width:min(100%,205px)}
+.scope-options>p{margin-bottom:14px}
+.scope-total{font-weight:650;color:var(--green)}
+.schedule-input .window-date{grid-column:1/-1;width:min(100%,195px);margin-bottom:5px}
+@media(max-width:520px){.scope-choice{grid-template-columns:minmax(0,1fr)}.schedule-deadline input{display:block;margin:6px 0}.schedule-input .plain:nth-of-type(2){justify-self:end}}
 @media(max-width:900px){.schedule-split{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){
  .schedule-columns,.schedule-input{grid-template-columns:minmax(0,1fr) 80px;gap:4px 10px}
@@ -516,6 +527,7 @@ function download(file,contents,type='text/plain;charset=utf-8'){
   link.click();
   setTimeout(()=>URL.revokeObjectURL(link.href),5000);
 }
+const sourcePaths=course.paths;
 const sessions=path=>path.groups.flatMap(group=>group.sessions);
 const sum=rows=>rows.reduce((a,r)=>a+r[2],0);
 const duration=m=>m>=60?Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':''):m+' min';
@@ -619,7 +631,8 @@ function compatible(x){
   return x?.format===2&&x.id===course.id&&x.version===edition&&
     Number.isInteger(x.active)&&!!course.paths[x.active]&&Array.isArray(x.paths)&&
     x.paths.length===course.paths.length&&x.paths.every((s,i)=>{
-      const p=course.paths[i],seenRecall=new Set();
+      if(!validScope(sourcePaths[i],s))return false;
+      const p=effectivePath(sourcePaths[i],s.scope?.deferred),seenRecall=new Set();
       return s && !!p.groups[s.week]&&Array.isArray(s.log)&&s.log.length===p.lessons.length&&
         s.log.every((entry,j)=>{
           if(entry===null)return true;
@@ -731,6 +744,7 @@ if(!linked)try{
   warning('Browser storage is unavailable or incompatible. You can keep working. Save a copy with progress before closing this tab.');
 }
 const sessionState=()=>snapshot.paths[snapshot.active];
+course.paths=sourcePaths.map((p,i)=>effectivePath(p,snapshot.paths[i].scope?.deferred));
 let path=course.paths[snapshot.active], page=snapshot.page, current=0;
 function save(){
   snapshot.page=page;
@@ -916,12 +930,19 @@ function personalizedOpening(plan,minutes){
 /*__TEACHING_CODE__*/
 /*__MEMORY_CODE__*/
 /*__SCHEDULING_CODE__*/
+/*__RESTRUCTURING_CODE__*/
 /*__RECALL_CODE__*/
 /*__RETENTION_CODE__*/
 /*__CALENDAR_CODE__*/
 // Ignore malformed imported context without discarding the learner’s work.
 snapshot.paths.forEach((state,i)=>{
   for(const entry of state.log){
+    if(entry&&Object.hasOwn(entry,'scheduledDate')&&
+       (!validStudyDate(entry.scheduledDate)||!memoryText(entry.scheduledFor,80))){
+      delete entry.scheduledDate;
+      canStore=false;
+      warning('An invalid study date was ignored. Save a copy to keep your work without it.');
+    }
     if(entry&&Object.hasOwn(entry,'scheduledFor')&&!memoryText(entry.scheduledFor,80)){
       delete entry.scheduledFor;
       canStore=false;
@@ -989,6 +1010,9 @@ function openNext(){
     const scheduled=scheduledLabel(i);
     const record=log()[i]=startRecord(i);
     if(scheduled)record.scheduledFor=scheduled;
+    const date=scheduledDate(i);
+    if(date)record.scheduledDate=date;
+    if(sessionState().scope?.deferred.includes(i+1))record.shortened=true;
     if(gap)record.mapOpening={...gap};
     else if(recall)record.recallOpening=recall;
     else if(!change&&neutral)record.neutralOpening=true;
@@ -1312,6 +1336,7 @@ function printGroup(parent,g){
     const idx=sessions(path).indexOf(g.sessions[k]);
     const booked=scheduledLabel(idx);
     const tag=add(item,'div','minute',booked||when);
+    if(scheduledDate(idx))add(tag,'small','',scheduledDate(idx));
     add(tag,'small','',booked||cap===minutes?minutes+' min':minutes+'/'+cap+'m');
     const info=add(item,'div');
     add(info,'h3','',name);
@@ -1553,6 +1578,10 @@ function lesson(index=log()[current].step){
   const h=add(panel,'h1','',task.title);
   h.style.fontSize='clamp(30px,3.4vw,46px)';
   if(!index)routeSummary(panel,current);
+  if(state.shortened){
+    if(!index)add(panel,'p','reviewnote','Shorter lesson · '+sessions(path)[current][4]);
+    if(index===(current?1:0))sourceCard(panel,current);
+  }
   if(task.objectiveId)add(panel,'p','sub hintline','Objective · '+course.objectives.find(o=>o.id===task.objectiveId).label);
   if(task.reason)add(panel,'div','reviewnote',task.reason);
   if(task.teaching&&result.teaching?.done){

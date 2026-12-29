@@ -15,8 +15,8 @@ function scheduleBudget(rows,records,limit){
   return {used,reserved,remaining:Math.max(0,limit-used-reserved),needed,
     shortfall:Math.max(0,used+reserved+needed-limit)};
 }
-function previewSchedule(windows){
-  const rows=sessions(path),records=log(),budget=scheduleBudget(rows,records,course.limit);
+function previewSchedule(windows,rows=sessions(path)){
+  const records=log(),budget=scheduleBudget(rows,records,course.limit);
   const slots=[];
   let w=0,filled=0,unplaced=null;
   for(let i=0;i<rows.length;i++){
@@ -50,25 +50,36 @@ function suggestExtension(windows,durations,cap=1440){
   });
   return best;
 }
-function windowIssue(windows,total,cap=1440){
+function windowIssue(windows,total,cap=1440,deadline){
+  if(deadline!==undefined&&!validStudyDate(deadline))return 'Enter a valid deadline with a four-digit year.';
+  let previous='';
   if(!Array.isArray(windows)||!windows.length||windows.length>Math.max(100,total))
     return 'Use 1 to '+Math.max(100,total)+' study windows.';
   const seen=new Set();
   for(const w of windows){
-    if(!memoryFields(w,['label','minutes'])||!memoryText(w.label,80))
+    const dated=!!w&&Object.hasOwn(w,'date');
+    if(!memoryFields(w,dated?['label','minutes','date']:['label','minutes'])||!memoryText(w.label,80))
       return 'Give each window a short name on one line.';
     if(seen.has(w.label))return 'Choose distinct names, such as Monday morning and Monday evening.';
     if(!Number.isInteger(w.minutes)||w.minutes<0||w.minutes>cap)
       return 'Enter whole minutes from 0 to '+cap+'. Use 0 for a missed window.';
+    if(dated){
+      if(!deadline||!validStudyDate(w.date))return 'Enter a valid study date for '+w.label+'.';
+      if(w.date>deadline)return w.label+' falls after the deadline. Change the date or mark it missed.';
+      if(previous>w.date)return 'Enter the study windows in date order.';
+      previous=w.date;
+    }else if(deadline&&w.minutes)return 'Choose a date for each available window, including '+w.label+'.';
     seen.add(w.label);
   }
   return '';
 }
 function validSchedule(state,active){
   const s=state.schedule,rows=sessions(active);
-  if(!memoryFields(s,['version','fromLesson','windows','slots'])||s.version!==1||
+  const keys=['version','fromLesson','windows','slots'];
+  if(s&&Object.hasOwn(s,'deadline'))keys.push('deadline');
+  if(!memoryFields(s,keys)||s.version!==1||
      !Number.isInteger(s.fromLesson)||s.fromLesson<1||s.fromLesson>rows.length||
-     windowIssue(s.windows,rows.length,active.maxWindowMinutes)||!Array.isArray(s.slots)||
+     windowIssue(s.windows,rows.length,active.maxWindowMinutes,s.deadline)||!Array.isArray(s.slots)||
      s.slots.length!==rows.length-s.fromLesson+1||!state.log.slice(0,s.fromLesson-1).every(Boolean))return false;
   if(state.log.some(r=>r?.actual!=null&&(!Number.isInteger(r.actual)||r.actual<0||r.actual>1440)))return false;
   const loads=s.windows.map(()=>0);
@@ -81,6 +92,10 @@ function validSchedule(state,active){
 function scheduledLabel(i){
   const s=sessionState().schedule;
   return log()[i]?.scheduledFor||s?.windows[s.slots[i-s.fromLesson+1]]?.label;
+}
+function scheduledDate(i){
+  const s=sessionState().schedule;
+  return log()[i]?.scheduledDate||s?.windows[s.slots[i-s.fromLesson+1]]?.date;
 }
 function bookedWindows(){
   const s=sessionState().schedule,rows=sessions(path);
@@ -105,7 +120,7 @@ function suggestedWindows(){
     const index=first-s.fromLesson+1,previous=s.slots[index-1];
     const past=index===0?0:previous+(s.slots[index]===previous?0:1);
     return bookedWindows().slice(past).map(w=>({
-      label:w.label,minutes:Math.max(0,w.minutes-w.used-w.reserved)
+      label:w.label,date:w.date,minutes:Math.max(0,w.minutes-w.used-w.reserved)
     }));
   }
   const labels=new Set();
@@ -127,11 +142,13 @@ function scheduleNote(parent){
 function scheduleSummary(parent){
   const state=sessionState(),summary=add(parent,'section','schedule-summary');
   summary.id='scheduleSummary';
+  scopeSummary(summary);
   if(state.schedule){
     add(summary,'div','label','Your revised schedule');
+    if(state.schedule.deadline)add(summary,'p','','Finish by '+state.schedule.deadline);
     for(const w of bookedWindows()){
       const row=add(summary,'div','schedule-row');
-      add(row,'strong','',w.label);
+      add(row,'strong','',w.label+(w.date?' · '+w.date:''));
       add(row,'span','',w.lessons.length?w.lessons.map(i=>pad(i+1)+' · '+titleAt(i)).join('  /  '):
         w.minutes?'Free':'Missed');
       add(row,'span','',w.minutes?(w.used+w.reserved+w.needed)+' of '+w.minutes+' min':'0 min');
@@ -142,7 +159,7 @@ function scheduleSummary(parent){
   const actions=add(summary,'div','actions');
   button(actions,'Replan remaining lessons',()=>editSchedule(parent),'btn alt');
   if(state.schedule)button(actions,'Restore original dates',()=>{
-    if(!window.confirm('Return untouched lessons to the original study windows? Lessons you started will keep their dates.'))return;
+    if(!window.confirm('Restore original study windows and clear the deadline? Started lessons keep their dates. Your shorter lessons stay selected.'))return;
     delete state.schedule;
     plan();
   },'plain');
@@ -150,13 +167,18 @@ function scheduleSummary(parent){
 function editSchedule(parent){
   const first=log().findIndex(entry=>!entry);
   if(first<0)return;
-  const rows=sessions(path),fields=[];
+  const originalRows=sessions(path),fields=[];
   parent.replaceChildren();
   const editor=add(parent,'section','schedule-editor');
   editor.id='scheduleEditor';
   const heading=add(editor,'h2','','Replan remaining lessons');
   add(editor,'p','sub','Enter the windows you still have in time order. Enter only the time left after any lesson you’ve started. A missed window has zero minutes. Lessons stay in order and can share a window.');
   if(path.maxWindowMinutes)add(editor,'p','sub','Limit · '+path.maxWindowMinutes+' min per window. Add a replacement window if you miss one.');
+  const deadline=add(add(editor,'label','schedule-deadline','Finish by (optional)'),'input');
+  deadline.type='date';deadline.id='scheduleDeadline';deadline.min='1000-01-01';deadline.max='9999-12-31';
+  deadline.value=sessionState().schedule?.deadline||'';
+  deadline.oninput=update;
+  add(editor,'p','sub','With a deadline, date each available window. A window on the final day counts. Clear the deadline to use labels alone.');
   const split=add(editor,'div','schedule-split');
   const form=add(split,'div');
   const labels=add(form,'div','schedule-columns');
@@ -171,14 +193,16 @@ function editSchedule(parent){
     row.label.select();
     update();
   },'btn alt');
+  const candidates=scopeControls(form,first,update);
   const side=add(split,'aside','schedule-result');
   const preview=add(side,'div');
   preview.id='schedulePreview';preview.setAttribute('aria-live','polite');
   const choices=add(side,'div','actions');
   const apply=button(choices,'Apply schedule',()=>{
-    const schedule=update();
-    if(!schedule)return;
-    sessionState().schedule=schedule;
+    const proposal=update();
+    if(!proposal)return;
+    applyScope(proposal.deferred);
+    sessionState().schedule=proposal.schedule;
     plan();
     byId('scheduleSummary').scrollIntoView({block:'nearest'});
   });
@@ -193,26 +217,47 @@ function editSchedule(parent){
     const remove=button(row,'Remove',()=>{
       fields.splice(fields.indexOf(field),1);row.remove();update();
     },'plain');
-    const field={label,minutes,remove};
+    const date=add(row,'input','window-date');
+    date.type='date';date.min='1000-01-01';date.value=w.date||'';date.oninput=update;
+    const field={label,minutes,remove,date};
     fields.push(field);
     label.oninput=minutes.oninput=update;
     return field;
   }
   function update(){
-    const windows=fields.map(({label,minutes,remove},i)=>{
+    const end=deadline.value||undefined;
+    const windows=fields.map(({label,minutes,remove,date},i)=>{
+      date.hidden=!end;
+      date.disabled=!minutes.valueAsNumber;
+      date.max=end||'9999-12-31';
+      date.setAttribute('aria-label','Date for study window '+(i+1));
       label.setAttribute('aria-label','Study window '+(i+1));
       minutes.setAttribute('aria-label','Minutes for window '+(i+1));
       remove.disabled=fields.length===1;
-      return {label:label.value.trim(),minutes:minutes.valueAsNumber};
+      const item={label:label.value.trim(),minutes:minutes.valueAsNumber};
+      if(end&&item.minutes&&date.value)item.date=date.value;
+      return item;
     });
-    more.disabled=fields.length>=Math.max(100,rows.length);
+    more.disabled=fields.length>=Math.max(100,originalRows.length);
     preview.replaceChildren();
     apply.disabled=true;
-    const problem=windowIssue(windows,rows.length,path.maxWindowMinutes);
-    if(problem){add(preview,'div','feedback warm',problem);return null}
-    const p=previewSchedule(windows);
+    const problem=deadline.validity.badInput?'Complete the deadline or clear it.':
+      windowIssue(windows,originalRows.length,path.maxWindowMinutes,end);
+    if(problem){
+      add(preview,'div','feedback warm',problem);
+      if(end&&windows.some(w=>w.date>end))button(preview,'Exclude later windows',()=>{
+        for(const field of fields)if(field.date.value>end)field.minutes.value=0;
+        update();
+      },'plain');
+      return null;
+    }
+    const proposal=proposeScope(windows,candidates,first);
+    const {rows,plan:p,deferred}=proposal;
     add(preview,'div','label','Before you apply');
-    add(preview,'h3','',p.feasible?'All lessons fit':'More time needed');
+    const missing=p.needed-windows.reduce((sum,w)=>sum+w.minutes,0);
+    const fit=proposal.shorter.length?'Shorter plan fits':'All lessons fit';
+    add(preview,'h3','',p.feasible?fit:missing>0?'Study windows are '+missing+' min short':'More time needed');
+    showScopePreview(preview,proposal,candidates,first);
     add(preview,'p','sub',course.limit+' min total · '+p.used+' used · '+p.reserved+' reserved for work underway');
     add(preview,'p','',p.remaining+' min left in your budget. New lessons need '+p.needed+' min.');
     const estimated=log().filter(r=>r?.finished&&r.actual==null).length;
@@ -241,7 +286,7 @@ function editSchedule(parent){
       const row=add(list,'div','schedule-window');
       const lessons=fills[index];
       const load=lessons.reduce((total,i)=>total+rows[i][2],0);
-      add(row,'strong','',w.label+' · '+(w.minutes?load+' of '+w.minutes+' min':'Missed · 0 min'));
+      add(row,'strong','',w.label+(w.date?' · '+w.date:'')+' · '+(w.minutes?load+' of '+w.minutes+' min':'Missed · 0 min'));
       if(!lessons.length&&w.minutes)add(row,'p','sub','Free');
       for(const i of lessons){
         const before=scheduledLabel(i)||originalWindowLabel(i);
@@ -252,7 +297,9 @@ function editSchedule(parent){
     if(p.feasible){
       add(preview,'p','sub','No lessons dropped. Final check · '+rows[rows.length-1][5]);
       apply.disabled=false;
-      return {version:1,fromLesson:first+1,windows,slots:p.slots};
+      const schedule={version:1,fromLesson:first+1,windows,slots:p.slots};
+      if(end)schedule.deadline=end;
+      return {schedule,deferred};
     }
     add(preview,'p','sub','Your saved plan is unchanged. No skipped work receives credit.');
     return null;

@@ -74,6 +74,11 @@
       ],
       "lessons": [
         {
+          "flex": {
+            "steps": [1],
+            "activity": "Recall the polite phrase, then order two different drinks aloud.",
+            "tradeoff": "You skip the model conversation. Choose this if you already know how to greet and thank the server in Spanish."
+          },
           "steps": [
             {
               "kind": "trace",
