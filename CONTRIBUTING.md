@@ -66,6 +66,17 @@ After checking the preview, replace the matching generated example HTML with the
 
 If you add a file the installed skill needs, update the explicit file list in `study.py` and test a clean install. Keep the license in the skill and generated workbook.
 
+## Preview the lesson gallery
+
+Run the following from a clean checkout. Choose a new or empty output folder.
+
+```sh
+python -B tools/build_demo.py .private/site-preview
+python -m http.server 8000 --bind 127.0.0.1 --directory .private/site-preview
+```
+
+Visit `http://127.0.0.1:8000/`. Open a lesson, return with **All lessons** and try a backup offline. Stop the server with Ctrl+C. The [Pages workflow](.github/workflows/pages.yml) publishes just the [gallery](site/index.html), eight clean course workbooks and the rate-change example. It checks the generated pages against the public course sources. Keep personal data out of every example. Run `python -B tests/test_demo.py` to verify the publication rules.
+
 ## Open a pull request
 
 Explain the learner’s problem, your change and how you checked it. For teaching changes, include a short before-and-after example. For UI changes, use screenshots with fictional data. Check the staged file list and diff before committing. Keep unrelated changes separate.
