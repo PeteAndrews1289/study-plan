@@ -1,6 +1,7 @@
 """Exercise the loopback-only workbook bridge against isolated temporary books."""
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stderr
+from email.message import Message
 import http.client
 import io
 import json
@@ -10,12 +11,13 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest.mock import Mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / ".agents/skills/study-plan/scripts"
 sys.path.insert(0, str(SCRIPTS))
 from revise_workbook import read_saved, revise
-from tutor_server import WorkbookServer, atomic_write, book_lock, initialize
+from tutor_server import Handler, WorkbookServer, atomic_write, book_lock, initialize
 
 COURSE = ROOT / "examples/drawing.json"
 
@@ -92,6 +94,38 @@ class TutorServerTest(unittest.TestCase):
         self.assertEqual(409, self.post(revision=-1)[0])
         self.assertEqual(409, self.post(version=2)[0])
         self.assertEqual(before, self.book.read_bytes())
+
+    def test_header_rejections_reply_before_discarding_a_small_post(self):
+        # Model a client that sends the body separately. Closing with unread
+        # bytes can reset the connection and hide the rejection on Windows.
+        for status, path, length, extra, consumed in (
+                (403, "save", "2", {}, 2),
+                (404, "missing", "2", {"Origin": self.server.origin}, 2),
+                (415, "review", "2", {"Origin": self.server.origin}, 2),
+                (413, "review", "513", {"Origin": self.server.origin,
+                                       "Content-Type": "application/json"}, 513),
+                (403, "save", "99999999", {}, 0),
+                (403, "save", "bad", {}, 0),
+                (403, "save", "2", {"Transfer-Encoding": "chunked"}, 0)):
+            with self.subTest(status=status, path=path, length=length, headers=extra):
+                handler = Handler.__new__(Handler)
+                handler.server = self.server
+                handler.command = "POST"
+                handler.path = self.route + path
+                handler.headers = Message()
+                handler.headers["Host"] = self.server.host
+                handler.headers["Content-Length"] = length
+                for key, value in extra.items():
+                    handler.headers[key] = value
+                handler.connection = Mock()
+                handler.rfile = io.BytesIO(b"x" * 1024)
+                handler.reply = Mock(side_effect=lambda *_: self.assertEqual(handler.rfile.tell(), 0))
+                handler.do_POST()
+                handler.reply.assert_called_once()
+                self.assertEqual(handler.reply.call_args.args[0], status)
+                self.assertEqual(handler.rfile.tell(), consumed)
+                if consumed:
+                    self.assertLessEqual(handler.connection.settimeout.call_args.args[0], 1)
 
     def test_chat_link_navigates_only_to_top_level_document(self):
         headers = {"Sec-Fetch-Site": "cross-site", "Sec-Fetch-Mode": "navigate",

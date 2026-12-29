@@ -131,6 +131,33 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(content)
 
+    def reject(self, status, data=None):
+        """Reject from headers alone, before touching any submitted data."""
+        self.close_connection = True
+        self.reply(status, data or {})
+        # Some clients send headers and body separately. Closing immediately
+        # can reset a Windows socket before the client reads the rejection.
+        # Discard only a small, unambiguous body with a single time budget.
+        lengths = self.headers.get_all("Content-Length", [])
+        if self.command != "POST" or "Transfer-Encoding" in self.headers or len(lengths) != 1:
+            return
+        try:
+            remaining = int(lengths[0])
+            if not 0 < remaining <= 8192:
+                return
+            deadline = time.monotonic() + 0.25
+            while remaining:
+                timeout = deadline - time.monotonic()
+                if timeout <= 0:
+                    return
+                self.connection.settimeout(timeout)
+                chunk = self.rfile.read1(remaining)
+                if not chunk:
+                    return
+                remaining -= len(chunk)
+        except (OSError, ValueError):
+            pass  # Malformed length, timeout or disconnect after rejection.
+
     def allowed(self, writing=False):
         origins = self.headers.get_all("Origin", [])
         # Opening the workbook link from a chat is a document navigation.
@@ -142,7 +169,7 @@ class Handler(BaseHTTPRequestHandler):
                 or ((writing or origins) and origins != [self.server.origin])
                 or (not navigating and self.headers.get("Sec-Fetch-Site", "none")
                     not in ("same-origin", "none"))):
-            self.reply(403, {"error": "Use the local workbook link"})
+            self.reject(403, {"error": "Use the local workbook link"})
             return False
         return True
 
@@ -169,14 +196,14 @@ class Handler(BaseHTTPRequestHandler):
             return
         review = self.path == self.server.route + "review"
         if not review and self.path != self.server.route + "save":
-            return self.reply(404, {})
+            return self.reject(404)
         if (self.headers.get_content_type() != "application/json"
                 or "Transfer-Encoding" in self.headers):
-            return self.reply(415, {})
+            return self.reject(415)
         try:
             length = int(self.headers.get("Content-Length", "0"))
             if length > (512 if review else MAX_BODY):
-                return self.reply(413, {})
+                return self.reject(413)
             require(length > 0, "Empty body")
             body = self.rfile.read(length)
             require(len(body) == length, "Incomplete body")
