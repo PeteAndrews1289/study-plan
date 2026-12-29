@@ -46,6 +46,8 @@ For confidence or tutor changes, run `python -B tests/test_learner_cases.py` to 
 
 For knowledge map or profile changes, run `python -B tests/browser_knowledge.py -v` and `python -B tests/browser_profile.py -v`. Keep the Python and browser decisions in sync. Include a case where the same planned exercise needs a different opening, and another where the plan must stay as it is.
 
+For teaching approaches, run `python -B tests/browser_teaching.py -v`. Exercise [the fair workbook](examples/ratios.html) and a self-assessed performance. Keep the decisions in `assets/teaching.js` and `scripts/teaching.py` consistent. Check that the reviewer can preserve a task without seeing its answer.
+
 For source changes also run `python -B tests/browser_sources.py -v`. Check the demo with `python .agents/skills/study-plan/scripts/source_check.py examples/pluto.json --as-of 2026-12-30`. Expect one unverified event requirement. Try the same command with `--as-of 2027-12-29` to exercise the scheduled review. These commands inspect saved evidence offline. Test actual discovery using the [research scenarios](tests/scenarios.md#check-source-discovery) in a search-enabled session.
 
 ## Change a course

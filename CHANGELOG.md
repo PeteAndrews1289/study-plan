@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased · Learner profiles, knowledge maps and portable reviews
+## Unreleased · Learner profiles, knowledge maps, teaching approaches and portable reviews
+
+- Compare teaching approaches for a recurring skill. See first attempts, request a change or set a preference in the workbook. Reviewers keep the unseen check intact. Try [the neighborhood fair](examples/ratios.html).
 
 - Follow skill prerequisites in Progress and see the attempts behind each recommendation. A short check fits inside the next lesson. Learner corrections take priority, and a skip earns no credit. Try the market and Spanish examples.
 

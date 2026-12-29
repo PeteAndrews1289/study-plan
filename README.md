@@ -47,7 +47,7 @@ New workbooks can use these features for any subject. The market, storytelling a
 
 ## Find a gap with the knowledge map
 
-**In development for v0.3.0** · Use this checkout for the knowledge map, learner profile and portable reviews. The published v0.2.0 download has the earlier interface.
+**In development for v0.3.0** · Use this checkout for the knowledge map, teaching approaches, learner profile and portable reviews. The published v0.2.0 download has the earlier interface.
 
 Open **Progress → Knowledge map** in [the market workbook](examples/market.html). Click a skill to inspect your attempts, hints and the skills that depend on it.
 
@@ -58,6 +58,16 @@ Suppose you need a hint to find a unit price and a retry to compare two packs. T
 In [the Spanish workbook](examples/spanish.html), the same rules can select a short role-play. The map labels your account of what you said as self-reported. If you skip a check, the earlier evidence stands.
 
 The workbook uses the prerequisites defined for each course. It can check prepared tasks offline. A tutor reviewing the work can tailor examples and explain how the missing step feeds into the next task. Older courses without links retain their existing lesson selection. [How to map a new subject](.agents/skills/study-plan/references/workbook.md#map-prerequisites)
+
+## See which explanations help
+
+Open [Run the neighborhood fair](examples/ratios.html) in a browser. You have seven short sessions to adjust orders, recipes and schedules. Start with a worked example or a diagram. Put the example away and try a new problem. Both activities fit inside the time you already set aside.
+
+Under **Progress → Teaching approaches**, inspect which first answers counted and why. Suppose you got two of two fresh questions right after diagrams and one of two after worked examples. The workbook suggests a diagram next. Miss that first try and it tries another approach. You can switch at any time or set a preference for this skill in **Learner profile**.
+
+The comparison starts with at least two scored attempts per option and a lead of 25 percentage points. Small samples can be misleading. Hints before an answer, guesses, repeated questions and multiple explanations stay out of the scores. If you’re rehearsing a speech, marking an explanation helpful can guide your next rehearsal while the performance stays self-assessed.
+
+Course authors [prepare alternatives](.agents/skills/study-plan/references/workbook.md#compare-teaching-approaches) for recurring skills. The workbook and tutor use the same evidence without requiring a specific model. Existing courses without alternatives continue to work as before.
 
 ## Correct the tutor’s assumptions
 

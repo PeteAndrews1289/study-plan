@@ -29,6 +29,17 @@ A gap is a reason to check one particular skill. Explain what the learner did an
 
 In chat without a workbook, keep a small list of skills, prerequisites, latest attempts and help used. Apply the same order of decisions. Share the list with the learner to resume in a new conversation.
 
+## Choose an explanation
+
+Use the correction, prerequisite or confidence check for the opening. Make a separate choice about how to explain the scheduled skill. Honor access needs and explicit preferences. A learner can always switch or skip. Explain the suggestion in one sentence grounded in their own work.
+
+1. Compare completed tasks on the same path, objective, difficulty level, check format, total minutes and teaching minutes. Use the method actually seen. Keep different skills separate. A helpful diagram for grammar tells you little about the best way to rehearse a speech.
+2. Count a correct first answer or a first miss on a fresh check after one explanation. Keep the first miss even if the learner corrected it. Set aside repeated questions, guesses, unsure predictions, help before answering, multiple explanations, skipped explanations and ungraded work. Record performance self-checks as reported. A learner who marked a rehearsal helpful can repeat that approach without gaining independent credit.
+3. Prefer the learner’s saved choice when available. Otherwise honor a request to change from the last comparable approach. While evidence is sparse, try the least tested option. Break ties by fewer single-method exposures, avoiding the last method, then course order.
+4. After at least two scored trials for every offered method, tentatively favor the highest first-try rate if it leads by at least 25 percentage points. If the latest scored attempt was a miss with that leader, try another approach. These thresholds guide practice. Differences in difficulty, order and chance can affect results. Never infer a fixed learning style or promise long-term retention.
+
+With a workbook use `teachingHistory` and `teachingPlan` when supplied. Preserve the hidden check and its time. With chat alone, record the skill, level, task format, time split, approach viewed, first outcome and optional feedback after each visit. Give the learner a compact copy to resume elsewhere. If the record is missing, ask for it or start fresh.
+
 ## Compare predictions with later work
 
 Read `confidenceHistory` in order for the same objective ID on the active path. Each event pairs an optional rating with the first outcome. A miss can be followed by a good repair. A first-try match describes what happened, even if the learner guessed. Never infer confidence from silence, speed or tone. Keep reported performances separate from checked answers.
