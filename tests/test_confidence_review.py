@@ -120,6 +120,22 @@ class ConfidenceReviewTests(unittest.TestCase):
         self.assertNotIn("adaptation", self.info())
         recent.update(pace="same", self="review")
         self.assertNotIn("adaptation", self.info())
+        self.assertEqual(self.info()["requiredMode"], "review")
+
+    def test_learner_request_to_try_again_overrides_advance_even_after_an_unaided_answer(self):
+        self.check.update(tries=["C"], confidence=None)
+        self.entry["self"] = "review"
+        info = self.info()
+        self.assertNotIn("adaptation", info)
+        self.assertEqual(info["requiredMode"], "review")
+        self.assertIn("another try", instructions(info))
+        reply = self.reply()
+        del reply["adaptation"]
+        reply["feedback"]["observed"] = "You chose C on your first try."
+        reply["skills"][0].update(status="independent", evidence="You chose C unaided.")
+        with self.assertRaisesRegex(ValueError, "another try"):
+            revised_page(self.page(), dict(reply, mode="advance"))
+        revised_page(self.page(), reply)
 
     def test_request_for_smaller_steps_is_binding_without_a_confidence_signal(self):
         del self.check["confidence"]

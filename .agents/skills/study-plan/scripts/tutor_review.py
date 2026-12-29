@@ -118,7 +118,8 @@ def evidence(course, progress):
                     adaptation = opening_adaptation(history, latest)
                     if adaptation:
                         history["adaptation"] = adaptation
-                    elif state["log"][latest-1].get("pace") == "slower":
+                    elif (state["log"][latest-1].get("pace") == "slower"
+                          or state["log"][latest-1]["self"] == "review"):
                         history["requiredMode"] = "review"
             else:
                 history["replan"] = "Too little time remains for all required checks after reserving later sessions."
@@ -204,7 +205,8 @@ def revised_page(page, response):
     mode = response.get("mode")
     require(mode in ("review", "advance"), "Use review or advance for the next opening")
     if "requiredMode" in info:
-        require(mode == info["requiredMode"], "Use review mode for the learner's request to slow down")
+        require(mode == info["requiredMode"],
+                "Use review mode for the learner's request to slow down or have another try")
     require("adaptation" in info or "adaptation" not in response,
             "No confidence adaptation was requested for this review")
     feedback = response["feedback"]

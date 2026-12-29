@@ -161,8 +161,9 @@ Preserve the lesson's scheduled checks and count this probe only as the opening.
 """
     elif info.get("requiredMode") == "review":
         prompt += """
-Use review mode. The learner asked to slow down. Break the next example into smaller steps
-within the available minutes. Explain how you adjusted the pace.
+Use review mode. Check the latest self_rating and pace. For a request for another try,
+offer a fresh example of the same decision. For a slower pace, break it into smaller steps.
+Stay within the available minutes and explain how the learner's request shaped the opening.
 """
     if info.get("objectives"):
         prompt += """
