@@ -1,0 +1,987 @@
+{
+  "Ada": {
+    "mode": "review",
+    "skills": [
+      {
+        "objectiveId": "target",
+        "status": "independent",
+        "evidence": "In Pancakes, you tripled 60 g and got 180 g on your first try without help.",
+        "probe": "Three rolls need 45 g of oats. How many grams do nine rolls need? Explain why, without hints."
+      }
+    ],
+    "feedback": {
+      "observed": "You tripled the flour when the pancake count tripled. That kept the amount per pancake steady.",
+      "focus": "Can you justify your total when the batch gets smaller?",
+      "plan": "You felt unsure on Pancakes but got it right unaided. Start with another batch and explain your reasoning before scaling down.",
+      "verify": "Calculate the salt for three loaves unaided and check that each loaf gets the same amount."
+    },
+    "adaptation": {
+      "objectiveId": "target",
+      "action": "confirm"
+    },
+    "next": {
+      "title": "Bread for a smaller batch",
+      "activity": "Explain one increase, then try two smaller batches. If you stall, compare the two batch sizes before using a hint.",
+      "check": "Get the salt total right on your own and justify it in grams per loaf.",
+      "openingMinutes": 1,
+      "review": "Three rolls need 45 g of oats. How many grams do nine rolls need? Explain why, without hints.",
+      "advance": "Six biscuits use 90 g of flour. How many grams for four? Give two ways to check.",
+      "steps": [
+        {
+          "kind": "answer",
+          "label": "Try",
+          "minutes": 1,
+          "title": "Half a tray",
+          "prompt": "Eight buns need 48 g of seeds. How many grams for four buns? Enter digits only.",
+          "skill": "Scale one ingredient",
+          "answers": [
+            "24"
+          ],
+          "hint": "Compare four buns with eight.",
+          "success": "Half as many buns need half the seeds, or 24 g.",
+          "retry": "Would the smaller batch need more or less?",
+          "objectiveId": "target"
+        },
+        {
+          "kind": "answer",
+          "label": "Check",
+          "minutes": 2,
+          "title": "Bread",
+          "prompt": "Five loaves need 20 g of salt. How many grams do three loaves need? Try without help first. Enter digits only.",
+          "skill": "Scale one ingredient",
+          "answers": [
+            "12"
+          ],
+          "hint": "How much salt goes into a single loaf?",
+          "success": "20 ÷ 5 gives 4 g per loaf. Three loaves need 12 g.",
+          "retry": "Check whether your salt total shrank in the same proportion as the batch.",
+          "objectiveId": "target"
+        },
+        {
+          "kind": "reflect",
+          "label": "Reflect",
+          "minutes": 1,
+          "title": "Check the amount per loaf",
+          "skill": "Verify a ratio",
+          "prompt": "How can you check your salt total against the original batch?",
+          "rubric": "Give your total in grams and compare grams per loaf for both batches."
+        }
+      ]
+    }
+  },
+  "Ben": {
+    "mode": "review",
+    "skills": [
+      {
+        "objectiveId": "target",
+        "status": "supported",
+        "evidence": "In Pancakes, you opened the hint before your only attempt and correctly entered 180 g. You reported finding 30 g per pancake.",
+        "probe": "Four rolls need 32 g of seeds. How many grams do six rolls need? Try without a hint and say how you started."
+      }
+    ],
+    "feedback": {
+      "observed": "You used the hint to find 30 g per pancake and got the right total for six.",
+      "focus": "Choose the first step yourself on a fresh batch.",
+      "plan": "You were unsure and used a hint before answering Pancakes. Start alone this time and save a small cue for a second try.",
+      "verify": "Find the salt for three loaves without a cue and explain your first calculation."
+    },
+    "adaptation": {
+      "objectiveId": "target",
+      "action": "fade"
+    },
+    "next": {
+      "title": "Bread without a starting hint",
+      "activity": "Try the rolls alone. If stuck, ask what the given weight covers. Put the cue aside for the bread check.",
+      "check": "Give the correct total in grams on your first unaided bread attempt and explain how you kept each loaf equal.",
+      "openingMinutes": 1,
+      "review": "Four rolls need 32 g of seeds. How many grams do six rolls need? Try without a hint and say how you started.",
+      "advance": "Six buns need 42 g of butter. How many grams for nine? Explain how you checked.",
+      "steps": [
+        {
+          "kind": "answer",
+          "label": "Try",
+          "minutes": 1,
+          "title": "Bake fewer buns",
+          "prompt": "Three buns need 15 g of butter. How many grams for two buns? Enter digits only.",
+          "skill": "Scale one ingredient",
+          "answers": [
+            "10"
+          ],
+          "hint": "What does 15 g cover?",
+          "success": "That is 5 g per bun, so two need 10 g.",
+          "retry": "Split the original amount evenly, then rebuild the smaller batch.",
+          "objectiveId": "target"
+        },
+        {
+          "kind": "answer",
+          "label": "Check",
+          "minutes": 2,
+          "title": "Bread",
+          "prompt": "Five loaves need 20 g of salt. How many grams do three loaves need? Try without help first. Enter digits only.",
+          "skill": "Scale one ingredient",
+          "answers": [
+            "12"
+          ],
+          "hint": "What does 20 g cover?",
+          "success": "20 ÷ 5 gives 4 g per loaf. Three loaves need 12 g.",
+          "retry": "Compare the amount in one loaf for the two batches.",
+          "objectiveId": "target"
+        },
+        {
+          "kind": "reflect",
+          "label": "Reflect",
+          "minutes": 1,
+          "title": "Your first move",
+          "skill": "Explain scaling",
+          "prompt": "What calculation did you choose first for Bread, and did you use a cue?",
+          "rubric": "Describe what your first result means, give the new total in grams and state which help you used."
+        }
+      ]
+    }
+  },
+  "Cleo": {
+    "mode": "review",
+    "skills": [
+      {
+        "objectiveId": "target",
+        "status": "supported",
+        "evidence": "In Pancakes, you tried 360 g, then got 180 g after the hint. You said you counted the pair as one.",
+        "probe": "Three buns use 24 g of butter. For six buns, would you multiply 24 g by six or scale by the change in batch size? Predict the grams and explain why."
+      }
+    ],
+    "feedback": {
+      "observed": "You counted 60 g for each pancake, doubling the total. After the hint you correctly counted three pairs for 180 g.",
+      "focus": "Decide how many items the stated weight covers before multiplying.",
+      "plan": "Your confident 360 g prediction on Pancakes treated the pair’s flour as one serving. Compare both rules on buns, then try bread alone.",
+      "verify": "Scale five loaves down to three without hints and explain why the new total makes sense."
+    },
+    "adaptation": {
+      "objectiveId": "target",
+      "action": "contrast"
+    },
+    "next": {
+      "title": "One loaf or one batch?",
+      "activity": "Compare the two predictions. If they still seem alike, picture each original batch in one bag. Then solve Bread without that cue.",
+      "check": "Give the correct salt total unaided and explain which amount belongs to a whole batch.",
+      "openingMinutes": 1,
+      "review": "Three buns use 24 g of butter. For six buns, would you multiply 24 g by six or scale by the change in batch size? Predict the grams and explain why.",
+      "advance": "Four rolls use 36 g of butter. How much for seven rolls? Give a quick check for an overestimate.",
+      "steps": [
+        {
+          "kind": "answer",
+          "label": "Try",
+          "minutes": 1,
+          "title": "A batch of rolls",
+          "prompt": "Two rolls use 14 g of oats. How many grams do four rolls need? Enter digits only.",
+          "skill": "Scale one ingredient",
+          "answers": [
+            "28"
+          ],
+          "hint": "How many original batches make four rolls?",
+          "success": "Two batches of 14 g give 28 g.",
+          "retry": "Four lots of 14 g would make eight rolls. Count the batches again.",
+          "objectiveId": "target"
+        },
+        {
+          "kind": "answer",
+          "label": "Check",
+          "minutes": 2,
+          "title": "Bread",
+          "prompt": "Five loaves need 20 g of salt. How many grams do three loaves need? Try without help first. Enter digits only.",
+          "skill": "Scale one ingredient",
+          "answers": [
+            "12"
+          ],
+          "hint": "How many loaves share the 20 g?",
+          "success": "20 ÷ 5 gives 4 g per loaf. Three loaves need 12 g.",
+          "retry": "You need fewer loaves than before. Check the direction of the change.",
+          "objectiveId": "target"
+        },
+        {
+          "kind": "reflect",
+          "label": "Reflect",
+          "minutes": 1,
+          "title": "Spot the batch error",
+          "skill": "Interpret a quantity",
+          "prompt": "What would multiplying the original salt by three actually make? Explain your own total.",
+          "rubric": "State how many loaves three whole batches make, then give grams per loaf and grams for three loaves."
+        }
+      ]
+    }
+  },
+  "Drew": {
+    "mode": "advance",
+    "skills": [
+      {
+        "objectiveId": "target",
+        "status": "independent",
+        "evidence": "In Pancakes, you recognized six as three pairs and entered 180 g on your first try without help.",
+        "probe": "Two rolls use 18 g of butter. How many grams do five rolls need? Explain how you handle the extra roll unaided."
+      }
+    ],
+    "feedback": {
+      "observed": "You counted three pairs, so three lots of 60 g gave the correct 180 g.",
+      "focus": "Adapt your grouping method to a batch with a leftover roll.",
+      "plan": "Your first try on Pancakes worked without help. Move to partial batches, then scale down for Bread.",
+      "verify": "Work out the salt for three loaves and reverse your calculation to check the original five."
+    },
+    "next": {
+      "title": "Bread in partial batches",
+      "activity": "Try a batch that breaks a pair, then a smaller order. If stuck, sketch equal parts of one batch.",
+      "check": "Find the correct bread total without hints and use it to recover the five-loaf amount.",
+      "openingMinutes": 1,
+      "review": "Two muffins need 26 g of oats. How many grams for eight muffins, and why?",
+      "advance": "Two rolls use 18 g of butter. How many grams do five rolls need? Explain how you handle the extra roll unaided.",
+      "steps": [
+        {
+          "kind": "answer",
+          "label": "Try",
+          "minutes": 1,
+          "title": "A larger tray",
+          "prompt": "Four buns use 32 g of seeds. How many grams for six buns? Enter digits only.",
+          "skill": "Scale one ingredient",
+          "answers": [
+            "48"
+          ],
+          "hint": "What fraction of a batch is two more buns?",
+          "success": "One batch plus half a batch gives 32 + 16 = 48 g.",
+          "retry": "Count the extra buns beyond the original four and check their share.",
+          "objectiveId": "target"
+        },
+        {
+          "kind": "answer",
+          "label": "Check",
+          "minutes": 2,
+          "title": "Bread",
+          "prompt": "Five loaves need 20 g of salt. How many grams do three loaves need? Try without help first. Enter digits only.",
+          "skill": "Scale one ingredient",
+          "answers": [
+            "12"
+          ],
+          "hint": "What fraction of the batch are you making?",
+          "success": "20 ÷ 5 gives 4 g per loaf. Three loaves need 12 g.",
+          "retry": "Check your proposed amount by scaling it back to five loaves.",
+          "objectiveId": "target"
+        },
+        {
+          "kind": "reflect",
+          "label": "Reflect",
+          "minutes": 1,
+          "title": "Reverse the change",
+          "skill": "Check a proportion",
+          "prompt": "How do you get from your three-loaf answer back to five loaves?",
+          "rubric": "Give the three-loaf total, show how much salt each loaf gets and recover the original total."
+        }
+      ]
+    }
+  },
+  "Eli": {
+    "mode": "review",
+    "skills": [
+      {
+        "objectiveId": "target",
+        "status": "supported",
+        "evidence": "In Diaries, you chose 3 May 1920 first, then corrected it to 29 April 1920 on retry. You also chose the smaller day first on Postcards.",
+        "probe": "For 26 August 1923 and 2 September 1923, compare the predictions from day first and year, month, day. Which record is earlier and why?"
+      }
+    ],
+    "feedback": {
+      "observed": "You corrected both choices. In Diaries, 3 looked earlier than 29, but April came before May that year.",
+      "focus": "Use the day only when the year and month both match.",
+      "plan": "Your confident first choices on Postcards and Diaries both missed. Compare the two rules on new dates, then try invoices unaided.",
+      "verify": "Pick the earlier invoice across a year boundary and explain why a smaller day can mislead."
+    },
+    "adaptation": {
+      "objectiveId": "target",
+      "action": "contrast"
+    },
+    "next": {
+      "title": "Which part of a date decides?",
+      "activity": "If the rules still seem alike, recall that December 1918 preceded January 1919 because 1918 came first. Then compare invoices without cues.",
+      "check": "Choose correctly both within a month and across years on the first try. Name the deciding part each time.",
+      "openingMinutes": 1,
+      "review": "For 26 August 1923 and 2 September 1923, compare the predictions from day first and year, month, day. Which record is earlier and why?",
+      "advance": "Give two dates for which the smaller day belongs to the later record and explain why.",
+      "steps": [
+        {
+          "kind": "choice",
+          "label": "Compare",
+          "minutes": 1,
+          "title": "Invoices",
+          "prompt": "Which invoice was made earlier? Decide why before choosing, without hints.",
+          "skill": "Order two records",
+          "choices": [
+            "12 March 1921",
+            "10 March 1921"
+          ],
+          "correct": 1,
+          "feedback": [
+            "The year and month match. Compare day 12 with day 10.",
+            "Both are in March 1921, so the 10th comes first."
+          ],
+          "objectiveId": "target"
+        },
+        {
+          "kind": "choice",
+          "label": "Check",
+          "minutes": 2,
+          "title": "Two suppliers",
+          "prompt": "Which invoice was made earlier? Decide why before choosing, without hints.",
+          "skill": "Order two records",
+          "choices": [
+            "28 November 1924",
+            "4 February 1925"
+          ],
+          "correct": 0,
+          "feedback": [
+            "1924 came first. Neither the smaller month nor the smaller day can change that.",
+            "The 4th looks early, but first check which year each invoice belongs to."
+          ],
+          "objectiveId": "target"
+        },
+        {
+          "kind": "reflect",
+          "label": "Reflect",
+          "minutes": 1,
+          "title": "Explain the difference",
+          "skill": "Choose the deciding field",
+          "prompt": "Why could you use the day for the March invoices? What decided the supplier pair?",
+          "rubric": "Name the matching parts of the March dates and identify the first difference that settled the supplier pair."
+        }
+      ]
+    }
+  },
+  "Fay": {
+    "mode": "review",
+    "skills": [
+      {
+        "objectiveId": "target",
+        "status": "unknown",
+        "evidence": "In Diaries, you chose 29 April 1920 on your first try without hints and explained the month order. You marked it as a guess, so independent use remains unconfirmed.",
+        "probe": "Without hints, which receipt is earlier, 6 July 1922 or 25 June 1922? Explain your reason before checking."
+      }
+    ],
+    "feedback": {
+      "observed": "You matched both first tries. You checked the year on Postcards and explained why April came before May in Diaries.",
+      "focus": "Give your reason before choosing so you can check whether the rule guided your choice.",
+      "plan": "You were unsure on Postcards and marked Diaries as a guess. Confirm the two correct choices with a fresh comparison and no hints.",
+      "verify": "Choose the earlier invoice in a new pair unaided and say which part settled it."
+    },
+    "adaptation": {
+      "objectiveId": "target",
+      "action": "confirm"
+    },
+    "next": {
+      "title": "Check your date comparisons",
+      "activity": "Say your reason before each choice. If unsure after a try, compare the years, then months, then days. Try the last pair alone.",
+      "check": "Choose both earlier invoices on the first try, with a reason for each choice you can give before feedback.",
+      "openingMinutes": 1,
+      "review": "Without hints, which receipt is earlier, 6 July 1922 or 25 June 1922? Explain your reason before checking.",
+      "advance": "Invent two dates with matching years where the larger day belongs to the earlier date. Explain why.",
+      "steps": [
+        {
+          "kind": "choice",
+          "label": "Compare",
+          "minutes": 1,
+          "title": "Invoices",
+          "prompt": "Which invoice was made earlier? Decide why before choosing, without hints.",
+          "skill": "Order two records",
+          "choices": [
+            "12 March 1921",
+            "10 March 1921"
+          ],
+          "correct": 1,
+          "feedback": [
+            "The year and month match. Compare day 12 with day 10.",
+            "Both are in March 1921, so the 10th comes first."
+          ],
+          "objectiveId": "target"
+        },
+        {
+          "kind": "choice",
+          "label": "Check",
+          "minutes": 2,
+          "title": "Two deliveries",
+          "prompt": "Which invoice was made earlier? Decide why before choosing, without hints.",
+          "skill": "Order two records",
+          "choices": [
+            "5 October 1922",
+            "21 September 1922"
+          ],
+          "correct": 1,
+          "feedback": [
+            "A smaller day can occur in a later month. Check the months after the years tie.",
+            "Both are in 1922. September comes before October, so the 21st wins here."
+          ],
+          "objectiveId": "target"
+        },
+        {
+          "kind": "reflect",
+          "label": "Reflect",
+          "minutes": 1,
+          "title": "Check your reasoning",
+          "skill": "Explain date order",
+          "prompt": "What reason did you have before choosing each invoice? Mark any guess.",
+          "rubric": "For each pair, name what matched and what decided the order. Distinguish a prediction from a guess."
+        }
+      ]
+    }
+  },
+  "Gus": {
+    "mode": "advance",
+    "skills": [
+      {
+        "objectiveId": "target",
+        "status": "independent",
+        "evidence": "In Diaries, you chose 29 April 1920 unaided on your first try and explained that the years matched. On Postcards you independently chose 20 December 1918 by year.",
+        "probe": "Now both records share a month as well as a year. Which is earlier, 23 August 1923 or 17 August 1923? Justify how you extended your rule without hints."
+      }
+    ],
+    "feedback": {
+      "observed": "You used the year on Postcards and the month on Diaries. Both first choices were right without help.",
+      "focus": "Explain how the comparison changes when two parts of the date match.",
+      "plan": "You were unsure on Postcards and confident on Diaries, with both correct unaided. Skip the recap and test a closer pair.",
+      "verify": "Identify the earlier invoice, then test whether changing only one month reverses your order."
+    },
+    "adaptation": {
+      "objectiveId": "target",
+      "action": "stretch"
+    },
+    "next": {
+      "title": "One change to an invoice",
+      "activity": "Order two invoices, then change one month. If the result surprises you, mark the first part that differs and reconsider.",
+      "check": "Choose both earlier dates without help and explain how changing one field affected your reasoning.",
+      "openingMinutes": 1,
+      "review": "Which letter is earlier, 19 May 1924 or 4 June 1924? Explain your first comparison.",
+      "advance": "Now both records share a month as well as a year. Which is earlier, 23 August 1923 or 17 August 1923? Justify how you extended your rule without hints.",
+      "steps": [
+        {
+          "kind": "choice",
+          "label": "Compare",
+          "minutes": 1,
+          "title": "Invoices",
+          "prompt": "Which invoice was made earlier? Decide why before choosing, without hints.",
+          "skill": "Order two records",
+          "choices": [
+            "12 March 1921",
+            "10 March 1921"
+          ],
+          "correct": 1,
+          "feedback": [
+            "The year and month match. Compare day 12 with day 10.",
+            "Both are in March 1921, so the 10th comes first."
+          ],
+          "objectiveId": "target"
+        },
+        {
+          "kind": "choice",
+          "label": "Check",
+          "minutes": 2,
+          "title": "An amended invoice",
+          "prompt": "Which invoice was made earlier? Decide why before choosing, without hints.",
+          "skill": "Order two records",
+          "choices": [
+            "12 February 1921",
+            "10 March 1921"
+          ],
+          "correct": 0,
+          "feedback": [
+            "Changing March to February moves the 12th into an earlier month.",
+            "Check whether the month still matches before relying on the day."
+          ],
+          "objectiveId": "target"
+        },
+        {
+          "kind": "reflect",
+          "label": "Reflect",
+          "minutes": 1,
+          "title": "Defend your decision",
+          "skill": "Justify a change",
+          "prompt": "A clerk says the 10th must come first in both pairs. How would you check that claim?",
+          "rubric": "Name the earlier invoice in each pair and explain which comparison decided it after the change."
+        }
+      ]
+    }
+  },
+  "Hana": {
+    "mode": "review",
+    "skills": [
+      {
+        "objectiveId": "target",
+        "status": "supported",
+        "evidence": "In Garden you matched “seeds” first, then changed “are” to “is” without a hint. In Library you identified “books” on your first try.",
+        "probe": "Recall how you found “books” in Library. Try “A jar of nuts ___ open.” Name the subject and choose “is” or “are”."
+      }
+    ],
+    "feedback": {
+      "observed": "You caught the mismatch in Garden. One bag was empty, so your correction to “is” fits.",
+      "focus": "Find what the sentence describes before matching the verb.",
+      "plan": "You were confident in Library but unsure in Garden. Bring back the Library question on a shorter sentence, then try Kitchen alone.",
+      "verify": "Choose the verb for a new kitchen scene and explain which noun controls it."
+    },
+    "adaptation": {
+      "objectiveId": "target",
+      "action": "revisit"
+    },
+    "next": {
+      "title": "Find the subject again",
+      "activity": "Recall your Library method, then read the kitchen sentence on your own.",
+      "check": "Give the verb unaided and explain why the nearby noun does not control it.",
+      "openingMinutes": 1,
+      "review": "Recall how you found “books” in Library. Try “A jar of nuts ___ open.” Name the subject and choose “is” or “are”.",
+      "advance": "Make a sentence about a bowl of apples and justify your verb.",
+      "steps": [
+        {
+          "kind": "answer",
+          "label": "Try alone",
+          "title": "Kitchen",
+          "skill": "Match the verb to its subject",
+          "minutes": 3,
+          "prompt": "The cups near the kettle ___ clean. Read once without help. Type is or are in lowercase, then reread to check.",
+          "answers": [
+            "are"
+          ],
+          "hint": "If stuck, ask what is being described as clean.",
+          "retry": "Read it once without the phrase beginning with “near”, then try again.",
+          "success": "The subject ‘cups’ is plural, so use ‘are’.",
+          "objectiveId": "target"
+        },
+        {
+          "kind": "reflect",
+          "label": "Reflect",
+          "minutes": 1,
+          "title": "What stayed the same?",
+          "skill": "Identify the subject",
+          "prompt": "Which noun guided you? What happens to your choice if you leave out the location?",
+          "rubric": "Name the subject, explain whether it means one or several, and show that removing the location leaves the verb unchanged."
+        }
+      ]
+    }
+  },
+  "Ivo": {
+    "mode": "review",
+    "skills": [
+      {
+        "objectiveId": "target",
+        "status": "supported",
+        "evidence": "In Garden you confidently matched “seeds” with “are”, then corrected it to “is” without a hint. In Library you chose “are” for “books” independently.",
+        "probe": "For “The lid on the jars ___ loose”, predict “is” or “are” twice. Follow the nearest noun, then the subject. Which prediction fits, and why?"
+      }
+    ],
+    "feedback": {
+      "observed": "Matching “seeds” gave you “are”. Your correction “is” agrees with the subject “bag”.",
+      "focus": "The nearest noun can name the contents. The subject controls the verb.",
+      "plan": "Your confident first choice in Garden missed after a correct Library answer. Compare both rules before trying Kitchen unaided.",
+      "verify": "Test both rules on a kitchen sentence and explain which one works."
+    },
+    "adaptation": {
+      "objectiveId": "target",
+      "action": "contrast"
+    },
+    "next": {
+      "title": "Which noun decides?",
+      "activity": "Compare two predictions, study one contrast, then choose a verb independently.",
+      "check": "Match the verb to the subject and explain why the other prediction fails.",
+      "openingMinutes": 1,
+      "review": "For “The lid on the jars ___ loose”, predict “is” or “are” twice. Follow the nearest noun, then the subject. Which prediction fits, and why?",
+      "advance": "Write a sentence where the nearest noun and the subject suggest different verbs. Defend your choice.",
+      "steps": [
+        {
+          "kind": "trace",
+          "label": "Compare",
+          "minutes": 1,
+          "title": "A tray of rolls",
+          "prompt": "Compare two readings of “The tray of rolls ___ hot.”",
+          "skill": "Test agreement rules",
+          "lines": [
+            [
+              "Match “rolls”",
+              "The closest noun names several items.",
+              "This predicts “are”."
+            ],
+            [
+              "Match “tray”",
+              "The sentence describes one tray.",
+              "“The tray is hot” still works without “of rolls”."
+            ]
+          ]
+        },
+        {
+          "kind": "answer",
+          "label": "Decide alone",
+          "title": "Kitchen",
+          "skill": "Match the verb to its subject",
+          "minutes": 2,
+          "prompt": "The cups near the kettle ___ clean. Make your own prediction before checking. Type is or are in lowercase.",
+          "answers": [
+            "are"
+          ],
+          "hint": "If stuck, ask what the sentence calls clean.",
+          "retry": "Remove the location phrase and read the shorter sentence.",
+          "success": "The subject ‘cups’ is plural, so use ‘are’.",
+          "objectiveId": "target"
+        },
+        {
+          "kind": "reflect",
+          "label": "Reflect",
+          "minutes": 1,
+          "title": "Explain the difference",
+          "skill": "Defend the verb",
+          "prompt": "What would the nearest noun predict in Kitchen? Why did you keep or reject that prediction?",
+          "rubric": "Name both nouns, identify the subject and explain which verb agrees with it."
+        }
+      ]
+    }
+  },
+  "June": {
+    "mode": "review",
+    "skills": [
+      {
+        "objectiveId": "target",
+        "status": "independent",
+        "evidence": "In Library you first chose “is” for “shelf”, then corrected it to “are”. In Garden you found “bag” and chose “is” independently on the first try.",
+        "probe": "Without hints, complete “The dogs by the fence ___ hungry” with “is” or “are”. Why did you choose that verb?"
+      }
+    ],
+    "feedback": {
+      "observed": "You found “bag” on your own. Your first choice “is” agrees with that singular subject.",
+      "focus": "Check whether you can explain the choice when the nouns switch roles.",
+      "plan": "You were unsure in Garden but correct unaided after a confident miss in Library. Try another case without hints and give your reason.",
+      "verify": "Choose a verb independently in Kitchen and explain what would change your answer."
+    },
+    "adaptation": {
+      "objectiveId": "target",
+      "action": "confirm"
+    },
+    "next": {
+      "title": "Trust your evidence",
+      "activity": "Give a reason for a fresh prediction, then check your decision in Kitchen.",
+      "check": "Choose the correct verb on the first try and explain the agreement.",
+      "openingMinutes": 1,
+      "review": "Without hints, complete “The dogs by the fence ___ hungry” with “is” or “are”. Why did you choose that verb?",
+      "advance": "Invent an example with two nouns that suggest different verbs. Justify your choice without hints.",
+      "steps": [
+        {
+          "kind": "answer",
+          "label": "Choose unaided",
+          "title": "Kitchen",
+          "skill": "Match the verb to its subject",
+          "minutes": 3,
+          "prompt": "The cups near the kettle ___ clean. Type is or are in lowercase without a hint. After checking, read it again with “kettles” instead of “kettle”.",
+          "answers": [
+            "are"
+          ],
+          "hint": "Only after your first choice, ask what is clean.",
+          "retry": "Try reading the sentence without the location. Identify the subject and try again.",
+          "success": "The subject ‘cups’ is plural, so use ‘are’.",
+          "objectiveId": "target"
+        },
+        {
+          "kind": "reflect",
+          "label": "Reflect",
+          "minutes": 1,
+          "title": "What would change the verb?",
+          "skill": "Explain agreement",
+          "prompt": "Would changing “kettle” to “kettles” change your verb? Why?",
+          "rubric": "Identify the subject, explain your verb and show whether changing just the location phrase affects agreement."
+        }
+      ]
+    }
+  },
+  "Kai": {
+    "mode": "review",
+    "skills": [
+      {
+        "objectiveId": "target",
+        "status": "independent",
+        "evidence": "In Gate you answered “east” unaided on your first try and explained that east reverses west. In Dock you independently reversed north to south.",
+        "probe": "Draw one short arrow east from camp to a pond. Pause. Put your finger at the pond, trace back and name the return direction."
+      }
+    ],
+    "feedback": {
+      "observed": "You confidently found both return directions on your first tries. You explained the opposite pair in Gate.",
+      "focus": "Give yourself a pause between arriving and choosing the way back.",
+      "plan": "You asked to slow down. We’ll keep the five minutes and split the trip into drawing, turning and naming the direction.",
+      "verify": "Take your time with Bridge, then give the way home on your own."
+    },
+    "next": {
+      "title": "One straight path, one turn",
+      "activity": "Separate each part of a trip before trying Bridge on your own.",
+      "check": "Name the return direction and explain how it gets you back to camp.",
+      "openingMinutes": 1,
+      "review": "Draw one short arrow east from camp to a pond. Pause. Put your finger at the pond, trace back and name the return direction.",
+      "advance": "Imagine walking east from a cabin to a well. Name the way back without drawing and explain how you know.",
+      "steps": [
+        {
+          "kind": "trace",
+          "label": "Pause and trace",
+          "minutes": 1,
+          "title": "Replay Gate slowly",
+          "prompt": "Pause at each end of the path you took in Gate.",
+          "skill": "Track the endpoints",
+          "lines": [
+            [
+              "Start at camp",
+              "Trace west along one line.",
+              "Stop at the gate."
+            ],
+            [
+              "Turn around",
+              "Keep your finger on the same line.",
+              "You face camp."
+            ],
+            [
+              "Go back",
+              "Follow the line to camp.",
+              "You travel east."
+            ]
+          ]
+        },
+        {
+          "kind": "answer",
+          "label": "Take two steps",
+          "title": "Bridge",
+          "skill": "Find the return direction",
+          "minutes": 2,
+          "prompt": "Walk south from camp to the bridge. Pause there. Which way back along the same path? Take a moment to decide alone, then type one lowercase word.",
+          "answers": [
+            "north"
+          ],
+          "hint": "If needed, draw the line and point back to its starting end.",
+          "retry": "Check that you started the return at the bridge. Try the turn again.",
+          "success": "North reverses south.",
+          "objectiveId": "target"
+        },
+        {
+          "kind": "reflect",
+          "label": "Reflect",
+          "minutes": 1,
+          "title": "Check the two ends",
+          "skill": "Explain a reversal",
+          "prompt": "Where did your return start and which way did you face?",
+          "rubric": "Name the two endpoints in return order and explain how the return direction reverses the outward one."
+        }
+      ]
+    }
+  },
+  "Luz": {
+    "mode": "advance",
+    "skills": [
+      {
+        "objectiveId": "target",
+        "status": "independent",
+        "evidence": "In Dock you reversed north to south. In Gate you reversed west to east. Both were confident first answers without hints.",
+        "probe": "A map has east at the top. You walk straight up the map from camp to a mill. Which compass direction takes you back? Explain how the map orientation affects your reasoning."
+      }
+    ],
+    "feedback": {
+      "observed": "You found both returns independently and explained why east takes you back from the gate.",
+      "focus": "Keep track of the compass direction when the map turns.",
+      "plan": "Your two confident first answers were correct, so try one rotated map and justify the return without hints.",
+      "verify": "Find the way back from the bridge, then explain whether turning the map changes the actual journey."
+    },
+    "adaptation": {
+      "objectiveId": "target",
+      "action": "stretch"
+    },
+    "next": {
+      "title": "The same path on a turned map",
+      "activity": "Solve a rotated map, then use the same reasoning on the bridge route.",
+      "check": "Give the correct return heading unaided and explain why rotating the page preserves it.",
+      "openingMinutes": 1,
+      "review": "Sketch an arrow east to a mill and label the return. Explain how the two arrows relate.",
+      "advance": "A map has east at the top. You walk straight up the map from camp to a mill. Which compass direction takes you back? Explain how the map orientation affects your reasoning.",
+      "steps": [
+        {
+          "kind": "answer",
+          "label": "Navigate alone",
+          "title": "Bridge",
+          "skill": "Find the return direction",
+          "minutes": 3,
+          "prompt": "Walk south from camp to the bridge. Which way back along the same path? Answer unaided in one lowercase word. After checking, sketch the trip with south at the top.",
+          "answers": [
+            "north"
+          ],
+          "hint": "If stuck, start at the bridge and face camp.",
+          "retry": "Mark the compass labels on your sketch and trace back to the starting point.",
+          "success": "North reverses south.",
+          "objectiveId": "target"
+        },
+        {
+          "kind": "reflect",
+          "label": "Reflect",
+          "minutes": 1,
+          "title": "Turn the page",
+          "skill": "Use compass labels",
+          "prompt": "If you rotate your sketch halfway around, what changes about the arrow and the compass direction home?",
+          "rubric": "Distinguish where the arrow points on the page from its compass heading. Explain how the same straight path gets you home."
+        }
+      ]
+    }
+  },
+  "Mo": {
+    "mode": "review",
+    "skills": [
+      {
+        "objectiveId": "target",
+        "status": "supported",
+        "evidence": "In Dock you guessed “north”, repeating the outward direction, then corrected it to “south” on your second try without a hint.",
+        "probe": "You walk south from a tent to a stream. Which way takes you back along the same path? Try alone before asking for a hint."
+      }
+    ],
+    "feedback": {
+      "observed": "Your first choice would have carried you past the dock. You corrected it to “south” to reach camp.",
+      "focus": "Picture where the return starts before naming the direction.",
+      "plan": "You reported guessing in Dock and fixed it on retry. Try a new trip alone first. If stuck, mark just the starting point of the return.",
+      "verify": "Give the direction home from the gate on your first try and explain how it gets you to camp."
+    },
+    "adaptation": {
+      "objectiveId": "target",
+      "action": "fade"
+    },
+    "next": {
+      "title": "Start the return trip",
+      "activity": "Try the stream route alone. If it feels clear, go straight to Gate. Otherwise mark where you turn around.",
+      "check": "Find the return direction from the gate without help and explain the change.",
+      "openingMinutes": 1,
+      "review": "You walk south from a tent to a stream. Which way takes you back along the same path? Try alone before asking for a hint.",
+      "advance": "Invent a straight trip to a lookout. Name both directions and explain the return.",
+      "steps": [
+        {
+          "kind": "answer",
+          "label": "Try unaided",
+          "title": "Gate",
+          "skill": "Find the return direction",
+          "minutes": 3,
+          "prompt": "Walk west from camp to the gate. Which way back along that same path? Type one lowercase word before using any hint.",
+          "answers": [
+            "east"
+          ],
+          "hint": "If stuck, point to where you are when the return begins.",
+          "retry": "Trace the line from the gate back to camp. Which direction do you face now?",
+          "success": "East reverses west.",
+          "objectiveId": "target"
+        },
+        {
+          "kind": "reflect",
+          "label": "Reflect",
+          "minutes": 1,
+          "title": "Check your route",
+          "skill": "Explain the turn",
+          "prompt": "Where would continuing in your outward direction take you? What did you do instead?",
+          "rubric": "Name the outward and return directions and explain why turning around brings you to camp."
+        }
+      ]
+    }
+  },
+  "Nia": {
+    "mode": "review",
+    "skills": [
+      {
+        "objectiveId": "target",
+        "status": "reported",
+        "evidence": "In Journey you wrote “I missed the train, so I borrowed a bike.” You checked both criteria yourself. I can assess the written link, but I haven’t heard the telling.",
+        "probe": "Tell a 30-second story aloud about a locked playground. Explain what changed your plan, then write the exact words you used to link the surprise to your decision."
+      }
+    ],
+    "feedback": {
+      "observed": "Your Journey sentence explains why you borrowed a bike. You reported making that link aloud.",
+      "focus": "Make the change of plan clear enough for a listener to explain it.",
+      "plan": "You felt confident and checked both items yourself. Tell a fresh story and capture the exact sentence that shows the link.",
+      "verify": "Tell the birthday story aloud without a prompt for the ending. Quote the line that explains the new plan."
+    },
+    "adaptation": {
+      "objectiveId": "target",
+      "action": "observe"
+    },
+    "next": {
+      "title": "When the cake falls",
+      "activity": "Tell a short warm-up aloud. If your quote leaves out the reason, rehearse that line once before Party.",
+      "check": "Tell a one-minute story aloud and identify the line that explains why the plan changed.",
+      "openingMinutes": 1,
+      "review": "Tell a 30-second story aloud about a locked playground. Explain what changed your plan, then write the exact words you used to link the surprise to your decision.",
+      "advance": "Tell a short story aloud from a guest’s viewpoint. Explain why an unexpected delay changed their decision.",
+      "steps": [
+        {
+          "kind": "practice",
+          "label": "Tell it aloud",
+          "minutes": 3,
+          "title": "Party",
+          "prompt": "Plan a birthday scene briefly. Tell a one-minute story aloud about a birthday cake that fell. Choose your own ending without help. Then jot down the exact sentence that explains the change.",
+          "skill": "Link surprise to decision",
+          "criteria": [
+            "I told the story aloud for about a minute.",
+            "I described what was meant to happen and how the cake fell.",
+            "I can quote what I said to explain why the fall led to a new plan."
+          ],
+          "hint": "After your first telling, ask what became difficult when the cake fell. Retell just that part if needed.",
+          "objectiveId": "target"
+        },
+        {
+          "kind": "reflect",
+          "label": "Reflect",
+          "minutes": 1,
+          "title": "Catch the connection",
+          "skill": "Check the reason",
+          "prompt": "What exact words explained the change? If someone listened, what reason did they hear?",
+          "rubric": "Quote a line that connects the fallen cake to a specific decision. If it only lists events, add the missing reason and say it again."
+        }
+      ]
+    }
+  },
+  "Omar": {
+    "mode": "review",
+    "skills": [
+      {
+        "objectiveId": "target",
+        "status": "reported",
+        "evidence": "In Journey you reported leaving out why you ate lunch. In Party you wrote “The cake fell, so we served fruit” and checked both criteria yourself. I haven’t heard your delivery.",
+        "probe": "Tell a 30-second story aloud about a flat bicycle tire. Explain how it changed the plan. Ask a listener why you changed plans or quote your exact reason if alone."
+      }
+    ],
+    "feedback": {
+      "observed": "In Journey, “then” gave the order of events. In Party, your sentence explained why you served fruit.",
+      "focus": "Keep the reason clear when you tell a new story aloud.",
+      "plan": "You moved from unsure in Journey to confident in Party. Both were self-checks, so this time capture a listener’s explanation or your exact words.",
+      "verify": "Tell the picnic story aloud on your own and check whether the storm explains a specific decision."
+    },
+    "adaptation": {
+      "objectiveId": "target",
+      "action": "observe"
+    },
+    "next": {
+      "title": "A change at lunchtime",
+      "activity": "Try a short story aloud, then tell Picnic. If the reason is unclear, retell just the decision with its cause.",
+      "check": "Tell a one-minute story aloud and capture what shows why the lunch plan changed.",
+      "openingMinutes": 1,
+      "review": "Tell a 30-second story aloud about a flat bicycle tire. Explain how it changed the plan. Ask a listener why you changed plans or quote your exact reason if alone.",
+      "advance": "Tell a brief surprise story aloud from another person’s viewpoint. Explain how their plan changed.",
+      "steps": [
+        {
+          "kind": "practice",
+          "label": "Tell and check",
+          "minutes": 3,
+          "title": "Picnic",
+          "prompt": "Picture a picnic and decide what you planned to do. Tell a one-minute story aloud about a sudden storm at lunch without hints. Ask a listener what changed and why, or note the sentence you used if alone.",
+          "skill": "Explain a changed plan",
+          "criteria": [
+            "I told my picnic story aloud for about a minute.",
+            "I named the lunch plan and the sudden storm.",
+            "I explained why the storm led to a particular decision."
+          ],
+          "hint": "After your first telling, ask which part of lunch became difficult and why. Try that line again.",
+          "objectiveId": "target"
+        },
+        {
+          "kind": "reflect",
+          "label": "Reflect",
+          "minutes": 1,
+          "title": "What did the listener hear?",
+          "skill": "Check cause and effect",
+          "prompt": "Give the listener’s explanation or quote your own words. What made the new plan necessary?",
+          "rubric": "Say whose words you are reporting. Identify the storm, the decision and the reason connecting them. If the reason is missing, say the link aloud again."
+        }
+      ]
+    }
+  }
+}
