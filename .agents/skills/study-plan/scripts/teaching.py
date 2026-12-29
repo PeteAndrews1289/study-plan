@@ -168,7 +168,7 @@ def _pick(stats, exposures, preferred, latest, latest_scored):
     return min(choices, key=lambda key: (stats[key]["attempts"], exposures[key], key == previous)), reason
 
 
-def recommend_teaching(task, number, events, preferences):
+def recommend_teaching(task, number, events, preferences, memory=()):
     teaching = task["teaching"]
     context = dict(objectiveId=task["objectiveId"], level=teaching["level"], kind=task["kind"],
                    minutes=task["minutes"], teachingMinutes=teaching["minutes"])
@@ -190,6 +190,12 @@ def recommend_teaching(task, number, events, preferences):
             stats[method]["attempts"] += 1
             stats[method]["independent"] += int(event["outcome"] == "independent")
     method, reason = _pick(stats, exposures, preferences.get(task["objectiveId"]), latest, latest_scored)
+    if reason == "start":
+        for item in memory:
+            if (item["kind"] == "method" and item["target"] == task["objectiveId"]
+                    and item["method"] in stats):
+                method, reason = item["method"], "memory"
+                break
     return dict(objectiveId=task["objectiveId"], level=teaching["level"], kind=task["kind"],
                 stepNumber=number, method=method, reason=reason, stats=list(stats.values()))
 
@@ -208,6 +214,7 @@ def teaching_report(state, lessons, goals, history, issues):
             for number, step in enumerate(upcoming["steps"], 1):
                 if "teaching" in step and not any(k in issues for k in step.get("claimIds", [])):
                     result["teachingPlan"] = recommend_teaching(
-                        step, number, events, state.get("teachingPreferences", {}))
+                        step, number, events, state.get("teachingPreferences", {}),
+                        state.get("memory", {}).get("items", []))
                     break
     return result

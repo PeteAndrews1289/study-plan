@@ -9,6 +9,7 @@ from pathlib import Path
 
 from build_workbook import CHECKS, array, render, require, required_checks, validate
 from confidence import add_event
+from course_memory import validate_memory
 from diagnostics import matches_answer, resolved_steps, validate_diagnostic
 from knowledge_map import knowledge_map, validate_map_opening
 from learner_profile import opening_correction, profile_view, validate_profile
@@ -77,6 +78,7 @@ def read_saved(page):
                             and attempt["confidence"] in ("guessing", "unsure", "confident"),
                             "Invalid confidence rating or check")
         validate_profile(state, path["lessons"])
+        validate_memory(state, path["lessons"])
         validate_teaching(state, path["lessons"])
     return course, progress
 
@@ -253,6 +255,8 @@ def report(course, progress):
                       claims=course["claims"], claimIssues=issues)
     state = progress["paths"][active]
     result["learnerProfile"] = profile_view(state, result, path["lessons"])
+    if "memory" in state:
+        result["courseMemory"] = state["memory"]
     result.update(teaching_report(state, path["lessons"], goals, history, issues))
     correction = opening_correction(state, result)
     if correction:

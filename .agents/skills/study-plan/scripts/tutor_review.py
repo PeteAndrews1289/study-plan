@@ -213,6 +213,8 @@ def evidence(course, progress):
         relevant.append(state["personalization"])
     if "teachingPreferences" in state:
         relevant.append(state["teachingPreferences"])
+    if "memory" in state:
+        relevant.append(state["memory"])
     if "claimIssues" in history:
         # A source can expire while a draft is being generated, without a file edit.
         relevant.append(history["claimIssues"])
