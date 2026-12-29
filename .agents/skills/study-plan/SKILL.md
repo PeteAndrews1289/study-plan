@@ -76,6 +76,8 @@ Each block sums the activities for one slot in order. Use 0 for an unused slot. 
 
 When the learner has more than one day, plan [fresh recall checks](references/workbook.md#prepare-spaced-review) for important objectives. Use existing opening minutes. Start from the learner’s actual attempts and elapsed time. Follow the [same timing and evidence rules in chat](references/tutoring.md#check-recall-after-a-delay). Never make up a past result, place a review beyond the deadline or treat a retry as delayed recall.
 
+Use [retention history](references/tutoring.md#read-retention-over-time) to compare the original attempt with fresh, delayed first tries. Measure from the last recorded practice of that skill. Explain how the evidence changes the next lesson. Keep calendar targets and self-assessment separate from demonstrated recall.
+
 ## Revise and resume
 
 Preserve completed work and use actual minutes spent when known. Remove lost windows. Subtract spent minutes from original caps only once, and respect any new remaining cap. Replace lower-priority work with a correction and a fresh attempt if needed. Keep a final independent check. Show the remaining minutes, what changed and what was cut. If the learner succeeds early, use remaining time to vary the application or finish early.

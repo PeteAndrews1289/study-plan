@@ -83,6 +83,15 @@ In any assistant, use actual elapsed time since practice. In chat, keep the obje
 3. Double the gap after a correct, independent delayed attempt, up to 30 days. Bring it back to a day after difficulty. Ordinary practice can postpone a return to avoid immediate repetition but cannot double the interval. A later correct exercise in the same lesson cannot erase a missed recall attempt. A skip earns no credit. Wait at least a day before offering a different case on that objective.
 4. Treat these intervals as adjustable planning defaults in chat. They are not estimates of mastery. For workbooks, follow `spacedReview` and its current selection. Each item records the decision behind the next date. Look at `history[].recallCheck` separately from later work and `skippedRecallCheck` for skipped questions.
 
+## Read retention over time
+
+For each skill, compare the first observed result with the first response to each fresh delayed check. In chat, keep the dates of the original attempt, latest practice and delayed checks alongside the help used and outcome. In a workbook, read `retention.items` for the active path. Use the task format recorded with each result. Picking a choice and producing an answer unaided test different things.
+
+- `baseline` records the original result. Each completed return in `checks` records the lesson, opening time and `gapDays` since the most recent logged exposure to that objective. A warm-up can shorten the gap. Never infer a gap from the planned date, extend it by leaving a lesson open, or count undated work.
+- `longestDays` is the longest observed gap followed by independent success. `afterWeek` and `afterMonth` count scored first attempts after at least 7 and 30 full days. The longer window is included in the shorter one. Compare successes with attempts and state the sample size. No scored attempts means unknown. These thresholds organize evidence and do not certify mastery.
+- A wrong first answer followed by feedback or a successful retry is a miss. Help before trying, a correct but uncertain answer, a skip or a self-assessment cannot establish independent success. Preserve the distinction between a self-reported performance and work you can inspect.
+- Let the latest measured result guide the next relevant exercise. For `rebuild`, isolate the missed decision. For `verify`, ask for another fresh case. For `transfer`, change the situation while keeping the criterion. For `observe`, ask for a demonstration. For `wait`, explain what has yet to be checked. Respect the selected opening, deadlines, existing time caps and the final check. Leave a goal unmeasured when no suitable time remains.
+
 ## Respect revised study windows
 
 When the review includes `schedule`, use the learner’s revised times for the active path. For both the course and each window, `remaining` already excludes `used` and `reserved`. The unstarted lessons need `needed` minutes. Course and window shortfalls can describe the same overrun. Never add them together.

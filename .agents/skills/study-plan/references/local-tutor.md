@@ -84,6 +84,8 @@ python -B scripts/tutor_review.py "/workspace/.private/garden.private.html"
 
 Read `learnerProfile.stated` and `learnerProfile.observations` when present. Use corrections in place of superseded interpretations and leave dismissed suggestions out of future advice. Treat tentative observations as questions to test. A learner's edits guide instruction while recorded attempts determine performance. Never regrade a completed review after a correction.
 
+Read [retention evidence](tutoring.md#read-retention-over-time) for each applicable objective. Relate the last delayed first attempt to earlier results in `feedback.observed`. Use the action to shape `feedback.plan` and the next relevant exercise. The workbook computes the evidence. Do not copy a retention object into the reply.
+
 When `openingRecall` appears, use review mode and reserve at least its minutes in `next.lesson.openingMinutes`. Describe the purpose in `feedback.plan`. Write an answer-free fallback for that skill in `next.lesson.review`. The workbook supplies the private question when due. Omit `openingRecall` from the reply. Do not add another step. A lesson may become due between review and start. See [timing and evidence](tutoring.md#check-recall-after-a-delay).
 
 Read `confidenceHistory` by objective and lesson, including first tries before help and later recoveries. Follow the [teaching moves](tutoring.md#compare-predictions-with-later-work). Explain in `feedback.plan` how the attempt, prediction and any correction affected the opening. The opening replaces the planned warm-up within its budget. Keep all scheduled checks. A request for a slower pace calls for smaller steps. When the learner asks for another try, open with a fresh case of the same decision.

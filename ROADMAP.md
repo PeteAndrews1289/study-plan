@@ -44,7 +44,7 @@ The versions below describe a proposed order of work. They carry no release date
 - [x] **Delayed recall and spaced repetition.** [Use fresh checks](docs/workbook-guide.md#check-what-you-remember) inside existing warm-ups. Adjust timing from first attempts, show the reason and preserve evidence across assistants.
 - [x] **Replan after a missed day.** [Preview and move whole lessons](docs/workbook-guide.md#move-lessons-after-a-missed-day) within the remaining budget. Protect started work and the final check. Show a feasible extension when one window can cover the gap.
 - [ ] **Adapt scope to a deadline.** When moving lessons cannot solve a shortfall, propose a shorter path with explicit tradeoffs. Let the learner decide what to defer and keep the final check achievable.
-- [ ] **Long-term retention checks.** Use an unfamiliar task after a delay. Compare unaided performance with the original result. Keep the review inside the total budget.
+- [x] **Long-term retention checks.** [Compare the first attempt with delayed work](docs/workbook-guide.md#see-what-lasted), measure gaps since the last recorded practice and use the result to choose a fresh exercise within the same time budget.
 - [ ] **Calendar export.** Explore opt-in, local calendar files if learners need them. Keep importing events under learner control.
 
 **Ready when** losing Thursday’s session triggers a feasible plan with a final check, a clear explanation of tradeoffs and no double counting of time already spent.

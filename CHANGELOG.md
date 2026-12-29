@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- [See what lasted](docs/workbook-guide.md#see-what-lasted) after a week or a month. Inspect the actual practice gaps and first attempts behind each result. A delayed miss can bring back a simpler case. An independent return after at least a week can unlock a new application within the existing warm-up.
 - [Check recall after a delay](docs/workbook-guide.md#check-what-you-remember) inside existing lesson minutes. New tasks return sooner after help and later after independent success. See the reason in Progress. The fair and market examples include fresh questions.
 - Keep future review questions out of tutor and source review packets. Portable reviews and offline workbooks use the same evidence and timing. Preserve self-assessments as learner reports.
 - Set an optional limit per study window. When a six-minute window is a hard limit, the planner won’t suggest extending it to twelve minutes.

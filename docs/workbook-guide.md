@@ -1,6 +1,6 @@
 # Study Plan workbook guide
 
-[Try a lesson](#try-a-lesson) · [Spaced review](#check-what-you-remember) · [Replanning](#move-lessons-after-a-missed-day) · [Knowledge map](#find-a-gap-with-the-knowledge-map) · [Teaching approaches](#see-which-explanations-help) · [Profile corrections](#correct-the-tutors-assumptions) · [Course memory](#choose-what-carries-over) · [Sources](#find-current-resources) · [Tutor reviews](#enable-tutor-reviews)
+[Try a lesson](#try-a-lesson) · [Retention](#see-what-lasted) · [Spaced review](#check-what-you-remember) · [Replanning](#move-lessons-after-a-missed-day) · [Knowledge map](#find-a-gap-with-the-knowledge-map) · [Teaching approaches](#see-which-explanations-help) · [Profile corrections](#correct-the-tutors-assumptions) · [Course memory](#choose-what-carries-over) · [Sources](#find-current-resources) · [Tutor reviews](#enable-tutor-reviews)
 
 ## Try a lesson
 
@@ -55,6 +55,18 @@ These are scheduling defaults. A correct answer on an exercise immediately after
 A correction or a missing prerequisite comes first. If time is short, the existing plan needs attention before review. The workbook leaves started lessons alone, keeps the final exercise, and never adds a calendar event. When you run out of fresh questions, ask the tutor for a new case.
 
 The [authoring guide](../.agents/skills/study-plan/references/workbook.md#prepare-spaced-review) explains how to prepare review questions. Older workbooks without them keep their usual openings. [Chat-only tutors](../.agents/skills/study-plan/references/tutoring.md#check-recall-after-a-delay) can use the same timing with a dated resume note.
+
+## See what lasted
+
+**v0.4 development preview.** Open **Progress → What you remembered** after a lesson in a workbook with prepared review questions. Each skill has a timeline. Follow a lesson link to see your attempts and the help you used. The next review uses an existing warm-up, so it adds no minutes.
+
+Imagine getting the first task right, missing a fresh question seven days later, then solving a different one on your own after another 30 days. The timeline keeps the miss even if you corrected it immediately. Your longest demonstrated gap is 30 days. The 7+ day group shows **1 of 2 correct**. The 30+ day group shows **1 of 1 correct** because that same success belongs to both groups.
+
+The workbook measures full days from your last recorded practice of the skill to the start of the new question. A week spent with a lesson open cannot extend that gap. The workbook cannot see practice outside the course. The results describe these attempts only.
+
+- If your first answer was wrong, the tutor can revisit the underlying decision. If you used help before attempting, the timeline shows that separately. Neither a correct guess nor a self-rated performance earns independent credit.
+- After independent success across at least seven days, the next check can apply the skill to a new situation. A correction or a missing prerequisite comes first.
+- A blank result means you have no scored check for that delay. Keep the course deadline and stop when you run out of time. The workbook never schedules extra sessions to fill those counts.
 
 ## Move lessons after a missed day
 
