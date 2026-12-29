@@ -25,7 +25,8 @@ def enum(*values):
     return dict(type="string", enum=list(values))
 
 
-def schema(adapt, objectives=(), claims=(), adaptation=None, required_mode=None, opening_correction=None):
+def schema(adapt, objectives=(), claims=(), adaptation=None, required_mode=None, opening_correction=None,
+           opening_gap=None):
     string = {"type": "string"}
     integer = {"type": "integer"}
     identity = ({"objectiveId": enum(*(item["id"] for item in objectives))}
@@ -40,6 +41,10 @@ def schema(adapt, objectives=(), claims=(), adaptation=None, required_mode=None,
             fields["correction"] = obj(
                 lesson=dict(type="integer", enum=[opening_correction["lesson"]]),
                 check=dict(type="integer", enum=[opening_correction["check"]]))
+        elif opening_gap:
+            fields["mode"] = enum("review")
+            fields["prerequisite"] = obj(objectiveId=enum(opening_gap["objectiveId"]),
+                                         forObjectiveId=enum(opening_gap["forObjectiveId"]))
         elif adaptation:
             fields["mode"] = enum(adaptation["mode"])
             fields["adaptation"] = obj(objectiveId=enum(adaptation["objectiveId"]),
@@ -107,10 +112,18 @@ separately. Do not introduce new requirements, sources or disputed facts in any 
     if info.get("objectives"):
         prompt += """
 Use objectiveId from objectives for every observation, even if a task title changed or two labels
-match. For each ID use its latest status in the submitted lesson (diagnostic probes first, then
-checks in order), or unknown if uncertain. Name the exercise. A practical checklist is reported.
+match. Use the latest status for that ID in the submitted lesson, or unknown if uncertain.
+Read diagnostic probes, then mapCheck if present, then ordinary checks in order. A later check
+outweighs an earlier one. Name the exercise. A practical checklist is reported.
 A skip, guess or viewed solution cannot establish independent success. Use a diagnostic route
 to plan teaching. Evaluate only the work actually submitted against each objective's criterion.
+"""
+    if "knowledgeMap" in info:
+        prompt += """
+Use knowledgeMap to find the relevant earlier work. A missing check is an open question.
+Do not infer a failure from it or award credit for dependent or related objectives. A suggested
+opening, ungraded warm-up or tutor opinion cannot establish independent work. The map's
+recommendation is context. Only openingGap requests a prerequisite exercise from you.
 """
     if "nextLesson" not in info:
         return prompt + "Give feedback only. Do not promise a new lesson. Respect any replan warning."
@@ -122,6 +135,26 @@ which explanation to test. After a dismissal, ask a neutral question without ass
 Explain in feedback.plan how this practice addresses the learner's goal. Use your own
 words. Keep the opening inside the scheduled time. Keep all required
 assessments and do not award credit for correcting or dismissing an interpretation.
+"""
+    elif "openingGap" in info:
+        prompt += """
+Use review mode. Return prerequisite containing exactly objectiveId and forObjectiveId
+from openingGap. Explain in feedback.plan what the evidence shows or leaves uncertain
+about objectiveId and how this helps with forObjectiveId. Check the prerequisite in
+the opening only. Include a short bridge to the scheduled task in next.activity.
+Keep the independent checks for that task. Never award credit for a planned check.
+"""
+        if "openingProbe" in info:
+            prompt += """
+Copy openingProbe.prompt exactly into next.review. Reserve at least openingProbe.minutes
+in next.openingMinutes. The workbook supplies the full check. Do not repeat it in steps,
+give away its answer or supply a replacement.
+"""
+        else:
+            prompt += """
+Write a fresh, self-contained check of openingGap.objectiveId in next.review.
+Ask for a brief demonstration in the available time. Withhold the answer and treat
+the response as ungraded. Do not repeat a scheduled exercise or earlier check.
 """
     elif "adaptation" in info:
         prompt += """
@@ -144,6 +177,11 @@ answer or practice step. Split combined work into separate checks for different 
 Keep each practical objective in a practice step. Keep each prepared check objective in a
 choice or answer step. If an objective uses both types, retain both.
 Do not attach an objectiveId to a trace or reflection. Keep assigned readings unchanged.
+"""
+        if any(goal.get("prerequisites") for goal in info["objectives"]):
+            prompt += """
+Preserve the order in which the assessed objectives first appear in nextLesson.steps.
+Do not add further assessed objective IDs. Keep any new prerequisite check in the opening.
 """
     if info.get("claims"):
         prompt += """
@@ -178,6 +216,8 @@ def normalize(info, data):
                     feedback=data["feedback"], skills=data["skills"])
     if "openingCorrection" in info and "nextLesson" in info:
         response["correction"] = data["correction"]
+    elif "openingGap" in info and "nextLesson" in info:
+        response["prerequisite"] = data["prerequisite"]
     elif "adaptation" in info:
         response["adaptation"] = data["adaptation"]
     if "nextLesson" in info:
@@ -198,7 +238,8 @@ def normalize(info, data):
 
 def _response_schema(info):
     return schema("nextLesson" in info, info.get("objectives", ()), info.get("claims", ()),
-                  info.get("adaptation"), info.get("requiredMode"), info.get("openingCorrection"))
+                  info.get("adaptation"), info.get("requiredMode"), info.get("openingCorrection"),
+                  info.get("openingGap"))
 
 
 def request(info):

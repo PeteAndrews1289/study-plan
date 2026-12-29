@@ -34,8 +34,23 @@ def minimum_minutes(unit):
 
 
 def latest_checks(record):
-    checks = record.get("diagnostic", {}).get("probes", []) + record["checks"]
-    return {check["objectiveId"]: check for check in checks if "objectiveId" in check}
+    checks = list(record.get("diagnostic", {}).get("probes", []))
+    if "mapCheck" in record:
+        checks.append(record["mapCheck"])
+    return {check["objectiveId"]: check for check in checks + record["checks"] if "objectiveId" in check}
+
+
+def plan_prerequisite(history, course, spare):
+    """Reserve ordinary assessments first. Never send a prepared answer to the reviewer."""
+    gap = dict(history["knowledgeMap"]["recommendation"])
+    if gap["quickCheck"]:
+        goal = next(obj for obj in course["objectives"] if obj["id"] == gap["objectiveId"])
+        probe = goal["quickCheck"]
+        if probe["minutes"] <= spare:
+            history["openingProbe"] = {key: probe[key] for key in ("title", "prompt", "minutes")}
+        else:
+            gap["quickCheck"] = False
+    history.update(openingGap=gap, requiredMode="review")
 
 
 def opening_adaptation(history, number):
@@ -102,7 +117,7 @@ def evidence(course, progress):
         if latest in hidden:
             submitted = {k: v for k, v in submitted.items() if k != "tutor"}
         entry = state["log"][latest-1]
-        if "profileOpening" in entry or "neutralOpening" in entry:
+        if "profileOpening" in entry or "neutralOpening" in entry or "mapOpening" in entry:
             # Both stored alternatives were bypassed. Only the actual warm-up is evidence.
             submitted = {k: v for k, v in submitted.items() if k not in ("review", "advance")}
         if "diagnostic" in submitted:
@@ -124,11 +139,14 @@ def evidence(course, progress):
             room = min(window, rows[latest][2], max(0, history["minutesRemaining"] - tail))
             history["availableNextMinutes"] = room
             upcoming = path["lessons"][latest]
-            if room >= minimum_minutes(upcoming):
+            reserved = minimum_minutes(upcoming) - 1  # Everything except the one-minute opening.
+            if room > reserved:
                 history["nextLesson"] = (reviewed_lesson(upcoming, history["claimIssues"])
                                          if "claims" in course else upcoming)
                 if correction and not reviewed:
                     history.update(openingCorrection=correction, requiredMode="review")
+                elif history.get("knowledgeMap", {}).get("recommendation") and not reviewed:
+                    plan_prerequisite(history, course, room - reserved)
                 elif "confidenceHistory" in history and not reviewed:
                     adaptation = opening_adaptation(history, latest)
                     if adaptation:
@@ -200,6 +218,15 @@ def require_fresh_opening(info, lesson, opening):
 
     original = info["nextLesson"]
     existing = [original["review"], original["advance"]]
+    for record in info["history"]:
+        # A prerequisite can come from an older lesson. A new check should
+        # test transfer instead of replaying the question that exposed it.
+        existing.extend(check["prompt"] for check in record["checks"] if "prompt" in check)
+        existing.extend(probe["task"]["prompt"] for probe in record.get("diagnostic", {}).get("probes", []))
+        if "mapCheck" in record:
+            existing.append(record["mapCheck"]["prompt"])
+        if "warmup" in record:
+            existing.append(record["warmup"]["prompt"])
     for step in info["submittedLesson"]["steps"] + original["steps"] + lesson["steps"]:
         existing.append(step["prompt"])
         if step["kind"] == "answer" and "answers" in step:
@@ -227,7 +254,7 @@ def revised_page(page, response):
     require(mode in ("review", "advance"), "Use review or advance for the next opening")
     if "requiredMode" in info:
         require(mode == info["requiredMode"],
-                "Use review mode for the learner's request to slow down or have another try, including a correction")
+                "Use review mode for a prerequisite, correction or request to slow down or have another try")
     require("adaptation" in info or "adaptation" not in response,
             "No confidence adaptation was requested for this review")
     correction = info.get("openingCorrection")
@@ -238,6 +265,12 @@ def revised_page(page, response):
                 "Acknowledge the learner's correction for the requested lesson and check")
     else:
         require("correction" not in response, "No opening correction is pending")
+    gap = info.get("openingGap")
+    if gap:
+        require(response.get("prerequisite") == {key: gap[key] for key in ("objectiveId", "forObjectiveId")},
+                "Use the requested prerequisite and the objective that needs it")
+    else:
+        require("prerequisite" not in response, "No prerequisite opening was requested")
     feedback = response["feedback"]
     strings(feedback, "observed focus plan verify")
     require(set(feedback) == {"observed", "focus", "plan", "verify"}, "Unexpected feedback key")
@@ -253,9 +286,22 @@ def revised_page(page, response):
             reject_source_edits(change)
         replacement = deepcopy(change["lesson"])
         guard_replacement(path["lessons"][number], replacement)
+        if any(obj.get("prerequisites") for obj in info.get("objectives", [])):
+            # The order of scheduled objectives is a tie-breaker for map recommendations.
+            def order(lesson):
+                return list(dict.fromkeys(s["objectiveId"] for s in lesson["steps"] if "objectiveId" in s))
+
+            require(order(replacement) == order(info["nextLesson"]),
+                    "Keep the scheduled objectives in their original order")
         if "adaptation" in info:
             validate_opening(info, response, skills, replacement)
-        if correction:
+        if "openingProbe" in info:
+            probe = info["openingProbe"]
+            require(replacement.get("review") == probe["prompt"]
+                    and type(replacement.get("openingMinutes")) is int
+                    and replacement["openingMinutes"] >= probe["minutes"],
+                    "Keep the prepared prerequisite prompt and allow enough time for its check")
+        elif correction or gap:
             strings(replacement, "review")
             require_fresh_opening(info, replacement, replacement["review"])
         summary = change["summary"]
@@ -279,6 +325,8 @@ def revised_page(page, response):
     path["lessons"][number-1]["tutor"] = dict(feedback, mode=mode, adapted=bool(change))
     if "adaptation" in info:
         path["lessons"][number-1]["tutor"]["adaptation"] = info["adaptation"]
+    if gap:
+        path["lessons"][number-1]["tutor"]["prerequisite"] = gap
     if correction:
         path["lessons"][number-1]["tutor"]["correction"] = response["correction"]
         # The reviewed prompt now owns this opening. Later edits may target it
