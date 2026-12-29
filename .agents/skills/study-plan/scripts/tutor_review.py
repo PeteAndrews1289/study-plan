@@ -12,6 +12,7 @@ from pathlib import Path
 from build_workbook import require, required_checks, strings, render
 from confidence import recommend
 from diagnostics import resolved_steps
+from learner_profile import inactive_corrections, withdrawn_reviews
 from revise_workbook import (guard_replacement, independent_checks, read_saved, read_json_element,
                              reject_source_edits, report, source_evidence, task_for_review)
 from tutor_server import atomic_write, book_lock
@@ -64,6 +65,7 @@ def evidence(course, progress):
     history = report(course, progress)
     rows = [row for g in path["groups"] for row in g["sessions"]]
     latest = None
+    hidden = withdrawn_reviews(state) | inactive_corrections(state, history, path["lessons"])
     skills = {}
     used = 0
     for record in history["history"]:
@@ -73,7 +75,7 @@ def evidence(course, progress):
         record["learner"] = {k: entry[k] for k in ("work", "question", "pace") if entry.get(k)}
         if "beforeRubric" in entry:
             record["firstExplanation"] = entry["beforeRubric"]
-        if unit.get("tutor"):
+        if unit.get("tutor") and number not in hidden:
             review = record["review"] = deepcopy(unit["tutor"])
             previous = latest_checks(record)
             for item in review.get("skills", []):
@@ -91,8 +93,18 @@ def evidence(course, progress):
                    number=latest, minutesRemaining=max(0, course["limit"] - used))
     if course.get("sources"):
         history.update(sources=course["sources"], sourceNote=course.get("sourceNote", ""))
+    # Expose a correction as an opening instruction only during a new review
+    # with enough time. Other decisions stay in the active learner profile.
+    correction = history.pop("openingCorrection", None)
     if latest is not None:
         submitted = path["lessons"][latest-1]
+        reviewed = bool(submitted.get("tutor"))
+        if latest in hidden:
+            submitted = {k: v for k, v in submitted.items() if k != "tutor"}
+        entry = state["log"][latest-1]
+        if "profileOpening" in entry or "neutralOpening" in entry:
+            # Both stored alternatives were bypassed. Only the actual warm-up is evidence.
+            submitted = {k: v for k, v in submitted.items() if k not in ("review", "advance")}
         if "diagnostic" in submitted:
             # The attempted probes are already in history. Exclude unchosen exercises.
             submitted = dict(submitted, steps=resolved_steps(submitted, state["log"][latest-1]))
@@ -103,7 +115,8 @@ def evidence(course, progress):
             if "review" in record:
                 submitted["tutor"] = record["review"]
         history["submittedLesson"] = submitted
-        if latest < len(rows) and state["log"][latest] is None:
+        if (latest < len(rows) and state["log"][latest] is None
+                and not (reviewed and latest in hidden)):
             tail = sum(r[2] for r in rows[latest+1:])
             window = state["log"][latest-1].get("nextMinutes", rows[latest][2])
             require(type(window) is int and 3 <= window <= rows[latest][1],
@@ -114,7 +127,9 @@ def evidence(course, progress):
             if room >= minimum_minutes(upcoming):
                 history["nextLesson"] = (reviewed_lesson(upcoming, history["claimIssues"])
                                          if "claims" in course else upcoming)
-                if "confidenceHistory" in history and not submitted.get("tutor"):
+                if correction and not reviewed:
+                    history.update(openingCorrection=correction, requiredMode="review")
+                elif "confidenceHistory" in history and not reviewed:
                     adaptation = opening_adaptation(history, latest)
                     if adaptation:
                         history["adaptation"] = adaptation
@@ -125,6 +140,8 @@ def evidence(course, progress):
                 history["replan"] = "Too little time remains for all required checks after reserving later sessions."
     # Exclude routine navigation and status updates. Any learner edits invalidate a draft.
     relevant = [course, active, state["log"], state.get("profile", {})]
+    if "personalization" in state:
+        relevant.append(state["personalization"])
     if "claimIssues" in history:
         # A source can expire while a draft is being generated, without a file edit.
         relevant.append(history["claimIssues"])
@@ -174,6 +191,10 @@ def validate_opening(info, response, skills, lesson):
     require(any(item["objectiveId"] == key and item["probe"] == opening for item in skills),
             "Use the target objective's probe verbatim as the selected opening")
 
+    require_fresh_opening(info, lesson, opening)
+
+
+def require_fresh_opening(info, lesson, opening):
     def normalized(text):
         return " ".join(text.casefold().split())
 
@@ -206,9 +227,17 @@ def revised_page(page, response):
     require(mode in ("review", "advance"), "Use review or advance for the next opening")
     if "requiredMode" in info:
         require(mode == info["requiredMode"],
-                "Use review mode for the learner's request to slow down or have another try")
+                "Use review mode for the learner's request to slow down or have another try, including a correction")
     require("adaptation" in info or "adaptation" not in response,
             "No confidence adaptation was requested for this review")
+    correction = info.get("openingCorrection")
+    if correction:
+        target = response.get("correction")
+        require(isinstance(target, dict) and set(target) == {"lesson", "check"}
+                and all(type(target[k]) is int and target[k] == correction[k] for k in target),
+                "Acknowledge the learner's correction for the requested lesson and check")
+    else:
+        require("correction" not in response, "No opening correction is pending")
     feedback = response["feedback"]
     strings(feedback, "observed focus plan verify")
     require(set(feedback) == {"observed", "focus", "plan", "verify"}, "Unexpected feedback key")
@@ -226,6 +255,9 @@ def revised_page(page, response):
         guard_replacement(path["lessons"][number], replacement)
         if "adaptation" in info:
             validate_opening(info, response, skills, replacement)
+        if correction:
+            strings(replacement, "review")
+            require_fresh_opening(info, replacement, replacement["review"])
         summary = change["summary"]
         require(isinstance(summary, list) and len(summary) == 3,
                 "Supply a short title, activity and success check")
@@ -247,6 +279,15 @@ def revised_page(page, response):
     path["lessons"][number-1]["tutor"] = dict(feedback, mode=mode, adapted=bool(change))
     if "adaptation" in info:
         path["lessons"][number-1]["tutor"]["adaptation"] = info["adaptation"]
+    if correction:
+        path["lessons"][number-1]["tutor"]["correction"] = response["correction"]
+        # The reviewed prompt now owns this opening. Later edits may target it
+        # again, without re-reviewing or rewriting a learner's previous work.
+        for choice in progress["paths"][progress["active"]]["personalization"]["decisions"]:
+            if choice.get("targetLesson") == number + 1:
+                del choice["targetLesson"]
+                if all(choice[key] == correction[key] for key in ("lesson", "check")):
+                    choice["reviewedIn"] = number
     if skills:
         path["lessons"][number-1]["tutor"]["skills"] = skills
     course["version"] = progress["version"] = progress["version"] + 1

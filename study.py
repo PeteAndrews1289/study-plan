@@ -27,6 +27,7 @@ FILES = (
     "scripts/check_time.py",
     "scripts/diagnostics.py",
     "scripts/confidence.py",
+    "scripts/learner_profile.py",
     "scripts/refresh_sources.py",
     "scripts/revise_workbook.py",
     "scripts/source_check.py",

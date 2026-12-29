@@ -10,6 +10,7 @@ from pathlib import Path
 from build_workbook import CHECKS, array, render, require, required_checks, validate
 from confidence import add_event
 from diagnostics import matches_answer, resolved_steps, validate_diagnostic
+from learner_profile import opening_correction, profile_view, validate_profile
 from source_check import claim_issues
 
 
@@ -66,13 +67,14 @@ def read_saved(page):
                             and ("diagnostic" not in entry or entry["diagnostic"]["route"])
                             and attempt["confidence"] in ("guessing", "unsure", "confident"),
                             "Invalid confidence rating or check")
+        validate_profile(state, path["lessons"])
     return course, progress
 
 
 def source_evidence(task, issues, attempt=None):
     """Recheck eligibility on every read, keeping the saved response intact."""
     if "claimIds" not in task:
-        return {}
+        return dict(ungraded=True, claimIssues={}) if attempt and attempt.get("ungraded") else {}
     ids = task["claimIds"]
     blocked = {key: issues[key] for key in ids if key in issues}
     data = dict(claimIds=ids)
@@ -217,6 +219,11 @@ def report(course, progress):
     if "claims" in course:
         result.update(sources=course.get("sources", []), sourceNote=course.get("sourceNote", ""),
                       claims=course["claims"], claimIssues=issues)
+    state = progress["paths"][active]
+    result["learnerProfile"] = profile_view(state, result, path["lessons"])
+    correction = opening_correction(state, result)
+    if correction:
+        result["openingCorrection"] = correction
     return result
 
 
