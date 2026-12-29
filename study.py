@@ -29,6 +29,7 @@ FILES = (
     "scripts/confidence.py",
     "scripts/learner_profile.py",
     "scripts/refresh_sources.py",
+    "scripts/review_protocol.py",
     "scripts/revise_workbook.py",
     "scripts/source_check.py",
     "scripts/tutor_invoke.py",
@@ -108,6 +109,8 @@ def doctor(project):
     print("Bundled skill OK")
     _, state = installation(project, files)
     print(("Project" if project else "User") + " installation " + state)
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(ROOT / SKILL / "scripts"))
     helper = runpy.run_path(str(ROOT / SKILL / "scripts/tutor_invoke.py"))
     found = helper["locate_codex"]()
     print("Codex CLI " + ("found. Sign-in was not checked." if found else "missing. The review button needs Codex."))

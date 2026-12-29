@@ -59,11 +59,23 @@ class InvokeTest(unittest.TestCase):
             self.assertFalse(kwargs.get("shell"))
             self.assertNotIn("OPENAI_API_KEY", kwargs["env"])
             path = Path(cmd[cmd.index("--output-last-message")+1])
-            path.write_text(json.dumps(self.reply), encoding="utf8")
+            reply = {k: self.reply[k] for k in ("mode", "next", "skills")}
+            reply["next"] = {k: v for k, v in reply["next"].items() if k != "readings"}
+            reply["feedback"] = dict(observed="One view.", focus="Edge.", plan="Try two.", verify="Check.")
+            path.write_text(json.dumps(reply), encoding="utf8")
             return subprocess.CompletedProcess(cmd, 0)
         with patch("tutor_invoke.subprocess.run", side_effect=stub):
             result = tutor_invoke.generate("test-codex", self.info)
         self.assertEqual(result["basis"], "guard")
+
+    def test_cli_cannot_add_fields_outside_the_portable_schema(self):
+        def stub(cmd, **kwargs):
+            path = Path(cmd[cmd.index("--output-last-message")+1])
+            path.write_text(json.dumps(self.reply), encoding="utf8")
+            return subprocess.CompletedProcess(cmd, 0)
+        with patch("tutor_invoke.subprocess.run", side_effect=stub), self.assertRaisesRegex(
+                RuntimeError, "incomplete review"):
+            tutor_invoke.generate("test-codex", self.info)
 
     def test_windows_npm_cli_uses_node_and_never_runs_a_batch_file(self):
         with tempfile.TemporaryDirectory() as root, patch.dict("os.environ", {"PATH": root}):

@@ -232,7 +232,12 @@ class ObjectiveReviewTest(unittest.TestCase):
             kind, = step["properties"]["kind"]["enum"]
             self.assertEqual("objectiveId" in step["required"], kind in ("choice", "answer", "practice"))
         reply = self.reply()
-        reply["next"] = dict(self.second, title="Name it", activity="Compare", check="Say it")
+        # The local helper owns the revision, lesson number and reading assignments.
+        reply = {k: reply[k] for k in ("mode", "skills", "feedback")}
+        draft = reply["next"] = dict(deepcopy(self.second), title="Name it", activity="Compare", check="Say it")
+        del draft["readings"]
+        for step in draft["steps"]:
+            step["skill"] = step["title"]
 
         def stub(command, **kwargs):
             shape = Path(command[command.index("--output-schema") + 1])
@@ -242,7 +247,8 @@ class ObjectiveReviewTest(unittest.TestCase):
             return subprocess.CompletedProcess(command, 0)
 
         with patch("tutor_invoke.subprocess.run", side_effect=stub):
-            revised_page(self.page(), generate("stub", info))
+            course, _ = read_saved(revised_page(self.page(), generate("stub", info)))
+        self.assertEqual(course["paths"][0]["lessons"][1]["readings"], ["guide"])
         self.assertIn("objectiveId", instructions(info))
 
 

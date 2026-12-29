@@ -217,6 +217,8 @@ class ConfidenceReviewTests(unittest.TestCase):
         self.assertNotIn("adaptation", schema(True, info["objectives"])["properties"])
         reply = self.reply()
         draft = dict(reply["next"]["lesson"], title="Read", activity="Sort", check="Check")
+        for step in draft["steps"]:
+            step["skill"] = step["title"]
         model = {k: reply[k] for k in ("skills", "mode", "feedback", "adaptation")}
 
         def stub(command, **kwargs):

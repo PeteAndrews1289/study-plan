@@ -209,6 +209,9 @@ class SourceReviewTests(unittest.TestCase):
         draft["steps"][:2] = [dict(kind="keep", minutes=2, stepNumber=i) for i in (1, 2)]
         for item in draft["steps"][2:]:
             del item["claimIds"]
+            item["skill"] = item["title"]
+        del draft["readings"]
+        reply = {k: reply[k] for k in ("mode", "skills", "feedback")}
         reply["next"] = draft
 
         def stub(command, **kwargs):
@@ -221,7 +224,8 @@ class SourceReviewTests(unittest.TestCase):
         self.assertIn("claimIssues", instructions(info))
         self.assertIn("stepNumber", json.dumps(schema(True, info["objectives"], info["claims"])))
         with patch("tutor_invoke.subprocess.run", side_effect=stub):
-            revised_page(self.page(), generate("stub", info))
+            course, _ = read_saved(revised_page(self.page(), generate("stub", info)))
+        self.assertEqual(course["paths"][0]["lessons"][1]["readings"], ["notice", "rules"])
 
 
 if __name__ == "__main__":
