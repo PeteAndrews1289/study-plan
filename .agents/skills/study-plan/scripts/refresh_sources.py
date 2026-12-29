@@ -138,7 +138,16 @@ def refresh(page, patch, *, in_place=False):
         units[n-1] = replacement
 
     validate(course)
-    for original, replacement in edits.values():
+    for (p, n), (original, replacement) in edits.items():
+        require(original.get("deferredActivity") == replacement.get("deferredActivity")
+                and original.get("flex") == replacement.get("flex"),
+                "Keep deferral options and recorded tradeoffs unchanged during source updates")
+        # Matching positions alone would allow two tasks to trade places under
+        # an existing choice. Omitted tasks never carry source claims.
+        if progress and n in progress["paths"][p-1].get("scope", {}).get("deferred", []):
+            require(all(original["steps"][i-1] == replacement["steps"][i-1]
+                        for i in original["flex"]["steps"]),
+                    "Keep each deferred activity and its duration unchanged")
         check_replacement(course, original, replacement)
     course["version"] = course.get("version", 1) + 1
     if progress is not None:

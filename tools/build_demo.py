@@ -38,7 +38,8 @@ def hosted(page):
 
 def public_content(obj):
     private = {"progress", "log", "attempts", "tutor", "profile", "learnerProfile",
-               "personalization", "memory", "courseMemory", "teachingPreferences"}
+               "personalization", "memory", "courseMemory", "teachingPreferences",
+               "deferredActivity", "deferred", "shortened", "schedule", "scheduledDate", "scheduledFor"}
     if private.intersection(obj):
         raise ValueError("Public courses must not contain learner data or reviews")
     return obj

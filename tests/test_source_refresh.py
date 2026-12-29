@@ -157,6 +157,64 @@ class SourceRefreshTest(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 refresh(self.page, update)
 
+    def add_final_check(self):
+        path = self.course["paths"][0]
+        path["lessons"].append(deepcopy(path["lessons"][1]))
+        path["groups"][0]["sessions"].append(["Day 3", 5, 5, "Finish", "Practice", "Explain"])
+        self.course["limit"] += 5
+        self.progress["paths"][0]["log"].append(None)
+
+    def test_refresh_keeps_the_approved_activity_and_minutes(self):
+        self.add_final_check()
+        path = self.course["paths"][0]
+        state = self.progress["paths"][0]
+        state["scope"] = dict(version=1, deferred=[2])
+        path["groups"][0]["sessions"][1][1:3] = [7, 7]
+        self.course["limit"] += 2
+        for unit in (path["lessons"][1], self.change["lessons"][0]["lesson"]):
+            unit["steps"][0:0] = [dict(kind="trace", title=name, label=name, minutes=1,
+                                       prompt="Follow the model.", claimIds=[], lines=[["A", "B", "C"]])
+                                  for name in ("Audio", "Diagram")]
+            unit["flex"] = dict(steps=[1], activity="Use a diagram.", tradeoff="Skip audio.")
+        page = _render(self.course, self.progress)
+        self.change["basis"] = inspect(page)["basis"]
+        course, progress = read_book(refresh(page, self.change))
+        self.assertEqual(progress["paths"][0]["scope"], state["scope"])
+        self.assertEqual(report(course, progress)["restructuring"]["deferred"],
+                         [dict(number=2, minutesSaved=1, tradeoff="Skip audio.")])
+        self.assertEqual(course["paths"][0]["lessons"][1]["steps"][2]["claimIds"], ["limit-b"])
+        for field in ("steps", "activity", "tradeoff", "content", "duration"):
+            update = deepcopy(self.change)
+            lesson = update["lessons"][0]["lesson"]
+            if field == "content":
+                lesson["steps"][:2] = reversed(lesson["steps"][:2])
+            elif field == "duration":
+                lesson["steps"][0]["minutes"] += 1
+                lesson["steps"][3]["minutes"] -= 1
+            else:
+                lesson["flex"][field] = [2] if field == "steps" else "Skip the diagram."
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "defer"):
+                refresh(page, update)
+
+    def test_refresh_cannot_add_erase_or_change_a_tutor_recorded_tradeoff(self):
+        self.add_final_check()
+        prior = dict(minutesSaved=1, tradeoff="Skip audio.")
+        self.course["paths"][0]["lessons"][1].update(revised=True, deferredActivity=prior)
+        page = _render(self.course, self.progress)
+        self.change["basis"] = inspect(page)["basis"]
+        with self.assertRaisesRegex(ValueError, "defer"):
+            refresh(page, self.change)
+        replacement = self.change["lessons"][0]["lesson"]
+        replacement["deferredActivity"] = dict(prior, minutesSaved=2)
+        with self.assertRaisesRegex(ValueError, "defer"):
+            refresh(page, self.change)
+        replacement["deferredActivity"] = prior
+        course, _ = read_book(refresh(page, self.change))
+        self.assertEqual(course["paths"][0]["lessons"][1]["deferredActivity"], prior)
+        self.change["basis"] = inspect(self.page)["basis"]
+        with self.assertRaisesRegex(ValueError, "defer"):
+            refresh(self.page, self.change)
+
     def test_in_place_backup_is_exact_and_old_tabs_cannot_save(self):
         original = b"\xef\xbb\xbf" + self.page.encode()
         self.book.write_bytes(original)
