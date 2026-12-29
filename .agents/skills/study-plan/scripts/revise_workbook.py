@@ -10,6 +10,7 @@ from pathlib import Path
 from build_workbook import CHECKS, array, render, require, required_checks, validate
 from confidence import add_event
 from diagnostics import matches_answer, resolved_steps, validate_diagnostic
+from knowledge_map import knowledge_map, validate_map_opening
 from learner_profile import opening_correction, profile_view, validate_profile
 from source_check import claim_issues
 
@@ -32,7 +33,9 @@ def read_saved(page):
             "The progress belongs to a different course or edition")
     require(type(progress["active"]) is int and 0 <= progress["active"] < len(course["paths"])
             and len(progress["paths"]) == len(course["paths"]), "Inconsistent course paths")
+    goals = {goal["id"]: goal for goal in course.get("objectives", [])}
     for path, state in zip(course["paths"], progress["paths"]):
+        used = set()
         require(len(state["log"]) == len(path["lessons"]) and type(state["week"]) is int
                 and 0 <= state["week"] < len(path["groups"]), "Inconsistent lesson history")
         for i, entry in enumerate(state["log"]):
@@ -47,7 +50,12 @@ def read_saved(page):
             require(len(entry["attempts"]) == expected and
                     0 <= entry["step"] <= entry["unlocked"] < expected,
                     "Lesson record has the wrong number of steps")
+            if "mapOpening" in entry:
+                require(i > 0, "A prerequisite opening requires a previous lesson")
+                validate_map_opening(goals, unit, entry, used)
             for index, attempt in enumerate(entry["attempts"]):
+                quick = index == 0 and entry.get("mapOpening", {}).get("quickCheck")
+                require(quick or "skipped" not in attempt, "Only a quick check can be skipped")
                 require(isinstance(attempt["tries"], list) and isinstance(attempt["criteria"], list),
                         "Unexpected attempt data")
                 if "warmup" in attempt:
@@ -63,7 +71,7 @@ def read_saved(page):
                             "Invalid hint timing")
                 if attempt.get("confidence") is not None:
                     j = index - int(i != 0)
-                    require(j >= 0 and "objectiveId" in steps[j]
+                    require((quick or (j >= 0 and "objectiveId" in steps[j]))
                             and ("diagnostic" not in entry or entry["diagnostic"]["route"])
                             and attempt["confidence"] in ("guessing", "unsure", "confident"),
                             "Invalid confidence rating or check")
@@ -140,7 +148,37 @@ def check_status(task, attempt):
     return "unknown" if attempt.get("confidence") == "guessing" else "independent"
 
 
+def check_evidence(task, attempt, issues):
+    responses = attempt["tries"]
+    if task["kind"] == "choice":
+        responses = [task["choices"][n] for n in responses]
+    source = source_evidence(task, issues, attempt)
+    withheld = source.get("ungraded")
+    item = dict(task=task["title"], kind=task["kind"], attempts=responses,
+                hint=attempt["hint"], solution=attempt["shown"],
+                checked=None if withheld else attempt["ok"], **source)
+    if "objectiveId" in task:
+        item.update(objectiveId=task["objectiveId"], prompt=task["prompt"],
+                    confidence=attempt.get("confidence"),
+                    status="unknown" if withheld else check_status(task, attempt))
+    if "hintAfter" in attempt:
+        item["attemptsBeforeHint"] = attempt["hintAfter"]
+    if task.get("skill"):
+        item["skill"] = task["skill"]
+    if task["kind"] == "practice":
+        item["response"] = attempt.get("response", "")
+        if "beforeCriteria" in attempt:
+            item["beforeCriteria"] = attempt["beforeCriteria"]
+        if not withheld:
+            flags = attempt["criteria"]
+            item["self_assessed"] = [
+                [name, bool(k < len(flags) and flags[k])] for k, name in enumerate(task["criteria"])
+            ]
+    return item
+
+
 def report(course, progress):
+    goals = {goal["id"]: goal for goal in course.get("objectives", [])}
     issues = claim_issues(course) if "claims" in course else {}
     active = progress["active"]
     path = course["paths"][active]
@@ -166,37 +204,26 @@ def report(course, progress):
             if task["kind"] not in CHECKS:
                 continue
             attempt = record["attempts"][j + int(i != 0)]
-            responses = attempt["tries"]
-            if task["kind"] == "choice":
-                responses = [task["choices"][n] for n in responses]
-            source = source_evidence(task, issues, attempt)
-            withheld = source.get("ungraded")
-            item = dict(task=task["title"], kind=task["kind"], attempts=responses,
-                        hint=attempt["hint"], solution=attempt["shown"],
-                        checked=None if withheld else attempt["ok"], **source)
-            if "objectiveId" in task:
-                item.update(objectiveId=task["objectiveId"], prompt=task["prompt"],
-                            confidence=attempt.get("confidence"),
-                            status="unknown" if withheld else check_status(task, attempt))
-                if record["finished"] and not withheld and not attempt.get("ungraded"):
-                    add_event(predictions, i + 1, task, attempt)
-            if "hintAfter" in attempt:
-                item["attemptsBeforeHint"] = attempt["hintAfter"]
-            if task.get("skill"):
-                item["skill"] = task["skill"]
-            if task["kind"] == "practice":
-                item["response"] = attempt.get("response", "")
-                if "beforeCriteria" in attempt:
-                    item["beforeCriteria"] = attempt["beforeCriteria"]
-                if not withheld:
-                    flags = attempt["criteria"]
-                    item["self_assessed"] = [
-                        [name, bool(k < len(flags) and flags[k])] for k, name in enumerate(task["criteria"])
-                    ]
+            item = check_evidence(task, attempt, issues)
+            if "objectiveId" in task and record["finished"] and not item.get("ungraded"):
+                add_event(predictions, i + 1, task, attempt)
             evidence.append(item)
         lesson = dict(number=i+1, session=sessions[i], actual=record["actual"],
                       finished=record["finished"], checks=evidence,
                       reflection=record["notes"], self_rating=record["self"])
+        if record.get("mapOpening", {}).get("quickCheck"):
+            key = record["mapOpening"]["objectiveId"]
+            attempt = record["attempts"][0]
+            if attempt.get("skipped"):
+                lesson["skippedMapCheck"] = key
+            else:
+                task = dict(goals[key]["quickCheck"], objectiveId=key)
+                opening = lesson["mapCheck"] = check_evidence(task, attempt, issues)
+                # The enclosing objective's private quickCheck is omitted from the report.
+                # Give every reviewer the question as seen, without the answer key.
+                for field in ("code", "choices"):
+                    if field in task:
+                        opening[field] = task[field]
         if i and record["attempts"][0].get("warmup", {}).get("response", "").strip():
             # Warm-up notes can inform teaching but cannot establish a checked result.
             lesson["warmup"] = dict(record["attempts"][0]["warmup"], ungraded=True)
@@ -214,7 +241,10 @@ def report(course, progress):
                   history=history, upcoming=[dict(number=i+1, session=sessions[i])
                                              for i, entry in enumerate(log) if entry is None])
     if "objectives" in course:
-        result["objectives"] = course["objectives"]
+        # The local checker owns all quick-check answer keys, including future ones.
+        result["objectives"] = [{k: v for k, v in goal.items() if k != "quickCheck"}
+                                for goal in goals.values()]
+        result["knowledgeMap"] = knowledge_map(goals, path, log, history, issues)
         result["confidenceHistory"] = predictions
     if "claims" in course:
         result.update(sources=course.get("sources", []), sourceNote=course.get("sourceNote", ""),

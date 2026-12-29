@@ -29,6 +29,7 @@ FILES = (
     "scripts/diagnostics.py",
     "scripts/confidence.py",
     "scripts/learner_profile.py",
+    "scripts/knowledge_map.py",
     "scripts/refresh_sources.py",
     "scripts/review_exchange.py",
     "scripts/review_protocol.py",

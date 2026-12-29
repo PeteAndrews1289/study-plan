@@ -1,8 +1,8 @@
 """Derive one path's profile from eligible work and explicit learner decisions.
 
 Store decisions, never a second copy of an answer or a tutor's interpretation.
-Check indices count ordinary checks in the selected route, including any that
-can no longer be graded. They never move when a source expires.
+Ordinary check indices stay stable even when a source expires. A prepared
+prerequisite check has its own final index, regardless of when it ran.
 """
 from build_workbook import CHECKS, positive, require
 from diagnostics import SPACE, resolved_steps
@@ -62,6 +62,10 @@ def validate_profile(state, lessons):
                 attempt = entry["attempts"][index]
                 if (attempt.get("ok") if task["kind"] == "practice" else attempt["tries"]):
                     attempted.add((number, check))
+            if entry.get("mapOpening", {}).get("quickCheck"):
+                opening = entry["attempts"][0]
+                if opening["tries"] or (opening["ok"] and not opening["shown"]):
+                    attempted.add((number, check + 1))
 
     if "personalization" not in state:
         return
@@ -133,13 +137,18 @@ def _identity(number, index, check, decision):
     return item
 
 
+def profile_checks(row):
+    """Reserve the final index for a completed opening so ordinary decisions never move."""
+    return row["checks"] + ([row["mapCheck"]] if "mapCheck" in row else [])
+
+
 def inactive_corrections(state, history, lessons):
     """All feedback tied to an edited or no longer eligible correction is historical."""
     active = {}
     for decision in state.get("personalization", {}).get("decisions", []):
         if "reviewedIn" in decision:
             lesson, check = decision["lesson"], decision["check"]
-            if _eligible(history["history"][lesson - 1]["checks"][check - 1]):
+            if _eligible(profile_checks(history["history"][lesson - 1])[check - 1]):
                 active[decision["reviewedIn"]] = dict(lesson=lesson, check=check)
     return {number for number, unit in enumerate(lessons or [], 1)
             if (unit.get("tutor") or {}).get("correction") != active.get(number)}
@@ -172,12 +181,17 @@ def profile_view(state, history, lessons=None):
         adaptation = tutor.get("adaptation")
         target = adaptation.get("objectiveId") if isinstance(adaptation, dict) else None
         last = {c["objectiveId"]: j for j, c in enumerate(row["checks"], 1) if "objectiveId" in c}
-        for index, check in enumerate(row["checks"], 1):
+        if "mapCheck" in row:
+            # Regular checks are later evidence even though the opening has the last index.
+            last.setdefault(row["mapCheck"]["objectiveId"], len(row["checks"]) + 1)
+        for index, check in enumerate(profile_checks(row), 1):
             decision = decisions.get((number, index), {})
             if not _eligible(check) or decision.get("status") in ("dismissed", "removed"):
                 continue
             item = _identity(number, index, check, decision)
             item.update(task=check["task"], date=row["finished"])
+            if index > len(row["checks"]):
+                item["kind"] = "opening"
             observations.append(item)
             if item["status"] == "corrected":
                 continue
@@ -210,7 +224,7 @@ def opening_correction(state, history):
     for decision in reversed(state.get("personalization", {}).get("decisions", [])):
         if decision.get("targetLesson") == len(rows) + 1:
             number, index = decision["lesson"], decision["check"]
-            check = rows[number - 1]["checks"][index - 1]
+            check = profile_checks(rows[number - 1])[index - 1]
             if _eligible(check):
                 return _identity(number, index, check, decision)
     return None

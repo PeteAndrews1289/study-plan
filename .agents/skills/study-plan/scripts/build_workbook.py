@@ -303,6 +303,54 @@ def validate_sources(course):
                 raise ValueError(f"Path {pi} — Lesson {li} — {exc}") from exc
 
 
+def prerequisite_order(objectives):
+    """Return prerequisite-first IDs in linear time, including disconnected goals."""
+    dependents = {goal["id"]: [] for goal in objectives}
+    pending = {}
+    for goal in objectives:
+        key = goal["id"]
+        before = reference_list(goal, "prerequisites", dependents) if "prerequisites" in goal else []
+        require(key not in before, "An objective cannot be its own prerequisite")
+        pending[key] = len(before)
+        for other in before:
+            dependents[other].append(key)
+    order = [key for key, count in pending.items() if not count]
+    for key in order:
+        for other in dependents[key]:
+            pending[other] -= 1
+            if pending[other] == 0:
+                order.append(other)
+    require(len(order) == len(pending), "Cycle in objective prerequisites")
+    return order
+
+
+def validate_quick_checks(course):
+    """An optional prerequisite task is a fresh, self-contained check."""
+    def signature(task):
+        return tuple(" ".join(task.get(field, "").casefold().split()) for field in ("prompt", "code"))
+
+    linked, seen = set(), set()
+    for path in course["paths"]:
+        for unit in path["lessons"]:
+            for _, tasks in activity_groups(unit):
+                for task in tasks:
+                    if task["kind"] in CHECKS:
+                        seen.add(signature(task))
+                        if task.get("claimIds"):
+                            linked.add(task["objectiveId"])
+    for goal in course["objectives"]:
+        if "quickCheck" not in goal:
+            continue
+        task = goal["quickCheck"]
+        validate_step(task)
+        require(task["kind"] in CHECKS, "Use an answer, choice or practice for quickCheck")
+        require(goal["id"] not in linked and not ({"claimIds", "readings"} & task.keys()),
+                "Use a self-contained quickCheck for an objective without linked claims")
+        key = signature(task)
+        require(key not in seen, "Use a fresh quickCheck instead of repeating an existing task")
+        seen.add(key)
+
+
 def validate(course):
     strings(course, "title request question rhythm", "subject lessonNote")
     identifier(course.get("id"))
@@ -329,6 +377,10 @@ def validate(course):
         except ValueError as exc:
             raise ValueError(f"Path {index + 1} — {exc}") from exc
     validate_sources(course)
+    if objectives:
+        prerequisite_order(course["objectives"])
+        if any("quickCheck" in goal for goal in course["objectives"]):
+            validate_quick_checks(course)
 
 
 def render(course):
