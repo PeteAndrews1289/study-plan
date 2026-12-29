@@ -13,7 +13,7 @@ from pathlib import Path
 import uuid
 
 from build_workbook import activity_groups, array, positive, require, required_checks, strings, validate
-from revise_workbook import read_json_element, read_saved
+from revise_workbook import public_objectives, read_json_element, read_saved
 from tutor_server import _render, atomic_write, book_lock
 
 
@@ -45,7 +45,7 @@ def inspect(page):
                 available.append(dict(path=p, number=n, minutes=slots[n-1][2], lesson=content))
     return dict(basis=basis(course, progress), sources=course.get("sources", []),
                 claims=course["claims"], sourceNote=course.get("sourceNote", ""),
-                objectives=course["objectives"], available=available)
+                objectives=public_objectives(course), available=available)
 
 
 def bindings(lesson):

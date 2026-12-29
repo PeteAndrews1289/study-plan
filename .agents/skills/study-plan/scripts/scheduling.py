@@ -3,8 +3,9 @@ from build_workbook import require
 from course_memory import _line
 
 
-def _validate_windows(windows, count):
-    maximum = max(100, count)
+def _validate_windows(windows, path):
+    maximum = max(100, len(path["lessons"]))
+    cap = path.get("maxWindowMinutes", 1440)
     require(isinstance(windows, list) and 1 <= len(windows) <= maximum,
             f"Use 1 to {maximum} study windows")
     labels = set()
@@ -13,8 +14,8 @@ def _validate_windows(windows, count):
                 and _line(window["label"], 80) and window["label"] not in labels,
                 "Give each study window a distinct short label")
         labels.add(window["label"])
-        require(type(window["minutes"]) is int and 0 <= window["minutes"] <= 1440,
-                "Use whole minutes from 0 to 1440 for each study window")
+        require(type(window["minutes"]) is int and 0 <= window["minutes"] <= cap,
+                f"Use whole minutes from 0 to {cap} for each study window")
 
 
 def _rows(path):
@@ -58,7 +59,7 @@ def _budget(limit, charges):
 
 def preview_schedule(path, state, limit, windows):
     """Book each untouched lesson in the earliest window that still fits it."""
-    _validate_windows(windows, len(path["lessons"]))
+    _validate_windows(windows, path)
     charges = _charges(path, state)
     budget = _budget(limit, charges)
     slots = []
@@ -100,7 +101,7 @@ def validate_schedule(path, state):
             and all(record is not None for record in log[:first-1]),
             "A study schedule must include all unstarted lessons")
     windows, slots = schedule["windows"], schedule["slots"]
-    _validate_windows(windows, len(log))
+    _validate_windows(windows, path)
     require(isinstance(slots, list) and len(slots) == len(log) - first + 1
             and all(type(i) is int and 0 <= i < len(windows) for i in slots)
             and slots == sorted(slots), "Assign each scheduled lesson in order")

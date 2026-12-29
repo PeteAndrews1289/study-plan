@@ -13,6 +13,7 @@ from course_memory import validate_memory
 from diagnostics import matches_answer, resolved_steps, validate_diagnostic
 from knowledge_map import knowledge_map, validate_map_opening
 from learner_profile import opening_correction, profile_view, validate_profile
+from recall import spaced_review, timeline
 from scheduling import schedule_report, scheduled_rows, validate_schedule
 from source_check import claim_issues
 from teaching import teaching_report, validate_teaching
@@ -37,6 +38,7 @@ def read_saved(page):
     require(type(progress["active"]) is int and 0 <= progress["active"] < len(course["paths"])
             and len(progress["paths"]) == len(course["paths"]), "Inconsistent course paths")
     goals = {goal["id"]: goal for goal in course.get("objectives", [])}
+    banks = {key: goal for key, goal in goals.items() if "recallChecks" in goal}
     for path, state in zip(course["paths"], progress["paths"]):
         used = set()
         require(len(state["log"]) == len(path["lessons"]) and type(state["week"]) is int
@@ -57,7 +59,7 @@ def read_saved(page):
                 require(i > 0, "A prerequisite opening requires a previous lesson")
                 validate_map_opening(goals, unit, entry, used)
             for index, attempt in enumerate(entry["attempts"]):
-                quick = index == 0 and entry.get("mapOpening", {}).get("quickCheck")
+                quick = index == 0 and (entry.get("mapOpening", {}).get("quickCheck") or "recallOpening" in entry)
                 require(quick or "skipped" not in attempt, "Only a quick check can be skipped")
                 require(isinstance(attempt["tries"], list) and isinstance(attempt["criteria"], list),
                         "Unexpected attempt data")
@@ -78,6 +80,8 @@ def read_saved(page):
                             and ("diagnostic" not in entry or entry["diagnostic"]["route"])
                             and attempt["confidence"] in ("guessing", "unsure", "confident"),
                             "Invalid confidence rating or check")
+        if any(entry and "recallOpening" in entry for entry in state["log"]):
+            timeline(banks, path, state["log"])
         validate_profile(state, path["lessons"])
         validate_memory(state, path["lessons"])
         validate_schedule(path, state)
@@ -183,7 +187,13 @@ def check_evidence(task, attempt, issues):
     return item
 
 
-def report(course, progress):
+def public_objectives(course):
+    """Keep unattempted checks and answer keys out of review and research packets."""
+    return [{k: v for k, v in goal.items() if k not in ("quickCheck", "recallChecks")}
+            for goal in course.get("objectives", [])]
+
+
+def report(course, progress, now=None):
     goals = {goal["id"]: goal for goal in course.get("objectives", [])}
     issues = claim_issues(course) if "claims" in course else {}
     active = progress["active"]
@@ -231,6 +241,20 @@ def report(course, progress):
                 for field in ("code", "choices"):
                     if field in task:
                         opening[field] = task[field]
+        if "recallOpening" in record:
+            choice = record["recallOpening"]
+            key = choice["objectiveId"]
+            attempt = record["attempts"][0]
+            if attempt.get("skipped"):
+                lesson["skippedRecallCheck"] = key
+            else:
+                task = dict(goals[key]["recallChecks"][choice["check"] - 1], objectiveId=key)
+                opening = lesson["recallCheck"] = check_evidence(task, attempt, issues)
+                if opening["status"] == "independent" and attempt.get("confidence") == "unsure":
+                    opening["status"] = "unknown"
+                for field in ("code", "choices"):
+                    if field in task:
+                        opening[field] = task[field]
         if i and record["attempts"][0].get("warmup", {}).get("response", "").strip():
             # Warm-up notes can inform teaching but cannot establish a checked result.
             lesson["warmup"] = dict(record["attempts"][0]["warmup"], ungraded=True)
@@ -248,9 +272,7 @@ def report(course, progress):
                   history=history, upcoming=[dict(number=i+1, session=sessions[i])
                                              for i, entry in enumerate(log) if entry is None])
     if "objectives" in course:
-        # The local checker owns all quick-check answer keys, including future ones.
-        result["objectives"] = [{k: v for k, v in goal.items() if k != "quickCheck"}
-                                for goal in goals.values()]
+        result["objectives"] = public_objectives(course)
         result["knowledgeMap"] = knowledge_map(goals, path, log, history, issues)
         result["confidenceHistory"] = predictions
     if "claims" in course:
@@ -265,6 +287,9 @@ def report(course, progress):
     correction = opening_correction(state, result)
     if correction:
         result["openingCorrection"] = correction
+    banks = {key: goal for key, goal in goals.items() if "recallChecks" in goal}
+    if banks:
+        result["spacedReview"] = spaced_review(banks, path, state, result, now)
     return result
 
 

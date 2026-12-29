@@ -37,6 +37,7 @@ FILES = (
     "scripts/teaching.py",
     "scripts/course_memory.py",
     "scripts/scheduling.py",
+    "scripts/recall.py",
     "scripts/refresh_sources.py",
     "scripts/review_exchange.py",
     "scripts/review_protocol.py",

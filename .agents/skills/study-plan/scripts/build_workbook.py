@@ -218,6 +218,9 @@ def validate_lesson(lesson, number, planned, objectives=frozenset()):
 
 def validate_path(path, limit, objectives=frozenset()):
     strings(path, "name detail goal omit")
+    if "maxWindowMinutes" in path:
+        require(positive(path["maxWindowMinutes"]) and path["maxWindowMinutes"] <= 1440,
+                "Set a whole-minute study window limit from 1 to 1440")
     slots = []
     for group in array(path, "groups"):
         strings(group, "title label")
@@ -228,6 +231,7 @@ def validate_path(path, limit, objectives=frozenset()):
                     "A session needs a label, name, activity and check")
             require(positive(minutes) and positive(cap) and minutes <= cap,
                     f"Check the duration of {name}")
+            require(cap <= path.get("maxWindowMinutes", cap), "Session exceeds the study window limit")
             slots.append(minutes)
     require(sum(slots) <= limit, f"Planned {sum(slots)} minutes exceeds the {limit} minute limit")
     lessons = array(path, "lessons")
@@ -365,7 +369,7 @@ def prerequisite_order(objectives):
 
 
 def validate_quick_checks(course):
-    """An optional prerequisite task is a fresh, self-contained check."""
+    """Private prerequisite and spaced checks need fresh, self-contained prompts."""
     def signature(task):
         return tuple(" ".join(task.get(field, "").casefold().split()) for field in ("prompt", "code"))
 
@@ -379,16 +383,17 @@ def validate_quick_checks(course):
                         if task.get("claimIds"):
                             linked.add(task["objectiveId"])
     for goal in course["objectives"]:
-        if "quickCheck" not in goal:
-            continue
-        task = goal["quickCheck"]
-        validate_step(task)
-        require(task["kind"] in CHECKS, "Use an answer, choice or practice for quickCheck")
-        require(goal["id"] not in linked and not ({"claimIds", "readings"} & task.keys()),
-                "Use a self-contained quickCheck for an objective without linked claims")
-        key = signature(task)
-        require(key not in seen, "Use a fresh quickCheck instead of repeating an existing task")
-        seen.add(key)
+        checks = [("quickCheck", goal["quickCheck"])] if "quickCheck" in goal else []
+        if "recallChecks" in goal:
+            checks.extend(("recallChecks", t) for t in array(goal, "recallChecks"))
+        for field, task in checks:
+            validate_step(task)
+            require(task["kind"] in CHECKS, f"Use an answer, choice or practice for {field}")
+            require(goal["id"] not in linked and not ({"claimIds", "readings"} & task.keys()),
+                    f"Use a self-contained {field} for an objective without linked claims")
+            key = signature(task)
+            require(key not in seen, f"Use a fresh {field} instead of repeating an existing task")
+            seen.add(key)
 
 
 def validate(course):
@@ -419,7 +424,7 @@ def validate(course):
     validate_sources(course)
     if objectives:
         prerequisite_order(course["objectives"])
-        if any("quickCheck" in goal for goal in course["objectives"]):
+        if any("quickCheck" in goal or "recallChecks" in goal for goal in course["objectives"]):
             validate_quick_checks(course)
 
 

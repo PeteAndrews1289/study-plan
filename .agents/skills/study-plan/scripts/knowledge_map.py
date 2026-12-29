@@ -82,8 +82,8 @@ def validate_map_opening(goals, unit, entry, used):
                 "A practice opening cannot record a graded quick check")
 
 
-def _record(nodes, lesson, number, kind, task, attempt, withheld):
-    """Preserve a stable pointer to the exact check, including diagnostic variants."""
+def attempt_outcome(kind, task, attempt, withheld=False):
+    """Rate a single check without inferring independence from the final answer alone."""
     probe = kind == "probe"
     result = attempt.get("result")
     if probe and result in (None, "new", "skip"):
@@ -108,8 +108,14 @@ def _record(nodes, lesson, number, kind, task, attempt, withheld):
         status = "uncertain"
     else:
         status = "independent"
-    nodes[task["objectiveId"]].update(lesson=lesson, check=number, kind=kind,
-                                       status=status, help=help_used)
+    return dict(status=status, help=help_used)
+
+
+def _record(nodes, lesson, number, kind, task, attempt, withheld):
+    """Preserve a stable pointer to the exact check, including diagnostic variants."""
+    result = attempt_outcome(kind, task, attempt, withheld)
+    if result:
+        nodes[task["objectiveId"]].update(lesson=lesson, check=number, kind=kind, **result)
 
 
 def _recommend(goals, nodes, path, unit, used, issues):
@@ -170,6 +176,11 @@ def knowledge_map(goals, path, log, history, issues):
             if "mapCheck" in row:
                 task = dict(goals[key]["quickCheck"], objectiveId=key)
                 _record(nodes, lesson, 1, "opening", task, entry["attempts"][0], False)
+        if "recallCheck" in row:
+            opened = entry["recallOpening"]
+            key = opened["objectiveId"]
+            task = dict(goals[key]["recallChecks"][opened["check"] - 1], objectiveId=key)
+            _record(nodes, lesson, 1, "recall", task, entry["attempts"][0], False)
         n = 0
         for j, task in enumerate(resolved_steps(unit, entry), int(lesson > 1)):
             if task["kind"] in CHECKS:

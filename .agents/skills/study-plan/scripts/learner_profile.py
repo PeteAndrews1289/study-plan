@@ -62,7 +62,7 @@ def validate_profile(state, lessons):
                 attempt = entry["attempts"][index]
                 if (attempt.get("ok") if task["kind"] == "practice" else attempt["tries"]):
                     attempted.add((number, check))
-            if entry.get("mapOpening", {}).get("quickCheck"):
+            if entry.get("mapOpening", {}).get("quickCheck") or "recallOpening" in entry:
                 opening = entry["attempts"][0]
                 if opening["tries"] or (opening["ok"] and not opening["shown"]):
                     attempted.add((number, check + 1))
@@ -139,7 +139,7 @@ def _identity(number, index, check, decision):
 
 def profile_checks(row):
     """Reserve the final index for a completed opening so ordinary decisions never move."""
-    return row["checks"] + ([row["mapCheck"]] if "mapCheck" in row else [])
+    return row["checks"] + [row[field] for field in ("mapCheck", "recallCheck") if field in row]
 
 
 def inactive_corrections(state, history, lessons):
@@ -181,9 +181,10 @@ def profile_view(state, history, lessons=None):
         adaptation = tutor.get("adaptation")
         target = adaptation.get("objectiveId") if isinstance(adaptation, dict) else None
         last = {c["objectiveId"]: j for j, c in enumerate(row["checks"], 1) if "objectiveId" in c}
-        if "mapCheck" in row:
-            # Regular checks are later evidence even though the opening has the last index.
-            last.setdefault(row["mapCheck"]["objectiveId"], len(row["checks"]) + 1)
+        # Regular checks are later evidence even though the opening has the last index.
+        opening = row.get("mapCheck") or row.get("recallCheck")
+        if opening:
+            last.setdefault(opening["objectiveId"], len(row["checks"]) + 1)
         for index, check in enumerate(profile_checks(row), 1):
             decision = decisions.get((number, index), {})
             if not _eligible(check) or decision.get("status") in ("dismissed", "removed"):

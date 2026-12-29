@@ -201,6 +201,20 @@ class SchedulingTests(unittest.TestCase):
         self.record(0, scheduledFor="🌱" * 40)
         read_saved(self.page())
 
+    def test_explicit_window_limit_protects_replanned_and_imported_schedules(self):
+        self.path["maxWindowMinutes"] = 20
+        self.assertTrue(preview_schedule(self.path, self.state, 60, windows(0, 20, 20, 20))["feasible"])
+        with self.assertRaises(ValueError):
+            preview_schedule(self.path, self.state, 60, windows(0, 40, 20))
+        self.state["schedule"] = schedule(1, [40, 20], [0, 0, 1])
+        with self.assertRaises(ValueError):
+            read_saved(self.page())
+        del self.state["schedule"]
+        for bad in (0, 19, True, 20.5, 1441):
+            self.path["maxWindowMinutes"] = bad
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                self.page()
+
     def test_window_and_actual_boundaries(self):
         large = windows(*([1] * 101))
         duplicate = windows(40, 20)
