@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from build_workbook import require
 from diagnostics import resolved_steps
 from knowledge_map import _validate_quick_attempt, attempt_outcome
-from scheduling import _charges, _budget
+from scheduling import study_budget
 
 
 DAY = timedelta(days=1)
@@ -156,7 +156,7 @@ def spaced_review(goals, path, state, report, now=None):
     if (report.get("openingCorrection") or report["knowledgeMap"]["recommendation"]
             or coach.get("correction") or coach.get("prerequisite")):
         return dict(view, reason="priority")
-    budget = report.get("schedule") or _budget(report["minutes"], _charges(path, state))
+    budget = report.get("schedule") or study_budget(path, state, report["minutes"])
     if budget["shortfall"]:
         return dict(view, reason="budget")
     if "schedule" in report:

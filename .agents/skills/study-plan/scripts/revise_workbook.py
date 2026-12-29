@@ -15,7 +15,7 @@ from knowledge_map import knowledge_map, validate_map_opening
 from learner_profile import opening_correction, profile_view, validate_profile
 from recall import spaced_review, timeline
 from retention import retention_report
-from scheduling import schedule_report, scheduled_rows, validate_schedule
+from scheduling import effective_path, schedule_report, scheduled_rows, scope_report, validate_schedule
 from source_check import claim_issues
 from teaching import teaching_report, validate_teaching
 
@@ -44,6 +44,8 @@ def read_saved(page):
         used = set()
         require(len(state["log"]) == len(path["lessons"]) and type(state["week"]) is int
                 and 0 <= state["week"] < len(path["groups"]), "Inconsistent lesson history")
+        validate_schedule(path, state)
+        path = effective_path(path, state)
         for i, entry in enumerate(state["log"]):
             if entry is None:
                 continue
@@ -85,7 +87,6 @@ def read_saved(page):
             timeline(banks, path, state["log"])
         validate_profile(state, path["lessons"])
         validate_memory(state, path["lessons"])
-        validate_schedule(path, state)
         validate_teaching(state, path["lessons"])
     return course, progress
 
@@ -201,7 +202,9 @@ def report(course, progress, now=None):
     path = course["paths"][active]
     state = progress["paths"][active]
     log = state["log"]
-    sessions = scheduled_rows(path, state)
+    raw = path
+    sessions = scheduled_rows(raw, state)
+    path = effective_path(raw, state)
     history = []
     predictions = []
     for i, record in enumerate(log):
@@ -229,6 +232,8 @@ def report(course, progress, now=None):
         lesson = dict(number=i+1, session=sessions[i], actual=record["actual"],
                       finished=record["finished"], checks=evidence,
                       reflection=record["notes"], self_rating=record["self"])
+        if "scheduledDate" in record:
+            lesson["scheduledDate"] = record["scheduledDate"]
         if record.get("mapOpening", {}).get("quickCheck"):
             key = record["mapOpening"]["objectiveId"]
             attempt = record["attempts"][0]
@@ -283,7 +288,10 @@ def report(course, progress, now=None):
     if "memory" in state:
         result["courseMemory"] = state["memory"]
     if "schedule" in state:
-        result["schedule"] = schedule_report(path, state, course["limit"])
+        result["schedule"] = schedule_report(raw, state, course["limit"])
+    choices = scope_report(raw, state)
+    if choices["deferred"]:
+        result["restructuring"] = choices
     result.update(teaching_report(state, path["lessons"], goals, history, issues))
     correction = opening_correction(state, result)
     if correction:
@@ -376,6 +384,23 @@ def guard_replacement(original, replacement, objectives):
                 "Keep assigned sources for the next lesson")
 
 
+def replace_unit(path, state, index, replacement):
+    """A rewritten compact lesson becomes the new base, with its tradeoff on record."""
+    require("deferredActivity" not in replacement, "Keep deferrals local to the workbook")
+    number = index + 1
+    for item in scope_report(path, state)["deferred"]:
+        if item["number"] != number:
+            continue
+        require("flex" not in replacement, "Keep the approved shorter lesson")
+        replacement["deferredActivity"] = {k: item[k] for k in ("tradeoff", "minutesSaved")}
+        if "scope" in state and number in state["scope"]["deferred"]:
+            state["scope"]["deferred"].remove(number)
+            if not state["scope"]["deferred"]:
+                del state["scope"]
+        break
+    path["lessons"][index] = replacement
+
+
 def revise(page, change):
     course, progress = read_saved(page)
     if "claims" in course:
@@ -389,9 +414,13 @@ def revise(page, change):
     require(progress["paths"][active]["log"][i] is None,
             "Keep work already started. Choose an untouched lesson")
     replacement = dict(change["lesson"], revised=True)
-    guard_replacement(path["lessons"][i], replacement, course.get("objectives", ()))
-    path["lessons"][i] = replacement
+    state = progress["paths"][active]
+    working = effective_path(path, state)
+    guard_replacement(working["lessons"][i], replacement, course.get("objectives", ()))
     slots = [row for group in path["groups"] for row in group["sessions"]]
+    effective = scheduled_rows(path, state)[i]
+    slots[i][2], slots[i][4] = effective[2], effective[4]
+    replace_unit(path, state, i, replacement)
     if "summary" in change:
         summary = change["summary"]
         require(isinstance(summary, list) and len(summary) == 3, "Supply title, activity and check")
@@ -403,7 +432,9 @@ def revise(page, change):
     base = render(course)
     marker = '<script id="progress" type="application/json">'
     payload = json.dumps(progress, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
-    return base.replace(marker + "null</script>", marker + payload + "</script>", 1)
+    updated = base.replace(marker + "null</script>", marker + payload + "</script>", 1)
+    read_saved(updated)
+    return updated
 
 
 def main():

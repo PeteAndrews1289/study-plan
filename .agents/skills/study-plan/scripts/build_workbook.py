@@ -216,6 +216,37 @@ def validate_lesson(lesson, number, planned, objectives=frozenset()):
             raise ValueError(f"Diagnostic {route} route — {exc}") from exc
 
 
+def validate_flex(unit, final):
+    """An author can mark a walkthrough or redundant practice as optional."""
+    require(not final and "diagnostic" not in unit, "Keep the diagnostic and final lesson intact")
+    flex = unit["flex"]
+    strings(flex, "activity tradeoff")
+    require(set(flex) == {"steps", "activity", "tradeoff"}, "Unexpected flex field")
+    steps = unit["steps"]
+    positions = array(flex, "steps")
+    require(all(positive(n) and n <= len(steps) for n in positions)
+            and positions == sorted(set(positions)), "List distinct flex step numbers in order")
+    omitted = set(positions)
+    for n in omitted:
+        step = steps[n - 1]
+        require(not step.get("claimIds") and "teaching" not in step
+                and (step["kind"] == "trace" or step.get("objectiveId")),
+                "Keep reflection, assigned claims, teaching and unlabelled checks")
+    remaining = [s for n, s in enumerate(steps, 1) if n not in omitted]
+
+    def order(items):
+        return list(dict.fromkeys(s["objectiveId"] for s in items if "objectiveId" in s))
+
+    def standalone(items):
+        # A claim that expires cannot substitute for a self-contained check.
+        checks = [s for s in items if not s.get("claimIds")]
+        return required_checks(dict(steps=checks)) if checks else set()
+
+    require(order(remaining) == order(steps)
+            and standalone(remaining) == standalone(steps),
+            "Keep every objective, evidence type and prerequisite in order")
+
+
 def validate_path(path, limit, objectives=frozenset()):
     strings(path, "name detail goal omit")
     if "maxWindowMinutes" in path:
@@ -239,6 +270,14 @@ def validate_path(path, limit, objectives=frozenset()):
     for i, (lesson, minutes) in enumerate(zip(lessons, slots), 1):
         try:
             validate_lesson(lesson, i, minutes, objectives)
+            if "flex" in lesson:
+                validate_flex(lesson, i == len(lessons))
+            if "deferredActivity" in lesson:
+                item = lesson["deferredActivity"]
+                strings(item, "tradeoff")
+                require(lesson.get("revised") is True and "flex" not in lesson
+                        and set(item) == {"tradeoff", "minutesSaved"} and positive(item["minutesSaved"]),
+                        "Invalid prior deferral")
         except ValueError as exc:
             raise ValueError(f"Lesson {i} — {exc}") from exc
 

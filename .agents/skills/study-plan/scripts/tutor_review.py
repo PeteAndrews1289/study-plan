@@ -14,7 +14,8 @@ from confidence import recommend
 from diagnostics import resolved_steps
 from learner_profile import inactive_corrections, withdrawn_reviews
 from revise_workbook import (guard_replacement, independent_checks, read_saved, read_json_element,
-                             reject_source_edits, report, source_evidence, task_for_review)
+                             reject_source_edits, replace_unit, report, source_evidence, task_for_review)
+from scheduling import effective_path, scheduled_rows, study_budget
 from tutor_server import atomic_write, book_lock
 
 
@@ -126,7 +127,7 @@ def teaching_context(unit, entry=None, cleared=False):
 def evidence(course, progress):
     active = progress["active"]
     state = progress["paths"][active]
-    path = course["paths"][active]
+    path = effective_path(course["paths"][active], state)
     history = report(course, progress)
     rows = [row for g in path["groups"] for row in g["sessions"]]
     latest = None
@@ -139,7 +140,7 @@ def evidence(course, progress):
                                and not has_teaching(path["lessons"][row["number"] - 1]))
     ]
     skills = {}
-    used = 0
+    budget = history.get("schedule") or study_budget(path, state, course["limit"])
     for record in history["history"]:
         number = record["number"]
         unit = path["lessons"][number - 1]
@@ -159,15 +160,12 @@ def evidence(course, progress):
                 skills[key] = dict(item, lesson=number)
         if record["finished"]:
             latest = number
-            used += record["actual"] if record["actual"] is not None else record["session"][2]
     history.update(profile=state.get("profile", {}), skills=list(skills.values()),
                    facts=course["facts"], subject=course.get("subject"), project=path["name"],
                    request=course["request"], scope=path["omit"],
-                   number=latest, minutesRemaining=max(0, course["limit"] - used))
+                   number=latest, minutesRemaining=budget["remaining"])
     if "maxWindowMinutes" in path:
         history["maxWindowMinutes"] = path["maxWindowMinutes"]
-    if "schedule" in history:
-        history["minutesRemaining"] = history["schedule"]["remaining"]
     if course.get("sources"):
         history.update(sources=course["sources"], sourceNote=course.get("sourceNote", ""))
     # Expose a correction as an opening instruction only during a new review
@@ -217,7 +215,7 @@ def evidence(course, progress):
             reserved = minimum_minutes(upcoming) - 1  # Everything except the one-minute opening.
             if room > reserved:
                 visible = reviewed_lesson(upcoming, history["claimIssues"]) if "claims" in course else upcoming
-                history["nextLesson"] = teaching_context(visible)
+                history["nextLesson"] = teaching_context({k: v for k, v in visible.items() if k != "deferredActivity"})
                 recall = planned_recall(history, course, room - reserved)
                 if teaching and not reviewed:
                     history["teachingPlan"] = teaching
@@ -246,6 +244,8 @@ def evidence(course, progress):
         relevant.append(state["memory"])
     if "schedule" in state:
         relevant.append(state["schedule"])
+    if "scope" in state:
+        relevant.append(state["scope"])
     if "spacedReview" in history:
         # A check can become due during a review without an edit to the saved file.
         relevant.append(history["spacedReview"])
@@ -383,10 +383,12 @@ def revised_page(page, response):
         if "claims" in course:
             reject_source_edits(change)
         replacement = deepcopy(change["lesson"])
-        guard_replacement(path["lessons"][number], replacement, course.get("objectives", ()))
+        state = progress["paths"][progress["active"]]
+        upcoming = effective_path(path, state)["lessons"][number]
+        guard_replacement(upcoming, replacement, course.get("objectives", ()))
         if teaching:
             # Compare the proposed opening against the private original locally.
-            info = dict(info, nextLesson=path["lessons"][number])
+            info = dict(info, nextLesson=upcoming)
         if "adaptation" in info:
             validate_opening(info, response, skills, replacement)
         if "openingProbe" in info:
@@ -408,8 +410,9 @@ def revised_page(page, response):
         rows = [row for g in path["groups"] for row in g["sessions"]]
         row = rows[number]
         # If previous logged work consumed slack, explicitly reclaim time in this slot.
-        tail = sum(r[2] for r in rows[number+1:])
-        minutes = change.get("minutes", row[2])
+        working = scheduled_rows(path, state)
+        tail = sum(r[2] for r in working[number+1:])
+        minutes = change.get("minutes", working[number][2])
         require(type(minutes) is int and 0 < minutes <= row[1] and minutes <= row[2]
                 and minutes <= info["availableNextMinutes"],
                 "Keep or shorten the planned duration without exceeding this window")
@@ -417,7 +420,7 @@ def revised_page(page, response):
                 "The old plan no longer fits. Replan remaining sessions before applying")
         row[2:] = [minutes] + summary
         replacement["revised"] = True
-        path["lessons"][number] = replacement
+        replace_unit(path, state, number, replacement)
     else:
         require(change is None, "No unstarted immediate next lesson. Return feedback only")
     path["lessons"][number-1]["tutor"] = dict(feedback, mode=mode, adapted=bool(change))
