@@ -1,9 +1,11 @@
 # Changelog
 
-## Unreleased · v0.2.0 in development
+## 0.2.0 · Adaptive lessons and source checks
 
-- Optionally predict confidence before a check. Compare it with first attempts by objective in Progress. Preserve hints, retries and ungraded practical reports separately.
-- Adapt the next warm-up inside its existing minutes. Save an optional response for the following review. [See the 15-learner evaluation](docs/tutor-evaluation.md).
+Start with a short diagnostic, see which objectives need practice and let your next lesson respond to what you tried. [Download v0.2.0](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.2.0/study-plan-v0.2.0.zip) or [update an existing installation](docs/setup.md#backups-updates-and-removal).
+
+- Rate your confidence before a check if you like. In Progress, compare predictions with first attempts by objective. See hints, retries and practical self-checks separately.
+- Adapt the next warm-up within the planned time. Requests for another try or a slower pace take priority over a harder challenge. Save an optional response for the following review. [See the 15-learner evaluation](docs/tutor-evaluation.md).
 - Fix a Windows connection reset when the local workbook server rejects a small request before its body arrives.
 - Find readings in chat, record what each source supports and check editions, applicability and review dates. Try the new [Pluto example](examples/pluto.html).
 - Keep disputed, superseded, out-of-scope and overdue material out of grading. Continue independent tasks in the same lesson.

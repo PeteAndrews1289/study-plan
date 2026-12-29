@@ -2,7 +2,7 @@
 name: study-plan
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 description: "Turn a topic, goal or supplied materials into a personal study plan with timed lessons, practice and independent checks. Use for self-study in any field, mixed-subject board or exam prep, finding or refreshing reliable study resources, creating or resuming a workbook, and reviewing lesson work. Skip simple fact questions and classroom administration."
 ---
 

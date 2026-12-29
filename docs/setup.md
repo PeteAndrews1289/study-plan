@@ -1,6 +1,6 @@
 # Setup and troubleshooting
 
-Download the repository with **Code → Download ZIP** on GitHub, then extract the entire folder. Keep the hidden `.agents` directory. Run the commands below in the folder containing [study.py](../study.py).
+Download [Study Plan v0.2.0](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.2.0/study-plan-v0.2.0.zip) and extract the entire folder. Keep the hidden `.agents` directory. Run the commands below in the folder containing [study.py](../study.py).
 
 ## Choose a setup
 
@@ -74,7 +74,7 @@ The starter command accepts the bundled IDs shown by `list`. Ask the skill in Co
 python .agents/skills/study-plan/scripts/tutor_server.py "path/to/course.private.html" --codex
 ```
 
-**To update**, extract the new release into a separate folder. Move the old installed skill outside the skill discovery folders, then reinstall. Back up and copy your private workbooks separately. Never overwrite a newer attempt with an older export.
+**To update**, extract the new release into a separate folder. Move the old installed skill outside the skill discovery folders, then reinstall. Back up and copy your private workbooks separately. Never overwrite a newer attempt with an older export. A v0.1.0 workbook keeps its original lessons and progress. To try objectives, confidence tracking and source checks, start a new course with v0.2.0 or open one of the new examples.
 
 **To uninstall**, move the installed `study-plan` folder out of the user or project skills directory. Keep your backups before removing the checkout. The helper does not install a background service.
 

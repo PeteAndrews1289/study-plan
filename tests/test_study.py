@@ -93,7 +93,10 @@ class StudyCommands(unittest.TestCase):
         self.assertFalse((self.project / ".agents").exists())
 
     def test_doctor_list_and_version_do_not_install_or_show_personal_paths(self):
-        self.assertIn("0.1.0", self.cli("--version"))
+        version = self.cli("--version").strip()
+        self.assertEqual(version, "Study Plan 0.2.0")
+        metadata = (self.repo / SKILL / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[1]
+        self.assertIn('version: "{}"'.format(version.split()[-1]), metadata)
         report = self.cli("doctor")
         for word in ("Python", "Codex CLI", "absent"):
             self.assertIn(word, report)

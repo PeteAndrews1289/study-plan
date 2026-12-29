@@ -2,7 +2,7 @@
 
 **Study Plan** turns a goal and a time budget into an interactive workbook. Work through a lesson, show your reasoning, and ask Codex to write the next lesson around what you just did.
 
-**[Latest release · v0.1.0](CHANGELOG.md#010--initial-release)** · [Try a lesson](#try-a-lesson) · [Use the skill](#use-the-skill) · [Enable tutor reviews](#enable-tutor-reviews) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
+**[Download v0.2.0](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.2.0/study-plan-v0.2.0.zip)** · [Try a lesson](#try-a-lesson) · [Use the skill](#use-the-skill) · [Enable tutor reviews](#enable-tutor-reviews) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
 
 > I have 12 minutes today and 12 tomorrow. I can order a coffee in Spanish if I read from a script. Help me answer the server’s next question without looking down.
 
@@ -12,7 +12,7 @@ The first lesson helps you build a polite order, switch drinks and try it from m
 
 ## Try a lesson
 
-**No setup required.** On GitHub, choose **Code → Download ZIP** and extract it. Open `examples/spanish.html` in your browser, choose **See my plan**, then **Start lesson 1**. GitHub's file viewer shows the HTML source, so open the downloaded file locally.
+**No setup required.** Download the ZIP above and extract the whole folder. Open `examples/spanish.html` in your browser, choose **See my plan**, then **Start lesson 1**. GitHub's file viewer shows the HTML source, so open the downloaded file locally.
 
 | Workbook | Study time | What you’ll try |
 | --- | --- | --- |
@@ -26,9 +26,9 @@ The first lesson helps you build a polite order, switch drinks and try it from m
 
 Each example works offline. Short answers use prepared checks. For a spoken response or a sketch, you compare your work with visible criteria. The workbook records hints and retries, then chooses a prepared opening for the next session.
 
-### Try the adaptive opening on this branch
+### Try the adaptive opening
 
-The market, storytelling and Pluto examples are part of the **unreleased v0.2.0 work**. Open [the market workbook](examples/market.html) locally. Select **Lesson 1** and try the first price tag. Using a hint changes what comes next, even if you give the same answer. If the first answer is clear, a second task checks whether you can compare two offers. Choose **I’m new to this** to begin with a worked example. All routes fit the same 20-minute limit.
+Open [the market workbook](examples/market.html) locally. Select **Lesson 1** and try the first price tag. Using a hint changes what comes next, even if you give the same answer. If the first answer is clear, a second task checks whether you can compare two offers. Choose **I’m new to this** to begin with a worked example. All routes fit the same 20-minute limit.
 
 Open **Progress** to inspect each objective. A correct calculation and a good explanation are separate skills. The [storytelling workbook](examples/storytelling.html) shows how a task works when only you can observe the performance. Your checklist is labeled **Self-reported**. What a listener understood remains **Still to check**.
 
@@ -36,7 +36,7 @@ On later checks, try **Guessing**, **Unsure** or **Confident** before checking y
 
 **How well did this work?** In [15 fictional learner cases](docs/tutor-evaluation.md), the decision rules matched all 15 written expectations. A separate AI reviewer accepted 13 of 15 complete first drafts. See the two misses, the original drafts and how to replay the checks. This exercise covers teaching decisions. Learning gains still need testing with people.
 
-The skill creates these alternatives when it writes a new course. The browser picks among them offline and explains why. The original four courses retain their existing openings. See [how to author a diagnostic](.agents/skills/study-plan/references/workbook.md#choose-the-opening-inside-lesson-one).
+New workbooks can use these features for any subject. The market, storytelling and Pluto examples show how they work. The original four courses retain their existing openings. [Upgrading from v0.1.0](docs/setup.md#backups-updates-and-removal) keeps earlier work separate. See [how to author a diagnostic](.agents/skills/study-plan/references/workbook.md#choose-the-opening-inside-lesson-one).
 
 <details>
 <summary>See the three-session drawing plan</summary>
@@ -127,6 +127,6 @@ Keep the local session link, private files and backups out of public issues and 
 
 A useful first contribution can be a single example where the tutor misjudges a learner. Share an invented attempt, the minutes available and what you think the next lesson should do differently.
 
-[Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Release notes](CHANGELOG.md) · [Research](RESEARCH.md) · [Teaching scenarios](tests/scenarios.md)
+[Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Release notes](CHANGELOG.md#020--adaptive-lessons-and-source-checks) · [Research](RESEARCH.md) · [Teaching scenarios](tests/scenarios.md)
 
 Study Plan is released under the [MIT License](LICENSE). Linked readings belong to their respective publishers.

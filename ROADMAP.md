@@ -13,11 +13,11 @@ The versions below describe a proposed order of work. They carry no release date
 - [x] Shorten the next lesson and keep completed or started work intact.
 - [x] Supply four example courses, a setup checker, a local installer and contributor tests.
 
-## v0.2 · Find the right starting point
+## v0.2.0 · Find the right starting point
 
 **First experiment.** Give two learners the same final answer. One got there directly. The other needed a hint and still has the wrong explanation. Ask each a short, unfamiliar question. The result should change what each learner practices.
 
-Work checked below is on the development branch until it appears in a release.
+[Release notes](CHANGELOG.md#020--adaptive-lessons-and-source-checks) · [Tutor evaluation](docs/tutor-evaluation.md)
 
 - [x] **Learning objectives.** Keep a stable ID, subject area, success criterion and optional readings for each skill. Preserve the difference between practical and prepared checks during a rewrite.
 - [x] **Adaptive diagnostic.** Choose a small question or practical task that can change the starting lesson. End the diagnostic as soon as it stops helping. Charge it against the learner’s time.
