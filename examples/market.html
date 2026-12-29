@@ -219,13 +219,20 @@ section,p,h3,summary,label,.trace strong,.feedback{overflow-wrap:anywhere}
 #liveStatus{margin:12px auto -10px;color:var(--green);font-size:14px;text-align:center}
 @media(max-width:500px){.tutorCard{padding:17px}}
 .probe h1{font-size:clamp(30px,3.4vw,46px)}
-.probe .btn{transition:none}
-.probe .choice[aria-pressed=true],.confidence button[aria-pressed=true]{background:var(--pale);border-color:var(--green);color:#075142}
+.panel .btn,.confidence button{transition:none}
+.probe .choice[aria-pressed=true]{background:var(--pale);border-color:var(--green);color:#075142}
 .panel .btn:disabled{background:#dce5de;color:#4e6258;cursor:default}
 .confidence{margin:18px 0 0;border:0;padding:0;display:flex;gap:7px;flex-wrap:wrap;min-width:0}
 .confidence legend{font-size:15px;font-weight:650;padding:0;margin-bottom:8px}
 .confidence button,.objectives .status{padding:6px 12px;font-size:14px;font-weight:600;border:1px solid #afc1b6;border-radius:18px}
 .confidence button:hover{background:var(--pale)}
+.confidence button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
+.confidence button{min-height:38px}
+.record-item{position:relative;border-left:2px solid var(--line);margin:0 5px;padding:4px 0 14px 20px}
+.record-item:first-of-type{margin-top:16px}
+.record-item::before{position:absolute;content:"";left:-6px;top:11px;width:10px;height:10px;background:var(--green);border-radius:50%}
+.record-item strong{font-size:16px}
+.record-item .sub{margin-top:3px;font-size:15px}
 .objectives{margin:26px 0}
 .objectives h2{font-size:34px;margin-bottom:6px}
 .objectives>details{padding:14px 0;border-bottom:1px solid var(--line);margin:0}
@@ -1657,15 +1664,17 @@ function objectiveRecord(parent){
       const {label,practical,independent}=marked.get(task);
       const status=practical?'Self-reported':a.shown?'Solution viewed':!a.ok?'Check again':
         independent?(a.confidence==='guessing'?'Check again':'On your own'):'With help';
-      addCheck(task,status,[(a.ok?label:'Try again')+(a.hint&&!label.includes('hint')?' · hint used':''),
-        predictionNote(task,a)].filter(Boolean).join(' · '));
+      const result=(a.ok?label:'Try again')+(a.hint&&!label.includes('hint')?' · hint used':'');
+      const prediction=predictionNote(task,a);
+      addCheck(task,status,prediction?'Prediction · '+prediction+(label==='First try'?'':' · '+result):result);
     });
     for(const item of unit.tutor?.skills||[]){
       const checks=byObjective.get(item.objectiveId);
       const last=checks[checks.length-1];
       if(last?.number===i+1&&['Source check due','Ungraded'].includes(last.status))continue;
       byObjective.get(item.objectiveId).push({status:tutorLabels[item.status],title:'Lesson '+(i+1)+' · Tutor review',
-        detail:item.evidence,probe:item.probe});
+        detail:item.evidence,probe:item.probe,
+        reason:unit.tutor.adaptation?.objectiveId===item.objectiveId?unit.tutor.adaptation.reason:null});
     }
   });
   const box=add(parent,'section','objectives');
@@ -1686,10 +1695,14 @@ function objectiveRecord(parent){
       add(row,'p','reviewnote','Next opening · '+plan.reason+' '+stepsFor(done)[0].prompt);
     }
     for(const item of checks){
-      add(row,'p','',item.title+' · '+item.status);
-      add(row,'p','sub',item.detail);
-      if(item.claimIds?.length)evidenceNotes(row,item.claimIds);
-      if(item.probe)add(row,'p','', 'Next check · '+item.probe);
+      const entry=add(row,'div','record-item');
+      add(entry,'strong','',item.title+' · '+item.status);
+      add(entry,'p','sub',item.detail);
+      if(item.claimIds?.length)evidenceNotes(entry,item.claimIds);
+      if(item.probe&&!(item===latest&&goal.id===plan?.objectiveId)){
+        if(item.reason)add(entry,'p','sub',item.reason);
+        add(entry,'p','', 'Next check · '+item.probe);
+      }
     }
   }
 }
