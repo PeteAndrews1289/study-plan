@@ -22,6 +22,7 @@ FILES = (
     "assets/profile.js",
     "assets/knowledge-map.js",
     "assets/teaching.js",
+    "assets/course-memory.js",
     "references/local-tutor.md",
     "references/source-guide.md",
     "references/tutoring.md",

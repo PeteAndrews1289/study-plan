@@ -151,7 +151,9 @@ function profileIntro(parent){
   const text=add(box,'div');
   add(text,'strong','','Your learner profile');
   add(text,'p','sub','Check the evidence and tell the tutor what to change.');
-  openProfileButton(box);
+  const controls=add(box,'div','profile-row');
+  openProfileButton(controls);
+  memoryButton(controls);
 }
 function evidenceCard(parent,item){
   const {lesson,check,a,task,obs}=item;
@@ -235,9 +237,13 @@ function profilePage(message='',key='',previous=''){
   const grid=add(view,'div','profile-layout');
   const side=add(grid,'aside');
   learnerProfile(side,true);
+  const memory=add(side,'div','profile-controls');
+  add(memory,'p','sub',memoryItems().length?'Imported items for this path · '+memoryItems().length:
+    'Course memory is optional. Bring selected items here or take a few with you.');
+  memoryButton(add(memory,'div','actions'));
   const controls=add(side,'details','profile-controls');
   add(controls,'summary','','Export or reset');
-  add(controls,'p','sub','Preview this private JSON before sharing. It can include your own words and tutor comments. It excludes raw attempt logs.');
+  add(controls,'p','sub','This profile can include your words and tutor comments. It excludes raw attempts and imported items. For another course, use Course memory.');
   const preview=add(controls,'pre');
   const update=()=>{preview.textContent=JSON.stringify(profileData(),null,2)};
   controls.ontoggle=update;
@@ -247,7 +253,8 @@ function profilePage(message='',key='',previous=''){
     update();download(course.id+'-profile.private.json',preview.textContent);
   },'btn alt');
   button(manage,'Reset profile',()=>{
-    if(!window.confirm('Clear your stated details, teaching preferences, comparison results, corrections and observations for this path? Previous work, lesson text, historical feedback and earlier backups will remain.'))return;
+    if(!window.confirm('Clear your stated details, imported memory, teaching preferences, comparison results, corrections and observations for this path? Previous work, lesson text, historical feedback and earlier backups will remain.'))return;
+    delete sessionState().memory;
     sessionState().profile={};
     delete sessionState().teachingPreferences;
     for(const row of log())for(const attempt of row?.attempts||[])if(attempt.teaching)delete attempt.teaching.feedback;

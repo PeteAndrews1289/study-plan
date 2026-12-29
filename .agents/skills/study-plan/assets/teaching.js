@@ -85,6 +85,10 @@ function recommendTeaching(task,stepNumber,history=teachingHistory()){
   const plan=(method,reason)=>({objectiveId,level:teaching.level,kind,stepNumber,method,reason,stats});
   const pref=sessionState().teachingPreferences?.[objectiveId];
   if(counts.has(pref))return plan(pref,'preference');
+  if(!last){
+    const prior=memoryItems().find(item=>item.kind==='method'&&item.target===objectiveId);
+    if(prior&&counts.has(prior.method))return plan(prior.method,'memory');
+  }
   const fewest=rows=>rows.slice().sort((a,b)=>a.attempts-b.attempts||
     exposures.get(a.method)-exposures.get(b.method)||
     Number(a.method===last?.method)-Number(b.method===last?.method))[0].method;
@@ -110,6 +114,7 @@ function teachingReason(plan){
   const score=plan.stats.find(row=>row.method===plan.method);
   const why={
     preference:'You chose this approach in your learner profile.',
+    memory:'You brought this preference from another course. Let’s try it here and see how it goes.',
     start:'This is a starting point. We’ll compare how you do on fresh tasks.',
     explore:'Let’s try a different explanation or gather more evidence before choosing a favorite.',
     promising:'You got '+score.independent+' of '+score.attempts+' comparable first attempts right after this approach. It has the strongest record so far.',
