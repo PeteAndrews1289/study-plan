@@ -33,7 +33,7 @@ SOFTWARE.
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);background:var(--page);font:16px/1.5 system-ui,sans-serif}
 header,main,footer{width:min(1100px,91%);margin:auto}
-header,nav,.brand,.row,.btn,.stats,.actions{display:flex;align-items:center;gap:12px}
+header,nav,.brand,.row,.btn,.actions{display:flex;align-items:center;gap:12px}
 header,.row{justify-content:space-between}
 header{padding:21px 0;border-bottom:1px solid var(--line)}
 .brand{font-size:20px;font-weight:760;letter-spacing:-.6px}
@@ -45,7 +45,7 @@ nav button{padding:9px 14px;border-radius:7px;color:var(--muted);font-size:15px;
 nav button[aria-current]{background:var(--pale);color:#075142}
 nav b{font:700 12px monospace;margin-right:7px}
 h1,h2,h3,p,blockquote,pre{margin:0}
-h1,h2,.quote{font:400 clamp(42px,5vw,67px)/1.05 Georgia,serif;letter-spacing:-.045em;text-wrap:balance}
+h1,h2{font:400 clamp(42px,5vw,67px)/1.05 Georgia,serif;letter-spacing:-.045em;text-wrap:balance}
 h2{font-size:clamp(30px,3.2vw,44px);line-height:1.12}
 h3{font-size:18px;line-height:1.32;letter-spacing:-.3px}
 h1:focus,h2:focus{outline:0}
@@ -61,19 +61,28 @@ footer{border-top:1px solid var(--line);padding:16px 0 24px;font-size:13px}
 .btn:hover{background:#064b3d;color:white}
 .btn.alt{color:var(--ink);background:transparent;border-color:#99afa4}
 .btn.alt:hover{background:var(--pale)}
-.actions,.stats{flex-wrap:wrap;margin-top:22px}
+.actions{flex-wrap:wrap;margin-top:22px}
 .actions .sub{font-size:14px}
 .plain{color:var(--green);text-decoration:underline;text-underline-offset:4px;font-weight:600;font-size:15px}
-.hero{color:white;background:var(--ink);border-radius:18px;padding:38px 42px;display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:32px;overflow:hidden}
-.hero .label{color:var(--sun)}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:32px 8%;padding:16px 0}
 .hero h1{font-size:clamp(43px,5.3vw,73px)}
-.hero .lead{color:#e2eee7;max-width:48ch}
-.hero .stats{color:var(--mint);font-weight:640;gap:5px 16px;font-size:15px}
-.art{display:block;width:100%;max-height:260px}
-.brief{display:grid;grid-template-columns:1.1fr 1fr;gap:52px;padding:32px 12px 0}
-.quote{font-size:clamp(25px,2.8vw,36px);line-height:1.22;margin:7px 0 14px}
+.hero .lead{max-width:48ch}
+.hero .stats{font-size:15px;color:var(--muted);margin-top:16px}
+.hero-start{grid-column:2;grid-row:1/3;align-self:start;border-top:3px solid var(--green);padding-top:16px}
+.hero-start h2{font-size:clamp(30px,3.2vw,44px);margin-bottom:12px}
+.hero-start .row{flex-wrap:wrap;gap:5px 16px}
+.hero-start .actions{gap:12px 22px}
+.hero-start .actions+p{margin-top:22px}
+.hero-start ol{list-style:none;padding:0;margin:28px 0 0;border-bottom:1px solid var(--line)}
+.hero-start li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.hero-start li .sub{font-variant-numeric:tabular-nums}
+.brief,.summary,.brief-choice{border-top:1px solid var(--line);padding-top:22px}
+.brief-choice,.summary{margin-top:24px}
+.brief>.summary:first-child{margin:0;padding:0;border:0}
+.brief h2,.brief-choice h2{font:650 18px/1.4 system-ui,sans-serif;letter-spacing:-.3px;text-wrap:pretty}
+.brief p.lead,.summary p{font-size:16px;margin-top:8px}
+.summary h2{font:400 26px/1.2 Georgia,serif;letter-spacing:-.035em}
 .break{border-top:1px solid var(--line);margin:20px 0}
-.summary{border-left:1px solid var(--line);padding-left:36px}
 details{margin-top:15px}
 summary{cursor:pointer;color:var(--green);font-weight:650;font-size:15px}
 details p{font-size:15px;margin-top:10px}
@@ -124,7 +133,7 @@ textarea{resize:vertical;min-height:105px}
 .progress{display:flex;gap:5px;margin-bottom:12px}.progress span{height:6px;border-radius:3px;background:#d8e1d9}
 .progress span.done{background:var(--green)}.progress span.now{background:#d99730}
 @media(max-width:850px){
-.hero{padding:27px;grid-template-columns:1.25fr 1fr;gap:10px}.brief{gap:24px;padding-inline:0}.summary{padding-left:22px}
+.hero{gap:24px 32px;padding:0}
 .lesson{grid-template-columns:190px 1fr;gap:20px}.rail button{padding:11px 5px;font-size:14px}
 .day{grid-template-columns:68px 1fr 1fr;gap:10px}.day .check{grid-column:2/-1}.check b{display:inline;margin-right:6px}
 .overview{grid-template-columns:1fr 220px;gap:18px}.timebox{padding:17px}.timebox .btn{padding:10px}
@@ -132,9 +141,10 @@ textarea{resize:vertical;min-height:105px}
 @media(max-width:690px){
 nav{gap:3px}nav button{font-size:14px;padding:8px}nav b{display:none}
 .brand{font-size:16px;gap:6px}.brand svg{width:22px}header{padding:14px 0;gap:6px}
-main{padding:20px 0 30px}.hero,.brief,.overview,.lesson{grid-template-columns:minmax(0,1fr)}
-.hero{padding:23px;gap:17px}.hero h1{font-size:41px}.hero .stats{margin-top:10px;font-size:14px}.lead{font-size:16px}.art{max-height:150px}
-.summary{border:0;padding:0}.brief{padding-top:24px;gap:22px}.timebox{padding:15px 18px}.timebox strong{font-size:30px}
+main{padding:20px 0 30px}.hero,.overview,.lesson{grid-template-columns:minmax(0,1fr)}
+.hero{grid-template-rows:auto;gap:24px}.hero h1{font-size:41px}.hero .stats{margin-top:10px;font-size:14px}.lead{font-size:16px}
+.hero-start{grid-column:auto;grid-row:auto}.hero-start ol{border-bottom:0}.hero-start li:last-child{padding-bottom:0}.hero-start li{padding:12px 0;gap:12px}
+.timebox{padding:15px 18px}.timebox strong{font-size:30px}
 .strip{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:20px 0 14px}.strip button{min-width:0;font-size:13px;padding:10px}
 .day{grid-template-columns:66px 1fr;gap:6px;padding:15px 0}.day p{grid-column:2}
 .rail{padding:0}.rail .stepmenu{display:none}.rail .break,.rail .sub{display:none}.rail h3{margin:0 0 9px}.rail .label{margin-bottom:4px}
@@ -448,10 +458,6 @@ pre.teach-example{background:var(--ink);border:0;white-space:pre;overflow:auto;f
  .retention-stats strong{font-size:15px}
 }
 /* Reuse the workbook's type and ink, with the prompt and clock in one reading column. */
-.hero-start .btn{background:var(--mint);color:var(--ink)}
-.hero-start .btn:hover{background:#e2fae5}
-.hero-start .plain{color:var(--white);text-underline-offset:4px}
-.hero-start .btn:focus-visible,.hero-start .plain:focus-visible{outline-color:var(--sun)}
 .mock-session{margin:8px auto 18px;max-width:790px;border-radius:18px;border:1px solid var(--line);background:var(--white);box-shadow:0 5px 0 #153b2c08;overflow-wrap:anywhere}
 .mock-session h1{font-size:clamp(32px,4.8vw,51px);line-height:1.1}
 .mock-intro,.mock-task,.mock-debrief{padding:clamp(22px,4vw,44px)}
@@ -516,35 +522,6 @@ pre.teach-example{background:var(--ink);border:0;white-space:pre;overflow:auto;f
 <p id="localInfo">Works offline. A saved copy includes your answers and notes. Keep it private. Use a new copy when switching browsers or devices.</p>
 </footer>
 <noscript>This interactive workbook needs JavaScript enabled in your browser.</noscript>
-<template id="drawing">
-<svg viewBox="0 0 450 265" class="art" aria-hidden="true">
- <defs><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="#98c5ad" opacity=".37"/></pattern></defs>
- <rect width="450" height="265" fill="url(#dots)"/>
- <g transform="translate(85 25) rotate(-6 130 96)" stroke="#173732" stroke-width="2.5" stroke-linejoin="round">
-  <rect x="16" y="14" width="265" height="193" rx="11" fill="#0d201e"/>
-  <rect x="9" y="7" width="265" height="193" rx="11" fill="#8dc1aa"/>
-  <rect width="265" height="193" rx="11" fill="#f9f6e9"/>
-  <path d="M0 33H265" fill="none"/>
-  <circle cx="19" cy="17" r="4" fill="#ffcc70"/><circle cx="35" cy="17" r="4" fill="#91d2b5"/><circle cx="51" cy="17" r="4" fill="#f9f6e9"/>
-  <path stroke="#b0cbb9" stroke-width="1" d="M36 34V193M0 73H265M0 113H265M0 153H265"/>
-  <path stroke-linecap="round" d="M17 54h4m-4 39h4m-4 40h4m-4 40h4"/>
-  <path stroke-width="8" stroke-linecap="round" stroke="#127058" d="M54 54h38m16 0h70M73 94h51m16 0h60M73 134h30m16 0h82M54 173h67"/>
-  <path stroke-width="8" stroke="#eda849" stroke-linecap="round" d="M196 54h37M217 94h13M139 173h38"/>
- </g>
- <g stroke="#142e29" stroke-width="3" stroke-linejoin="round">
-  <g transform="translate(17 86) rotate(-10)">
-   <rect x="4" y="6" width="87" height="72" rx="12" fill="#142e29"/>
-   <rect width="87" height="72" rx="12" fill="#ffce77"/>
-   <path class="badge" d="M14 17q16-4 29 4 13-8 29-4v38q-15-4-29 3-13-7-29-3ZM43 21v37" stroke-width="4" stroke-linecap="round" fill="none"/>
-  </g>
-  <g transform="translate(317 146) rotate(9)">
-   <rect x="5" y="7" width="99" height="78" rx="12" fill="#142e29"/><rect width="99" height="78" rx="12" fill="#aff0be"/>
-   <path d="m24 38 18 18 34-35" fill="none" stroke-width="8" stroke-linecap="round"/>
-  </g>
- </g>
- <path d="M381 26v34m-17-17h34M48 205v25m-13-12h25" stroke="#ffd180" stroke-width="3.5" stroke-linecap="round"/>
-</svg>
-</template>
 <script id="progress" type="application/json">null</script>
 <script id="data" type="application/json">{"id":"ang-cyber-board","title":"Air National Guard cyber board","subject":"interview","request":"Practice explaining the Guard’s mission, making decisions as an Airman and briefing a cyber concern to a nontechnical leader.","facts":["Illustrative course","6 self-paced modules","20 min each"],"limit":120,"question":"Can you explain the risk and give a useful next step before you know the cause?","rhythm":"Take one module at a time in any available study window. The example totals two hours. Pause between activities as needed. These speaking targets are practice aids. Use your actual announcement and schedule to tailor the course.","lessonNote":"Use only the fictional cases. Try each answer before checking it. Write the words you actually used. Delivery is self-assessed unless a listener gives you feedback.","context":["The two military modules and two defensive cyber modules lead to two combined rehearsals. The split is a teaching choice, with no claim about board weights or procedure.","When available, use the public vacancy notice, Air Force Specialty Code (AFSC), grade, selection criteria and study windows to replace these assumptions.","A timer and paper are enough. A partner can ask the follow-up questions. You can type your answer if speaking is inaccessible."],"sourceNote":"Illustrative practice only. The Air Force publications describe professional responsibilities and Guard missions. NIST provides optional technical background. These sources do not establish an individual board’s questions, format, timing or scoring. Verify any current local requirements separately. If a PDF is unavailable, use the worked examples here and look up the title and section with the issuer. Sources checked 29 Dec 2026.","sources":[{"id":"guard","title":"AFH 1 · Airman","issuer":"Department of the Air Force","section":"15 Feb 2025 edition reviewed · section 5D, paragraphs 5.10–5.11, pp. 98–100","url":"https://static.e-publishing.af.mil/production/1/af_a1/publication/afh1/afh1.pdf#page=99","scope":"Background on the Total Force and the Air National Guard’s state and federal roles. Look for “Dual Federal and State Mission” if the handbook is updated."},{"id":"standards","title":"AFI 1-1 · Air Force Standards","issuer":"Department of the Air Force","section":"18 Aug 2023, Change 1 dated 24 Aug 2025 · paragraphs 1.3.4–1.3.7, 1.4.2.3 and 1.4.4.1","url":"https://static.e-publishing.af.mil/production/1/af_cc/publication/afi1-1/afi1-1.pdf#page=5","scope":"Core values, communication and decision making for uniformed Airmen, including Guard members. The teaching exercises are original."},{"id":"security","title":"FIPS 199 · Security objectives","issuer":"NIST","section":"Feb 2004 · Security Objectives, printed p. 2","url":"https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.199.pdf#page=6","scope":"Vocabulary for describing disclosure, improper modification and loss of timely access."},{"id":"csf","title":"Cybersecurity Framework 2.0","issuer":"NIST","section":"26 Feb 2024 · section 2, pp. 3–5","url":"https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf#page=8","scope":"General risk management outcomes. Unit policy governs actual procedures."},{"id":"response","title":"SP 800-61 Rev. 3 · Incident response","issuer":"NIST","section":"Apr 2025 · DE.AE-08, RS.MA-02 to 04, RS.CO-02 to 03","url":"https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf#page=34","scope":"Practice recognizing uncertainty, prioritizing reports and communicating through authorized channels."}],"paths":[{"name":"Brief a decision under uncertainty","detail":"You’re preparing for an Air National Guard cyber board. Start with what Airmen do and why it matters. Then explain a fictional service problem to two audiences and handle a follow-up that changes the facts.","goal":"Give a clear recommendation, explain the mission impact in ordinary language, apply an Air Force value and update the answer when evidence changes.","omit":"No wing, specialty, grade or board format is assumed. Confirm the announcement, current references and expectations through authorized channels. Keep personal data, unit details, incidents and restricted material out of this workbook.","groups":[{"label":"01","title":"Airman and Guard knowledge","sessions":[["M1",20,20,"Why does the Guard have two roles?","Explain a state role, a federal role and the connection to dependable information.","Can you explain why an event alone does not identify the authority involved?"],["M2",20,20,"Put the values to work","Use the Air Force core values to respond to pressure for an unsupported status update.","Can you correct an error respectfully and take ownership of the follow-up?"]]},{"label":"02","title":"Defensive cyber fundamentals","sessions":[["M3",20,20,"What exactly is at risk?","Distinguish disclosure, unauthorized changes and loss of access using fictional examples.","Can you connect each security objective to a different consequence?"],["M4",20,20,"From a report to a decision","Use NIST terminology to distinguish a reported problem from a declared incident.","Can you recommend a prompt handoff without claiming a cause?"]]},{"label":"03","title":"Combined oral practice","sessions":[["M5",20,20,"One case, two audiences","Practice an accurate handoff and a short recommendation for a nontechnical leader.","Can you adjust detail without changing the facts or your level of certainty?"],["M6",20,20,"Rehearse a mixed board","Give a short mission explanation and a recommendation, then respond to an unexpected correction.","Can you update your judgment without losing the listener or overstating your authority?"]]}],"lessons":[{"readings":["guard"],"steps":[{"kind":"practice","label":"Rehearse","minutes":3,"title":"Take an opening question","prompt":"A new teammate asks, “If the Air National Guard helps communities after storms, why does it also train with the rest of the Air Force?” Give a 45-second answer without notes. Jot down your first sentence before using the checklist.","criteria":["I described the community role.","I explained a federal responsibility.","I gave an example of what connects them."],"hint":"Think about support to a state and readiness for national needs.","skill":"Guard mission"},{"kind":"trace","label":"Walkthrough","minutes":6,"title":"Two responsibilities, one team","prompt":"Use the three examples below. If the handbook opens, compare them with “One Team” and “Dual Federal and State Mission” in AFH 1, section 5D. After each step, restate the example in your own words.","lines":[["A state needs help after severe weather.","The Guard can support civil authorities with community needs such as emergency relief under state authority. A team might depend on reliable information about open assistance centers.","State example"],["The nation needs trained people ready to mobilize.","The Air National Guard also contributes forces for federal needs. The Regular Air Force, Air Force Reserve and Air National Guard work together as components of the Air Force.","Federal readiness"],["Can a storm settle the question of authority?","Federal assistance can also support disaster response. The event alone leaves the authority and assigned role unclear. Check the authorized tasking before claiming what a team may do.","A limit on inference"]]},{"kind":"choice","label":"Decide","minutes":3,"title":"Challenge a confident claim","prompt":"A candidate says, “An operation close to home has to be a state mission.” Which response best uses the handbook?","choices":["The distance from home determines who is in charge.","Any use of a computer makes the mission federal.","Local effects can occur under different authorities. I would verify the tasking."],"correct":2,"feedback":["Location alone cannot tell you how the team was tasked.","A technical task can support different missions.","Exactly. Identify the authority from verified information and explain what remains uncertain."],"skill":"Guard mission"},{"kind":"practice","label":"Rehearse","minutes":5,"title":"Connect cyber work to service","prompt":"A practice exercise uses a public list of community centers. People need to know which centers are open. Give a 60-second answer to “How could dependable information help in either role?” Replace one technical expression with a consequence that a family could understand. Repeat once without notes.","criteria":["I included distinct state and federal examples.","I named a practical consequence of unreliable information.","I avoided inventing a particular wing’s duties or authority."],"hint":"Consider a visitor traveling to a closed site because an old listing looked current.","skill":"Mission impact"},{"kind":"reflect","label":"Debrief","minutes":3,"title":"Keep your actual words","prompt":"Write your first sentence from the opening question. Then give your revised answer in two or three sentences. Name a fact you would verify locally.","rubric":"A useful answer distinguishes service to a state from readiness for federal needs, connects them to a concrete example and avoids guessing the chain of authority from the type of emergency."}]},{"readings":["standards"],"steps":[{"kind":"trace","label":"Walkthrough","minutes":5,"title":"Translate a value into a decision","prompt":"Use the three values below. Compare them with AFI 1-1, paragraphs 1.3.4–1.3.7, if available. A fictional training checklist shows four of five checks complete. Someone asks you to call the whole exercise finished to keep the schedule moving.","lines":[["Integrity First","Report the four completed checks accurately. A fifth check is still outstanding. Leaders need the actual status to make a sound decision.","Make the gap visible"],["Service Before Self","Consider the team that will rely on the result. Volunteer to help arrange the last check, staying within your role.","Help the people affected"],["Excellence In All We Do","Suggest a clear owner and evidence of completion for each future check. See whether the next handoff improves.","Improve the process"]]},{"kind":"choice","label":"Decide","minutes":3,"title":"What would you say first?","prompt":"You discover your own summary omitted that outstanding check. Which response demonstrates accountability?","choices":["I’ll correct my previous update, explain what is outstanding and say when I can confirm it.","I’ll quietly change my draft and hope no one relied on the first version.","I’ll blame the person who sent the checklist before asking what happened."],"correct":0,"feedback":["You owned the update and gave the audience a way to act.","A changed draft leaves earlier recipients with the wrong impression.","You can correct the record without assigning blame."],"skill":"Air Force values"},{"kind":"practice","label":"Rehearse","minutes":6,"title":"Handle a peer’s objection","prompt":"A peer says, “Everyone knows it will pass. Why slow us down?” Answer privately in 30 seconds. Next give a supervisor a 30-second status update. Ask a listener what decision is still pending, or write it from memory. Repeat the less effective response.","criteria":["I acknowledged the time pressure without overstating the facts.","I distinguished my role from the supervisor’s decision.","I described a concrete improvement and who should follow up."],"hint":"Tell the peer why the missing evidence matters. Give the supervisor the most useful fact first.","skill":"Professional communication"},{"kind":"reflect","label":"Debrief","minutes":3,"title":"Show the tradeoff","prompt":"Write the words you used to correct the summary and explain how two values changed your actions.","rubric":"Show an honest correction and a practical action to help the team or improve future checks. Naming a value alone leaves the decision unexplained."}],"openingMinutes":3,"review":"Without notes, give one state and one federal example. Check which of your claims about a specific organization would need separate confirmation.","advance":"Explain to a civilian in two sentences why the same disaster could involve support under different authorities."},{"readings":["security"],"steps":[{"kind":"trace","label":"Walkthrough","minutes":5,"title":"Compare three versions of one problem","prompt":"Use the Security Objectives section of FIPS 199, p. 2. Imagine a fictional community event registration service. Describe what differs between the examples.","lines":[["A private contact list reaches someone outside the authorized team.","Confidentiality concerns who may see the information. The problem is disclosure, even when the entries are accurate.","Who could see it?"],["Someone changes registration times without permission.","Integrity concerns protection against improper changes. A readable list can still mislead staff.","Can people trust the entries?"],["Staff cannot retrieve the correct list when check-in begins.","Availability concerns timely and reliable access. The entries may remain accurate while people cannot use them.","Can people use it when needed?"]]},{"kind":"answer","label":"Recall","minutes":3,"title":"Separate trust from access","prompt":"The schedule opens normally, but an unauthorized edit moved the start time. Which single security objective is directly affected? Type one word.","answers":["integrity","Integrity","INTEGRITY"],"hint":"Focus on the change to the content.","success":"Integrity concerns improper modification. A working page alone tells you little about its accuracy.","retry":"Identify the fact that changed. No disclosure or outage is established.","skill":"Security objectives"},{"kind":"practice","label":"Rehearse","minutes":6,"title":"Explain two consequences","prompt":"New case. A fictional check-in page is unavailable for ten minutes. Separately, an unauthorized person received the contact list. Give a 45-second brief naming the two affected objectives and one consequence of each. Now explain it again without using any security terms. Did you imply an unproven link?","criteria":["I named both distinct problems accurately.","I gave a consequence a nontechnical listener could understand.","I avoided claiming the issues shared a cause without evidence."],"hint":"Ask who saw something and who could not use something. The timing alone does not connect the events.","skill":"Security objectives"},{"kind":"reflect","label":"Debrief","minutes":3,"title":"Defend your classification","prompt":"Write your nontechnical brief. Add one sentence explaining what additional evidence would make you concerned about integrity.","rubric":"The outage disrupts timely use. The unauthorized recipient creates a disclosure concern. An improper content change would add an integrity issue. A report of an outage alone cannot establish the cause."}],"openingMinutes":3,"review":"Give a precise one-sentence status update for a task that is partly complete. Name the value behind your choice.","advance":"Tell a leader what you would do if your previous update overstated progress and a decision has already been made."},{"readings":["csf","response"],"steps":[{"kind":"trace","label":"Walkthrough","minutes":6,"title":"Organize the work","prompt":"Review NIST CSF 2.0, section 2. Its six functions group related outcomes and can operate together. Consider a fictional scheduling page that intermittently fails.","lines":[["Govern and Identify","Govern covers who owns risk decisions and the expectations they set. Identify includes understanding what depends on the page and which risks matter.","Responsibilities and dependencies"],["Protect and Detect","Protect includes safeguards such as limiting access. Detect includes finding and analyzing signs of trouble. A user report gives a reason to investigate.","Safeguards and observations"],["Respond and Recover","Respond covers managing a detected incident and communicating appropriately. Recover includes restoring affected capabilities. Use the organization’s defined criteria and approved procedures.","Coordinated action"],["A report arrives before the cause is known.","NIST SP 800-61r3, DE.AE-08 and RS.MA-02, distinguish declaration criteria from triage. Promptly route the report to authorized personnel. Do not wait for attribution or claim a breach.","Evidence before attribution"]]},{"kind":"choice","label":"Decide","minutes":3,"title":"Which statement fits the evidence?","prompt":"Two users report that a practice page is slow. The cause and scope are unknown. Which update is most useful?","choices":["A hostile actor has disrupted the whole service.","Two people reported delays. I would pass the report through the approved channel and clarify the impact.","I’ll wait for a confirmed cause before telling anyone."],"correct":1,"feedback":["The reports establish neither a cause nor a service-wide issue.","You separated what was reported from what still needs review.","Uncertainty about the cause need not delay an appropriate report."],"skill":"Incident communication"},{"kind":"practice","label":"Rehearse","minutes":5,"title":"Prioritize a follow-up","prompt":"A fictional practice page now prevents several people from finishing registration. Speak for 45 seconds. What changed, why does it matter and which role should review the issue? A listener asks, “So is this definitely an attack?” Answer in a single sentence. Check RS.CO-02 and RS.CO-03 for the communication principle.","criteria":["I made the new impact clear without guessing the service-wide scope.","I identified an authorized handoff and a way to obtain a status update.","I kept cause and incident declaration separate from the reported impact."],"hint":"Use the roles and procedures established by the organization. Avoid fabricating a contact name, deadline or reporting rule.","skill":"Incident communication"},{"kind":"reflect","label":"Debrief","minutes":3,"title":"Respond without a guess","prompt":"Write your answer to the follow-up and identify the NIST function that covers analyzing signs of a possible problem.","rubric":"Detect includes analyzing potential adverse events. A responsible update distinguishes an observed effect from its cause and gives an authorized next step. NIST guidance provides vocabulary. Actual reporting rules come from the organization."}],"openingMinutes":3,"review":"Use a word each to name the objectives affected by a private list being disclosed, a time being altered without permission and a service being unavailable. Check each answer against the underlying fact.","advance":"Give one example where a service is available but the information cannot be trusted. Add one fact that would introduce a second security concern."},{"readings":["standards","security","response"],"flex":{"steps":[2],"activity":"Give a recommendation, then revise it for two listeners when the organizer confirms the facts.","tradeoff":"You skip the separate calendar example that models how to change your wording for each listener."},"steps":[{"kind":"practice","label":"Rehearse","minutes":5,"title":"Make your first call","prompt":"A fictional training event has two published starting times. A colleague says, “The page must have been tampered with.” A visitor is about to leave home. Give a 45-second recommendation to the event lead without looking at the sources. Write down your opening words. Use the checklist afterward.","criteria":["I explained what the visitor risks doing.","I named the conflict without treating the cause as known.","I recommended a decision the lead can take while the information is checked."],"hint":"Think about who can verify the authoritative time and what the visitor needs in the meantime.","skill":"Mission impact"},{"kind":"trace","label":"Walkthrough","minutes":4,"title":"Listen for a change of audience","prompt":"Compare these responses to a different problem. A practice calendar has stopped loading for two staff members. Review AFI 1-1, paragraph 1.4.2.3.","lines":[["For an authorized support role","“Two staff members report they cannot open the calendar. The wider impact is unknown. Please review through the approved process and confirm who will provide the next update.”","Reported symptom and scope"],["For the event leader","“Two staff members cannot check the schedule. I recommend using the approved alternate source until support confirms the calendar is available.”","Effect and recommendation"],["For the colleague who guessed the cause","“What did you observe directly? Let’s distinguish that from what might explain it.”","Active listening"]]},{"kind":"practice","label":"Rehearse","minutes":5,"title":"Change the facts","prompt":"Return to the conflicting start times. The event organizer confirms one version came from a previous session. Give a 30-second leader update, then a 30-second handoff to the person authorized to maintain the page. Name an Air Force value supporting a correction. Which claim from your first answer can you now retire?","criteria":["I updated my explanation using the new evidence.","I kept both versions consistent and used a different level of detail for each listener.","I made a specific request without assuming authority to change the page."],"hint":"The organizer established that one listing was old. Consider whether you have evidence of any unauthorized change.","skill":"Professional communication"},{"kind":"reflect","label":"Debrief","minutes":3,"title":"Compare your wording","prompt":"Enter your original opening, then the revised handoff. Name one detail you kept in both versions and one detail you tailored to the recipient.","rubric":"A strong update separates a stale entry from deliberate interference, points the owner to a correction, and gives the leader a way to prevent confusion. Connect your decision to a value such as integrity."}],"openingMinutes":3,"review":"Name the two facts you would want in a report of slow registration. State what would remain uncertain even if both were confirmed.","advance":"Give a 20-second answer explaining why a report can be urgent before anyone knows the cause."},{"readings":["guard","standards","security","response"],"steps":[{"kind":"practice","label":"Rehearse","minutes":5,"title":"Round one · why the Guard?","prompt":"Put the readings away. Explain the Guard’s state and federal roles to someone who has never served. The follow-up is “How can cyber work make a difference to both?” Take 60 seconds for the first answer and 30 seconds for the second. Write your strongest sentence and one assumption you avoided. Check your work only after both attempts.","criteria":["I gave distinct examples of the two roles.","I explained a consequence for people who depend on reliable information.","I did not claim knowledge of a specific wing’s responsibilities."],"hint":"If stuck, use one community need and one national readiness need. Mark this as supported practice.","skill":"Guard mission"},{"kind":"practice","label":"Rehearse","minutes":6,"title":"Round two · make a recommendation","prompt":"A fictional community preparedness exercise uses an online check-in service. Three participants say their confirmation vanished. A teammate wants to tell everyone that personal data was stolen. Give the exercise leader a 60-second answer. Then answer “Why should I trust your recommendation?” in 30 seconds. Write both answers before inspecting the criteria.","criteria":["I named the reported impact and avoided claiming a data disclosure.","I recommended appropriate verification through authorized roles and a useful interim decision.","I linked an Air Force value to my actual recommendation."],"hint":"Separate the participant experience, the impact on the exercise and the claim about data. Mark any help you use.","skill":"Incident communication"},{"kind":"practice","label":"Rehearse","minutes":3,"title":"Round three · change one fact","prompt":"The exercise organizer confirms all three registrations are intact. The confirmation messages were delayed. Give an updated 30-second brief. A teammate asks whether that proves no other problem exists. Answer in one sentence. Ask a listener what action they would take, or write it yourself.","criteria":["I corrected the earlier impression and explained what changed.","I kept my conclusion limited to the three verified registrations.","I gave a next step suitable for the exercise leader."],"hint":"An update can resolve one question and leave another open. Limit your assurance to what was checked.","skill":"Evidence under follow-up"},{"kind":"reflect","label":"Debrief","minutes":3,"title":"Decide what to revisit","prompt":"Write your recommendation and revised answer as spoken. Identify the least convincing part of your rehearsal, any help you used and one detail about the actual selection process that still needs verification.","rubric":"A useful brief distinguishes a delay from a confirmed disclosure, explains the effect on participants, recommends an authorized next step and changes with the evidence. Assess military knowledge, technical reasoning and delivery separately. A rehearsal cannot establish selection readiness or an official score."}],"openingMinutes":3,"review":"Take the answer you found harder last time. Replace one vague phrase with an action, an owner and what you will check. Repeat without notes.","advance":"Give a 30-second example of an honest correction that changes a recommendation. Identify one thing the listener still cannot conclude."}]}]}</script>
 <script>
@@ -3685,51 +3662,78 @@ function tutorPanel(parent,i){
     }
   }
 }
+function sessionPreview(parent){
+  parent.replaceChildren();
+  const next=nextIndex(),rows=sessions(path);
+  let action=nextLabel();
+  if(next<0){
+    add(parent,'h2','','Course complete');
+    meter(parent);
+  }else{
+    const entry=log()[next],unit=path.lessons[next];
+    const [,,minutes,title,activity]=rows[next];
+    const timing=add(parent,'div','row label');
+    add(timing,'span','','Lesson '+(next+1)+' of '+rows.length);
+    add(timing,'span','',duration(minutes)+(entry?' planned':''));
+    add(parent,'h2','',title);
+    add(parent,'p','',activity);
+    const booked=scheduledLabel(next);
+    if(booked)add(parent,'p','sub',[booked,scheduledDate(next)].filter(Boolean).join(' · '));
+    // Later lessons can still have an opening or be awaiting a tutor review.
+    if(unit.mock&&(next===0||entry?.step>0)){
+      const attempt=entry?.mock;
+      if(!attempt)action='Preview mock '+unit.mock.kind+'  →';
+      else if(attempt.reviewed)action='Resume reflection  →';
+      else if(attempt.submittedAt!==null||Date.now()>=mockEnd(unit,attempt))action='Review answers  →';
+      else action='Resume practice  →';
+    }
+  }
+  const actions=add(parent,'div','actions');
+  button(actions,action,openNext);
+  button(actions,'See my plan',plan,'plain');
+  if(next<0)return;
+  if(next>0)meter(parent);
+  if(next+1<rows.length){
+    const list=add(parent,'ol');
+    list.start=next+2;
+    list.setAttribute('aria-label','Upcoming lessons');
+    rows.slice(next+1,next+4).forEach(([,,minutes,title],i)=>{
+      const item=add(list,'li');
+      add(item,'span','minute',String(next+2+i).padStart(2,'0'));
+      add(item,'span','',title);
+      add(item,'span','sub',duration(minutes));
+    });
+  }
+}
 function brief(){
   screen('brief');
   const hero=add(view,'section','hero');
   const text=add(hero,'div');
-  add(text,'div','label','Personal workbook   /   01');
   add(text,'h1','',course.title);
   add(text,'p','lead',course.request);
-  const facts=add(text,'div','stats');
-  course.facts.forEach(x=>add(facts,'span','',x));
-  const startHere=add(text,'div','hero-start');
-  hero.append(byId('drawing').content.cloneNode(true));
-  if(course.subject==='interview')hero.querySelector('.badge').setAttribute('d','M17 20H69V51H43L30 62V51H17Z M29 33H57 M29 41H46');
-  if(course.subject==='code')hero.querySelector('.badge').setAttribute('d','m32 20-15 16 15 16m23-32 15 16-15 16M49 14 38 58');
-  const columns=add(view,'section','brief');
-  const left=add(columns,'div');
-  add(left,'div','label','Your starting point');
-  add(left,'h2','quote',course.question);
-  const right=add(columns,'div','summary');
+  const facts=add(text,'p','stats');
+  const startHere=add(hero,'section','hero-start');
+  const left=add(hero,'div','brief');
+  const multiple=course.paths.length>1;
+  const question=multiple?add(text,'div','brief-choice'):left;
+  add(question,'h2','',course.question);
+  const project=make('section','summary');
   function summary(){
-    right.replaceChildren();
-    startHere.replaceChildren();
-    const next=nextIndex(),mock=path.lessons[next]?.mock;
-    if(mock){
-      const actions=add(startHere,'div','actions');
-      button(actions,(log()[next]?'Resume practice':'Preview mock '+mock.kind)+'  →',openNext);
-      button(actions,'See my plan',plan,'plain');
-    }
-    add(right,'div','label','Your project');
-    add(right,'h3','',path.name);
-    add(right,'p','lead',path.goal);
-    if(mock)return;
-    if(log().some(Boolean)){
-      const progress=add(right,'div','actions');
-      button(progress,nextLabel(),openNext);
-      button(progress,'See my plan',plan,'plain');
-      meter(right);
-    }else button(add(right,'div','actions'),'See my plan  →',plan);
+    const changed=sessionState().schedule||sessionState().scope;
+    facts.textContent=(changed?'Original plan · ':'')+course.facts.join(' · ');
+    sessionPreview(startHere);
+    project.replaceChildren();
+    add(project,'div','label','Your project');
+    add(project,'h2','',path.name);
+    add(project,'p','',path.goal);
   }
-  if(course.paths.length===1){
+  if(!multiple){
     add(left,'p','lead',path.detail);
   }else{
     course.paths.forEach((p,i)=>{
-      const b=button(left,p.detail,()=>{
+      const b=button(question,p.detail,()=>{
         path=p;snapshot.active=i;current=0;save();
-        left.querySelectorAll('button').forEach(item=>{item.classList.toggle('selected',item===b);item.setAttribute('aria-pressed',String(item===b))});
+        question.querySelectorAll('.choice').forEach(item=>{item.classList.toggle('selected',item===b);item.setAttribute('aria-pressed',String(item===b))});
         summary();byId('lesson').lastChild.textContent=nextIndex()<0?'Results':'Lesson '+(nextIndex()+1);
         left.querySelector('.profile')?.remove();learnerProfile(left);
       },'choice'+(p===path?' selected':''));
@@ -3740,6 +3744,7 @@ function brief(){
     const why=details(left,'How the questions shaped this plan');
     course.context.forEach(line=>add(why,'p','',line));
   }
+  left.append(project);
   summary();
   learnerProfile(left);
   showReadings(left);

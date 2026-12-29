@@ -1,8 +1,4 @@
 /* Reuse the workbook's type and ink, with the prompt and clock in one reading column. */
-.hero-start .btn{background:var(--mint);color:var(--ink)}
-.hero-start .btn:hover{background:#e2fae5}
-.hero-start .plain{color:var(--white);text-underline-offset:4px}
-.hero-start .btn:focus-visible,.hero-start .plain:focus-visible{outline-color:var(--sun)}
 .mock-session{margin:8px auto 18px;max-width:790px;border-radius:18px;border:1px solid var(--line);background:var(--white);box-shadow:0 5px 0 #153b2c08;overflow-wrap:anywhere}
 .mock-session h1{font-size:clamp(32px,4.8vw,51px);line-height:1.1}
 .mock-intro,.mock-task,.mock-debrief{padding:clamp(22px,4vw,44px)}

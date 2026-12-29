@@ -50,7 +50,14 @@ class PracticeExamples(unittest.TestCase):
                 self.assertLess(action.bounding_box()["y"] + action.bounding_box()["height"], 812)
                 action.click()
                 self.assertFalse(page.evaluate("!!log()[0]?.mock"))
+                def return_to_practice(label):
+                    page.locator("#brief").click()
+                    self.assertIn(label, action.inner_text())
+                    action.click()
+
+                return_to_practice("Preview mock")
                 click("Practice without timer")
+                return_to_practice("Resume practice")
                 for i, task in enumerate(questions):
                     self.assertNotIn(task["hint"], page.inner_text("main"))
                     if task["kind"] == "choice":
@@ -62,10 +69,12 @@ class PracticeExamples(unittest.TestCase):
                         click("Next question")
                 click("Submit attempt")
                 click("Confirm submission")
+                return_to_practice("Review answers")
                 self.assertTrue(page.locator(".mock-debrief").is_visible())
                 if kind == "interview":
                     page.locator(".mock-debrief input[type=checkbox]").first.check()
                 click("Continue to reflection")
+                return_to_practice("Resume reflection")
                 page.locator(".panel textarea").first.fill("I would verify the assumptions.")
                 click("Compare my reasoning")
                 click("I can explain it")
