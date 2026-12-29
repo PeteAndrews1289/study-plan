@@ -4,7 +4,7 @@ There are two review paths. **Review my work** starts one independent Codex run 
 
 ## Enable the review button
 
-For a learner requesting direct in-workbook reviews, add `--codex` to the launcher below. This uses a recent signed-in [Codex CLI](https://learn.chatgpt.com/docs/non-interactive-mode) on the same computer. Tell the learner a click sends the active course evidence, saved profile, past feedback, work, source metadata and the relevant lessons to Codex and uses their allowance. Keep the local link and workspace private. Do not expose this launcher as a shared service.
+For a learner requesting direct in-workbook reviews, add `--codex` to the launcher below. This uses a recent signed-in [Codex CLI](https://learn.chatgpt.com/docs/non-interactive-mode) on the same computer. Tell the learner a click sends the active course evidence, saved profile, past feedback, confidence ratings, work, source metadata and the relevant lessons to Codex and uses their allowance. Keep the local link and workspace private. Do not expose this launcher as a shared service.
 
 The button appears after the learner completes a lesson. They can shorten the next session before requesting the review. It starts a separate read-only, ephemeral run with the skill’s teaching instructions. It uses the saved record for continuity and has no access to the chat transcript through this handoff. The button cannot evaluate an external file by name. Use authorized file review in chat if necessary. Research is performed during course creation. New sources, changed requirements or major scheduling changes need a fresh check in chat.
 
@@ -41,12 +41,15 @@ python -B scripts/tutor_review.py "/workspace/.private/garden.private.html"
 | Response field | What to write |
 |---|---|
 | `basis`, `number` | Copy these two values exactly from the report. |
-| `mode` | `review` or `advance`. |
+| `mode` | `review` or `advance`. Follow `adaptation.mode` or `requiredMode` when present. |
+| `adaptation` | Only when the report supplies it, return exactly its `objectiveId` and `action`. Include that objective in `skills`. Write a new, answer-free `probe` for it and use the identical text in `next.lesson[mode]`. |
 | `feedback` | Object with four short, direct strings. Use `observed` for a concrete success, `focus` for the key decision or gap, `plan` for what changed and why, and `verify` for the next independent check. |
 | `skills` | With `objectives`, supply one to three distinct observations keyed by `objectiveId`. For older workbooks use `skill` with a consistent name. Include `status` (independent, supported, reported or unknown), `evidence` (specific observation), and `probe` (the next test). |
 | `next.summary` | Array of three strings giving a short title, a concrete activity and an observable success check. |
 | `next.minutes` | Planned integer minutes. Keep the original duration or shorten it to fit. |
 | `next.lesson` | Complete [lesson object](workbook.md) with both openings and all steps. Opening minutes plus step minutes must equal the chosen duration. |
+
+Read `confidenceHistory` by objective and lesson, including first tries before help and later recoveries. Follow the [teaching moves](tutoring.md#compare-predictions-with-later-work). Explain in `feedback.plan` how the attempt and prediction affected the opening. The opening replaces the planned warm-up within its budget. Keep all scheduled checks. A request for a slower pace calls for smaller steps.
 
 When the report has `objectives`, use the latest status for each ID in the submitted lesson, or `unknown` if uncertain. Read `history[].diagnostic.probes` first, then `checks` in order. The selected route is already reflected in `submittedLesson.steps`. Self-assessments remain `reported`. Skips, guesses and viewed solutions cannot establish independence. Keep every required `objectiveId` and its evidence type in `next.lesson`. Preserve practical steps for performances, prepared checks for closed answers, and the exact assigned readings. If the shortened window cannot hold these checks, the report requests a replan and feedback only.
 

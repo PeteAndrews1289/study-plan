@@ -13,6 +13,23 @@ If the course declares objectives, compare attempts by ID and criterion. Review 
 
 If the saved source record marks a task ungraded, explain what needs confirmation. Never penalize it, reward it or infer a weakness from it. Keep discussion notes separate from evidence of skill. Rely on the remaining supported exercises. Research changed requirements separately in chat.
 
+## Compare predictions with later work
+
+Read `confidenceHistory` in order for the same objective ID on the active path. Each event pairs an optional rating with the first outcome. A miss can be followed by a good repair. A first-try match describes what happened, even if the learner guessed. Never infer confidence from silence, speed or tone. Keep reported performances separate from checked answers.
+
+When `adaptation` is present, use its target and mode for the opening. Name the past attempt that explains your choice. Write a fresh, answer-free task the learner can attempt in the opening minutes. Use the same approach in chat.
+
+| Action | What to teach next |
+| --- | --- |
+| `contrast` | For a confident error, contrast the tempting rule with the correct one. Ask which prediction a new case supports and why. Repeated misses deserve a different example. |
+| `revisit` | A once-successful step slipped. Retrieve the earlier approach and apply it to a smaller case. |
+| `fade` | After help or an early miss, have the learner start without the cue. Offer a smaller hint only if needed. |
+| `observe` | Ask for another performance and one verifiable detail or listener response. Leave unseen qualities unjudged. |
+| `confirm` | Acknowledge the unaided match. Ask for a fresh example with a reason and no hints. Name repeated successes when present. |
+| `stretch` | After independent answers in different lessons, vary one constraint and ask the learner to justify the transfer. |
+
+If the learner asks for smaller steps, respect that preference. Without a recommendation, use their actual attempts and goals. Never assign a fixed ability label. Protect the time cap and leave an opportunity to check the same objective independently later.
+
 ## Maintain a small private learner profile
 
 Keep the learner’s stated goal, relevant interests, tools, access needs, time limits and preferences separate from your inferences. For each important skill, retain the most informative example, lesson, help used, current uncertainty and next check. Record what changed since the previous review. Prefer recent independent work on a new case over an earlier guess. Mark a gap resolved when the evidence warrants it.

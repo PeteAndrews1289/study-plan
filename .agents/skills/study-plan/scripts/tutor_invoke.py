@@ -76,7 +76,7 @@ def enum(*values):
     return dict(type="string", enum=list(values))
 
 
-def schema(adapt, objectives=(), claims=()):
+def schema(adapt, objectives=(), claims=(), adaptation=None, required_mode=None):
     string = {"type": "string"}
     integer = {"type": "integer"}
     identity = ({"objectiveId": enum(*(item["id"] for item in objectives))}
@@ -86,6 +86,13 @@ def schema(adapt, objectives=(), claims=()):
     fields = dict(mode=enum("review", "advance"), skills=array(skill),
                   feedback=obj(observed=string, focus=string, plan=string, verify=string))
     if adapt:
+        if adaptation:
+            fields["mode"] = enum(adaptation["mode"])
+            fields["adaptation"] = obj(objectiveId=enum(adaptation["objectiveId"]),
+                                       action=enum(adaptation["action"]))
+        elif required_mode:
+            fields["mode"] = enum(required_mode)
+
         def step(kind, **extra):
             if objectives and kind in ("choice", "answer", "practice"):
                 extra.update(identity)
@@ -144,6 +151,19 @@ to plan teaching. Evaluate only the work actually submitted against each objecti
 """
     if "nextLesson" not in info:
         return prompt + "Give feedback only. Do not promise a new lesson. Respect any replan warning."
+    if "adaptation" in info:
+        prompt += """
+Use the supplied adaptation.mode for the opening. Return adaptation with just its objectiveId
+and action. Include that objective in skills. Write a fresh probe for it and copy the probe
+verbatim into next.review for review mode or next.advance for advance mode. Explain in plan
+why the learner's confidence and attempts led to this practice. Keep the answer hidden.
+Preserve the lesson's scheduled checks and count this probe only as the opening.
+"""
+    elif info.get("requiredMode") == "review":
+        prompt += """
+Use review mode. The learner asked to slow down. Break the next example into smaller steps
+within the available minutes. Explain how you adjusted the pace.
+"""
     if info.get("objectives"):
         prompt += """
 Keep every objectiveId assessed by nextLesson. Include one known objectiveId on each choice,
@@ -182,6 +202,8 @@ def normalize(info, data):
     # No values returned by the model can select a book, revision or lesson.
     response = dict(basis=info["basis"], number=info["number"], mode=data["mode"],
                     feedback=data["feedback"], skills=data["skills"])
+    if "adaptation" in info:
+        response["adaptation"] = data["adaptation"]
     if "nextLesson" in info:
         draft = data["next"]
         lesson = {k: draft[k] for k in ("openingMinutes", "review", "advance", "steps")}
@@ -213,7 +235,8 @@ def generate(exe, info):
         output = folder / "review.json"
         shape = folder / "shape.json"
         shape.write_text(json.dumps(schema("nextLesson" in info, info.get("objectives", ()),
-                                           info.get("claims", ()))),
+                                           info.get("claims", ()), info.get("adaptation"),
+                                           info.get("requiredMode"))),
                          encoding="utf-8")
         executable = list(exe) if isinstance(exe, tuple) else [exe]
         command = executable + ["-a", "never", "exec", "--ephemeral", "--skip-git-repo-check",

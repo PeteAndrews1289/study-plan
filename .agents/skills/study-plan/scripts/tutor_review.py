@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 
 from build_workbook import require, required_checks, strings, render
+from confidence import recommend
 from diagnostics import resolved_steps
 from revise_workbook import (guard_replacement, independent_checks, read_saved, read_json_element,
                              reject_source_edits, report, source_evidence, task_for_review)
@@ -34,6 +35,18 @@ def minimum_minutes(unit):
 def latest_checks(record):
     checks = record.get("diagnostic", {}).get("probes", []) + record["checks"]
     return {check["objectiveId"]: check for check in checks if "objectiveId" in check}
+
+
+def opening_adaptation(history, number):
+    """Select an eligible target only when the next opening can still change."""
+    record = history["history"][number - 1]
+    blocked = {key for key, check in latest_checks(record).items() if check.get("ungraded")}
+    events = [event for event in history["confidenceHistory"]
+              if event["lesson"] != number or event["objectiveId"] not in blocked]
+    ready = (record["self_rating"] == "ready" and record["learner"].get("pace") != "slower"
+             and all(check["status"] == "independent" for check in record["checks"])
+             and not any(step.get("ungraded") for step in record.get("stepSources", [])))
+    return recommend(events, number, ready)
 
 
 def reviewed_lesson(unit, issues, mappings=None):
@@ -101,6 +114,12 @@ def evidence(course, progress):
             if room >= minimum_minutes(upcoming):
                 history["nextLesson"] = (reviewed_lesson(upcoming, history["claimIssues"])
                                          if "claims" in course else upcoming)
+                if "confidenceHistory" in history and not submitted.get("tutor"):
+                    adaptation = opening_adaptation(history, latest)
+                    if adaptation:
+                        history["adaptation"] = adaptation
+                    elif state["log"][latest-1].get("pace") == "slower":
+                        history["requiredMode"] = "review"
             else:
                 history["replan"] = "Too little time remains for all required checks after reserving later sessions."
     # Exclude routine navigation and status updates. Any learner edits invalidate a draft.
@@ -143,6 +162,34 @@ def observations(info, items):
     return items
 
 
+def validate_opening(info, response, skills, lesson):
+    """Bind the target's fresh probe to the one opening the learner will see."""
+    plan = info["adaptation"]
+    key, mode = plan["objectiveId"], plan["mode"]
+    require(response.get("adaptation") == dict(objectiveId=key, action=plan["action"])
+            and response["mode"] == mode, "Use the requested adaptation, objectiveId and mode")
+    strings(lesson, mode)
+    opening = lesson[mode]
+    require(any(item["objectiveId"] == key and item["probe"] == opening for item in skills),
+            "Use the target objective's probe verbatim as the selected opening")
+
+    def normalized(text):
+        return " ".join(text.casefold().split())
+
+    original = info["nextLesson"]
+    existing = [original["review"], original["advance"]]
+    for step in info["submittedLesson"]["steps"] + original["steps"] + lesson["steps"]:
+        existing.append(step["prompt"])
+        if step["kind"] == "answer" and "answers" in step:
+            existing.extend(step["answers"] + [step["success"]])
+        elif step["kind"] == "choice" and "choices" in step:
+            existing.extend([step["choices"][step["correct"]], step["feedback"][step["correct"]]])
+        elif step["kind"] == "practice":
+            existing.extend(step.get("criteria", []))
+    require(normalized(opening) not in {normalized(text) for text in existing},
+            "Write a fresh opening instead of copying a scheduled task or answer")
+
+
 def revised_page(page, response):
     course, progress = read_book(page)
     if "claims" in course:
@@ -156,6 +203,10 @@ def revised_page(page, response):
             "Review the latest completed lesson")
     mode = response.get("mode")
     require(mode in ("review", "advance"), "Use review or advance for the next opening")
+    if "requiredMode" in info:
+        require(mode == info["requiredMode"], "Use review mode for the learner's request to slow down")
+    require("adaptation" in info or "adaptation" not in response,
+            "No confidence adaptation was requested for this review")
     feedback = response["feedback"]
     strings(feedback, "observed focus plan verify")
     require(set(feedback) == {"observed", "focus", "plan", "verify"}, "Unexpected feedback key")
@@ -171,6 +222,8 @@ def revised_page(page, response):
             reject_source_edits(change)
         replacement = deepcopy(change["lesson"])
         guard_replacement(path["lessons"][number], replacement)
+        if "adaptation" in info:
+            validate_opening(info, response, skills, replacement)
         summary = change["summary"]
         require(isinstance(summary, list) and len(summary) == 3,
                 "Supply a short title, activity and success check")
@@ -190,6 +243,8 @@ def revised_page(page, response):
     else:
         require(change is None, "No unstarted immediate next lesson. Return feedback only")
     path["lessons"][number-1]["tutor"] = dict(feedback, mode=mode, adapted=bool(change))
+    if "adaptation" in info:
+        path["lessons"][number-1]["tutor"]["adaptation"] = info["adaptation"]
     if skills:
         path["lessons"][number-1]["tutor"]["skills"] = skills
     course["version"] = progress["version"] = progress["version"] + 1
