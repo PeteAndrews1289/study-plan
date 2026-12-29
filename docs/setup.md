@@ -1,6 +1,6 @@
 # Setup and troubleshooting
 
-[Download the public v0.3.0 release](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.3.0/study-plan-v0.3.0.zip) and extract the entire folder, including the hidden `.agents` directory. If you already have [the local v0.4.0 checkout](#try-v040-locally), use that folder for the new features. Run the commands below beside [study.py](../study.py). [Back up your work before updating](#backups-updates-and-removal).
+[Download the public v0.3.0 release](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.3.0/study-plan-v0.3.0.zip) and extract the entire folder, including the hidden `.agents` directory. If you already have [a development checkout](#try-v040-locally), use that folder for the new features. Run the commands below beside [study.py](../study.py). [Back up your work before updating](#backups-updates-and-removal).
 
 ## Choose a setup
 
@@ -15,6 +15,10 @@
 | Review inside the workbook with another provider | A trusted Python adapter you supply | [Connect a reviewer](#connect-a-reviewer). |
 
 If `python` is unavailable, try `py --version` on Windows or `python3 --version` on macOS and Linux. Substitute that command throughout. The Python tools use only the standard library. [Get Python](https://www.python.org/downloads/) · [Codex CLI](https://developers.openai.com/codex/cli/)
+
+## Try v0.5 practice
+
+Open `examples/mock-exam.html` or `examples/mock-interview.html` locally. You can choose a timer or work at your own pace. [Review an attempt](workbook-guide.md#try-a-mock-exam-or-interview) or open `docs/design-preview.html` to compare three proposed layouts. This is a development build. Use this version or later to resume a workbook with mock sessions. Earlier renderers do not know how to withhold feedback for this format.
 
 ## Try v0.4.0 locally
 
@@ -117,7 +121,7 @@ This opens the saved course with the current controls. Add `--codex` or [choose 
 **To update from an earlier version**
 
 1. Save your latest work and stop any active launcher. Keep the old download and backups intact. Use a separate folder for the newer checkout or release.
-2. If you installed the skill separately, move that installation outside the skill discovery folders, then repeat the original install command from the new folder. If you use the checkout directly, open that folder. Run `python study.py --version` to check for `Study Plan 0.4.0` in this checkout or `Study Plan 0.3.0` in the public ZIP.
+2. If you installed the skill separately, move that installation outside the skill discovery folders, then repeat the original install command from the new folder. If you use the checkout directly, open that folder. Run `python study.py --version` to check for `Study Plan 0.5.0-dev` in this checkout or `Study Plan 0.3.0` in the public ZIP.
 3. Copy your latest private workbook to a private folder and run the command above on the copy. The launcher keeps the course content and progress. Earlier courses need their own prepared recall questions or shorter lessons to use those features. [Try them with a fresh example](#try-v040-locally).
 
 **To uninstall**, move the installed `study-plan` folder out of the user or project skills directory. Keep your backups before removing the checkout. The helper does not install a background service.

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Study Plan · Workbook design studies</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#183633;--muted:#48645c;--paper:#faf9f4;--line:#d4dfd6;--green:#05654f}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.52 system-ui,sans-serif}
+button,select{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--green);text-underline-offset:4px}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #d16d16;outline-offset:4px}
+body>header,main,footer{width:min(1140px,92%);margin:auto}
+header,nav,.controls,.top,.between,.brand,.seg{display:flex;align-items:center;gap:12px}
+header,.controls,.top,.between{justify-content:space-between}
+header{padding:20px 0;border-bottom:1px solid var(--line)}
+.brand{font-size:20px;letter-spacing:-.7px;font-weight:750}
+.mark{display:flex;align-items:end;gap:3px}
+.mark i{height:10px;width:6px;border-radius:2px;background:var(--green)}
+.mark i:nth-child(2){height:17px}.mark i:nth-child(3){height:25px}
+small,.eyebrow{font:700 12px/1.45 ui-monospace,monospace;letter-spacing:1.1px;text-transform:uppercase}
+header small{color:var(--muted)}
+h1,h2,h3,p{margin:0}
+h1,h2{font:400 clamp(38px,4.9vw,62px)/1.06 Georgia,serif;letter-spacing:-.045em;text-wrap:balance}
+h1{margin:30px 0 9px}
+main>p,footer{color:var(--muted)}
+.controls{flex-wrap:wrap;padding:24px 0 16px}
+nav{gap:4px;display:flex;flex-wrap:wrap}
+button{border:0;background:none;padding:10px 15px;font-size:15px;font-weight:650;border-radius:7px}
+nav button:hover{background:#e2efe5}
+nav button[aria-pressed=true]{background:var(--ink);color:white}
+select{border:1px solid #aebeb7;border-radius:6px;background:white;padding:8px 10px}
+.controls label{font-size:14px;font-weight:600}
+.stage{background:#e9eee8;padding:clamp(12px,3vw,34px);border-radius:18px}
+.sample{--color:#143e36;--light:#c9f3d8;--accent:#fec770;background:white;color:var(--color);border:1px solid #d2dcd4;max-width:958px;box-shadow:0 12px 28px #3243370c,0 1px 3px #19382e0d;margin:auto;border-radius:14px;overflow:hidden}
+.sample[data-layout=theme][data-topic=exam]{--color:#1e376a;--light:#cfebff;--accent:#ffcf60}
+.sample[data-layout=theme][data-topic=interview]{--color:#512844;--light:#ffe1e8;--accent:#f8c9a3}
+.top{padding:14px clamp(18px,3vw,36px);font-weight:700;font-size:14px;gap:8px}
+.top .brand{font-size:16px}
+.top .mark i{background:var(--color);width:5px}.top .mark i:nth-child(3){height:21px}
+.top small{font-size:11px;letter-spacing:.8px}
+.summary{padding:clamp(20px,4vw,44px);color:white;background:var(--color);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.95fr);gap:18px;align-items:center}
+.summary small{color:var(--accent)}
+.summary h2{margin:14px 0 12px;font-size:clamp(36px,4vw,52px)}
+.summary p{max-width:44ch;color:#fffffff0}
+.primary{background:var(--light);color:var(--color);padding:13px 20px;display:inline-flex;align-items:center;justify-content:center;gap:16px;font-weight:720;text-decoration:none;border-radius:8px;margin-top:23px}
+.primary:hover{filter:brightness(.94)}
+.art{width:100%;max-height:230px;display:block}
+.art .pop{fill:var(--accent)}.art .calm{fill:var(--light)}
+.track{display:grid;grid-template-columns:1fr 1fr;padding:22px 34px;gap:14px}
+.track div{border-top:3px solid var(--light);padding-top:12px;font-size:15px}
+.track div:first-child{border-color:var(--color)}
+.track b,.track span{display:block}
+.track span{font-size:14px;margin-top:4px}
+.sample[data-layout=theme] .summary{background-image:radial-gradient(#ffffff24 1px,transparent 1px);background-size:20px 20px}
+.focus{max-width:676px;margin:auto;padding:18px clamp(16px,4vw,44px) 36px}
+.focus .line{height:6px;background:linear-gradient(to right,#d1912b 49%,transparent 49% 51%,#dfe8e1 51%);border-radius:8px;margin:12px 0 25px}
+.focus h2{font-size:clamp(30px,4vw,42px)}
+.focus p{font-size:17px;margin-top:16px}
+.focus .choice{display:block;width:100%;margin-top:10px;padding:12px 15px;border:1px solid #afc4bc;text-align:left;font-weight:550}
+.focus .choice[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--green);background:#e4f3eb}
+.focus textarea{display:block;resize:vertical;padding:14px;width:100%;min-height:98px;margin-top:12px;font:inherit;color:inherit;border:1px solid #849e95;border-radius:8px}
+.focus .primary{background:var(--green);color:white}
+.focus .between>span{margin-top:20px;font-size:13px}
+.notes{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:clamp(16px,3vw,42px);padding:26px 4px 32px}
+.notes h3{font-size:17px;margin-bottom:7px}
+.notes p{color:var(--muted);font-size:15px}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:720px){
+ header{padding:13px 0}.controls{padding-top:18px}.notes{grid-template-columns:1fr}
+ .brand{font-size:17px}.summary,.track{grid-template-columns:1fr}.track{padding:18px}
+ .summary{gap:6px}.art{max-height:145px}.primary{margin-top:15px}
+ .top{align-items:start}.top small{max-width:50%;text-align:right}
+ .focus .between{flex-wrap:wrap}
+ .controls nav{width:100%;gap:0;justify-content:space-between}nav button{padding:9px 8px;font-size:14px}
+ .stage{padding:7px}header small{font-size:10px}.focus .between>span{margin-top:5px}
+}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Study Plan</div><small>Design studies · v0.5</small></header>
+<main>
+<h1>What should a learner see first?</h1>
+<p>Compare three layouts. Change the exercise to see which details should stay in the same place.</p>
+<div class="controls">
+<nav aria-label="Layout">
+<button data-mode="next" aria-pressed="true">01 Next task</button>
+<button data-mode="theme" aria-pressed="false">02 Subject</button>
+<button data-mode="focus" aria-pressed="false">03 Focus</button>
+</nav>
+<label>Exercise &nbsp;<select id="topic"><option value="exam">Mock exam</option><option value="interview">Interview</option></select></label>
+</div>
+<section class="stage" aria-label="Interactive concept preview">
+<div class="sample" data-layout="next" data-topic="exam" id="sample">
+<div class="top"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Study Plan</div><small id="meta"></small></div>
+<div id="cover">
+<div class="summary">
+<div><small id="kicker"></small><h2 id="title"></h2><p id="purpose"></p>
+<a href="../examples/mock-exam.html" class="primary"><span>Open practice</span><span aria-hidden="true">→</span></a></div>
+<svg class="art" viewBox="0 0 360 225" aria-hidden="true">
+<g transform="translate(48 24) rotate(-6 115 82)" stroke="#172f2b" stroke-linejoin="round" stroke-width="3">
+<rect x="12" y="12" width="239" height="161" rx="9" fill="#0e2925"/>
+<rect x="6" y="6" width="239" height="161" rx="9" class="calm"/>
+<rect width="239" height="161" rx="9" fill="#fffbed"/>
+<path d="M0 35H239M29 35V161" fill="none"/>
+<path stroke="#0b6851" stroke-width="6" stroke-linecap="round" d="M14 17H67M49 58h83M49 82h58M49 106h97M49 130h53"/>
+<g fill="#183532" stroke="none"><circle cx="15" cy="58" r="3"/><circle cx="15" cy="82" r="3"/><circle cx="15" cy="106" r="3"/><circle cx="15" cy="130" r="3"/></g>
+<circle cx="215" cy="17" r="6" class="pop"/>
+</g>
+<g stroke="#172f2b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<g id="calc" transform="translate(229 93) rotate(9 43 55)">
+<rect x="4" y="6" width="85" height="107" rx="9" fill="#132826"/>
+<rect width="85" height="107" rx="9" class="pop"/><rect x="10" y="10" width="65" height="26" rx="3" fill="#fffbed"/>
+<path stroke-width="9" d="M17 52h2m21 0h2m21 0h2M17 72h2m21 0h2m21 0h2M17 92h2m21 0h2m21 0h2"/>
+</g>
+<g id="talk" transform="translate(188 104) rotate(6 60 40)">
+<path d="M12 0H125Q138 0 138 13V64Q138 77 125 77H58L33 98V77H12Q0 77 0 64V13Q0 0 12 0Z" class="pop"/>
+<path stroke-width="12" d="M38 39h1m29 0h1m29 0h1"/>
+</g>
+<circle cx="53" cy="90" r="31" class="calm"/><path fill="none" stroke-width="6" d="M40 90l9 9 17-20"/>
+<path stroke="#ffe0a8" d="M303 27v30m-15-15h30M49 184v20m-10-10h20"/>
+</g></svg>
+</div>
+<div class="track"><div><b id="first"></b><span id="firstText"></span></div><div><b>02 &nbsp; Debrief · 2 min</b><span id="secondText"></span></div></div>
+</div>
+<div class="focus" id="focus" hidden>
+<div class="between"><small>Question 1 of 2</small><small>Untimed preview</small></div>
+<div class="line"></div><h2 id="focusTitle"></h2><p id="question"></p>
+<div id="options" role="group" aria-label="Pack count"><button class="choice" aria-pressed="false">4 packs</button><button class="choice" aria-pressed="false">5 packs</button><button class="choice" aria-pressed="false">6 packs</button></div>
+<textarea hidden id="response" aria-label="Your reply" placeholder="Write what you would say to Lee…"></textarea>
+<div class="between"><span>Preview answers stay on this page.</span><a class="primary" href="../examples/mock-exam.html">Open practice →</a></div>
+</div>
+</div>
+</section>
+<section class="notes" aria-live="polite">
+<div><h3 id="n1"></h3><p id="p1"></p></div>
+<div><h3>What to watch</h3><p id="p2"></p></div>
+<div><h3>Try this with a learner</h3><p id="p3"></p></div>
+</section>
+</main>
+<footer>Original layout studies. The practice links open fresh exercises in this checkout. Mobbin references include
+<a href="https://mobbin.com/screens/6c0ad75c-7831-4707-a825-8bbe73f5a5cd?utm_source=chatgpt&amp;utm_medium=ai-assistant&amp;utm_source_platform=mcp">Coursera’s resume area</a> and
+<a href="https://mobbin.com/screens/55d35782-1f23-4609-a59d-6c0fce819924?utm_source=chatgpt&amp;utm_medium=ai-assistant&amp;utm_source_platform=mcp">Uxcel’s question view</a>.</footer>
+<script>
+const byId=id=>document.getElementById(id);
+const layouts={
+  next:['Start with the next task','Put one action, the current task and its time together. A returning learner should see Resume and their place in the same space.','A first-time learner still needs to understand the full goal. Keep the plan one click away.','Give them ten minutes and a phone. Can they tell if the activity fits and start it without scrolling?'],
+  theme:['Give each subject an identity','Use a distinct accent and a small illustrated cue. Keep the action, time and progress in predictable places.','Visuals take space on a phone. Give the exercise priority and never use color alone to identify a subject.','Switch between the two exercises. Can they tell what changed and still find the start button?'],
+  focus:['Keep the question in view','Use the space for one prompt, one response and a clear next step. Offer the clock only when timed practice was chosen.','A complex prompt can need context. Keep prior answers and reference material close without revealing a solution.','Have them answer, switch tasks, then come back. Can they tell where they are and what remains?']
+};
+function show(mode){
+  const sample=byId('sample'),topic=byId('topic').value,math=topic==='exam',study=layouts[mode];
+  sample.dataset.layout=mode;sample.dataset.topic=topic;
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  byId('focus').hidden=mode!=='focus';byId('cover').hidden=mode==='focus';
+  byId('calc').style.display=math?'':'none';byId('talk').style.display=math?'none':'';
+  const copy={
+    meta:math?'Mock exam · 5 min':'Interview · 6 min',
+    kicker:math?'Up next  /  Quantities':'Up next  /  Communication',
+    title:math?'Check the book swap order':'Lead the opening shift',
+    purpose:math?'Choose how many packs to buy and split a budget across six tables.':'Assign two volunteers, then explain what changes when one leaves.',
+    first:math?'01   Questions · 3 min':'01   Interview · 4 min',
+    firstText:math?'One choice and one calculation':'A decision and a follow-up',
+    secondText:math?'Check the numbers behind each answer':'Compare your replies with the criteria',
+    focusTitle:math?'Name tags':'The first assignment',
+    question:math?'Each of 46 guests and 5 volunteers needs a name tag. A pack holds 12. How many packs do you need?':'You and Lee need to staff a welcome desk and sort books across the room. Someone must always cover the desk. How would you divide the work?',
+    n1:study[0],p1:study[1],p2:study[2],p3:study[3]};
+  for(const [id,value] of Object.entries(copy))byId(id).textContent=value;
+  byId('options').hidden=!math;byId('response').hidden=math;
+  for(const link of document.querySelectorAll('.primary'))link.href='../examples/mock-'+topic+'.html';
+}
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>show(b.dataset.mode);
+for(const b of document.querySelectorAll('.choice'))b.onclick=()=>document.querySelectorAll('.choice').forEach(c=>c.setAttribute('aria-pressed',String(b===c)));
+byId('topic').onchange=()=>show(byId('sample').dataset.layout);
+show('next');
+</script>
+</body>
+</html>
