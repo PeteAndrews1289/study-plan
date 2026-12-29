@@ -1,0 +1,73 @@
+# Roadmap
+
+The question behind Study Plan is simple. **Can you do something on your own next week that you needed help with today?** A completed checklist tells us where you stopped. A new attempt tells us more about what you learned.
+
+The versions below describe a proposed order of work. They carry no release dates. The [changelog](CHANGELOG.md) records what actually ships.
+
+## v0.1.0 · A working course from start to finish
+
+- [x] Turn a goal, starting point and uneven study windows into lessons with a final independent task.
+- [x] Research source-dependent topics when search is available and attach readings to lessons.
+- [x] Offer offline exercises, local progress, portable backups and optional Codex review.
+- [x] Preserve attempts, hints, reflections and evidence for individual skills within a course.
+- [x] Shorten the next lesson and keep completed or started work intact.
+- [x] Supply four example courses, a setup checker, a local installer and contributor tests.
+
+## v0.2 · Find the right starting point
+
+**First experiment.** Give two learners the same final answer. One got there directly. The other needed a hint and still has the wrong explanation. Ask each a short, unfamiliar question. The result should change what each learner practices.
+
+- [ ] **Adaptive diagnostic.** Choose a small question or practical task that can change the starting lesson. End the diagnostic as soon as it stops helping. Charge it against the learner’s time.
+- [ ] **Confidence checks.** Let learners predict how sure they are before seeing feedback. Compare confidence with evidence, especially correct guesses and confident errors.
+- [ ] **Source verification.** Track the issuing body, edition, effective date, relevant section and last check. Flag replaced or conflicting material. Keep provisional examples separate from official requirements.
+- [ ] **Mixed-subject coverage.** Map assessment objectives to readings and exercises. Show gaps when, for example, good technical answers hide weak oral explanations.
+
+**Ready when** two different starting points produce different, justified first lessons within the same time cap, and a disputed source cannot silently become an answer key.
+
+## v0.3 · Let the learner inspect and correct the tutor’s assumptions
+
+- [ ] **Persistent learner profile.** Separate stated preferences from tentative observations. Show the attempt and date behind each inference. Let the learner correct, remove, export or reset it.
+- [ ] **Knowledge map.** Connect prerequisites to practice and independent demonstrations. Let someone open a weak area and see the work behind it.
+- [ ] **Teaching approaches.** Try a worked example, visual explanation, analogy or experiment. Compare the next independent attempts before deciding which approach helped.
+- [ ] **Optional cross-course memory.** Let the learner bring selected evidence or preferences to another course. Start with sharing off. Never carry an old deadline or a sensitive work sample into a new subject by default.
+
+**Ready when** a learner can challenge an inaccurate observation, see the next plan change and start an unrelated course with a clean record.
+
+## v0.4 · Remember and replan
+
+- [ ] **Delayed recall and spaced repetition.** Schedule fresh questions in real study windows. Revisit material that required help and reduce reminders after demonstrated recall.
+- [ ] **Adaptive scheduling.** Rebalance all remaining sessions after a missed day, changed deadline or unexpected overrun. Show what moved, what was dropped and what remains achievable.
+- [ ] **Long-term retention checks.** Use an unfamiliar task after a delay. Compare unaided performance with the original result. Keep the review inside the total budget.
+- [ ] **Calendar export.** Explore opt-in, local calendar files if learners need them. Keep importing events under learner control.
+
+**Ready when** losing Thursday’s session triggers a feasible plan with a final check, a clear explanation of tradeoffs and no double counting of time already spent.
+
+## v0.5 · Practice the way the skill will be used
+
+- [ ] **Mock exams and interviews.** Add timed attempts, follow-up questions, withheld answers and a debrief tied to a published rubric or clearly marked practice criteria.
+- [ ] **Interactive visuals.** Explore code traces with editable inputs, historical timelines and maps, math graphs, drawing references and business decisions with consequences.
+- [ ] **Voice practice.** Support opt-in spoken answers for conversations and boards. Explain what can be assessed, where recordings go and how to delete them. Keep a text route for every task.
+- [ ] **Workbook themes.** Let the presentation fit the subject while keeping navigation, keyboard controls, readable contrast and print layouts consistent.
+- [ ] **Reusable exercises.** Document how to add an activity, score or review it, save its state and test it without modifying every workbook.
+
+**Ready when** contributors can add a new activity with an accessible alternative, a worked example and tests that survive a save and reload.
+
+## v0.6 · Bring the same course to more assistants
+
+- [ ] Separate the teaching protocol from host-specific launch, authentication and review code.
+- [ ] Document the capabilities an assistant needs for chat, offline handoff and direct workbook updates.
+- [ ] Test an additional assistant integration against the same [learner scenarios](tests/scenarios.md). Make unsupported capabilities visible.
+- [ ] Test portable backups across devices before considering optional sync. Preserve a local-only route.
+
+**Ready when** a second supported assistant can continue a course without losing learner history or changing the meaning of a skill assessment.
+
+## v1.0 · Make the results dependable
+
+- [ ] Publish a stable workbook format, migration tests, recovery instructions and a supported platform matrix.
+- [ ] Test first-time installation, keyboard use, small screens, printing and long courses with independent contributors.
+- [ ] Run [a learning pilot](RESEARCH.md#how-to-test-the-promise) with equal time budgets and delayed, unaided tasks. Publish limitations and anonymized findings with permission.
+- [ ] Review what data every integration reads, writes and shares. Make those choices clear before first use.
+
+## Help decide what comes next
+
+Describe a moment when the tutor made a poor teaching decision. A useful report has a goal, a time window, an invented attempt and the next task you would have chosen instead. See [contributing](CONTRIBUTING.md).

@@ -1,0 +1,145 @@
+{
+  "id": "spanish-cafe",
+  "subject": "language",
+  "title": "Order in a Spanish-speaking café",
+  "request": "Ask for a drink in Spanish, then keep the conversation going when the server asks a question.",
+  "facts": ["Beginner", "2 sessions", "12 minutes each"],
+  "limit": 24,
+  "question": "Which part of ordering a drink do you want to handle on your own?",
+  "rhythm": "Say each new phrase aloud. On the second day, start with two minutes of recall or supported practice. Each session includes time to repeat the exchange and check your own work.",
+  "lessonNote": "The workbook checks short written answers. You assess your own speech. It uses no microphone and cannot judge pronunciation. A coin or a clock helps you pick a surprise question.",
+  "paths": [
+    {
+      "name": "A café exchange in Spanish",
+      "detail": "You want to order politely and answer a follow-up even when you don’t know which question will come next.",
+      "goal": "Greet the server, order a drink and respond to one unannounced follow-up from two familiar possibilities. Try it without reading your replies.",
+      "omit": "Keep the menu to coffee and tea. Save prices, payment and longer conversations for later.",
+      "groups": [
+        {
+          "label": "Week 1",
+          "title": "At the counter",
+          "sessions": [
+            ["Day 1", 12, 12, "Order a drink", "Build a polite order, then switch drinks without reading a script.", "Give a greeting, name your drink and say please."],
+            ["Day 2", 12, 12, "Answer the server", "Place your order and draw one of two possible follow-up questions.", "Answer the question asked and keep your order consistent."]
+          ]
+        }
+      ],
+      "lessons": [
+        {
+          "steps": [
+            {
+              "kind": "trace",
+              "label": "Rehearse",
+              "minutes": 3,
+              "title": "Build one order",
+              "prompt": "Imagine the server has just turned toward you. Read each part aloud, then say the whole exchange at a comfortable pace.",
+              "lines": [
+                ["Buenos días.", "Use this greeting in the morning. For a greeting at any time, try “Hola.”", "Good morning."],
+                ["Un café con leche, por favor.", "Un café is a coffee. Con leche means with milk. At the counter, naming the drink and adding por favor is a natural way to order.", "A coffee with milk, please."],
+                ["Gracias.", "Say this when the server hands you your drink.", "Thank you."]
+              ]
+            },
+            {
+              "kind": "answer",
+              "label": "Recall",
+              "skill": "Polite requests",
+              "minutes": 2,
+              "title": "Switch to tea",
+              "prompt": "Un té means a tea. Finish “Un té, ___” with the two Spanish words for “please.” Type only the missing phrase.",
+              "field": "Missing phrase",
+              "answers": ["por favor", "Por favor", "por favor.", "Por favor.", "POR FAVOR", "POR FAVOR."],
+              "hint": "The first word is por. The second looks like the English word favor.",
+              "errors": [
+                ["gracias", "Gracias means thank you. Here you’re making a request. Try the two words for please."],
+                ["porfavor", "You have the sounds. Leave a space between the two words."]
+              ],
+              "retry": "Try the two-word phrase alone, with a space between the words.",
+              "success": "Un té, por favor. You changed the drink and kept the request polite."
+            },
+            {
+              "kind": "practice",
+              "label": "Speak",
+              "skill": "Ordering a drink",
+              "minutes": 5,
+              "title": "Two visits to the counter",
+              "prompt": "Look away from the screen. First, imagine a morning visit and order a coffee with milk. Then imagine an afternoon visit and order a tea. In each scene, greet the server, ask for the drink and thank them when it arrives. Repeat the harder scene once.",
+              "criteria": [
+                "I greeted the server in Spanish at both visits.",
+                "I asked for coffee with milk in the first scene and tea in the second.",
+                "I included a polite request and thanked the server when the drink arrived."
+              ],
+              "hint": "Try “Buenos días. Un café con leche, por favor.” For the afternoon, begin with “Hola” and change the drink to “un té.”"
+            },
+            {
+              "kind": "reflect",
+              "label": "Review",
+              "minutes": 2,
+              "title": "Which part stayed the same?",
+              "prompt": "Write the two requests you said. What did you swap out? Mention any part you needed to look up.",
+              "rubric": "Compare your requests with “Un café con leche, por favor” and “Un té, por favor.” The drink changes while por favor can stay at the end. If you missed a part, name the words you want to recall next time."
+            }
+          ]
+        },
+        {
+          "openingMinutes": 2,
+          "review": "Read “Hola. Un café con leche, por favor. Gracias.” Say it again without looking. Now change the drink to un té. If you pause, repeat just the drink and por favor before trying the full order.",
+          "advance": "From memory, greet the server and ask for a tea. Now switch to a coffee with milk. Say both requests without reading. Check that you kept the polite ending each time.",
+          "steps": [
+            {
+              "kind": "trace",
+              "label": "Notice",
+              "minutes": 2,
+              "title": "Listen for the clue",
+              "prompt": "Say the server’s question aloud, then read its meaning. Practice putting the reply in your own voice.",
+              "lines": [
+                ["¿Para aquí o para llevar?", "The server asks whether you’ll stay or take the drink away. Aquí means here. To stay, say “Para aquí, por favor.”", "For here or to go?"],
+                ["Para llevar, por favor.", "Use para llevar when you plan to leave with the drink.", "To go, please."],
+                ["¿Algo más?", "The server is asking if you want anything else. If your order is complete, say “No, gracias.”", "Anything else?"]
+              ]
+            },
+            {
+              "kind": "answer",
+              "label": "Choose",
+              "skill": "Understanding café questions",
+              "minutes": 2,
+              "title": "You have a train to catch",
+              "prompt": "You want to take your tea with you. The server asks “¿Para aquí o para llevar?” Type the two words from the question that express your choice.",
+              "field": "Your reply",
+              "answers": ["Para llevar", "para llevar", "Para llevar.", "para llevar.", "PARA LLEVAR", "PARA LLEVAR.", "Para llevar, por favor.", "Para llevar, por favor", "para llevar, por favor.", "para llevar, por favor"],
+              "hint": "The second option in the question is the phrase for taking your order away.",
+              "errors": [
+                ["Para aquí", "That means for here. You need to leave with the tea. Try the other option."],
+                ["para aquí", "Aquí means here. You need to leave with the tea. Try the other option."],
+                ["No, gracias", "That declines an offer. This server is asking you to choose a location."]
+              ],
+              "retry": "Copy the two words that mean to go. In conversation, you can add por favor.",
+              "success": "Para llevar, por favor. This tells the server you’ll take your tea with you."
+            },
+            {
+              "kind": "practice",
+              "label": "Respond",
+              "skill": "Handling an unexpected question",
+              "minutes": 4,
+              "title": "One question you can’t predict",
+              "prompt": "This time you’re staying in the café and want only a coffee with milk. Place your order aloud first. Then flip a coin. For heads, read “¿Algo más?” For tails, read “¿Para aquí o para llevar?” You can also use an even or odd second on a clock. Look away and answer in Spanish. If you get stuck, use the hint, then try again.",
+              "criteria": [
+                "I greeted the server and ordered a coffee with milk politely.",
+                "I waited until after ordering to draw my question.",
+                "My reply told the server I wanted nothing else or that I was staying, depending on the question."
+              ],
+              "hint": "Answer “¿Algo más?” with “No, gracias.” If asked “¿Para aquí o para llevar?”, choose “Para aquí, por favor.”"
+            },
+            {
+              "kind": "reflect",
+              "label": "Review",
+              "minutes": 2,
+              "title": "Did your reply fit?",
+              "prompt": "Write the question you drew and the reply you gave. Which word helped you decide? Record whether you needed the hint.",
+              "rubric": "Más means more. For “¿Algo más?” a fitting reply is “No, gracias.” Aquí means here. For “¿Para aquí o para llevar?” you were staying, so “Para aquí, por favor” fits. Check the meaning of your own reply. This is a self-check of the exchange, with no pronunciation score."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

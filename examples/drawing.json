@@ -1,0 +1,187 @@
+{
+  "id": "drawing-from-life",
+  "subject": "art",
+  "title": "Draw the mug in front of you",
+  "request": "Use a pencil, paper and an empty mug with a round rim. Three short sketches will help you catch what changes when you move.",
+  "facts": ["Beginner", "3 sessions", "20 minutes each"],
+  "limit": 60,
+  "question": "What would make a sketch look like your particular mug?",
+  "rhythm": "Use a fresh part of the page each day. The second and third sessions start with a three-minute warm-up chosen from your last check. Stop at 20 minutes and keep your sketches for comparison.",
+  "lessonNote": "Work on paper. Check only what you can see in your sketch. The workbook records your observations and cannot see the drawing.",
+  "paths": [
+    {
+      "name": "One mug, three views",
+      "detail": "You want to capture the shape of the opening, the proportions of the body and the way the handle curves away from the side.",
+      "goal": "Draw the mug from a new angle without a guide. Compare your drawing with the real mug, then correct one visible mismatch.",
+      "omit": "Use light outlines. Save lettering, surface patterns and shading for another study.",
+      "groups": [
+        {
+          "label": "Week 1",
+          "title": "Look, draw, compare",
+          "sessions": [
+            ["Mon", 20, 20, "Find the rim", "Sketch the opening from two different eye heights.", "Does the opening look flatter in the lower view?"],
+            ["Wed", 20, 20, "Place the handle", "Look at the space inside the handle. Use it to locate both joins.", "Do the joins and the opening match the view?"],
+            ["Fri", 20, 20, "Draw a fresh view", "Choose a new angle, draw the whole mug and revise one part.", "Compare the rim, proportions and handle against the mug."]
+          ]
+        }
+      ],
+      "lessons": [
+        {
+          "review": "Look just over the rim. Move your head higher and observe how much more of the opening you can see.",
+          "advance": "Predict how the opening will change as you move your head higher. Check against the mug.",
+          "steps": [
+            {
+              "kind": "choice",
+              "label": "Observe",
+              "minutes": 3,
+              "title": "How much can you see inside?",
+              "prompt": "Put the mug on a table with the handle to your right. Look down into it, then lower your eyes until they are just above the rim. What happens to the outline of the opening as you lower your eyes?",
+              "choices": [
+                "The oval becomes rounder.",
+                "The oval becomes flatter.",
+                "The oval stays the same shape."
+              ],
+              "correct": 1,
+              "feedback": [
+                "Raise your head again. The opening looks rounder from above. Try the movement in reverse.",
+                "Yes. The near and far edges appear closer together at the lower eye height.",
+                "The rim itself stays circular. Watch the gap between its near and far edges as your head moves."
+              ]
+            },
+            {
+              "kind": "trace",
+              "label": "Try it",
+              "minutes": 5,
+              "title": "Build an oval with four dots",
+              "prompt": "Choose a comfortable view where you can see a little of the inside. Make these marks lightly on your page as you go.",
+              "lines": [
+                ["Mark the left and right edges.", "Place two dots about a palm’s width apart. These set the width of the rim.", "Two side dots"],
+                ["Mark the far and near edges.", "Estimate the opening’s height compared with its width. If it looks four times as wide as it is high, use a quarter of your dot spacing for the height. Center that gap between the side dots.", "Four points on the oval"],
+                ["Sweep a curve through the dots.", "Move your whole hand around the shape twice. Keep the ends rounded. Look back at the mug before choosing the line to darken.", "One light oval"]
+              ]
+            },
+            {
+              "kind": "practice",
+              "label": "Sketch",
+              "minutes": 9,
+              "title": "Change your eye height",
+              "prompt": "Cover the guided sketch. Draw a new rim from just above the mug. Raise your head and draw a second rim beside it at the same width. Label them low and high. Compare both with the real opening and adjust one curve.",
+              "criteria": [
+                "The low and high sketches have roughly equal widths.",
+                "The low oval is flatter than the high oval.",
+                "Both ends curve smoothly around the rim."
+              ],
+              "hint": "Compare the center gap between the near and far edges in both views. Make that gap smaller on the lower sketch and leave its width alone."
+            },
+            {
+              "kind": "reflect",
+              "label": "Compare",
+              "minutes": 3,
+              "title": "Which mark gives away your viewpoint?",
+              "prompt": "Describe one difference between your two rims. Name a line you adjusted or would change next time.",
+              "rubric": "Point to the smaller gap in the lower view and the larger one in the higher view. A useful correction names a place and a direction, such as moving the far edge down slightly to flatten the oval."
+            }
+          ]
+        },
+        {
+          "openingMinutes": 3,
+          "review": "Place the handle to the right. Mark the left, right, near and far points of the rim. Draw one oval through them, then lower your eyes and sketch a flatter one. Pick the view that best matched your marks.",
+          "advance": "Place the handle to the right. Sketch the rim from a comfortable height without guide dots. Predict how the opening will change if you sit taller, then check by moving your head.",
+          "steps": [
+            {
+              "kind": "choice",
+              "label": "Look",
+              "minutes": 3,
+              "title": "Where does the handle begin?",
+              "prompt": "Look at the top and bottom places where the handle meets the mug. Which observation would help you position those joins on a sketch of a different size?",
+              "choices": [
+                "How far down the body each join sits as a fraction of the mug’s height.",
+                "How many centimeters each join sits below the real rim.",
+                "Which part of the handle catches the most light."
+              ],
+              "correct": 0,
+              "feedback": [
+                "Yes. If a join sits a quarter of the way down the mug, place it a quarter of the way down your drawn body.",
+                "The drawing may be larger or smaller than the mug. Try comparing each distance with the whole height.",
+                "A highlight helps with shading. Look for a position you can transfer to a smaller outline."
+              ]
+            },
+            {
+              "kind": "trace",
+              "label": "Try it",
+              "minutes": 3,
+              "title": "Sketch the space inside",
+              "prompt": "Keep the handle visible in profile. Make a small study of just the handle and the side it touches.",
+              "lines": [
+                ["Draw the side and mark the joins.", "Make one line for the wall of the mug. Mark the two places where the handle meets it.", "Two short ticks"],
+                ["Outline the empty gap.", "Follow the patch of background visible through the handle. It might look like a bean, a triangle or a narrow slit.", "The inner curve"],
+                ["Add the outer curve.", "Notice where the handle thickens or narrows. Let that change the distance between your two curves.", "A handle with thickness"]
+              ]
+            },
+            {
+              "kind": "practice",
+              "label": "Sketch",
+              "minutes": 8,
+              "title": "Turn the handle toward you",
+              "prompt": "Turn the mug slightly toward you so the gap is still visible. Set the small study aside. On fresh paper, draw the opening, sides, base and handle. Compare your drawing with this new view.",
+              "criteria": [
+                "Both joins sit at the heights I see on the mug.",
+                "The gap has the same broad or narrow shape as the real opening.",
+                "The outer curve shows where the handle looks thickest."
+              ],
+              "hint": "Look through the handle. Compare the width of that patch of background with the width of the mug. Redraw the gap first, then follow it with the outer edge."
+            },
+            {
+              "kind": "reflect",
+              "label": "Compare",
+              "minutes": 3,
+              "title": "What changed when the mug turned?",
+              "prompt": "Compare the two handle studies. Describe one change in the gap or the joins and how closely your second drawing follows it.",
+              "rubric": "Use visible evidence. For example, the gap might look narrower when the handle turns toward you. Name a specific adjustment you made or would try, such as bringing the inner curve closer to the body."
+            }
+          ]
+        },
+        {
+          "openingMinutes": 3,
+          "review": "Turn the handle sideways. Draw the edge of the mug and mark both joins. Trace the shape of the gap in the air with your pencil, then draw it once on paper. Check its width against the real gap.",
+          "advance": "Turn the handle to the left and sketch its outline from observation. Turn it a little toward you. Predict which part of the gap will change most and check your prediction.",
+          "steps": [
+            {
+              "kind": "trace",
+              "label": "Measure",
+              "minutes": 3,
+              "title": "Estimate the body’s proportions",
+              "prompt": "Leave the handle out of this comparison. At a fixed eye position, compare the mug’s widest body width with its full visible height.",
+              "lines": [
+                ["Use the pencil as a measuring stick.", "Extend your arm, close one eye and hold the pencil upright. Align its tip with the top of the mug. Slide your thumb to mark where the base appears.", "One body height"],
+                ["Rotate the pencil sideways.", "Keep your arm extended and your thumb still. Compare this length with the body’s width. Is the mug taller than wide, wider than tall or close to square?", "A proportion to check later"]
+              ]
+            },
+            {
+              "kind": "practice",
+              "label": "Draw",
+              "minutes": 11,
+              "title": "Make your final drawing",
+              "prompt": "Choose an angle you have not drawn before. Keep some of the gap inside the handle visible. Put your earlier work away. Spend eight minutes drawing the whole mug from life without instructions. Use the last three minutes to compare your sketch with the mug and revise the biggest mismatch. Leave the original line faintly visible.",
+              "criteria": [
+                "The width and height of the body have the same relationship as on the mug.",
+                "The rim reveals about the right amount of the inside.",
+                "The shape of the handle opening and the position of both joins match the view.",
+                "I can point to a line I revised and explain why."
+              ],
+              "hint": "Pick just one discrepancy. For example, if the body looks too tall, compare its height against its width again before moving the base."
+            },
+            {
+              "kind": "reflect",
+              "label": "Review",
+              "minutes": 3,
+              "title": "What makes this your mug?",
+              "prompt": "Put your earliest sketch beside the final drawing. Name one feature you now observe more carefully. Describe the before and after of your final correction and one detail you would study next.",
+              "rubric": "A clear review identifies a visible feature, points to a specific revision and explains how the new line better matches the object. Say whether you used a hint. If you still see a mismatch, name the feature and the direction you would move it."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

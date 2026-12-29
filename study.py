@@ -1,0 +1,167 @@
+"""Install Study Plan for Codex or start a bundled workbook."""
+import argparse
+import json
+import os
+from pathlib import Path
+import runpy
+import stat
+import sys
+import tempfile
+
+VERSION = "0.1.0"
+ROOT = Path(__file__).resolve().parent
+SKILL = Path(".agents/skills/study-plan")
+EXAMPLES = ("python-with-ai", "drawing", "spanish", "ang-cyber-board")
+
+# Install only public skill files. Never copy a whole checkout or study history.
+FILES = (
+    "LICENSE",
+    "SKILL.md",
+    "agents/openai.yaml",
+    "assets/workbook.html",
+    "references/local-tutor.md",
+    "references/source-guide.md",
+    "references/tutoring.md",
+    "references/workbook.md",
+    "scripts/build_workbook.py",
+    "scripts/check_time.py",
+    "scripts/revise_workbook.py",
+    "scripts/tutor_invoke.py",
+    "scripts/tutor_review.py",
+    "scripts/tutor_server.py",
+)
+
+
+def checked(root, relative):
+    """Reject links and Windows junctions at any step beneath the selected root."""
+    path = root
+    for part in Path(relative).parts:
+        path = path / part
+        try:
+            info = path.lstat()
+        except FileNotFoundError:
+            break
+        if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise ValueError("A link or junction is in the way. Choose a regular folder.")
+    return root / relative
+
+
+def bundle():
+    files = {}
+    for name in FILES:
+        source = checked(ROOT, SKILL / name)
+        if not source.is_file():
+            raise ValueError("Missing skill file " + name + ". Extract the complete release first.")
+        files[name] = source.read_bytes()
+    return files
+
+
+def installation(project, files):
+    root = project.expanduser() if project else Path.home()
+    if not root.is_dir():
+        raise ValueError("Choose an existing project folder.")
+    root = root.resolve()
+    target = checked(root, SKILL)
+    if not target.exists():
+        return target, "absent"
+    if target.is_dir():
+        for name, contents in files.items():
+            existing = checked(target, name)
+            if not existing.is_file() or existing.read_bytes() != contents:
+                break
+        else:
+            return target, "current"
+    return target, "different"
+
+
+def install(project):
+    files = bundle()
+    target, state = installation(project, files)
+    if state == "different":
+        raise ValueError("An existing copy differs. Back it up and move it aside before installing. No files changed.")
+    if state == "current":
+        print("Study Plan is already current. No files changed.")
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    # Stage on the same filesystem, so interruption cannot leave a partial skill.
+    with tempfile.TemporaryDirectory(dir=target.parent) as temp:
+        staged = Path(temp) / "study-plan"
+        for name, contents in files.items():
+            dest = staged / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(contents)
+        if os.path.lexists(target):
+            raise ValueError("Another installation appeared. Retry to check it.")
+        staged.rename(target)
+    print("Installed Study Plan for " + ("this project." if project else "your user account."))
+    print("Open a fresh Codex chat and type $study-plan followed by your goal and study time.")
+
+
+def doctor(project):
+    print("Python {}.{}.{}".format(*sys.version_info[:3]))
+    files = bundle()
+    print("Bundled skill OK")
+    _, state = installation(project, files)
+    print(("Project" if project else "User") + " installation " + state)
+    helper = runpy.run_path(str(ROOT / SKILL / "scripts/tutor_invoke.py"))
+    found = helper["locate_codex"]()
+    print("Codex CLI " + ("found. Sign-in was not checked." if found else "missing. The review button needs Codex."))
+
+
+def start(args):
+    bundle()
+    book = checked(ROOT, ".private/" + args.example + ".private.html")
+    for prefix in (".", ".review."):
+        checked(ROOT, ".private/" + prefix + book.name + ".lock")
+    course = checked(ROOT, "examples/" + args.example + ".json")
+    scripts = ROOT / SKILL / "scripts"
+    server = scripts / "tutor_server.py"
+    # The server owns the browser, exit status and Ctrl+C handling.
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(scripts))
+    sys.argv = [str(server), str(book), "--course", str(course), "--idle-minutes", str(args.idle_minutes)]
+    if args.codex:
+        sys.argv.append("--codex")
+    if args.no_open:
+        sys.argv.append("--no-open")
+    runpy.run_path(str(server), run_name="__main__")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version="Study Plan " + VERSION)
+    commands = parser.add_subparsers(dest="action", required=True)
+    for name, help_text in (("install", "Install the skill for Codex"),
+                            ("doctor", "Check the local setup without signing in")):
+        cmd = commands.add_parser(name, help=help_text)
+        cmd.add_argument("--project", type=Path, metavar="PATH",
+                         help="Use an existing project instead of your home folder")
+    commands.add_parser("list", help="Show the bundled workbooks")
+    cmd = commands.add_parser("start", help="Create or resume a local example workbook")
+    cmd.add_argument("example", choices=EXAMPLES)
+    cmd.add_argument("--codex", action="store_true", help="Enable on-demand reviews using Codex")
+    cmd.add_argument("--no-open", action="store_true", help="Print the local link without opening a browser")
+    cmd.add_argument("--idle-minutes", type=float, default=180, help="Stop after this many idle minutes (default 180)")
+    args = parser.parse_args()
+    if sys.version_info < (3, 8):
+        parser.error("Study Plan needs Python 3.8 or later.")
+    try:
+        if args.action == "install":
+            install(args.project)
+        elif args.action == "doctor":
+            doctor(args.project)
+        elif args.action == "list":
+            for name in EXAMPLES:
+                source = checked(ROOT, "examples/" + name + ".json")
+                course = json.loads(source.read_text(encoding="utf-8"))
+                print(f"{name:<18} {course['title']} ({course['limit']} min)")
+        else:
+            start(args)
+    except ValueError as error:
+        parser.error(str(error))
+    except OSError as error:
+        parser.error("Cannot access the release or installation folder. " + (error.strerror or "Check permissions."))
+
+
+if __name__ == "__main__":
+    main()

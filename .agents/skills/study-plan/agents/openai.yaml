@@ -1,0 +1,4 @@
+interface:
+  display_name: "Study Plan"
+  short_description: "Plan lessons, review your work and adapt the next one"
+  default_prompt: "Use $study-plan to create or resume a workbook on my topic. Check relevant sources, fit practice to my schedule and enable in-workbook reviews."

@@ -1,0 +1,160 @@
+"""Check the published workbooks and cross-subject course schema."""
+
+from copy import deepcopy
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / ".agents/skills/study-plan/scripts"))
+from build_workbook import render, validate
+
+PYTHON = ROOT / "examples/python-with-ai.json"
+DRAWING = ROOT / "examples/drawing.json"
+
+
+class WorkbookTests(unittest.TestCase):
+    def setUp(self):
+        self.course = json.loads(DRAWING.read_text(encoding="utf-8"))
+        self.path = self.course["paths"][0]
+        self.lessons = self.path["lessons"]
+        self.steps = {s["kind"]: s for s in self.lessons[0]["steps"]}
+
+    def test_reproducible_courses_and_time(self):
+        for source, count, duration in [(PYTHON, 15, 30), (DRAWING, 3, 20),
+                                        (ROOT / "examples/spanish.json", 2, 12),
+                                        (ROOT / "examples/ang-cyber-board.json", 6, 20)]:
+            with self.subTest(course=source.stem):
+                course = json.loads(source.read_text(encoding="utf-8"))
+                expected = source.with_suffix(".html").read_text(encoding="utf-8")
+                self.assertEqual(render(course), expected)
+                path = course["paths"][0]
+                slots = [row[2] for group in path["groups"] for row in group["sessions"]]
+                self.assertEqual(slots, [duration] * count)
+                for lesson in path["lessons"]:
+                    total = sum(step["minutes"] for step in lesson["steps"])
+                    self.assertEqual(total + lesson.get("openingMinutes", 0), duration)
+
+    def test_mixed_course_maps_references_to_every_lesson(self):
+        course = json.loads((ROOT / "examples/ang-cyber-board.json").read_text(encoding="utf8"))
+        self.assertIn("practice", course["sourceNote"])
+        sources = {s["id"] for s in course["sources"]}
+        assigned = [set(lesson["readings"]) for lesson in course["paths"][0]["lessons"]]
+        self.assertTrue(all(assigned))
+        self.assertEqual(set.union(*assigned), sources)
+        self.assertTrue({"guard", "standards", "response"} <= assigned[-1])
+
+    def test_reject_invalid_totals(self):
+        self.course["limit"] -= 1
+        with self.assertRaises(ValueError):
+            validate(self.course)
+        self.course["limit"] += 1
+        for i, lesson in enumerate(self.lessons, 1):
+            with self.subTest(number=i):
+                lesson["steps"][0]["minutes"] += 1
+                with self.assertRaisesRegex(ValueError, f"Lesson {i}"):
+                    validate(self.course)
+                lesson["steps"][0]["minutes"] -= 1
+
+    def test_reject_overflowing_slot(self):
+        self.path["groups"][0]["sessions"][-1][1] = 10
+        with self.assertRaises(ValueError):
+            validate(self.course)
+
+    def test_one_lesson_per_session(self):
+        self.lessons.pop()
+        with self.assertRaisesRegex(ValueError, "Expected 3 lessons"):
+            validate(self.course)
+
+    def test_require_both_adaptive_starts_and_include_minutes_once(self):
+        second = self.lessons[1]
+        for field in ("review", "advance", "openingMinutes"):
+            with self.subTest(field=field):
+                original = second.pop(field)
+                with self.assertRaisesRegex(ValueError, "Lesson 2"):
+                    validate(self.course)
+                second[field] = original
+        second["openingMinutes"] *= 2
+        with self.assertRaises(ValueError):
+            validate(self.course)
+
+    def test_assessment_can_be_performance_only(self):
+        task, reflection = self.steps["practice"], self.steps["reflect"]
+        task["skill"] = "Rim proportions"
+        task["minutes"] = 20 - reflection["minutes"]
+        self.lessons[0]["steps"] = [task, reflection]
+        validate(self.course)
+        task["criteria"] = []
+        with self.assertRaisesRegex(ValueError, "criteria"):
+            validate(self.course)
+
+    def test_reflection_alone_cannot_replace_assessment(self):
+        self.lessons[0]["steps"] = [dict(self.lessons[0]["steps"][-1], minutes=20)]
+        with self.assertRaisesRegex(ValueError, "before reflection"):
+            validate(self.course)
+
+    def test_only_well_formed_ids_and_distinct_path_keys(self):
+        validate(dict(self.course, version=2))
+        for value in (False, "2", 2.5):
+            with self.subTest(version=value), self.assertRaises(ValueError):
+                validate(dict(self.course, version=value))
+        for bad_id in ("", "new course", "Course", "a--b", "abc-", 10):
+            with self.subTest(id=bad_id), self.assertRaises(ValueError):
+                validate(dict(self.course, id=bad_id))
+        second = deepcopy(self.path)
+        self.course["paths"].append(second)
+        validate(self.course)
+        second["id"] = "0"
+        with self.assertRaisesRegex(ValueError, "Duplicate path id"):
+            validate(self.course)
+
+    def test_reject_malformed_step_data(self):
+        for kind, key, bad in (("choice", "correct", True), ("choice", "feedback", "ABC"),
+                               ("trace", "lines", ["abc"]), ("practice", "criteria", [""]),
+                               ("reflect", "rubric", None)):
+            with self.subTest(key=key):
+                original = self.steps[kind][key]
+                self.steps[kind][key] = bad
+                with self.assertRaises(ValueError):
+                    validate(self.course)
+                self.steps[kind][key] = original
+
+    def test_downloadable_source_needs_run_instructions(self):
+        self.lessons[0]["source"] = "print(2 + 2)"
+        with self.assertRaisesRegex(ValueError, "run"):
+            validate(self.course)
+        self.lessons[0]["run"] = "Open the example in a Python 3 editor."
+        validate(self.course)
+
+    def test_reject_missing_answer(self):
+        step = self.steps["practice"]
+        step.update(kind="answer", answers=["1"], success="Yes", retry="Try again")
+        validate(self.course)
+        step["answers"] = []
+        with self.assertRaises(ValueError):
+            validate(self.course)
+
+    def test_embedded_markup_stays_text(self):
+        self.course["title"] = "</script><h1>a literal tag</h1>"
+        page = render(self.course)
+        encoded = page.split('id="data" type="application/json">', 1)[1].split("</script>", 1)[0]
+        self.assertNotIn("<", encoded)
+        self.assertEqual(json.loads(encoded), self.course)
+
+    def test_cli_does_not_replace_existing_workbook(self):
+        script = ROOT / ".agents/skills/study-plan/scripts/build_workbook.py"
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder) / "test.html"
+            command = [sys.executable, "-B", str(script), str(DRAWING), str(output)]
+            subprocess.run(command, check=True)
+            output.write_text("existing", encoding="utf-8")
+            result = subprocess.run(command, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(output.read_text(encoding="utf-8"), "existing")
+
+
+if __name__ == "__main__":
+    unittest.main()

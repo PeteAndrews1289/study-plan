@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--
+MIT License
+
+Copyright (c) 2026 PeteAndrews1289
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Plan · Reading a change in rates</title>
+<style>
+:root{--paper:#f7f6ef;--ink:#152e2c;--teal:#086855;--sub:#475e58;--line:#cbd5ca;--gold:#ffce77;--tint:#e5f0e9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 system-ui, sans-serif}
+main{width:min(1072px,92%);margin:0 auto;padding:30px 0 45px}
+header,nav,.head,.fields,.brand{display:flex;align-items:center;gap:12px}
+header,.head{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:18px}
+.brand{font-weight:750;letter-spacing:-.4px;font-size:20px}
+.kicker,small,dt,.tag{font:700 12px/1.4 ui-monospace,monospace;letter-spacing:1.2px;text-transform:uppercase}
+.kicker{color:var(--teal)}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2{font:normal clamp(38px,5.5vw,66px)/1.07 Georgia,serif;letter-spacing:-.04em}
+h1{margin:33px 0 14px}h2{font-size:33px;margin:6px 0 14px}
+h3{font-size:18px;line-height:1.35}
+.lead{max-width:760px;font-size:18px;color:var(--sub)}
+nav{margin:23px 0 18px;flex-wrap:wrap;gap:8px}
+button,input{font:inherit;border-radius:7px;color:inherit}
+button{font-size:15px;font-weight:650;padding:10px 16px;cursor:pointer;background:transparent;border:1px solid #a4b8ae}
+button:hover{background:var(--tint)}
+button[aria-pressed=true],button.primary{color:white;background:var(--teal);border-color:var(--teal)}
+button.primary:hover,button[aria-pressed=true]:hover{background:#094e40}
+:focus-visible{outline:3px solid #b15116;outline-offset:3px}
+.summary{background:var(--ink);color:white;padding:25px 28px;border-radius:14px;display:grid;grid-template-columns:1fr 1.02fr;gap:38px;align-items:center}
+.summary p{color:#dceae3;font-size:16px}
+.summary .kicker{color:var(--gold)}
+.summary h2{font-size:30px;margin:8px 0 10px}
+.row{display:grid;grid-template-columns:88px 1fr 98px;gap:12px;align-items:center;font-size:14px;margin:15px 0;font-variant-numeric:tabular-nums}
+.row strong{text-align:right;font-weight:600}
+.track,.bar{display:block;height:11px;border-radius:2px}
+.track{background:#506460}
+.bar{background:#a4debc}
+.done{background:var(--gold)}
+.legend{font-size:13px;color:#d7e4de;margin-top:8px}
+.content{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;margin-top:36px;align-items:start}
+.slot{border-top:1px solid var(--line);padding:17px 0 22px}
+.slot:last-of-type{padding-bottom:8px}
+.tag{color:var(--teal);white-space:nowrap}
+dl{margin-top:15px}
+.step{display:grid;grid-template-columns:60px 1fr;gap:10px;margin-bottom:12px}
+dt{letter-spacing:0;color:var(--teal);padding-top:5px}
+dd,.card p,details{font-size:16px}
+details{margin:12px 0 0}
+summary{color:var(--teal);cursor:pointer;font-weight:650}
+details p{margin:.5em 0}
+.card{background:#fffefa;border:1px solid var(--line);border-radius:14px;padding:25px}
+.card h2{font-size:32px}
+.case{background:var(--tint);border-radius:9px;margin:15px 0 18px;padding:16px}
+.rate{display:block;font:normal 36px/1.24 Georgia,serif;font-variant-numeric:tabular-nums;margin-top:4px}
+.fields{align-items:start;flex-wrap:wrap;margin:15px 0 10px}
+label{display:block;font-weight:650;font-size:14px;flex:1 1 130px}
+input{display:block;width:100%;padding:10px 12px;border:1px solid #7b9388;margin-top:6px;background:white;font-size:18px}
+.muted{color:var(--sub)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+#feedback:not(:empty){margin:8px 0 18px;background:#ffefd2;padding:12px 14px;border-radius:6px;font-size:16px}
+#feedback.good:not(:empty){background:var(--tint)}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+footer{font-size:14px;color:var(--sub);border-top:1px solid var(--line);margin-top:24px;padding-top:15px}
+@media(max-width:820px){.content,.summary{grid-template-columns:1fr;gap:18px}.summary,.card{padding:20px}.row{grid-template-columns:78px 1fr 94px;gap:7px}.content{margin-top:25px}}
+@media(max-width:520px){body{font-size:16px}main{padding-top:20px}.lead{font-size:16px}button{padding:9px 11px;font-size:14px}header .kicker{font-size:10px}.summary h2{font-size:27px}.step{grid-template-columns:46px 1fr}.row{font-size:13px;grid-template-columns:70px 1fr 80px}.fields{display:block}label+label{margin-top:10px}.head{flex-wrap:wrap;gap:6px}.brand{font-size:17px}}
+@media print{body{background:white}.summary,.summary p,.summary .kicker,.legend{color:black}.summary{padding:0}.content{display:block}button:not([aria-pressed=true]),form{display:none}.card,.slot{break-inside:avoid}main{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><svg aria-hidden="true" viewBox="0 0 34 30" width="33" height="30" fill="#086855"><rect x="0" y="17" width="8" height="13" rx="2"/><rect x="12" y="9" width="8" height="21" rx="2"/><rect x="24" y="0" width="8" height="30" rx="2"/></svg>Study Plan</div><div class="kicker">Sample lesson &nbsp; / &nbsp; Data skills</div></header>
+<h1>Did the rate really rise by 5%?</h1>
+<p class="lead">Learn to explain the difference between a percent change and a change in percentage points. Pick a schedule to see what fits, then try the final question without notes.</p>
+<nav aria-label="Choose a study schedule">
+<button data-mode="single" aria-pressed="false">20 minutes now</button>
+<button data-mode="week" aria-pressed="true">60 minutes over 3 days</button>
+<button data-mode="missed" aria-pressed="false">I missed Thursday</button>
+</nav>
+<noscript>Open this local example with JavaScript enabled to try the lesson.</noscript>
+<section class="summary" aria-label="Time budget" aria-live="polite">
+<div><div class="kicker" id="budget"></div><h2 id="goal"></h2><p id="trade"></p></div>
+<div><div id="rows"></div><div class="legend" id="legend"></div></div>
+</section>
+<div class="content">
+<section><div class="kicker">01 &nbsp; / &nbsp; Practice</div><h2>Your lesson</h2><div id="lesson"></div></section>
+<section class="card" aria-labelledby="checktitle">
+<div class="kicker">02 &nbsp; / &nbsp; Independent check</div>
+<h2 id="checktitle">Give the update</h2>
+<p id="instruction"></p>
+<div class="case"><span id="context"></span><span class="rate" id="rate"></span></div>
+<p>Say one sentence aloud that gives both changes. Then enter your numbers. Use a minus sign for a decrease.</p>
+<form id="quiz" autocomplete="off">
+<div class="fields">
+<label>Percentage points<input type="number" step="any" required id="points" aria-label="Change in percentage points"></label>
+<label>Relative change (%)<input type="number" step="any" required id="relative" aria-label="Relative percent change"></label>
+</div>
+<div class="controls"><button class="primary" type="submit">Check my answer</button><button type="button" id="retry">New question</button></div>
+</form>
+<div id="feedback" role="status"></div>
+<details id="solution"><summary>Compare with the worked answer</summary><p id="answer"></p></details>
+<hr>
+<h3>Can you explain it?</h3>
+<p class="muted" style="margin-top:8px">Check that your sentence names the starting rate, gives both values with the correct units and gets the direction right. Only the numbers are scored here.</p>
+<p id="next" style="margin-top:10px"></p>
+</section>
+</div>
+<footer>Illustrative schedules for one topic. Use a pencil and paper. Stop each activity when its minutes are up. All checking and retries fit inside the listed blocks. Switching schedules resets the exercise. This page saves no answers.</footer>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const intro = 'Get paper. A signup rate moves from 20% to 25%. Write what you think “up 5%” would mean.';
+const example = 'Subtract the rates to get 25 − 20 = 5 percentage points. Divide that difference by the starting rate to measure relative growth. Here 5 ÷ 20 × 100 = 25%. The increase is a quarter of the original rate.';
+const practice = 'A response rate rises from 10% to 12%. Write the change in points and the relative change. Say which figure you would use to correct “up 2%.”';
+const firstKey = 'The change is 2 percentage points, or 20% relative to the original 10%. If you divided by 12, circle the starting rate and try again.';
+const plans = {
+  week:{
+    label:'60 min planned · 60 min limit',goal:'Explain increases and decreases',
+    trade:'You have 70 open minutes. Leave 10 free on Thursday to respect your hour limit. Use Sunday to check what stuck.',
+    rows:[['Tuesday',15,15],['Thursday',25,35],['Sunday',20,20]],
+    legend:'Planned / available minutes in each window',
+    lessons:[
+      ['Tuesday · Read a rate',[[2,intro],[4,example],[6,practice],[3,'Check your figures below. If both are right, explain why the two units differ.']],firstKey],
+      ['Thursday · Test the limits',[[5,'On paper, recall both operations. Work out a fall from 50% to 40%.'],[15,'Correct the headline “Returns fell by 3%” for a move from 12% to 9%. Then explain which measure you can report for a rise from 0% to 3%.'],[5,'Check below. Redo the part you missed or make the headline clearer.']],'50% to 40% is −10 points and −20% relative. Returns fell 3 percentage points, or 25% relative. From 0% to 3% the rise is 3 points. Relative growth from zero is undefined because division by zero is undefined.'],
+      ['Sunday · Brief a colleague',[[3,'Take a blank page and recall the two calculations.'],[12,'Use the independent check. Deliver your update without notes and explain why the two numbers differ.'],[5,'Check both numbers and your wording. Use a new question if a correction is needed.']]]
+    ],
+    question:0, prompt:'Give a colleague a precise summary of this week’s change.',next:'If you can justify both figures unaided, finish early. Otherwise use the last five minutes for a correction and a new question.'
+  },
+  single:{
+    label:'20 min planned · 20 min limit',goal:'Report one increase clearly',
+    trade:'Focus on one rising rate. Save decreases and zero starting rates for another day. Today’s check measures immediate performance.',
+    rows:[['Now',20,20]],legend:'Planned / available minutes in this sitting',
+    lessons:[['Now · Explain an increase',[[2,intro],[4,example],[5,practice],[6,'Check the practice answer, cover it, then do the independent check.'],[3,'Compare your sentence with the solution. Correct one error and try another case if time allows.']],firstKey]],
+    question:1,prompt:'Give your team a one-sentence summary of this improvement.',next:'Stop at 20 minutes. If you still need a hint, mark the skill as practiced with help.'
+  },
+  missed:{
+    label:'15 min used · 20 min left to study',goal:'Keep the final check',
+    trade:'Tuesday took 15 minutes. The hour limit leaves 45, but only Sunday’s 20 fit. Skip the headline exercise and the zero case. Focus on the starting rate that needed a hint.',
+    rows:[['Tuesday',15,15,'done'],['Thursday',0,35,'lost'],['Sunday',20,20]],legend:'Gold shows past work. Green shows the remaining plan. Total study time will be 35 of 60 minutes.',
+    lessons:[['Sunday · Repair and apply',[[3,'Get paper. Recall the formula you used on Tuesday. Underline the starting rate in a move from 50% to 45%.'],[5,'The change is −5 points. Divide by the original 50 to get −10%. Try a drop from 20% to 15% and check below.'],[8,'Hide the example. Do the independent check and explain which rate you divided by.'],[4,'Check your sentence. If you used the ending rate, redo the division and try a fresh question.']],'The change is −5 percentage points. The relative change is −5 ÷ 20 × 100 = −25%. Both examples fell by five points, but their starting rates differ.']],
+    question:2,prompt:'Your teammate needs to know how much the rate dropped.',next:'Count a correct answer after a hint as assisted practice. Use the last four minutes for a fresh, unaided try if needed.'
+  }
+};
+const questions=[
+  ['Customer retention',80,68],['Survey completion',40,50],['Trial conversion',40,32],
+  ['Repeat visits',60,45],['Event attendance',50,65],['Email opens',25,20],
+  ['On-time delivery',75,60],['Course completion',30,45],['Renewals',60,54]
+];
+let index;
+const seen = new Set();
+function showQuestion(){
+  const [topic,start,end]=questions[index];
+  const diff=end-start, rel=diff/start*100, direction=diff>0?'rose':'fell';
+  get('context').textContent=topic;
+  get('rate').textContent=start+'% → '+end+'%';
+  get('answer').textContent=topic+' '+direction+' from '+start+'% to '+end+'%, a change of '+diff+' percentage points or '+rel+'% relative to the original rate. The relative calculation is '+diff+' ÷ '+start+' × 100.';
+  get('quiz').reset();
+  get('feedback').textContent='';
+  get('solution').open=false;
+}
+function render(name){
+  const plan=plans[name];
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===name)));
+  for (const [id,field] of Object.entries({budget:'label',goal:'goal',trade:'trade',legend:'legend',instruction:'prompt',next:'next'})) get(id).textContent=plan[field];
+  get('rows').innerHTML=plan.rows.map(([day,used,cap,state])=>
+    '<div class="row"><span>'+day+'</span><span class="track" aria-hidden="true"><span class="bar '+(state||'')+'" style="width:'+(100*used/cap)+'%"></span></span><strong>'+(state==='lost'?'Missed':used+' / '+cap+' min')+'</strong></div>'
+  ).join('');
+  get('lesson').innerHTML=plan.lessons.map(([title,steps,key])=>{
+    const mins=steps.reduce((sum,step)=>sum+step[0],0);
+    const body=steps.map(([time,action])=>'<div class="step"><dt>'+time+' min</dt><dd>'+action+'</dd></div>').join('');
+    return '<article class="slot"><div class="head"><h3>'+title+'</h3><span class="tag">'+mins+' min</span></div><dl>'+body+'</dl>'+(key?'<details><summary>Check the practice</summary><p>'+key+'</p></details>':'')+'</article>';
+  }).join('');
+  index=plan.question;
+  showQuestion();
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+  if(b.getAttribute('aria-pressed')!=='true')render(b.dataset.mode);
+});
+get('solution').ontoggle=()=>{if(get('solution').open)seen.add(index)};
+get('retry').onclick=()=>{
+  index=(index+3)%questions.length;
+  showQuestion();
+  get('points').focus();
+};
+get('quiz').oninput=()=>{get('feedback').textContent=''};
+get('quiz').onsubmit=event=>{
+  event.preventDefault();
+  const [,start,end]=questions[index];
+  const diff=end-start;
+  const pts=get('points').valueAsNumber===diff, pct=get('relative').valueAsNumber===diff/start*100;
+  const feedback=get('feedback');
+  feedback.classList.toggle('good',pts&&pct);
+  if(pts&&pct){
+    feedback.textContent=(seen.has(index)||get('solution').open?'Both numbers are correct. You have seen this case before. Check your explanation.':'Both numbers are correct on the first try. Check your spoken explanation below.');
+  }else{
+    feedback.textContent=(!pts?'For points, subtract the starting rate from the ending rate. ':'The point change is correct. ')+(!pct?'For percent, divide the signed point change by the starting rate and multiply by 100.':'The relative change is correct.');
+  }
+  seen.add(index);
+};
+render('week');
+</script>
+</body>
+</html>

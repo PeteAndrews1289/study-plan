@@ -1,0 +1,22 @@
+# Learner data, including the numbered copies created by browsers.
+.private/
+private/
+personal/
+learner-data/
+*.private*.md
+*.private*.html
+*.private*.html.lock
+*.private*.json
+*.local.md
+
+# Local credentials and development artifacts.
+.env
+.env.*
+*.log
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+.DS_Store
+Thumbs.db

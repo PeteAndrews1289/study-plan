@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="316" viewBox="0 0 1280 316" role="img" aria-labelledby="title desc">
+  <title id="title">Study Plan</title>
+  <desc id="desc">A Codex skill for personal lessons. A pencil rests over a short lesson plan with a checked exercise.</desc>
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.7" fill="#87cbb4" fill-opacity=".30"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1280" height="316" rx="20"/></clipPath>
+    <g id="spark" stroke="#ffd07a" stroke-width="4" stroke-linecap="round"><path d="M0-17V17M-17 0H17"/></g>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1280" height="316" fill="#133731"/>
+    <path fill="url(#grid)" d="M580 0h700v316H580z"/>
+    <g transform="translate(70 52)">
+      <g fill="#a8edc0"><rect y="14" width="8" height="13" rx="2"/><rect x="12" y="7" width="8" height="20" rx="2"/><rect x="24" width="8" height="27" rx="2"/></g>
+      <text x="50" y="23" font-size="22" font-family="Consolas,monospace" font-weight="bold" letter-spacing="4" fill="#a8edc0">CODEX SKILL</text>
+      <text x="-4" y="138" font-size="112" font-family="Georgia,'Times New Roman',serif" letter-spacing="-5" fill="#fffaf0">Study Plan</text>
+      <text y="202" font-size="30" font-family="Arial,sans-serif" fill="#ecf6ee">Lessons that fit your schedule.</text>
+    </g>
+    <use href="#spark" x="663" y="104"/><use href="#spark" x="1189" y="234"/>
+    <g stroke="#102b28" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <g transform="translate(757 31) rotate(8 171 142)">
+        <rect x="12" y="13" width="340" height="305" rx="13" fill="#0c2924"/>
+        <rect width="340" height="305" rx="13" fill="#8bd7b2"/>
+        <path d="M341 37h24q6 0 6 6v44q0 6-6 6h-24z" fill="#ffca73"/>
+      </g>
+      <g transform="translate(710 54) rotate(-8 170 140)">
+        <rect x="7" y="10" width="338" height="308" rx="13" fill="#0c2924"/>
+        <rect x="4" y="5" width="338" height="308" rx="13" fill="#d8d5bf"/>
+        <rect width="338" height="308" rx="13" fill="#fdf7e9"/>
+        <path stroke="#bed6c9" stroke-width="1.6" d="M0 72H338M0 129H338M0 186H338M0 243H338M60 0V308"/>
+        <g fill="#ffce7a">
+          <rect x="28" y="-13" width="13" height="27" rx="6"/><rect x="102" y="-13" width="13" height="27" rx="6"/>
+          <rect x="176" y="-13" width="13" height="27" rx="6"/><rect x="250" y="-13" width="13" height="27" rx="6"/>
+        </g>
+        <g fill="none" stroke="#18715c" stroke-width="8">
+          <path d="M85 45h95m-95 55h53m21 0h104M85 157h118m-118 57h55m20 0h110M85 271h99"/>
+          <path d="M222 157h55M203 45h37M204 271h72" stroke="#e69f3b"/>
+        </g>
+        <g stroke="#18715c" stroke-width="3.5" fill="none"><path d="m19 99 8 8 15-18M19 156l8 8 15-18"/><rect x="21" y="204" width="20" height="20" rx="4"/></g>
+      </g>
+      <g transform="translate(1138 38) rotate(30)">
+        <path fill="#102e29" stroke="none" d="M6 17h39v189l-19 48-20-48z"/>
+        <rect width="38" height="36" fill="#ffae82" rx="9"/>
+        <path d="M0 28h38v177L19 247 0 205z" fill="#ffe8bb"/>
+        <path d="M0 40h38v164l-10-7-9 7-9-7-10 7z" fill="#ffca67"/>
+        <path d="M28 40v157l10 7V40" fill="#e89737" stroke="none"/>
+        <path d="M10 48v141" stroke="#fff2c1" stroke-width="4"/>
+        <path d="M12 233h14l-7 14z" fill="#173832"/>
+        <path d="M-1 23h40v17H-1z" fill="#addeb9"/>
+      </g>
+      <g transform="translate(633 173) rotate(7)">
+        <rect x="6" y="8" width="101" height="88" rx="15" fill="#0b2b25"/>
+        <rect width="101" height="88" rx="15" fill="#a9f0c0"/>
+        <path d="m23 45 19 19 37-43" stroke="#133731" stroke-width="10" fill="none"/>
+      </g>
+    </g>
+  </g>
+</svg>

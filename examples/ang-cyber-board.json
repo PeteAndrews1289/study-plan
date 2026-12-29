@@ -1,0 +1,590 @@
+{
+  "id": "ang-cyber-board",
+  "title": "Air National Guard cyber board",
+  "subject": "interview",
+  "request": "Practice explaining the Guard’s mission, making decisions as an Airman and briefing a cyber concern to a nontechnical leader.",
+  "facts": [
+    "Illustrative course",
+    "6 self-paced modules",
+    "20 min each"
+  ],
+  "limit": 120,
+  "question": "Can you explain the risk and give a useful next step before you know the cause?",
+  "rhythm": "Take one module at a time in any available study window. The example totals two hours. Pause between activities as needed. These speaking targets are practice aids. Use your actual announcement and schedule to tailor the course.",
+  "lessonNote": "Use only the fictional cases. Try each answer before checking it. Write the words you actually used. Delivery is self-assessed unless a listener gives you feedback.",
+  "context": [
+    "The two military modules and two defensive cyber modules lead to two combined rehearsals. The split is a teaching choice, with no claim about board weights or procedure.",
+    "When available, use the public vacancy notice, Air Force Specialty Code (AFSC), grade, selection criteria and study windows to replace these assumptions.",
+    "A timer and paper are enough. A partner can ask the follow-up questions. You can type your answer if speaking is inaccessible."
+  ],
+  "sourceNote": "Illustrative practice only. The Air Force publications describe professional responsibilities and Guard missions. NIST provides optional technical background. These sources do not establish an individual board’s questions, format, timing or scoring. Verify any current local requirements separately. If a PDF is unavailable, use the worked examples here and look up the title and section with the issuer. Sources checked 29 Dec 2026.",
+  "sources": [
+    {
+      "id": "guard",
+      "title": "AFH 1 · Airman",
+      "issuer": "Department of the Air Force",
+      "section": "15 Feb 2025 edition reviewed · section 5D, paragraphs 5.10–5.11, pp. 98–100",
+      "url": "https://static.e-publishing.af.mil/production/1/af_a1/publication/afh1/afh1.pdf#page=99",
+      "scope": "Background on the Total Force and the Air National Guard’s state and federal roles. Look for “Dual Federal and State Mission” if the handbook is updated."
+    },
+    {
+      "id": "standards",
+      "title": "AFI 1-1 · Air Force Standards",
+      "issuer": "Department of the Air Force",
+      "section": "18 Aug 2023, Change 1 dated 24 Aug 2025 · paragraphs 1.3.4–1.3.7, 1.4.2.3 and 1.4.4.1",
+      "url": "https://static.e-publishing.af.mil/production/1/af_cc/publication/afi1-1/afi1-1.pdf#page=5",
+      "scope": "Core values, communication and decision making for uniformed Airmen, including Guard members. The teaching exercises are original."
+    },
+    {
+      "id": "security",
+      "title": "FIPS 199 · Security objectives",
+      "issuer": "NIST",
+      "section": "Feb 2004 · Security Objectives, printed p. 2",
+      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.199.pdf#page=6",
+      "scope": "Vocabulary for describing disclosure, improper modification and loss of timely access."
+    },
+    {
+      "id": "csf",
+      "title": "Cybersecurity Framework 2.0",
+      "issuer": "NIST",
+      "section": "26 Feb 2024 · section 2, pp. 3–5",
+      "url": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf#page=8",
+      "scope": "General risk management outcomes. Unit policy governs actual procedures."
+    },
+    {
+      "id": "response",
+      "title": "SP 800-61 Rev. 3 · Incident response",
+      "issuer": "NIST",
+      "section": "Apr 2025 · DE.AE-08, RS.MA-02 to 04, RS.CO-02 to 03",
+      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf#page=34",
+      "scope": "Practice recognizing uncertainty, prioritizing reports and communicating through authorized channels."
+    }
+  ],
+  "paths": [
+    {
+      "name": "Brief a decision under uncertainty",
+      "detail": "You’re preparing for an Air National Guard cyber board. Start with what Airmen do and why it matters. Then explain a fictional service problem to two audiences and handle a follow-up that changes the facts.",
+      "goal": "Give a clear recommendation, explain the mission impact in ordinary language, apply an Air Force value and update the answer when evidence changes.",
+      "omit": "No wing, specialty, grade or board format is assumed. Confirm the announcement, current references and expectations through authorized channels. Keep personal data, unit details, incidents and restricted material out of this workbook.",
+      "groups": [
+        {
+          "label": "01",
+          "title": "Airman and Guard knowledge",
+          "sessions": [
+            [
+              "M1",
+              20,
+              20,
+              "Why does the Guard have two roles?",
+              "Explain a state role, a federal role and the connection to dependable information.",
+              "Can you explain why an event alone does not identify the authority involved?"
+            ],
+            [
+              "M2",
+              20,
+              20,
+              "Put the values to work",
+              "Use the Air Force core values to respond to pressure for an unsupported status update.",
+              "Can you correct an error respectfully and take ownership of the follow-up?"
+            ]
+          ]
+        },
+        {
+          "label": "02",
+          "title": "Defensive cyber fundamentals",
+          "sessions": [
+            [
+              "M3",
+              20,
+              20,
+              "What exactly is at risk?",
+              "Distinguish disclosure, unauthorized changes and loss of access using fictional examples.",
+              "Can you connect each security objective to a different consequence?"
+            ],
+            [
+              "M4",
+              20,
+              20,
+              "From a report to a decision",
+              "Use NIST terminology to distinguish a reported problem from a declared incident.",
+              "Can you recommend a prompt handoff without claiming a cause?"
+            ]
+          ]
+        },
+        {
+          "label": "03",
+          "title": "Combined oral practice",
+          "sessions": [
+            [
+              "M5",
+              20,
+              20,
+              "One case, two audiences",
+              "Practice an accurate handoff and a short recommendation for a nontechnical leader.",
+              "Can you adjust detail without changing the facts or your level of certainty?"
+            ],
+            [
+              "M6",
+              20,
+              20,
+              "Rehearse a mixed board",
+              "Give a short mission explanation and a recommendation, then respond to an unexpected correction.",
+              "Can you update your judgment without losing the listener or overstating your authority?"
+            ]
+          ]
+        }
+      ],
+      "lessons": [
+        {
+          "readings": [
+            "guard"
+          ],
+          "steps": [
+            {
+              "kind": "practice",
+              "label": "Rehearse",
+              "minutes": 3,
+              "title": "Take an opening question",
+              "prompt": "A new teammate asks, “If the Air National Guard helps communities after storms, why does it also train with the rest of the Air Force?” Give a 45-second answer without notes. Jot down your first sentence before using the checklist.",
+              "criteria": [
+                "I described the community role.",
+                "I explained a federal responsibility.",
+                "I gave an example of what connects them."
+              ],
+              "hint": "Think about support to a state and readiness for national needs.",
+              "skill": "Guard mission"
+            },
+            {
+              "kind": "trace",
+              "label": "Walkthrough",
+              "minutes": 6,
+              "title": "Two responsibilities, one team",
+              "prompt": "Use the three examples below. If the handbook opens, compare them with “One Team” and “Dual Federal and State Mission” in AFH 1, section 5D. After each step, restate the example in your own words.",
+              "lines": [
+                [
+                  "A state needs help after severe weather.",
+                  "The Guard can support civil authorities with community needs such as emergency relief under state authority. A team might depend on reliable information about open assistance centers.",
+                  "State example"
+                ],
+                [
+                  "The nation needs trained people ready to mobilize.",
+                  "The Air National Guard also contributes forces for federal needs. The Regular Air Force, Air Force Reserve and Air National Guard work together as components of the Air Force.",
+                  "Federal readiness"
+                ],
+                [
+                  "Can a storm settle the question of authority?",
+                  "Federal assistance can also support disaster response. The event alone leaves the authority and assigned role unclear. Check the authorized tasking before claiming what a team may do.",
+                  "A limit on inference"
+                ]
+              ]
+            },
+            {
+              "kind": "choice",
+              "label": "Decide",
+              "minutes": 3,
+              "title": "Challenge a confident claim",
+              "prompt": "A candidate says, “An operation close to home has to be a state mission.” Which response best uses the handbook?",
+              "choices": [
+                "The distance from home determines who is in charge.",
+                "Any use of a computer makes the mission federal.",
+                "Local effects can occur under different authorities. I would verify the tasking."
+              ],
+              "correct": 2,
+              "feedback": [
+                "Location alone cannot tell you how the team was tasked.",
+                "A technical task can support different missions.",
+                "Exactly. Identify the authority from verified information and explain what remains uncertain."
+              ],
+              "skill": "Guard mission"
+            },
+            {
+              "kind": "practice",
+              "label": "Rehearse",
+              "minutes": 5,
+              "title": "Connect cyber work to service",
+              "prompt": "A practice exercise uses a public list of community centers. People need to know which centers are open. Give a 60-second answer to “How could dependable information help in either role?” Replace one technical expression with a consequence that a family could understand. Repeat once without notes.",
+              "criteria": [
+                "I included distinct state and federal examples.",
+                "I named a practical consequence of unreliable information.",
+                "I avoided inventing a particular wing’s duties or authority."
+              ],
+              "hint": "Consider a visitor traveling to a closed site because an old listing looked current.",
+              "skill": "Mission impact"
+            },
+            {
+              "kind": "reflect",
+              "label": "Debrief",
+              "minutes": 3,
+              "title": "Keep your actual words",
+              "prompt": "Write your first sentence from the opening question. Then give your revised answer in two or three sentences. Name a fact you would verify locally.",
+              "rubric": "A useful answer distinguishes service to a state from readiness for federal needs, connects them to a concrete example and avoids guessing the chain of authority from the type of emergency."
+            }
+          ]
+        },
+        {
+          "readings": [
+            "standards"
+          ],
+          "steps": [
+            {
+              "kind": "trace",
+              "label": "Walkthrough",
+              "minutes": 5,
+              "title": "Translate a value into a decision",
+              "prompt": "Use the three values below. Compare them with AFI 1-1, paragraphs 1.3.4–1.3.7, if available. A fictional training checklist shows four of five checks complete. Someone asks you to call the whole exercise finished to keep the schedule moving.",
+              "lines": [
+                [
+                  "Integrity First",
+                  "Report the four completed checks accurately. A fifth check is still outstanding. Leaders need the actual status to make a sound decision.",
+                  "Make the gap visible"
+                ],
+                [
+                  "Service Before Self",
+                  "Consider the team that will rely on the result. Volunteer to help arrange the last check, staying within your role.",
+                  "Help the people affected"
+                ],
+                [
+                  "Excellence In All We Do",
+                  "Suggest a clear owner and evidence of completion for each future check. See whether the next handoff improves.",
+                  "Improve the process"
+                ]
+              ]
+            },
+            {
+              "kind": "choice",
+              "label": "Decide",
+              "minutes": 3,
+              "title": "What would you say first?",
+              "prompt": "You discover your own summary omitted that outstanding check. Which response demonstrates accountability?",
+              "choices": [
+                "I’ll correct my previous update, explain what is outstanding and say when I can confirm it.",
+                "I’ll quietly change my draft and hope no one relied on the first version.",
+                "I’ll blame the person who sent the checklist before asking what happened."
+              ],
+              "correct": 0,
+              "feedback": [
+                "You owned the update and gave the audience a way to act.",
+                "A changed draft leaves earlier recipients with the wrong impression.",
+                "You can correct the record without assigning blame."
+              ],
+              "skill": "Air Force values"
+            },
+            {
+              "kind": "practice",
+              "label": "Rehearse",
+              "minutes": 6,
+              "title": "Handle a peer’s objection",
+              "prompt": "A peer says, “Everyone knows it will pass. Why slow us down?” Answer privately in 30 seconds. Next give a supervisor a 30-second status update. Ask a listener what decision is still pending, or write it from memory. Repeat the less effective response.",
+              "criteria": [
+                "I acknowledged the time pressure without overstating the facts.",
+                "I distinguished my role from the supervisor’s decision.",
+                "I described a concrete improvement and who should follow up."
+              ],
+              "hint": "Tell the peer why the missing evidence matters. Give the supervisor the most useful fact first.",
+              "skill": "Professional communication"
+            },
+            {
+              "kind": "reflect",
+              "label": "Debrief",
+              "minutes": 3,
+              "title": "Show the tradeoff",
+              "prompt": "Write the words you used to correct the summary and explain how two values changed your actions.",
+              "rubric": "Show an honest correction and a practical action to help the team or improve future checks. Naming a value alone leaves the decision unexplained."
+            }
+          ],
+          "openingMinutes": 3,
+          "review": "Without notes, give one state and one federal example. Check which of your claims about a specific organization would need separate confirmation.",
+          "advance": "Explain to a civilian in two sentences why the same disaster could involve support under different authorities."
+        },
+        {
+          "readings": [
+            "security"
+          ],
+          "steps": [
+            {
+              "kind": "trace",
+              "label": "Walkthrough",
+              "minutes": 5,
+              "title": "Compare three versions of one problem",
+              "prompt": "Use the Security Objectives section of FIPS 199, p. 2. Imagine a fictional community event registration service. Describe what differs between the examples.",
+              "lines": [
+                [
+                  "A private contact list reaches someone outside the authorized team.",
+                  "Confidentiality concerns who may see the information. The problem is disclosure, even when the entries are accurate.",
+                  "Who could see it?"
+                ],
+                [
+                  "Someone changes registration times without permission.",
+                  "Integrity concerns protection against improper changes. A readable list can still mislead staff.",
+                  "Can people trust the entries?"
+                ],
+                [
+                  "Staff cannot retrieve the correct list when check-in begins.",
+                  "Availability concerns timely and reliable access. The entries may remain accurate while people cannot use them.",
+                  "Can people use it when needed?"
+                ]
+              ]
+            },
+            {
+              "kind": "answer",
+              "label": "Recall",
+              "minutes": 3,
+              "title": "Separate trust from access",
+              "prompt": "The schedule opens normally, but an unauthorized edit moved the start time. Which single security objective is directly affected? Type one word.",
+              "answers": [
+                "integrity",
+                "Integrity",
+                "INTEGRITY"
+              ],
+              "hint": "Focus on the change to the content.",
+              "success": "Integrity concerns improper modification. A working page alone tells you little about its accuracy.",
+              "retry": "Identify the fact that changed. No disclosure or outage is established.",
+              "skill": "Security objectives"
+            },
+            {
+              "kind": "practice",
+              "label": "Rehearse",
+              "minutes": 6,
+              "title": "Explain two consequences",
+              "prompt": "New case. A fictional check-in page is unavailable for ten minutes. Separately, an unauthorized person received the contact list. Give a 45-second brief naming the two affected objectives and one consequence of each. Now explain it again without using any security terms. Did you imply an unproven link?",
+              "criteria": [
+                "I named both distinct problems accurately.",
+                "I gave a consequence a nontechnical listener could understand.",
+                "I avoided claiming the issues shared a cause without evidence."
+              ],
+              "hint": "Ask who saw something and who could not use something. The timing alone does not connect the events.",
+              "skill": "Security objectives"
+            },
+            {
+              "kind": "reflect",
+              "label": "Debrief",
+              "minutes": 3,
+              "title": "Defend your classification",
+              "prompt": "Write your nontechnical brief. Add one sentence explaining what additional evidence would make you concerned about integrity.",
+              "rubric": "The outage disrupts timely use. The unauthorized recipient creates a disclosure concern. An improper content change would add an integrity issue. A report of an outage alone cannot establish the cause."
+            }
+          ],
+          "openingMinutes": 3,
+          "review": "Give a precise one-sentence status update for a task that is partly complete. Name the value behind your choice.",
+          "advance": "Tell a leader what you would do if your previous update overstated progress and a decision has already been made."
+        },
+        {
+          "readings": [
+            "csf",
+            "response"
+          ],
+          "steps": [
+            {
+              "kind": "trace",
+              "label": "Walkthrough",
+              "minutes": 6,
+              "title": "Organize the work",
+              "prompt": "Review NIST CSF 2.0, section 2. Its six functions group related outcomes and can operate together. Consider a fictional scheduling page that intermittently fails.",
+              "lines": [
+                [
+                  "Govern and Identify",
+                  "Govern covers who owns risk decisions and the expectations they set. Identify includes understanding what depends on the page and which risks matter.",
+                  "Responsibilities and dependencies"
+                ],
+                [
+                  "Protect and Detect",
+                  "Protect includes safeguards such as limiting access. Detect includes finding and analyzing signs of trouble. A user report gives a reason to investigate.",
+                  "Safeguards and observations"
+                ],
+                [
+                  "Respond and Recover",
+                  "Respond covers managing a detected incident and communicating appropriately. Recover includes restoring affected capabilities. Use the organization’s defined criteria and approved procedures.",
+                  "Coordinated action"
+                ],
+                [
+                  "A report arrives before the cause is known.",
+                  "NIST SP 800-61r3, DE.AE-08 and RS.MA-02, distinguish declaration criteria from triage. Promptly route the report to authorized personnel. Do not wait for attribution or claim a breach.",
+                  "Evidence before attribution"
+                ]
+              ]
+            },
+            {
+              "kind": "choice",
+              "label": "Decide",
+              "minutes": 3,
+              "title": "Which statement fits the evidence?",
+              "prompt": "Two users report that a practice page is slow. The cause and scope are unknown. Which update is most useful?",
+              "choices": [
+                "A hostile actor has disrupted the whole service.",
+                "Two people reported delays. I would pass the report through the approved channel and clarify the impact.",
+                "I’ll wait for a confirmed cause before telling anyone."
+              ],
+              "correct": 1,
+              "feedback": [
+                "The reports establish neither a cause nor a service-wide issue.",
+                "You separated what was reported from what still needs review.",
+                "Uncertainty about the cause need not delay an appropriate report."
+              ],
+              "skill": "Incident communication"
+            },
+            {
+              "kind": "practice",
+              "label": "Rehearse",
+              "minutes": 5,
+              "title": "Prioritize a follow-up",
+              "prompt": "A fictional practice page now prevents several people from finishing registration. Speak for 45 seconds. What changed, why does it matter and which role should review the issue? A listener asks, “So is this definitely an attack?” Answer in a single sentence. Check RS.CO-02 and RS.CO-03 for the communication principle.",
+              "criteria": [
+                "I made the new impact clear without guessing the service-wide scope.",
+                "I identified an authorized handoff and a way to obtain a status update.",
+                "I kept cause and incident declaration separate from the reported impact."
+              ],
+              "hint": "Use the roles and procedures established by the organization. Avoid fabricating a contact name, deadline or reporting rule.",
+              "skill": "Incident communication"
+            },
+            {
+              "kind": "reflect",
+              "label": "Debrief",
+              "minutes": 3,
+              "title": "Respond without a guess",
+              "prompt": "Write your answer to the follow-up and identify the NIST function that covers analyzing signs of a possible problem.",
+              "rubric": "Detect includes analyzing potential adverse events. A responsible update distinguishes an observed effect from its cause and gives an authorized next step. NIST guidance provides vocabulary. Actual reporting rules come from the organization."
+            }
+          ],
+          "openingMinutes": 3,
+          "review": "Use a word each to name the objectives affected by a private list being disclosed, a time being altered without permission and a service being unavailable. Check each answer against the underlying fact.",
+          "advance": "Give one example where a service is available but the information cannot be trusted. Add one fact that would introduce a second security concern."
+        },
+        {
+          "readings": [
+            "standards",
+            "security",
+            "response"
+          ],
+          "steps": [
+            {
+              "kind": "practice",
+              "label": "Rehearse",
+              "minutes": 5,
+              "title": "Make your first call",
+              "prompt": "A fictional training event has two published starting times. A colleague says, “The page must have been tampered with.” A visitor is about to leave home. Give a 45-second recommendation to the event lead without looking at the sources. Write down your opening words. Use the checklist afterward.",
+              "criteria": [
+                "I explained what the visitor risks doing.",
+                "I named the conflict without treating the cause as known.",
+                "I recommended a decision the lead can take while the information is checked."
+              ],
+              "hint": "Think about who can verify the authoritative time and what the visitor needs in the meantime.",
+              "skill": "Mission impact"
+            },
+            {
+              "kind": "trace",
+              "label": "Walkthrough",
+              "minutes": 4,
+              "title": "Listen for a change of audience",
+              "prompt": "Compare these responses to a different problem. A practice calendar has stopped loading for two staff members. Review AFI 1-1, paragraph 1.4.2.3.",
+              "lines": [
+                [
+                  "For an authorized support role",
+                  "“Two staff members report they cannot open the calendar. The wider impact is unknown. Please review through the approved process and confirm who will provide the next update.”",
+                  "Reported symptom and scope"
+                ],
+                [
+                  "For the event leader",
+                  "“Two staff members cannot check the schedule. I recommend using the approved alternate source until support confirms the calendar is available.”",
+                  "Effect and recommendation"
+                ],
+                [
+                  "For the colleague who guessed the cause",
+                  "“What did you observe directly? Let’s distinguish that from what might explain it.”",
+                  "Active listening"
+                ]
+              ]
+            },
+            {
+              "kind": "practice",
+              "label": "Rehearse",
+              "minutes": 5,
+              "title": "Change the facts",
+              "prompt": "Return to the conflicting start times. The event organizer confirms one version came from a previous session. Give a 30-second leader update, then a 30-second handoff to the person authorized to maintain the page. Name an Air Force value supporting a correction. Which claim from your first answer can you now retire?",
+              "criteria": [
+                "I updated my explanation using the new evidence.",
+                "I kept both versions consistent and used a different level of detail for each listener.",
+                "I made a specific request without assuming authority to change the page."
+              ],
+              "hint": "The organizer established that one listing was old. Consider whether you have evidence of any unauthorized change.",
+              "skill": "Professional communication"
+            },
+            {
+              "kind": "reflect",
+              "label": "Debrief",
+              "minutes": 3,
+              "title": "Compare your wording",
+              "prompt": "Enter your original opening, then the revised handoff. Name one detail you kept in both versions and one detail you tailored to the recipient.",
+              "rubric": "A strong update separates a stale entry from deliberate interference, points the owner to a correction, and gives the leader a way to prevent confusion. Connect your decision to a value such as integrity."
+            }
+          ],
+          "openingMinutes": 3,
+          "review": "Name the two facts you would want in a report of slow registration. State what would remain uncertain even if both were confirmed.",
+          "advance": "Give a 20-second answer explaining why a report can be urgent before anyone knows the cause."
+        },
+        {
+          "readings": [
+            "guard",
+            "standards",
+            "security",
+            "response"
+          ],
+          "steps": [
+            {
+              "kind": "practice",
+              "label": "Rehearse",
+              "minutes": 5,
+              "title": "Round one · why the Guard?",
+              "prompt": "Put the readings away. Explain the Guard’s state and federal roles to someone who has never served. The follow-up is “How can cyber work make a difference to both?” Take 60 seconds for the first answer and 30 seconds for the second. Write your strongest sentence and one assumption you avoided. Check your work only after both attempts.",
+              "criteria": [
+                "I gave distinct examples of the two roles.",
+                "I explained a consequence for people who depend on reliable information.",
+                "I did not claim knowledge of a specific wing’s responsibilities."
+              ],
+              "hint": "If stuck, use one community need and one national readiness need. Mark this as supported practice.",
+              "skill": "Guard mission"
+            },
+            {
+              "kind": "practice",
+              "label": "Rehearse",
+              "minutes": 6,
+              "title": "Round two · make a recommendation",
+              "prompt": "A fictional community preparedness exercise uses an online check-in service. Three participants say their confirmation vanished. A teammate wants to tell everyone that personal data was stolen. Give the exercise leader a 60-second answer. Then answer “Why should I trust your recommendation?” in 30 seconds. Write both answers before inspecting the criteria.",
+              "criteria": [
+                "I named the reported impact and avoided claiming a data disclosure.",
+                "I recommended appropriate verification through authorized roles and a useful interim decision.",
+                "I linked an Air Force value to my actual recommendation."
+              ],
+              "hint": "Separate the participant experience, the impact on the exercise and the claim about data. Mark any help you use.",
+              "skill": "Incident communication"
+            },
+            {
+              "kind": "practice",
+              "label": "Rehearse",
+              "minutes": 3,
+              "title": "Round three · change one fact",
+              "prompt": "The exercise organizer confirms all three registrations are intact. The confirmation messages were delayed. Give an updated 30-second brief. A teammate asks whether that proves no other problem exists. Answer in one sentence. Ask a listener what action they would take, or write it yourself.",
+              "criteria": [
+                "I corrected the earlier impression and explained what changed.",
+                "I kept my conclusion limited to the three verified registrations.",
+                "I gave a next step suitable for the exercise leader."
+              ],
+              "hint": "An update can resolve one question and leave another open. Limit your assurance to what was checked.",
+              "skill": "Evidence under follow-up"
+            },
+            {
+              "kind": "reflect",
+              "label": "Debrief",
+              "minutes": 3,
+              "title": "Decide what to revisit",
+              "prompt": "Write your recommendation and revised answer as spoken. Identify the least convincing part of your rehearsal, any help you used and one detail about the actual selection process that still needs verification.",
+              "rubric": "A useful brief distinguishes a delay from a confirmed disclosure, explains the effect on participants, recommends an authorized next step and changes with the evidence. Assess military knowledge, technical reasoning and delivery separately. A rehearsal cannot establish selection readiness or an official score."
+            }
+          ],
+          "openingMinutes": 3,
+          "review": "Take the answer you found harder last time. Replace one vague phrase with an action, an owner and what you will check. Repeat without notes.",
+          "advance": "Give a 30-second example of an honest correction that changes a recommendation. Identify one thing the listener still cannot conclude."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,320 @@
+"""Serve one private study workbook, with optional on-demand Codex reviews."""
+import argparse
+from contextlib import contextmanager, ExitStack
+import errno
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import math
+import os
+from pathlib import Path
+import secrets
+import tempfile
+import threading
+import time
+import webbrowser
+
+from build_workbook import render, require
+from revise_workbook import read_json_element, read_saved
+
+
+INVALID = (ValueError, KeyError, TypeError, AttributeError, IndexError, RecursionError)
+MAX_BODY = 8 * 1024 * 1024
+MARKER = '<script id="progress" type="application/json">'
+
+
+@contextmanager
+def book_lock(path, blocking=True):
+    """Coordinate edits with the tutor process. The stable, empty lock file can stay."""
+    path = Path(path)
+    with path.with_name("." + path.name + ".lock").open("a+b") as handle:
+        if os.name == "nt":
+            import msvcrt
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK if blocking else msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
+        # Closing the descriptor releases the lock even after an exception.
+        yield
+
+
+def atomic_write(path, text):
+    """Replace a workbook in one filesystem operation. Caller holds book_lock."""
+    path = Path(path)
+    temp = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n",
+                                       dir=path.parent, delete=False)
+    try:
+        with temp:
+            temp.write(text)
+            temp.flush()
+            os.fsync(temp.fileno())
+        os.replace(temp.name, path)
+    finally:
+        Path(temp.name).unlink(missing_ok=True)
+
+
+def _render(course, progress):
+    base = render(course)
+    require(MARKER + "null</script>" in base, "Missing progress placeholder")
+    data = json.dumps(progress, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
+    return base.replace(MARKER + "null</script>", MARKER + data + "</script>", 1)
+
+
+def _read(path):
+    require(not path.is_symlink(), "Use a regular workbook file")
+    page = path.read_text(encoding="utf-8-sig")
+    if read_json_element(page, "progress") is None:
+        course, progress = read_json_element(page, "data"), None
+    else:
+        course, progress = read_saved(page)
+    revision = (progress or {}).get("revision", 0)
+    require(type(revision) is int and revision >= 0, "Invalid revision")
+    return course, progress, dict(version=course.get("version", 1), revision=revision)
+
+
+def initialize(path, course_file=None):
+    """Create only missing workbooks. Existing progress always takes precedence."""
+    path = Path(path)
+    require(path.name.endswith(".private.html") and not path.is_symlink(),
+            "Choose a regular file ending in .private.html")
+    require(path.exists() or course_file, "Supply --course for a new workbook")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with book_lock(path):
+        if not path.exists():
+            course = json.loads(Path(course_file).read_text(encoding="utf-8-sig"))
+            atomic_write(path, render(course))
+        else:
+            course, progress, _ = _read(path)
+            _render(course, progress)
+
+
+def save(path, request):
+    with book_lock(path):
+        course, _, status = _read(path)
+        for key, value in status.items():
+            require(type(request[key]) is int and request[key] == value, "Stale workbook")
+        progress = request["progress"]
+        revision = progress["revision"]
+        require(type(revision) is int and revision == status["revision"] + 1,
+                "Invalid next revision")
+        updated = _render(course, progress)
+        read_saved(updated)
+        atomic_write(path, updated)
+        return dict(version=status["version"], revision=revision)
+
+
+def review_request(pairs):
+    """Only accept the exact numeric identifiers. Never accept prompts, paths or commands."""
+    data = dict(pairs)
+    require(len(pairs) == 3 and set(data) == {"version", "revision", "number"}
+            and all(type(x) is int for x in data.values()), "Invalid request")
+    return data
+
+
+class Handler(BaseHTTPRequestHandler):
+    timeout = 10
+
+    def log_message(self, *args):
+        # Never log the capability URL or learner text.
+        pass
+
+    def reply(self, status, data, html=False):
+        content = (data if html else json.dumps(data)).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", ("text/html" if html else "application/json") + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(content)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+        self.send_header("Content-Security-Policy", "frame-ancestors 'none'")
+        self.end_headers()
+        self.wfile.write(content)
+
+    def allowed(self, writing=False):
+        origins = self.headers.get_all("Origin", [])
+        # Opening the workbook link from a chat is a document navigation.
+        # It does not authorize any cross-site reads of status or writes.
+        navigating = (not writing and self.path == self.server.route
+                      and self.headers.get("Sec-Fetch-Mode") == "navigate"
+                      and self.headers.get("Sec-Fetch-Dest") == "document")
+        if (self.headers.get_all("Host") != [self.server.host]
+                or ((writing or origins) and origins != [self.server.origin])
+                or (not navigating and self.headers.get("Sec-Fetch-Site", "none")
+                    not in ("same-origin", "none"))):
+            self.reply(403, {"error": "Use the local workbook link"})
+            return False
+        return True
+
+    def do_GET(self):
+        if not self.allowed():
+            return
+        if self.path == self.server.route + "review":
+            return self.reply(200, self.server.review_status)
+        if self.path not in (self.server.route, self.server.route + "status"):
+            return self.reply(404, {})
+        try:
+            with book_lock(self.server.book):
+                course, progress, status = _read(self.server.book)
+            if self.path == self.server.route:
+                page = _render(course, progress)
+                self.server.last_use = time.monotonic()
+                return self.reply(200, page, html=True)
+            self.reply(200, status)
+        except INVALID + (OSError,):
+            self.reply(503, {"error": "Workbook unavailable"})
+
+    def do_POST(self):
+        if not self.allowed(writing=True):
+            return
+        review = self.path == self.server.route + "review"
+        if not review and self.path != self.server.route + "save":
+            return self.reply(404, {})
+        if (self.headers.get_content_type() != "application/json"
+                or "Transfer-Encoding" in self.headers):
+            return self.reply(415, {})
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if length > (512 if review else MAX_BODY):
+                return self.reply(413, {})
+            require(length > 0, "Empty body")
+            body = self.rfile.read(length)
+            require(len(body) == length, "Incomplete body")
+            if review:
+                request = json.loads(body, object_pairs_hook=review_request)
+                require(isinstance(request, dict), "Invalid request")
+                return self.reply(*self.server.start_review(request))
+            status = save(self.server.book, json.loads(body))
+        except INVALID:
+            if review:
+                return self.reply(409, dict(state="failed", message=(
+                    "Check that your latest lesson is finished, saved and awaiting review. "
+                    "Refresh the workbook before trying again.")))
+            return self.reply(409, {"error": "Stale or invalid progress"})
+        except OSError:
+            if review:
+                return self.reply(503, dict(state="failed", message="Could not read your workbook."))
+            return self.reply(503, {"error": "Could not save workbook"})
+        self.server.last_use = time.monotonic()
+        self.reply(200, status)
+
+
+class WorkbookServer(ThreadingHTTPServer):
+    daemon_threads = False
+    timeout = 0.5
+
+    def __init__(self, path, reviewer=None):
+        super().__init__(("127.0.0.1", 0), Handler)
+        self.book = Path(path)
+        self.host = f"127.0.0.1:{self.server_port}"
+        self.origin = "http://" + self.host
+        self.route = "/" + secrets.token_urlsafe(32) + "/"
+        self.last_use = time.monotonic()
+        self.reviewer = reviewer
+        self.review_gate = threading.Lock()
+        self.review_status = (dict(state="ready", message="Ready for review.") if reviewer else
+                              dict(state="off", message="Use your study chat for a review."))
+
+    def start_review(self, request):
+        """Reserve one review per workbook, without blocking browser saves during generation."""
+        from tutor_review import evidence
+        with self.review_gate, ExitStack() as stack:
+            if self.reviewer is None:
+                return 503, self.review_status
+            if self.review_status["state"] == "running":
+                return 409, self.review_status
+            # A second launcher for the same book must not start another model call.
+            review_file = self.book.with_name("review." + self.book.name)
+            try:
+                stack.enter_context(book_lock(review_file, blocking=False))
+            except OSError as error:
+                if error.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
+                    raise
+                return 409, dict(state="running", message="A review is running in another session.")
+            with book_lock(self.book):
+                course, progress, status = _read(self.book)
+                require(progress and all(request[k] == value for k, value in status.items()),
+                        "Stale workbook")
+                info = evidence(course, progress)
+                require(info["number"] == request["number"] and not info["submittedLesson"].get("tutor"),
+                        "Finish a new lesson before requesting review")
+            self.last_use = time.monotonic()
+            self.review_status = dict(state="running", message="Codex is reviewing your work…")
+            lease = stack.pop_all()
+            try:
+                threading.Thread(target=self._review, args=(info, lease), daemon=False).start()
+            except RuntimeError:
+                lease.close()
+                self.review_status = dict(state="failed", message="Could not start a review. Try again.")
+                return 503, self.review_status
+            return 202, self.review_status
+
+    def _review(self, info, lease):
+        result = dict(state="failed", message="Could not complete the review. Your work is saved. Try again.")
+        try:
+            from tutor_review import apply
+            try:
+                reply = self.reviewer(info)
+            except RuntimeError as error:
+                # The generator uses RuntimeError only for controlled messages safe for the UI.
+                result = dict(state="failed", message=str(error))
+                return
+            apply(self.book, reply)
+            result = dict(state="ready", message="Review saved.")
+        except INVALID:
+            result = dict(state="failed", message=(
+                "The review did not match the latest saved work or lesson requirements. "
+                "Your work is saved. Try again."))
+        except Exception:
+            # Other exceptions may contain learner data, model output or local paths.
+            pass
+        finally:
+            with self.review_gate:
+                lease.close()
+                self.last_use = time.monotonic()
+                self.review_status = result
+
+    def active(self, idle_seconds):
+        with self.review_gate:
+            return (self.review_status["state"] == "running"
+                    or time.monotonic() - self.last_use < idle_seconds)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("workbook", type=Path)
+    parser.add_argument("--course", type=Path, help="Course JSON for a new workbook")
+    parser.add_argument("--no-open", action="store_true")
+    parser.add_argument("--codex", action="store_true",
+                        help="Enable Review my work using the local Codex CLI when clicked")
+    parser.add_argument("--idle-minutes", type=float, default=180,
+                        help="Stop after this many minutes without a page load or save")
+    args = parser.parse_args()
+    try:
+        require(math.isfinite(args.idle_minutes) and args.idle_minutes > 0,
+                "Idle time must be positive")
+        initialize(args.workbook, args.course)
+        reviewer = None
+        if args.codex:
+            import tutor_invoke
+            exe = tutor_invoke.locate_codex()
+            if exe:
+                reviewer = lambda info: tutor_invoke.generate(exe, info)
+        with WorkbookServer(args.workbook, reviewer) as server:
+            if args.codex and reviewer is None:
+                server.review_status = dict(state="unavailable", message=(
+                    "Codex CLI was not found. Use your study chat or install Codex and reopen the workbook."))
+            url = server.origin + server.route
+            print(url, flush=True)
+            if not args.no_open:
+                webbrowser.open(url)
+            while server.active(args.idle_minutes * 60):
+                server.handle_request()
+    except KeyboardInterrupt:
+        pass
+    except INVALID + (OSError,) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()

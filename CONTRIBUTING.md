@@ -1,0 +1,60 @@
+# Contributing to Study Plan
+
+You can help by teaching us where the tutor gets stuck. A precise correction to one answer key is a useful contribution.
+
+## Pick a first change
+
+- **Try a lesson.** Note the first moment you had to guess what to do. Suggest clearer wording or a different time estimate.
+- **Check a source.** Link to the issuing body, give the edition and section and explain which exercise needs updating.
+- **Write a test case.** Give two invented learners the same score with different reasoning. Show how the tutor should respond differently.
+- **Improve accessibility.** Try the workbook using only a keyboard or a narrow screen. Include the exact step that became difficult.
+
+See [the roadmap](ROADMAP.md) for larger ideas. For a change to the workbook format, learner data or review process, describe the use case and compatibility plan in an issue before investing in a large patch.
+
+## Keep learner work private
+
+Use fictional answers, notes, goals and schedules. Do not attach actual learner workbooks, session links, credentials, raw CLI logs, private records, restricted documents or real operational details. Reproduce a problem in a clean example first. Report a sensitive vulnerability privately through the repository’s security reporting option if available. Avoid public reports containing sensitive details.
+
+## Where changes belong
+
+| Change | Start here |
+| --- | --- |
+| How the assistant plans | [Skill instructions](.agents/skills/study-plan/SKILL.md) |
+| How it evaluates a learner | [Tutor guide](.agents/skills/study-plan/references/tutoring.md) |
+| How it selects readings | [Source guide](.agents/skills/study-plan/references/source-guide.md) |
+| Activities, layout and progress | [Workbook template](.agents/skills/study-plan/assets/workbook.html) |
+| Course structure and validation | [Workbook guide](.agents/skills/study-plan/references/workbook.md) and [renderer](.agents/skills/study-plan/scripts/build_workbook.py) |
+| Installation or example launcher | [study.py](study.py) |
+| Behavior that needs a human check | [Learner scenarios](tests/scenarios.md) |
+
+## Run the checks
+
+Work in a branch on your fork. Use Python 3.8+ and run these from the repository root. The automated tests use temporary workbooks and simulated model responses. They do not use an AI allowance.
+
+```sh
+python study.py doctor
+python -B -m unittest discover -s tests -v
+git diff --check
+```
+
+For workbook changes, open an example in a fresh browser profile. Try a wrong answer, request a hint, reload, finish and resume. Check keyboard navigation and a phone-sized screen. A live review uses Codex allowance and is optional for routine contributions.
+
+## Change a course
+
+Edit its JSON source. Keep every exercise and opening inside the session budget. Give learners a way to try a fresh case independently. For open-ended tasks, write criteria that allow more than one good answer.
+
+To preview a change, choose a new output filename. The renderer refuses to overwrite files.
+
+```sh
+python .agents/skills/study-plan/scripts/build_workbook.py examples/drawing.json preview.html
+```
+
+After checking the preview, replace the matching generated example HTML with the clean result. For a template change, repeat for each of the four JSON courses. Leave `rate-changes.html` alone unless its standalone lesson changes. Do not use **Save a copy with progress** to build a public example. The tests compare each checked-in workbook to the renderer output.
+
+If you add a file the installed skill needs, update the explicit file list in `study.py` and test a clean install. Keep the license in the skill and generated workbook.
+
+## Open a pull request
+
+Explain the learner’s problem, your change and how you checked it. For teaching changes, include a short before-and-after example. For UI changes, use screenshots with fictional data. Check the staged file list and diff before committing. Keep unrelated changes separate.
+
+The repository uses the [MIT License](LICENSE). Submit original material or material you have permission to share. Link to external readings and write your own examples.

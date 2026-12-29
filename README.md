@@ -1,0 +1,101 @@
+# ![Study Plan — a Codex skill for lessons that fit your schedule](docs/study-plan.svg)
+
+**Study Plan** turns a goal and a time budget into an interactive workbook. Work through a lesson, show your reasoning, and ask Codex to write the next lesson around what you just did.
+
+**v0.1.0** · [Try a lesson](#try-a-lesson) · [Use the skill](#use-the-skill) · [Enable tutor reviews](#enable-tutor-reviews) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [MIT](LICENSE)
+
+> I have 12 minutes today and 12 tomorrow. I can order a coffee in Spanish if I read from a script. Help me answer the server’s next question without looking down.
+
+The first lesson helps you build a polite order, switch drinks and try it from memory. Tomorrow, the server asks a question you haven't chosen in advance. If you needed a hint today, the second lesson makes room for a short retry within those same 12 minutes.
+
+![The Spanish lesson showing a three-minute rehearsal, a phrase explained in context and the rest of the session](docs/lesson.png)
+
+## Try a lesson
+
+**No setup required.** On GitHub, choose **Code → Download ZIP** and extract it. Open `examples/spanish.html` in your browser, choose **See my plan**, then **Start lesson 1**. GitHub's file viewer shows the HTML source, so open the downloaded file locally.
+
+| Workbook | Study time | What you’ll try |
+| --- | --- | --- |
+| [Café Spanish](examples/spanish.html) | 2 × 12 min | Order a drink and handle an unexpected follow-up. |
+| [Drawing from life](examples/drawing.html) | 3 × 20 min | Draw the same mug from different angles and spot a mismatch. |
+| [Reading Python with AI](examples/python-with-ai.html) | 15 × 30 min | Trace a study planner and catch a plausible bug in an AI edit. |
+| [Air National Guard cyber board](examples/ang-cyber-board.html) | 6 × 20 min | Combine Guard knowledge with defensive cyber reasoning in a mock briefing. This is illustrative practice. |
+
+Each example works offline. Short answers use prepared checks. For a spoken response or a sketch, you compare your work with visible criteria. The workbook records hints and retries, then chooses a prepared opening for the next session.
+
+<details>
+<summary>See the three-session drawing plan</summary>
+
+![A drawing plan with separate goals for the rim, the handle and a drawing from a new angle](docs/plan.png)
+
+</details>
+
+## Use the skill
+
+**For this folder**, open the extracted repository in Codex and start a new chat. The [skill](.agents/skills/study-plan/SKILL.md) is already in `.agents/skills/study-plan/`. Try this prompt with your own subject and time limits.
+
+```text
+$study-plan I want to explain a chart in Monday’s meeting.
+I know percentages but confuse them with percentage points.
+I have 15 minutes Tuesday, 35 Thursday and 20 Sunday, with a 60-minute total limit.
+Make me a workbook and finish with a chart I haven't seen.
+```
+
+Those windows add up to 70 minutes. One plan uses 15, 25 and 20. If Thursday disappears, tell the skill what you finished on Tuesday. It can fit the most useful correction and final check into Sunday’s 20 minutes. [See the worked example](examples/rate-changes.html).
+
+**For all your projects**, open a terminal in the extracted folder and run this once.
+
+```sh
+python study.py install
+```
+
+This copies just the skill into `~/.agents/skills/study-plan/`. It leaves existing edits alone. Open a new chat in another project and type `$study-plan`. For a single project, use `python study.py install --project PATH` with its existing folder instead. Choose one scope to avoid duplicate entries. [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills)
+
+The installer and workbook tools use **Python 3.8+** and its standard library. No `pip install` step. Use `py` on Windows or `python3` on macOS and Linux if needed. For a written plan or a live lesson in chat, the skill can work without Python.
+
+## Enable tutor reviews
+
+For a new course, ask `$study-plan` for a connected workbook with **Review my work** enabled. For a bundled example, run these commands in the extracted folder with a recent [Codex CLI](https://learn.chatgpt.com/docs/non-interactive-mode).
+
+```sh
+python study.py doctor
+codex login status
+python study.py start spanish --codex
+```
+
+If you’re signed out, run `codex login` first. Keep the terminal open while you study. Run `python study.py list` for other example names. Repeat the same start command to resume later. Omit `--codex` to save locally and request feedback in chat.
+
+1. **Finish a lesson.** Write down what you tried. Wait for **Saved to your private workbook**.
+2. **Set your next time window.** Shorten it if needed. Click **Review my work** before opening the next lesson.
+3. **Read the feedback in place.** The page refreshes with a review and a rewritten next lesson. Completed and partially started lessons stay intact.
+
+For example, two learners might both finish with `int(a) + int(b)`. One wrote it unaided. The other tried `int(a + b)` first and used a hint. The first learner could be asked to design a test that catches the bug. The second could trace when Python joins text, then fix a fresh example without help.
+
+<details>
+<summary>See the tutor’s feedback and the next Python lesson</summary>
+
+This is a real Codex review of a fictional learner’s attempts.
+
+![The review distinguishes an independent prediction from a repair made with help, then asks for an unaided test in lesson two](docs/review.png)
+
+</details>
+
+## What gets saved or shared?
+
+| Mode | Where progress lives | When AI is involved |
+| --- | --- | --- |
+| Downloaded HTML | Browser storage. **Save a copy with progress** creates a portable snapshot. | No model calls. |
+| Local launcher | A plain-text workbook under `.private/` in this checkout. | Ask in chat if you want the assistant to inspect the file. |
+| Local launcher with `--codex` | The same private workbook. | Clicking **Review my work** sends the relevant lesson content, source details, profile, attempts, notes and earlier feedback to a separate Codex run. This uses your Codex allowance. |
+
+The review uses the workbook’s history, has no live web search and cannot see a drawing or hear a conversation. When creating a course, the skill can research sources with the tools available in your chat. Check important requirements against the issuing authority. [How sources are selected](.agents/skills/study-plan/references/source-guide.md)
+
+Keep the local session link, private files and backups out of public issues and commits. This repository ignores `.private/`. When working elsewhere, use a private folder outside version control. The launcher serves one workbook on your computer and stops after three idle hours. See [setup and troubleshooting](docs/setup.md) for backups, updates and missing buttons.
+
+## Help shape the next lesson
+
+A useful first contribution can be a single example where the tutor misjudges a learner. Share an invented attempt, the minutes available and what you think the next lesson should do differently.
+
+[Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [Release notes](CHANGELOG.md) · [Research](RESEARCH.md) · [Teaching scenarios](tests/scenarios.md)
+
+Study Plan is released under the [MIT License](LICENSE). Linked readings belong to their respective publishers.

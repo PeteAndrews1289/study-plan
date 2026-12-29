@@ -1,0 +1,126 @@
+"""Exercise the release CLI with an isolated repository and home directory."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILL = Path(".agents/skills/study-plan")
+
+
+class StudyCommands(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.work = Path(temp.name)
+        self.home = self.work / "test home"
+        self.repo = self.work / "extracted repo"
+        self.project = self.work / "other project"
+        self.home.mkdir()
+        self.project.mkdir()
+        shutil.copytree(ROOT / SKILL, self.repo / SKILL, ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copy2(ROOT / "study.py", self.repo)
+        (self.repo / "examples").mkdir()
+        for name in ("drawing", "ang-cyber-board", "python-with-ai", "spanish"):
+            shutil.copy2(ROOT / "examples" / (name + ".json"), self.repo / "examples")
+
+    def cli(self, *args, ok=True):
+        env = dict(os.environ, HOME=str(self.home), USERPROFILE=str(self.home))
+        result = subprocess.run([sys.executable, "-B", str(self.repo / "study.py"), *args],
+                                cwd=self.work, env=env, text=True, capture_output=True, timeout=20)
+        self.assertEqual(result.returncode, 0 if ok else 2, result.stderr)
+        return result.stdout if ok else result.stderr
+
+    def test_clean_user_install_from_another_directory_copies_only_the_skill(self):
+        source = self.repo / SKILL
+        expected = {p.relative_to(source): p.read_bytes() for p in source.rglob("*") if p.is_file()}
+        (source / "assets/answer.private.html").write_text("private")
+        (source / "secrets.txt").write_text("unrelated")
+        self.assertIn("Installed", self.cli("install"))
+        dest = self.home / SKILL
+        self.assertEqual(expected, {p.relative_to(dest): p.read_bytes() for p in dest.rglob("*") if p.is_file()})
+        os.utime(dest / "SKILL.md", (1000000000, 1000000000))
+        self.assertIn("already current", self.cli("install"))
+        self.assertEqual((dest / "SKILL.md").stat().st_mtime, 1000000000)
+
+    def test_project_install_never_overwrites_changed_or_incomplete_work(self):
+        args = ("install", "--project", str(self.project))
+        self.cli(*args)
+        dest = self.project / SKILL
+        (dest / "SKILL.md").write_text("my work")
+        self.assertIn("differs", self.cli(*args, ok=False))
+        self.assertEqual((dest / "SKILL.md").read_text(), "my work")
+        (dest / "SKILL.md").unlink()
+        self.cli(*args, ok=False)
+        self.assertFalse((dest / "SKILL.md").exists())
+        self.assertFalse((self.home / SKILL).exists())
+        self.cli("install", "--project", "missing", ok=False)
+        self.assertFalse((self.work / "missing").exists())
+
+    def test_broken_release_fails_before_creating_destination(self):
+        (self.repo / SKILL / "scripts/tutor_invoke.py").unlink()
+        self.assertIn("Missing skill file", self.cli("install", ok=False))
+        self.assertFalse((self.home / ".agents").exists())
+
+    def link_directory(self, path, target):
+        try:
+            path.symlink_to(target, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            # Standard Windows accounts can create junctions without developer mode.
+            if os.name != "nt":
+                raise
+            shell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+            subprocess.run([str(shell), "-NoProfile", "-NonInteractive", "-Command",
+                            "New-Item -ItemType Junction -Path $env:TEST_LINK "
+                            "-Target $env:TEST_TARGET -ErrorAction Stop | Out-Null"],
+                           env=dict(os.environ, TEST_LINK=str(path), TEST_TARGET=str(target)),
+                           check=True, timeout=10, creationflags=subprocess.CREATE_NO_WINDOW)
+            self.addCleanup(path.rmdir)
+
+    def test_refuse_source_destination_and_private_directory_symlinks(self):
+        self.link_directory(self.home / ".agents", self.project)
+        self.cli("install", ok=False)
+        self.link_directory(self.repo / ".private", self.project)
+        self.cli("start", "drawing", "--no-open", "--idle-minutes", ".001", ok=False)
+        self.assertEqual(list(self.project.iterdir()), [])
+        (self.repo / SKILL / "agents").rename(self.project / "agents")
+        self.link_directory(self.repo / SKILL / "agents", self.project / "agents")
+        self.assertIn("link", self.cli("install", "--project", str(self.project), ok=False))
+        self.assertFalse((self.project / ".agents").exists())
+
+    def test_doctor_list_and_version_do_not_install_or_show_personal_paths(self):
+        self.assertIn("0.1.0", self.cli("--version"))
+        report = self.cli("doctor")
+        for word in ("Python", "Codex CLI", "absent"):
+            self.assertIn(word, report)
+        self.assertNotIn(str(self.work), report)
+        listing = self.cli("list")
+        for name in ("drawing", "ang-cyber-board", "python-with-ai", "spanish"):
+            self.assertIn(name, listing)
+        self.assertFalse((self.home / ".agents").exists())
+        self.assertFalse((self.repo / ".private").exists())
+
+    def test_start_and_resume_preserve_the_private_workbook(self):
+        args = ("start", "drawing", "--no-open", "--idle-minutes", ".001")
+        self.assertRegex(self.cli(*args), r"^http://127\.0\.0\.1:\d+/[\w-]+/\s*$")
+        book = self.repo / ".private/drawing.private.html"
+        saved = book.read_bytes()
+        source = self.repo / "examples/drawing.json"
+        replacement = json.loads(source.read_text(encoding="utf-8"))
+        replacement["title"] = "A later release"
+        source.write_text(json.dumps(replacement), encoding="utf-8")
+        self.cli(*args)
+        self.assertEqual(book.read_bytes(), saved)
+        self.assertFalse((self.work / ".private").exists())
+
+    def test_start_accepts_only_bundled_ids(self):
+        self.cli("start", "../drawing", "--no-open", "--idle-minutes", ".001", ok=False)
+        self.assertFalse((self.repo / ".private").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
