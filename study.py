@@ -1,4 +1,4 @@
-"""Install Study Plan for Codex or start a bundled workbook."""
+"""Install Study Plan, launch a workbook or exchange a review with a tutor."""
 import argparse
 import json
 import os
@@ -29,6 +29,7 @@ FILES = (
     "scripts/confidence.py",
     "scripts/learner_profile.py",
     "scripts/refresh_sources.py",
+    "scripts/review_exchange.py",
     "scripts/review_protocol.py",
     "scripts/revise_workbook.py",
     "scripts/source_check.py",
@@ -100,7 +101,8 @@ def install(project):
             raise ValueError("Another installation appeared. Retry to check it.")
         staged.rename(target)
     print("Installed Study Plan for " + ("this project." if project else "your user account."))
-    print("Open a fresh Codex chat and type $study-plan followed by your goal and study time.")
+    print("In Codex, open a fresh chat and type $study-plan with your goal and study time.")
+    print("Other assistants can use SKILL.md or exchange a review through private JSON files.")
 
 
 def doctor(project):
@@ -113,7 +115,8 @@ def doctor(project):
     sys.path.insert(0, str(ROOT / SKILL / "scripts"))
     helper = runpy.run_path(str(ROOT / SKILL / "scripts/tutor_invoke.py"))
     found = helper["locate_codex"]()
-    print("Codex CLI " + ("found. Sign-in was not checked." if found else "missing. The review button needs Codex."))
+    print("Codex CLI " + ("found. Sign-in was not checked." if found else "missing. Only --codex needs it."))
+    print("Use review for a file exchange or --reviewer for a trusted local adapter.")
 
 
 def start(args):
@@ -130,6 +133,8 @@ def start(args):
     sys.argv = [str(server), str(book), "--course", str(course), "--idle-minutes", str(args.idle_minutes)]
     if args.codex:
         sys.argv.append("--codex")
+    if args.reviewer:
+        sys.argv.extend(["--reviewer", str(args.reviewer)])
     if args.no_open:
         sys.argv.append("--no-open")
     runpy.run_path(str(server), run_name="__main__")
@@ -139,15 +144,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", action="version", version="Study Plan " + VERSION)
     commands = parser.add_subparsers(dest="action", required=True)
-    for name, help_text in (("install", "Install the skill for Codex"),
+    for name, help_text in (("install", "Install the skill under .agents/skills"),
                             ("doctor", "Check the local setup without signing in")):
         cmd = commands.add_parser(name, help=help_text)
         cmd.add_argument("--project", type=Path, metavar="PATH",
                          help="Use an existing project instead of your home folder")
     commands.add_parser("list", help="Show the bundled workbooks")
+    cmd = commands.add_parser("review", help="Export a private review request or apply its JSON reply")
+    cmd.add_argument("book", type=Path, help="Path to a .private.html workbook")
+    cmd.add_argument("--request", type=Path, required=True, help="Private request file ending in .private.json")
+    cmd.add_argument("--response", type=Path, help="Apply this .private.json response to the matching request")
     cmd = commands.add_parser("start", help="Create or resume a local example workbook")
     cmd.add_argument("example", choices=EXAMPLES)
-    cmd.add_argument("--codex", action="store_true", help="Enable on-demand reviews using Codex")
+    provider = cmd.add_mutually_exclusive_group()
+    provider.add_argument("--codex", action="store_true", help="Enable on-demand reviews using Codex")
+    provider.add_argument("--reviewer", type=Path, metavar="SCRIPT.py",
+                          help="Run this trusted Python adapter on review. It can read and share learner data.")
     cmd.add_argument("--no-open", action="store_true", help="Print the local link without opening a browser")
     cmd.add_argument("--idle-minutes", type=float, default=180, help="Stop after this many idle minutes (default 180)")
     args = parser.parse_args()
@@ -158,6 +170,12 @@ def main():
             install(args.project)
         elif args.action == "doctor":
             doctor(args.project)
+        elif args.action == "review":
+            bundle()
+            sys.dont_write_bytecode = True
+            sys.path.insert(0, str(ROOT / SKILL / "scripts"))
+            from review_exchange import exchange
+            exchange(args.book, args.request, args.response)
         elif args.action == "list":
             for name in EXAMPLES:
                 source = checked(ROOT, "examples/" + name + ".json")

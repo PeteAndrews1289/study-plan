@@ -1,4 +1,4 @@
-"""Serve one private study workbook, with optional on-demand Codex reviews."""
+"""Serve one private study workbook with optional on-demand tutor reviews."""
 import argparse
 from contextlib import contextmanager, ExitStack
 import errno
@@ -120,6 +120,8 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def reply(self, status, data, html=False):
+        if self.path == self.server.route + "review" and not html:
+            data = dict(data, provider=self.server.provider)
         content = (data if html else json.dumps(data)).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", ("text/html" if html else "application/json") + "; charset=utf-8")
@@ -237,7 +239,7 @@ class WorkbookServer(ThreadingHTTPServer):
         TCPServer.server_bind(self)
         self.server_name, self.server_port = self.server_address
 
-    def __init__(self, path, reviewer=None):
+    def __init__(self, path, reviewer=None, provider=None):
         super().__init__(("127.0.0.1", 0), Handler)
         self.book = Path(path)
         self.host = f"{self.server_name}:{self.server_port}"
@@ -245,6 +247,7 @@ class WorkbookServer(ThreadingHTTPServer):
         self.route = "/" + secrets.token_urlsafe(32) + "/"
         self.last_use = time.monotonic()
         self.reviewer = reviewer
+        self.provider = provider
         self.review_gate = threading.Lock()
         self.review_status = (dict(state="ready", message="Ready for review.") if reviewer else
                               dict(state="off", message="Use your study chat for a review."))
@@ -270,10 +273,11 @@ class WorkbookServer(ThreadingHTTPServer):
                 require(progress and all(request[k] == value for k, value in status.items()),
                         "Stale workbook")
                 info = evidence(course, progress)
-                require(info["number"] == request["number"] and not info["submittedLesson"].get("tutor"),
+                require(info["number"] == request["number"]
+                        and not course["paths"][progress["active"]]["lessons"][info["number"] - 1].get("tutor"),
                         "Finish a new lesson before requesting review")
             self.last_use = time.monotonic()
-            self.review_status = dict(state="running", message="Codex is reviewing your work…")
+            self.review_status = dict(state="running", message="Your tutor is reviewing your work…")
             lease = stack.pop_all()
             try:
                 threading.Thread(target=self._review, args=(info, lease), daemon=False).start()
@@ -319,22 +323,31 @@ def main():
     parser.add_argument("workbook", type=Path)
     parser.add_argument("--course", type=Path, help="Course JSON for a new workbook")
     parser.add_argument("--no-open", action="store_true")
-    parser.add_argument("--codex", action="store_true",
-                        help="Enable Review my work using the local Codex CLI when clicked")
+    provider = parser.add_mutually_exclusive_group()
+    provider.add_argument("--codex", action="store_true",
+                          help="Enable Review my work using the local Codex CLI when clicked")
+    provider.add_argument("--reviewer", type=Path, metavar="SCRIPT.py",
+                          help="Run this trusted Python adapter on review. It can read and share learner data.")
     parser.add_argument("--idle-minutes", type=float, default=180,
                         help="Stop after this many minutes without a page load or save")
     args = parser.parse_args()
     try:
         require(math.isfinite(args.idle_minutes) and args.idle_minutes > 0,
                 "Idle time must be positive")
-        initialize(args.workbook, args.course)
         reviewer = None
+        provider_name = None
         if args.codex:
             import tutor_invoke
+            provider_name = "Codex"
             exe = tutor_invoke.locate_codex()
             if exe:
                 reviewer = lambda info: tutor_invoke.generate(exe, info)
-        with WorkbookServer(args.workbook, reviewer) as server:
+        elif args.reviewer:
+            from review_exchange import adapter
+            reviewer = adapter(args.reviewer)
+            provider_name = args.reviewer.name
+        initialize(args.workbook, args.course)
+        with WorkbookServer(args.workbook, reviewer, provider=provider_name) as server:
             if args.codex and reviewer is None:
                 server.review_status = dict(state="unavailable", message=(
                     "Codex CLI was not found. Use your study chat or install Codex and reopen the workbook."))
