@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased · Learner profiles and portable reviews
+## Unreleased · Learner profiles, knowledge maps and portable reviews
+
+- Follow skill prerequisites in Progress and see the attempts behind each recommendation. A short check fits inside the next lesson. Learner corrections take priority, and a skip earns no credit. Try the market and Spanish examples.
 
 - Inspect the evidence behind a suggestion, then confirm, correct, dismiss or remove it. Export or reset the profile for one study path. Original work and historical reviews stay in the workbook.
 - Choose a different warm-up before starting the next lesson. Corrections take priority over confidence-based recommendations while preserving required checks and the time budget.

@@ -31,7 +31,7 @@ The versions below describe a proposed order of work. They carry no release date
 ## v0.3 · Let the learner inspect and correct the tutor’s assumptions
 
 - [x] **Persistent learner profile** · Development branch. Keep learner statements and dated attempts separate from tentative interpretations. Let learners confirm, correct, dismiss, remove, export and reset observations. Adjust the next untouched warm-up within its existing budget.
-- [ ] **Knowledge map.** Connect prerequisites to practice and independent demonstrations. Let someone open a weak area and see the work behind it.
+- [x] **Knowledge map** · Development branch. Follow prerequisite links, inspect the attempts behind each skill and use the next opening to check a relevant gap. Prepared checks run offline. Reviewers receive the same map and the selected task.
 - [ ] **Teaching approaches.** Try a worked example, visual explanation, analogy or experiment. Compare the next independent attempts before deciding which approach helped.
 - [ ] **Optional cross-course memory.** Let the learner bring selected evidence or preferences to another course. Start with sharing off. Never carry an old deadline or a sensitive work sample into a new subject by default.
 

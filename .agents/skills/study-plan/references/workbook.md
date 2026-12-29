@@ -82,11 +82,50 @@ In a course with objectives, put exactly one `objectiveId` on every `choice`, `a
 
 Progress lists all objectives for the selected path, including any without evidence. It shows the latest check and retains earlier attempts under the same ID. A practical checklist records a learner report. A hint, retry, uncertain prediction or viewed solution is distinct from an unaided first answer. Check that evidence matches what the criterion actually asks. A validator cannot decide whether the exercise teaches the right thing.
 
+## Map prerequisites
+
+On the objective that **uses** a skill, list its immediate prerequisites by ID. Ask “Could someone reasonably complete this task without that skill?” Keep independent alternatives separate. A language learner may need to recognize a question to give a suitable reply. Pronunciation and spelling can develop separately. A required reading alone does not imply a prerequisite.
+
+```json
+{
+  "objectives": [
+    {
+      "id": "per-item",
+      "label": "Find one price",
+      "area": "Unit prices",
+      "criterion": "Give the price of one item in cents.",
+      "quickCheck": {
+        "kind": "answer", "label": "Try", "minutes": 1,
+        "title": "Five pears",
+        "prompt": "Five pears cost 175 cents. How many cents per pear?",
+        "answers": ["35", "35 cents"],
+        "hint": "Share the total equally.",
+        "retry": "Multiply your number by five to check the total.",
+        "success": "175 divided by 5 gives 35 cents per pear."
+      }
+    },
+    {
+      "id": "compare",
+      "label": "Compare different packs",
+      "area": "Unit prices",
+      "criterion": "Choose the lower unit price and justify it.",
+      "prerequisites": ["per-item"]
+    }
+  ]
+}
+```
+
+- `prerequisites` is optional. Use distinct, known IDs. Self-links and cycles are invalid. Include the full chain of necessary foundations, even if an earlier step will be tested only when needed. A dependent skill never supplies a passing score for its prerequisites.
+- On a foundation, `quickCheck` is one optional, self-contained `answer`, `choice` or `practice` step. Its objective comes from the enclosing record. Omit `objectiveId`, `claimIds` and `readings`. Write a fresh prompt with enough information to try immediately. Use a performance and observable criteria when the outcome needs human judgment. A source-linked objective cannot carry a prepared quick check. Verify changing facts separately.
+- Put the check **inside** the next lesson's `openingMinutes`. Give it the minimum realistic time in `minutes`. The rest of the opening is available for thinking, feedback and explanation. The workbook offers it at most once per path, including a skip. If it is absent, too long or already used, provide a new ungraded application. Keep the ordinary checks and their order.
+- The [map builder](../scripts/knowledge_map.py) and [browser](../assets/knowledge-map.js) use the same rules. The active path owns the attempts. `mapOpening` freezes the selected IDs, status and check type on start. The first attempt belongs to this opening. `history[].mapCheck` records a prepared task separately from ordinary checks. `skippedMapCheck` identifies a skip. Existing profile references keep their original numbers. A completed prepared check has the final profile index after the ordinary checks and `kind: "opening"`. The actual event order still puts this check before the lesson's regular assessments.
+- Older objectives without links still show their own evidence. Without declared links, continue with the existing correction, confidence or course opening. Preserve older workbooks without objectives. Never invent a dependency from a mistaken answer.
+
 ## Learner profile and corrections
 
 The renderer embeds [the profile controls](../assets/profile.js) in the HTML. The saved progress for each path owns the optional `profile` fields (goal, project, experience and preferences). `personalization` version 1 holds the reset boundary and one current decision per check. Old workbooks need no migration when opened through the current local launcher. An unchanged standalone HTML file keeps its original interface.
 
-The [profile reader](../scripts/learner_profile.py) and browser rebuild observations from completed work. The one-based check number counts answer, choice and practical tasks on the learner’s route, including any that subsequently become ineligible. Starting probes, warm-ups and reflections do not change the numbering. Skip ungraded checks, missing attempts and evidence with unresolved sources. A practical response remains self-reported. The profile export is a private summary. **Save a copy with progress** keeps the entire workbook.
+The [profile reader](../scripts/learner_profile.py) and browser rebuild observations from completed work. The one-based check number counts answer, choice and practical tasks on the learner’s route, including any that subsequently become ineligible. Starting probes, ungraded warm-ups and reflections do not change the numbering. Skip ungraded checks, missing attempts and evidence with unresolved sources. A practical response remains self-reported. The profile export is a private summary. **Save a copy with progress** keeps the entire workbook.
 
 Confirming preserves the origin of the displayed interpretation. A correction records the learner’s account and can request a step-by-step walkthrough, comparison or demonstration. The most recently edited eligible correction or dismissal targets the first untouched opening. A review may supply a fresh task before that lesson starts. Starting locally freezes the choice of opening without duplicating the learner’s correction text. Later edits never rewrite the attempted steps. Reset clears the profile for that path through the last completed lesson. It preserves grades, course content, historical feedback and earlier backups.
 

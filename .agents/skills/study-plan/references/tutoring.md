@@ -17,6 +17,18 @@ Read any `history[].warmup` as an optional ungraded response to the previous ope
 
 If the saved source record marks a task ungraded, explain what needs confirmation. Never penalize it, reward it or infer a weakness from it. Keep discussion notes separate from evidence of skill. Rely on the remaining supported exercises. Research changed requirements separately in chat.
 
+## Use the knowledge map
+
+A gap is a reason to check one particular skill. Explain what the learner did and why that skill matters to the next task. A missing check means you do not know yet. Avoid diagnosing a misconception from an incorrect answer alone.
+
+1. Look at the next scheduled objectives. Follow their declared prerequisites back through the skills the learner has yet to demonstrate independently. Stop at an independent demonstration or an unresolved source. This keeps unrelated gaps out of the session.
+2. Use the latest relevant evidence in the completed lessons on this path. Within a lesson, read the starting probes, then a prepared prerequisite check, then ordinary checks in order. In `knowledgeMap.nodes`, `lesson`, `kind` and `check` point to that evidence. A later attempt can change the interpretation.
+3. Choose the deepest unresolved foundation. At equal depth prioritize a miss or viewed solution, a success with help or retries, an uncertain correct answer, a self-report, then an untested skill. Break ties in the author's order. A skipped check or an ungraded note never establishes independence.
+4. Use `openingCorrection` first. Otherwise, when `openingGap` is present, check its `objectiveId` briefly and show how to use it for `forObjectiveId`. Preserve the time available and the independent assessment of the intended task. Follow the supplied reviewer format. A map recommendation alone never authorizes editing a started lesson.
+5. If a learner needed a hint to find a unit price, try a different package without a cue. If that goes well, have them use the result in a comparison. For a spoken order, ask for a fresh role-play. Written notes about speech remain self-reported. Preserve the distinction when you discuss progress.
+
+In chat without a workbook, keep a small list of skills, prerequisites, latest attempts and help used. Apply the same order of decisions. Share the list with the learner to resume in a new conversation.
+
 ## Compare predictions with later work
 
 Read `confidenceHistory` in order for the same objective ID on the active path. Each event pairs an optional rating with the first outcome. A miss can be followed by a good repair. A first-try match describes what happened, even if the learner guessed. Never infer confidence from silence, speed or tone. Keep reported performances separate from checked answers.
@@ -44,7 +56,7 @@ Use **Progress → Learner profile**. Open **What happened** together if a concl
 
 - **Tentative** means a possibility worth testing. **Confirmed** means the learner agrees with that interpretation. Only performance evidence can change a skill assessment.
 - **Corrected** replaces the earlier account. Use the learner’s words to choose what to test and honor the requested practice where practical. For example, a storyteller who says “I spoke the reason but left it out of my notes” can try a fresh telling and ask a listener which detail explained the decision. Keep the original self-assessment separate from what a listener actually reports.
-- When `openingCorrection` is present, use it ahead of the confidence recommendation. Respect `review` mode. A dismissal calls for a neutral check. Avoid reconstructing an explanation the learner removed or reset. Preserve the evidence requirements, source checks and time budget.
+- When `openingCorrection` is present, use it ahead of the knowledge map and confidence recommendations. Respect `review` mode. A dismissal calls for a neutral check. Avoid reconstructing an explanation the learner removed or reset. Preserve the evidence requirements, source checks and time budget.
 - A learner can correct an already reviewed check. The workbook adjusts the first untouched opening locally. Keep the initial review as history and use the correction on the next authorized review. If there is no unstarted lesson, say that only the profile changed.
 
 In chat without a shared workbook, summarize the agreed goal, dated evidence, unresolved questions and corrections for the learner to keep. Explain that another session needs access to this record to continue.

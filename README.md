@@ -45,9 +45,21 @@ New workbooks can use these features for any subject. The market, storytelling a
 
 </details>
 
-## Correct the tutor’s assumptions
+## Find a gap with the knowledge map
 
-**In development for v0.3.0** · Use this checkout for the learner profile and portable reviews. The published v0.2.0 download has the earlier interface.
+**In development for v0.3.0** · Use this checkout for the knowledge map, learner profile and portable reviews. The published v0.2.0 download has the earlier interface.
+
+Open **Progress → Knowledge map** in [the market workbook](examples/market.html). Click a skill to inspect your attempts, hints and the skills that depend on it.
+
+**Find the price of one piece → Compare two packs → Explain your choice**
+
+Suppose you need a hint to find a unit price and a retry to compare two packs. The next lesson starts with a different price tag. You get three minutes to try it on your own within the original 20-minute lesson. The comparison and explanation still follow. If you already compared packs independently, the map leaves that branch alone.
+
+In [the Spanish workbook](examples/spanish.html), the same rules can select a short role-play. The map labels your account of what you said as self-reported. If you skip a check, the earlier evidence stands.
+
+The workbook uses the prerequisites defined for each course. It can check prepared tasks offline. A tutor reviewing the work can tailor examples and explain how the missing step feeds into the next task. Older courses without links retain their existing lesson selection. [How to map a new subject](.agents/skills/study-plan/references/workbook.md#map-prerequisites)
+
+## Correct the tutor’s assumptions
 
 Suppose you predicted `11` for `int("4" + "7")` and got `47` after a hint. The tutor wonders whether you mistook text for numbers. You know how strings join. You thought the conversion ran first.
 
