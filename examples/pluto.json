@@ -1,0 +1,170 @@
+{
+  "id": "pluto-label",
+  "title": "Why did Pluto’s label change?",
+  "request": "An old exhibit calls Pluto the ninth planet. I want to explain the change to visitors at a fictional astronomy night.",
+  "facts": ["Astronomy", "2 sessions", "12 minutes each"],
+  "limit": 24,
+  "question": "What would you say to someone who learned a different list of planets?",
+  "rhythm": "Use 12 minutes to check the classification and another 12 to rehearse an explanation. The reading time is included.",
+  "sourceNote": "The IAU defines these categories for the Solar System. NASA explains the history. The event is fictional and has no published speaking limit. Review dates are study reminders chosen for this example.",
+  "sources": [
+    {
+      "id": "iau-resolution",
+      "title": "Definition of a Planet in the Solar System and Pluto",
+      "issuer": "International Astronomical Union",
+      "section": "B5, clauses 1 and 2, footnote 1, and B6 on Pluto",
+      "url": "https://www.iau.org/static/resolutions/Resolution_GA26-5-6.pdf",
+      "scope": "Use the adopted definition to compare categories within the Solar System.",
+      "authority": "controlling",
+      "edition": "2006 General Assembly · B5 and B6",
+      "checkedOn": "2026-12-29",
+      "effectiveOn": "2006-08-24",
+      "reviewOn": "2027-12-29"
+    },
+    {
+      "id": "iau-faq",
+      "title": "Astronomy frequently asked questions",
+      "issuer": "International Astronomical Union",
+      "section": "Pluto · question about a possible return to planet status",
+      "url": "https://www.iau.org/IAU/IAU/Astronomy-FAQs/FAQs.aspx",
+      "scope": "Check whether the IAU has changed its 2006 definition.",
+      "authority": "primary",
+      "edition": "Online FAQ · undated entry",
+      "checkedOn": "2026-12-29",
+      "reviewOn": "2027-12-29"
+    },
+    {
+      "id": "nasa-history",
+      "title": "Pluto Facts",
+      "issuer": "NASA Science",
+      "section": "Introduction · discovery and reclassification",
+      "url": "https://science.nasa.gov/dwarf-planets/pluto/facts/",
+      "scope": "Explain why earlier exhibits listed Pluto as the ninth planet.",
+      "authority": "secondary",
+      "edition": "Online introduction",
+      "checkedOn": "2026-12-29",
+      "reviewOn": "2027-12-29"
+    }
+  ],
+  "claims": [
+    {
+      "id": "orbit",
+      "statement": "Under IAU resolution B5, a planet must have cleared its orbital neighborhood. A dwarf planet has not.",
+      "role": "reference",
+      "status": "verified",
+      "applicability": "Use for the IAU categories within our Solar System.",
+      "sourceIds": ["iau-resolution", "iau-faq"]
+    },
+    {
+      "id": "classification",
+      "statement": "The IAU classifies Pluto as a dwarf planet. An older label can reflect the classification in use before 2006.",
+      "role": "reference",
+      "status": "verified",
+      "applicability": "Compare an older exhibit with the IAU definition in use at the last check.",
+      "sourceIds": ["iau-resolution", "iau-faq", "nasa-history"]
+    },
+    {
+      "id": "event-duration",
+      "statement": "Does astronomy night impose a speaking limit?",
+      "role": "requirement",
+      "status": "unverified",
+      "applicability": "Only the organizer could establish a limit for this event.",
+      "sourceIds": [],
+      "issue": "No organizer notice is available. Confirm the limit with the organizer before assessing timing."
+    }
+  ],
+  "objectives": [
+    {"id":"distinguish","label":"Compare two categories","area":"Astronomy","criterion":"Apply the distinguishing orbital condition to a new example.","readings":["iau-resolution","iau-faq"]},
+    {"id":"history","label":"Explain an older label","area":"Evidence","criterion":"Explain why a historically reasonable label can differ from an IAU classification today.","readings":["iau-resolution","iau-faq","nasa-history"]},
+    {"id":"timing","label":"Meet the event’s time limit","area":"Event rules","criterion":"Check the talk against the organizer’s actual time limit when one is available."},
+    {"id":"clarity","label":"Explain a change clearly","area":"Communication","criterion":"Use a before-and-after comparison and define any specialist term."}
+  ],
+  "paths": [
+    {
+      "name": "Rewrite a museum label",
+      "detail": "Make a defensible correction, then practice answering a visitor’s question aloud.",
+      "goal": "Give a clear explanation of the two labels and identify which source supports your answer.",
+      "omit": "Focus on the IAU definition for the Solar System. Leave planets orbiting other stars for another session.",
+      "groups": [
+        {
+          "label": "Two visits",
+          "title": "From a definition to a visitor’s question",
+          "sessions": [
+            ["Day 1",12,12,"Read the evidence","Compare the IAU definition with an old label.","Classify a fictional object and explain the change."],
+            ["Day 2",12,12,"Answer a visitor","Distinguish a science question from an event rule.","Rehearse the explanation and check its clarity."]
+          ]
+        }
+      ],
+      "lessons": [
+        {
+          "readings": ["iau-resolution","iau-faq","nasa-history"],
+          "steps": [
+            {
+              "kind":"trace","label":"Read","minutes":4,"title":"Two labels for one world",
+              "prompt":"Read the short comparison below. If online, use the evidence links to find the distinguishing condition in B5 and look up Pluto in B6.",
+              "claimIds":["orbit","classification"],
+              "lines":[
+                ["An older label calls Pluto the ninth planet.","NASA’s history explains why you might remember this description. The exhibit could predate the change in 2006.","An earlier classification"],
+                ["Compare the two categories in B5.","Both orbit the Sun and have enough gravity to become nearly round. The definition also asks whether the object has cleared its orbital neighborhood. A dwarf planet has not, and it must not be a satellite.","The distinguishing condition"],
+                ["Check B6 and the IAU FAQ.","B6 puts Pluto in the dwarf planet category. The FAQ confirms that the IAU definition remains in use.","A dated rule with a separate check for changes"]
+              ]
+            },
+            {
+              "kind":"choice","label":"Apply","minutes":3,"title":"A new object in our Solar System",
+              "prompt":"A fictional world orbits the Sun directly. Its gravity makes it nearly round. It is not a satellite and it has not cleared its orbital neighborhood. Which IAU category fits?",
+              "objectiveId":"distinguish","claimIds":["orbit"],
+              "choices":["Planet","Dwarf planet","Satellite"],"correct":1,
+              "feedback":["Look again at the condition about the neighborhood.","The orbital condition distinguishes the two categories in this case.","The description rules out a satellite."]
+            },
+            {
+              "kind":"choice","label":"Interpret","minutes":3,"title":"A label dated 1995",
+              "prompt":"A visitor finds a label from 1995 that calls Pluto the ninth planet. Which revision best preserves its historical context?",
+              "objectiveId":"history","claimIds":["classification"],
+              "choices":["Keep the date and explain that the IAU placed Pluto in a different category in 2006.","Remove the date and present the label as current.","Say the original writer made up the old classification."],"correct":0,
+              "feedback":["Yes. The date tells the reader which classification the writer used.","A reader would lose the clue about when the description applied.","Earlier accounts really did count Pluto among the planets."]
+            },
+            {
+              "kind":"reflect","label":"Review","minutes":2,"title":"What did you check?",
+              "prompt":"Describe how you could tell whether an old definition still applies.","claimIds":[],
+              "rubric":"Name the issuing body, the relevant passage and a separate place to check for later changes."
+            }
+          ]
+        },
+        {
+          "openingMinutes":2,
+          "review":"Reconstruct how you checked an old label. Which source would you open first, and why?",
+          "advance":"A visitor shows you a new headline. What would you check before changing the exhibit?",
+          "readings":["iau-resolution","iau-faq","nasa-history"],
+          "steps":[
+            {
+              "kind":"practice","label":"Check scope","minutes":2,"title":"How long is the talk?",
+              "prompt":"A volunteer remembers a time limit. Identify who could confirm it and what you would ask.",
+              "objectiveId":"timing","claimIds":["event-duration"],
+              "criteria":["I checked the organizer’s current instructions and compared my talk with the published limit."],
+              "hint":"Use an announcement that applies to this event."
+            },
+            {
+              "kind":"practice","label":"Explain","minutes":4,"title":"Why did my textbook say nine?",
+              "prompt":"Answer the visitor aloud. Point to a source that explains the change. Write what you said before opening the criteria.",
+              "objectiveId":"history","claimIds":["classification","orbit"],
+              "criteria":["I acknowledged the earlier classification.","I named the IAU’s 2006 change and explained which condition distinguishes Pluto’s category."],
+              "hint":"Compare how the old book describes Pluto with B5 and B6."
+            },
+            {
+              "kind":"practice","label":"Edit","minutes":2,"title":"Give a listener a way in",
+              "prompt":"Rehearse a two-sentence explanation of a change you know well. Use a familiar example if the astronomy evidence needs a fresh check.",
+              "objectiveId":"clarity","claimIds":[],
+              "criteria":["I described what came before and what changed.","I replaced jargon with everyday words or explained it."],
+              "hint":"Start with “People used to…” and then “Now…”"
+            },
+            {
+              "kind":"reflect","label":"Review","minutes":2,"title":"What is still uncertain?",
+              "prompt":"Name a question you answered and one you would refer to someone else.","claimIds":[],
+              "rubric":"State who is responsible for each answer. Explain what evidence you would seek before relying on a new rule."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

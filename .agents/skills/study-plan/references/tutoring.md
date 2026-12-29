@@ -11,6 +11,8 @@ Start with what this learner wants to do independently. If they collaborate with
 
 If the course declares objectives, compare attempts by ID and criterion. Review the starting checks, hints, confidence and selected route before the later work. A learner who guessed correctly needs a fresh example. For a confident error, show where the prediction diverged from the result and ask for a prediction on a different case. A skip supplies no evidence. Check whether the learner could do the final task independently, even if they succeeded in the opening.
 
+If the saved source record marks a task ungraded, explain what needs confirmation. Never penalize it, reward it or infer a weakness from it. Keep discussion notes separate from evidence of skill. Rely on the remaining supported exercises. Research changed requirements separately in chat.
+
 ## Maintain a small private learner profile
 
 Keep the learner’s stated goal, relevant interests, tools, access needs, time limits and preferences separate from your inferences. For each important skill, retain the most informative example, lesson, help used, current uncertainty and next check. Record what changed since the previous review. Prefer recent independent work on a new case over an earlier guess. Mark a gap resolved when the evidence warrants it.

@@ -1,0 +1,186 @@
+"""Refresh a fictional event guide without changing anyone's completed work."""
+
+from copy import deepcopy
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / ".agents/skills/study-plan/scripts"
+sys.path.insert(0, str(SCRIPTS))
+from refresh_sources import apply, inspect, read_book, refresh
+from revise_workbook import read_saved, report
+from tutor_server import _render, save
+
+
+class SourceRefreshTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        folder = Path(temp.name)
+        self.book = folder / "demo.private.html"
+        self.target = folder / "copy.private.html"
+        source = dict(id="rules", issuer="Fictional Club", title="Event guide", section="1",
+                      scope="Practice events", url="https://example.org/guide", edition="1",
+                      authority="controlling", checkedOn="2025-01-01", reviewOn="2099-01-01")
+        claim = dict(id="limit", role="requirement", status="verified", statement="Use 30 seconds.",
+                     applicability="Practice events", sourceIds=["rules"])
+        task = dict(kind="answer", label="Limit", minutes=1, title="How long?",
+                    objectiveId="time", claimIds=["limit"], prompt="Give the limit in seconds.",
+                    answers=["30"], hint="Half a minute.", retry="Check the guide.", success="Right.")
+        explain = dict(kind="practice", label="Explain", minutes=2, title="Retell",
+                       objectiveId="clarity", claimIds=[], prompt="Explain your idea.",
+                       criteria=["One main idea."], hint="Try a short sentence.")
+        end = dict(kind="reflect", label="Review", minutes=1, title="Compare", claimIds=[],
+                   prompt="What helped?", rubric="Name a useful change.")
+        first = dict(readings=["rules", "background"], steps=[task, explain, end])
+        second = dict(deepcopy(first), openingMinutes=1, review="Revisit.", advance="Apply.")
+        sessions = [["Day 1", 4, 4, "Start", "Practice", "Explain"],
+                    ["Day 2", 5, 5, "Continue", "Practice", "Explain"]]
+        path = dict(name="Local", detail="Practice", goal="Brief a friend", omit="Formal events",
+                    groups=[dict(title="Days", label="Days", sessions=sessions)], lessons=[first, second])
+        self.course = dict(id="brief", facts=["Practice"], title="Brief", request="Learn",
+                           question="When?", rhythm="Twice", limit=9, paths=[path], claims=[claim],
+                           sources=[source, dict(source, id="background", section="2")], objectives=[
+                               dict(id="time", label="Time", area="Rules", criterion="Recall the limit.",
+                                    readings=["rules"]),
+                               dict(id="clarity", label="Clarity", area="Voice", criterion="Speak clearly.")])
+        entry = dict(step=2, unlocked=2, actual=4, finished="2025-01-01", self="ready",
+                     notes="private notes", attempts=[dict(tries=[], criteria=[], ok=True,
+                                                          hint=False, shown=False) for _ in range(3)])
+        entry["attempts"][0]["tries"] = ["30"]
+        entry["attempts"][1].update(criteria=[True], response="private response")
+        self.progress = dict(id="brief", format=2, version=1, revision=7, active=0, page="result",
+                             current=0, paths=[dict(week=0, profile=dict(goal="private profile"),
+                                                    log=[entry, None])])
+        self.page = _render(self.course, self.progress)
+        self.book.write_bytes(self.page.encode())
+        updated = deepcopy(second)
+        updated.update(readings=["rules-b", "background"])
+        updated["steps"][0].update(claimIds=["limit-b"], answers=["60"], hint="One minute.")
+        self.change = dict(basis=inspect(self.page)["basis"],
+                           retire=[dict(id="limit", issue="The second guide replaces the first.")],
+                           sources=[dict(source, edition="2", id="rules-b", url="https://example.org/v2")],
+                           claims=[dict(claim, id="limit-b", statement="Use 60 seconds.", sourceIds=["rules-b"])],
+                           lessons=[dict(path=1, number=2, lesson=updated)])
+
+    def test_cli_inspects_and_updates_a_new_private_copy(self):
+        cmd = [sys.executable, "-B", str(SCRIPTS / "refresh_sources.py"), str(self.book)]
+        preview = subprocess.check_output(cmd, text=True)
+        self.assertNotIn("private", preview)
+        self.assertEqual([x["number"] for x in json.loads(preview)["available"]], [2])
+        change = self.book.with_suffix(".json")
+        change.write_text(json.dumps(self.change), encoding="utf-8")
+        subprocess.run(cmd + ["--apply", str(change), "--output", str(self.target)],
+                       check=True, capture_output=True)
+        self.assertEqual(self.book.read_bytes(), self.page.encode())
+        course, state = read_saved(self.target.read_text(encoding="utf-8"))
+        self.assertEqual((course["version"], state["version"], state["revision"]), (2, 2, 0))
+        self.assertTrue(state["copy"])
+        self.assertEqual(state["paths"], self.progress["paths"])
+        self.assertEqual(course["sources"][:2], self.course["sources"])
+        self.assertEqual(course["claimHistory"], self.course["claims"])
+        self.assertEqual(course["claims"][0]["status"], "superseded")
+        self.assertEqual(course["objectives"][0]["readings"], ["rules", "rules-b"])
+        old, new = course["paths"][0]["lessons"]
+        self.assertEqual(old, self.course["paths"][0]["lessons"][0])
+        self.assertEqual(new["steps"][0]["answers"], ["60"])
+
+    def test_retire_only_preserves_history_without_grading_the_old_limit(self):
+        updated = refresh(self.page, dict(basis=self.change["basis"], retire=self.change["retire"]))
+        course, progress = read_saved(updated)
+        self.assertEqual(course["paths"], self.course["paths"])
+        self.assertEqual(progress["paths"], self.progress["paths"])
+        limit, clarity = report(course, progress)["history"][0]["checks"]
+        self.assertTrue(limit["ungraded"])
+        self.assertEqual(limit["status"], "unknown")
+        self.assertEqual(clarity["status"], "reported")
+
+    def test_initialized_private_book_can_retire_a_missing_claim_before_study(self):
+        self.course["claims"][0].update(sourceIds=[], status="unverified", issue="Await a guide.")
+        self.course["paths"][0]["lessons"][1]["readings"] = ["background"]
+        blank = _render(self.course, None)
+        preview = inspect(blank)
+        self.assertEqual(len(preview["available"]), 2)
+        updated = refresh(blank, dict(self.change, basis=preview["basis"]))
+        course, state = read_book(updated)
+        self.assertIsNone(state)
+        self.assertEqual(course["version"], 2)
+        self.assertEqual(course["claimHistory"][0]["issue"], "Await a guide.")
+        self.assertEqual(course["claims"][0]["status"], "superseded")
+
+    def test_rejects_stale_updates_partial_lessons_and_pregrading(self):
+        changed = deepcopy(self.progress)
+        changed["paths"][0]["log"][0]["notes"] = "New note."
+        with self.assertRaisesRegex(ValueError, "Stale"):
+            refresh(_render(self.course, changed), self.change)
+        item, = self.change["lessons"]
+        for change in (dict(item, number=1), dict(item, path=0), dict(item, number=True),
+                       dict(item, lesson=dict(item["lesson"], tutor={})),
+                       dict(item, lesson=dict(item["lesson"], openingMinutes=2))):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                refresh(self.page, dict(self.change, lessons=[change]))
+        changed["paths"][0]["log"][0]["finished"] = None
+        page = _render(self.course, changed)
+        with self.assertRaisesRegex(ValueError, "started"):
+            refresh(page, dict(basis=inspect(page)["basis"], lessons=[dict(item, number=1)]))
+
+    def test_source_and_claim_ids_are_append_only(self):
+        for update in (dict(sources=self.course["sources"]), dict(claims=self.course["claims"]),
+                       dict(retire=self.change["retire"] * 2), dict(progress={}), dict(basis="bad")):
+            with self.subTest(change=update), self.assertRaises(ValueError):
+                apply(self.book, dict(self.change, **update), self.target, in_place=True)
+            self.assertFalse(self.target.exists())
+            self.assertEqual(self.book.read_bytes(), self.page.encode())
+
+    def test_cannot_drop_unrelated_coverage_or_strip_claims_from_a_replacement(self):
+        for key in ("unrelated", "old-claim", "claim-free", "duplicate", "objective", "role"):
+            update = deepcopy(self.change)
+            unit = update["lessons"][0]["lesson"]
+            if key == "unrelated":
+                unit["readings"].remove("background")
+            elif key == "old-claim":
+                del update["retire"]
+            elif key == "claim-free":
+                unit["steps"][0]["claimIds"] = []
+            elif key == "duplicate":
+                unit["steps"][1]["minutes"] -= 1
+                unit["steps"].insert(0, dict(unit["steps"][0], claimIds=[]))
+            elif key == "role":
+                update["claims"][0]["role"] = "reference"
+            else:
+                unit["steps"][1]["objectiveId"] = "time"
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                refresh(self.page, update)
+
+    def test_in_place_backup_is_exact_and_old_tabs_cannot_save(self):
+        original = b"\xef\xbb\xbf" + self.page.encode()
+        self.book.write_bytes(original)
+        apply(self.book, self.change, self.target, in_place=True)
+        self.assertEqual(self.target.read_bytes(), original)
+        _, state = read_saved(self.book.read_text(encoding="utf-8"))
+        self.assertEqual((state["version"], state["revision"]), (2, 8))
+        with self.assertRaisesRegex(ValueError, "Stale"):
+            save(self.book, dict(version=1, revision=7, progress=self.progress))
+
+    def test_existing_target_and_failed_update_never_destroy_work(self):
+        self.target.write_bytes(b"before")
+        for in_place in (False, True):
+            with self.assertRaises(FileExistsError):
+                apply(self.book, self.change, self.target, in_place=in_place)
+            self.assertEqual(self.book.read_bytes(), self.page.encode())
+            self.assertEqual(self.target.read_bytes(), b"before")
+        self.target.unlink()
+        with patch("refresh_sources.atomic_write", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError):
+                apply(self.book, self.change, self.target, in_place=True)
+        self.assertEqual(self.book.read_bytes(), self.page.encode())
+        self.assertEqual(self.target.read_bytes(), self.page.encode())
+
+
+if __name__ == "__main__":
+    unittest.main()

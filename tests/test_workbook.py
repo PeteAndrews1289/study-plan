@@ -28,6 +28,7 @@ class WorkbookTests(unittest.TestCase):
                                         (ROOT / "examples/spanish.json", 2, 12),
                                         (ROOT / "examples/market.json", 2, 20),
                                         (ROOT / "examples/storytelling.json", 1, 12),
+                                        (ROOT / "examples/pluto.json", 2, 12),
                                         (ROOT / "examples/ang-cyber-board.json", 6, 20)]:
             with self.subTest(course=source.stem):
                 course = json.loads(source.read_text(encoding="utf-8"))

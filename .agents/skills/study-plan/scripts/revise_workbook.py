@@ -7,8 +7,9 @@ import json
 import uuid
 from pathlib import Path
 
-from build_workbook import CHECKS, render, require, required_checks, validate
+from build_workbook import CHECKS, array, render, require, required_checks, validate
 from diagnostics import matches_answer, resolved_steps, validate_diagnostic
+from source_check import claim_issues
 
 
 def read_json_element(page, key):
@@ -49,7 +50,29 @@ def read_saved(page):
     return course, progress
 
 
-def diagnostic_evidence(unit, record):
+def source_evidence(task, issues, attempt=None):
+    """Recheck eligibility on every read, keeping the saved response intact."""
+    if "claimIds" not in task:
+        return {}
+    ids = task["claimIds"]
+    blocked = {key: issues[key] for key in ids if key in issues}
+    data = dict(claimIds=ids)
+    if blocked or (attempt and attempt.get("ungraded")):
+        data.update(ungraded=True, claimIssues=blocked)
+        if attempt and attempt.get("discussion"):
+            data["discussion"] = attempt["discussion"]
+    return data
+
+
+def task_for_review(task, source):
+    """Show discussion prompts without disclosing withheld answer keys."""
+    if not source.get("ungraded"):
+        return task
+    fields = ("kind", "title", "prompt", "minutes", "label", "objectiveId")
+    return {**{k: task[k] for k in fields if k in task}, **source}
+
+
+def diagnostic_evidence(unit, record, issues):
     diagnostic = unit["diagnostic"]
     state = record["diagnostic"]
     route = state["route"]
@@ -59,12 +82,16 @@ def diagnostic_evidence(unit, record):
     probes = []
     for task, attempt in zip(diagnostic["probes"], state["attempts"]):
         result = attempt["result"]
-        item = dict(task=task, objectiveId=task["objectiveId"], result=result,
-                    hint=attempt["hint"], confidence=attempt["confidence"], status="unknown")
+        source = source_evidence(task, issues)
+        item = dict(task=task_for_review(task, source), objectiveId=task["objectiveId"],
+                    result=result, hint=attempt["hint"], confidence=attempt["confidence"],
+                    status="unknown", **source)
         if result not in (None, "new", "skip"):
             value = attempt["input"]
             item["response"] = task["choices"][int(value)] if task["kind"] == "choice" else value
-            if task["kind"] == "practice":
+            if item.get("ungraded"):
+                item["result"] = "ungraded"
+            elif task["kind"] == "practice":
                 item["self_assessed"] = [list(pair) for pair in zip(task["criteria"], attempt["criteria"])]
                 item["status"] = "reported"
             elif result == "correct":
@@ -91,6 +118,7 @@ def check_status(task, attempt):
 
 
 def report(course, progress):
+    issues = claim_issues(course) if "claims" in course else {}
     active = progress["active"]
     path = course["paths"][active]
     log = progress["paths"][active]["log"]
@@ -111,11 +139,14 @@ def report(course, progress):
             responses = attempt["tries"]
             if task["kind"] == "choice":
                 responses = [task["choices"][n] for n in responses]
+            source = source_evidence(task, issues, attempt)
+            withheld = source.get("ungraded")
             item = dict(task=task["title"], kind=task["kind"], attempts=responses,
-                        hint=attempt["hint"], solution=attempt["shown"], checked=attempt["ok"])
+                        hint=attempt["hint"], solution=attempt["shown"],
+                        checked=None if withheld else attempt["ok"], **source)
             if "objectiveId" in task:
                 item.update(objectiveId=task["objectiveId"], prompt=task["prompt"],
-                            status=check_status(task, attempt))
+                            status="unknown" if withheld else check_status(task, attempt))
             if "hintAfter" in attempt:
                 item["attemptsBeforeHint"] = attempt["hintAfter"]
             if task.get("skill"):
@@ -124,29 +155,81 @@ def report(course, progress):
                 item["response"] = attempt.get("response", "")
                 if "beforeCriteria" in attempt:
                     item["beforeCriteria"] = attempt["beforeCriteria"]
-                flags = attempt["criteria"]
-                item["self_assessed"] = [
-                    [name, bool(k < len(flags) and flags[k])] for k, name in enumerate(task["criteria"])
-                ]
+                if not withheld:
+                    flags = attempt["criteria"]
+                    item["self_assessed"] = [
+                        [name, bool(k < len(flags) and flags[k])] for k, name in enumerate(task["criteria"])
+                    ]
             evidence.append(item)
         lesson = dict(number=i+1, session=sessions[i], actual=record["actual"],
                       finished=record["finished"], checks=evidence,
                       reflection=record["notes"], self_rating=record["self"])
         if "diagnostic" in record:
-            lesson["diagnostic"] = diagnostic_evidence(unit, record)
+            lesson["diagnostic"] = diagnostic_evidence(unit, record, issues)
+        if "claims" in course:
+            lesson["stepSources"] = [
+                dict(stepNumber=j + 1, **source_evidence(task, issues, record["attempts"][j + int(i != 0)]))
+                for j, task in enumerate(steps)
+            ]
+            if steps and lesson["stepSources"][-1].get("ungraded"):
+                lesson.update(self_rating=None, reflectionUngraded=True)
         history.append(lesson)
     result = dict(course=course["title"], goal=path["goal"], minutes=course["limit"],
                   history=history, upcoming=[dict(number=i+1, session=sessions[i])
                                              for i, entry in enumerate(log) if entry is None])
     if "objectives" in course:
         result["objectives"] = course["objectives"]
+    if "claims" in course:
+        result.update(sources=course.get("sources", []), sourceNote=course.get("sourceNote", ""),
+                      claims=course["claims"], claimIssues=issues)
     return result
+
+
+def reject_source_edits(obj):
+    protected = {"sources", "sourceNote", "claims", "claimIssues", "claimHistory",
+                 "objectives", "ungraded", "sourceIds", "authority", "edition",
+                 "effectiveOn", "checkedOn", "reviewOn"}
+    require(isinstance(obj, dict) and not protected.intersection(obj),
+            "Refresh sources separately from a lesson review")
+
+
+def independent_checks(steps):
+    independent = [step for step in steps if not step["claimIds"]]
+    return required_checks(dict(steps=independent)) if independent else set()
+
+
+def protect_claims(original, replacement):
+    """Resolve keep references locally. Source-bound content can only be retimed."""
+    previous = original["steps"]
+    proposed = []
+    for item in array(replacement, "steps"):
+        reject_source_edits(item)
+        if item.get("kind") == "keep":
+            n = item.get("stepNumber")
+            require(set(item) == {"kind", "stepNumber", "minutes"} and type(n) is int
+                    and 1 <= n <= len(previous) and previous[n - 1].get("claimIds"),
+                    "Keep only an existing source-linked step by number and minutes")
+            item = dict(previous[n - 1], minutes=item["minutes"])
+        require("claimIds" in item, "Declare claimIds on every step")
+        proposed.append(item)
+
+    def locked(steps):
+        return [dict(step, minutes=0) for step in steps if step["claimIds"]]
+
+    require(locked(previous) == locked(proposed),
+            "Keep source-linked steps, claims and answer keys intact and in order")
+    require(independent_checks(previous) == independent_checks(proposed),
+            "Keep self-contained checks separate from source-linked objectives")
+    replacement["steps"] = proposed
 
 
 def guard_replacement(original, replacement):
     """Protect the scheduled targets in both offline and connected revisions."""
     require(isinstance(replacement, dict) and "tutor" not in replacement,
             "Do not pre-grade a future lesson")
+    if "claimIds" in original["steps"][0]:
+        reject_source_edits(replacement)
+        protect_claims(original, replacement)
     if original.get("readings"):
         replacement.setdefault("readings", original["readings"])
     required = required_checks(original)
@@ -164,6 +247,8 @@ def guard_replacement(original, replacement):
 
 def revise(page, change):
     course, progress = read_saved(page)
+    if "claims" in course:
+        reject_source_edits(change)
     active = progress["active"]
     path = course["paths"][active]
     number = change["number"]

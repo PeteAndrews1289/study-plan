@@ -1,0 +1,180 @@
+"""Optional browser coverage for source decisions and saved evidence. No web or model calls."""
+from datetime import datetime, timezone
+import os
+from pathlib import Path
+import sys
+import tempfile
+import threading
+import unittest
+from unittest.mock import patch
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / ".agents/skills/study-plan/scripts"))
+from build_workbook import render
+from revise_workbook import read_saved
+from test_source_check import sample, confirmed
+from tutor_server import WorkbookServer, initialize
+from tutor_review import evidence
+
+
+class SourceBrowserTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tool = sync_playwright().start()
+        cls.browser = cls.tool.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.tool.stop()
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.file = Path(tmp.name) / "book.private.html"
+        self.page = self.browser.new_page(viewport={"width": 385, "height": 840})
+        self.addCleanup(self.page.close)
+        self.page.set_default_timeout(3500)
+        self.errors = []
+        self.page.on("pageerror", lambda exc: self.errors.append(str(exc)))
+
+    def tearDown(self):
+        self.assertFalse(self.errors)
+        self.assertTrue(self.page.locator("#saveAlert").is_hidden())
+        self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth<=window.innerWidth"))
+
+    def set_date(self, day):
+        self.page.clock.set_fixed_time(datetime.fromisoformat(day).replace(tzinfo=timezone.utc))
+
+    def open_course(self, course):
+        self.file.write_text(render(course), encoding="utf-8")
+        self.page.goto(self.file.as_uri())
+        self.page.locator("#lesson").click()
+
+    def click(self, text):
+        self.page.get_by_role("button", name=text).first.click()
+
+    def compare(self):
+        self.page.fill(".panel textarea", "I named the change.")
+        self.page.locator("summary").filter(has_text="Compare with the criteria").click()
+        for item in self.page.locator(".checklist input").all():
+            item.check()
+        self.click("Record my self-check")
+
+    def finish(self):
+        self.page.fill(".panel textarea", "I could check the original rule again.")
+        self.click("Compare my reasoning")
+        self.click("I can explain it")
+
+    def test_conflicting_limit_does_not_block_communication(self):
+        p = self.page
+        self.set_date("2026-03-10")
+        self.open_course(sample())
+        self.assertIn("Ask the organizer", p.inner_text(".source-warning"))
+        self.assertEqual(p.locator(".panel input").count(), 0)
+        p.fill(".panel textarea", "Which notice applies?")
+        self.click("Continue ungraded")
+        p.reload()
+        self.compare()
+        self.finish()
+        self.assertIn("Which notice applies?", p.inner_text(".report"))
+        p.locator("#history").click()
+        self.assertEqual(p.locator(".objectives .status").all_text_contents(), ["Ungraded", "Self-reported"])
+        with p.expect_download() as download:
+            p.locator("#backup").click()
+        snapshot = self.file.with_name("export.private.html")
+        download.value.save_as(snapshot)
+        info = evidence(*read_saved(snapshot.read_text(encoding="utf-8")))
+        withheld, other = info["history"][0]["checks"]
+        self.assertIsNone(withheld["checked"])
+        self.assertEqual(withheld["discussion"], "Which notice applies?")
+        self.assertEqual(other["status"], "reported")
+        p.goto(snapshot.as_uri())
+        self.assertEqual(p.locator(".objectives .status").first.inner_text(), "Ungraded")
+
+    def test_midnight_while_answer_is_open_prevents_grading(self):
+        p = self.page
+        self.set_date("2026-03-31")
+        self.open_course(confirmed())
+        p.fill(".panel input", "30")
+        self.set_date("2026-04-01")
+        self.click("Check answer")
+        self.assertIn("Review due 2026-04-01", p.inner_text(".source-warning"))
+        self.assertFalse(p.get_by_role("button", name="Continue ungraded").is_hidden())
+        self.assertNotIn("Yes.", p.inner_text(".panel"))
+
+    def test_expiry_relabels_saved_work_without_erasing_history(self):
+        p = self.page
+        self.set_date("2026-03-31")
+        self.open_course(confirmed())
+        p.fill(".panel input", "30")
+        self.click("Check answer")
+        self.click("Continue")
+        self.compare()
+        self.finish()
+        self.set_date("2026-04-01")
+        p.reload()
+        self.assertIn("Historical result only", p.inner_text(".report"))
+        self.assertIn("Earlier attempts · 30", p.inner_text(".report"))
+        p.locator("#history").click()
+        self.assertEqual(p.locator(".objectives .status").all_text_contents(),
+                         ["Source check due", "Self-reported"])
+
+    def test_unverified_probe_cannot_trigger_a_challenge(self):
+        course = sample()
+        unit = course["paths"][0]["lessons"][0]
+        probe = unit["steps"].pop(0)
+        unit["diagnostic"] = dict(probes=[probe], guidedReason="Practice calmly.",
+                                  practice=dict(reason="More.", steps=unit["steps"]),
+                                  challenge=dict(reason="Try harder.", steps=unit["steps"]))
+        self.open_course(course)
+        self.assertEqual(self.page.locator(".probe input").count(), 0)
+        self.click("Continue with guidance")
+        self.page.reload()
+        self.assertIn("Guided example", self.page.inner_text(".start-note"))
+        self.assertIn("needs source confirmation", self.page.inner_text(".start-note"))
+
+    def test_connected_example_records_only_the_unconfirmed_rule_as_ungraded(self):
+        p = self.page
+        self.set_date("2026-12-30")
+        p.set_viewport_size({"width": 1200, "height": 850})
+        p.on("dialog", lambda d: d.accept())
+        initialize(self.file, ROOT / "examples/pluto.json")
+        server = WorkbookServer(self.file)
+        self.addCleanup(server.server_close)
+        thread = threading.Thread(target=server.serve_forever, args=(0.02,))
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(server.shutdown)
+        p.goto(server.origin + server.route)
+        p.locator("#lesson").click()
+        p.locator(".evidence-notes > summary").first.click()
+        p.locator(".evidence-notes .readings > summary").first.click()
+        self.assertIn("Checked 2026-12-29", p.inner_text(".panel"))
+        self.assertIn("Effective 2006-08-24", p.inner_text(".panel"))
+        self.click("Next step")
+        self.click("Next step")
+        self.click("Continue")
+        for index in [1, 0]:
+            p.locator(".choice").nth(index).click()
+            self.click("Continue")
+        self.finish()
+        p.locator("#lesson").click()
+        self.click("Continue")
+        self.assertIn("No organizer notice", p.inner_text(".source-warning"))
+        self.click("Continue ungraded")
+        self.compare()
+        self.compare()
+        self.finish()
+        p.locator("#saveStatus").filter(has_text="Saved to").wait_for()
+        with patch("source_check._as_of", return_value="2026-12-30"):
+            info = evidence(*read_saved(self.file.read_text(encoding="utf-8")))
+        self.assertEqual(list(info["claimIssues"]), ["event-duration"])
+        self.assertEqual([x["status"] for x in info["history"][-1]["checks"]],
+                         ["unknown", "reported", "reported"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -234,6 +234,13 @@ section,p,h3,summary,label,.trace strong,.feedback{overflow-wrap:anywhere}
 .objectives p+p,.start-note p,.start-note details{margin-top:6px}
 .start-note{font-size:15px}
 .rail .checktime{margin-bottom:10px;color:var(--green);font-size:14px}
+.evidence-notes{margin:12px 0 16px;border:1px solid var(--line);border-radius:9px;background:var(--white);padding:11px 15px}
+.evidence-notes .reading{margin-top:12px;padding:10px 0 0}
+.evidence-notes .readings{margin:9px 0 0}
+.reading .source-meta{font-size:14px;font-weight:600;color:var(--green);margin:9px 0}
+.reading .caution,.caution{color:#88470e;font-weight:650}
+.source-warning .evidence-notes{margin-bottom:0}
+.source-warning p{margin-top:6px}
 </style>
 </head>
 <body>
@@ -371,7 +378,9 @@ function routeSummary(parent,i){
   const config=path.lessons[i].diagnostic;
   const last=d.attempts[d.attempts.length-1];
   const titles={guided:'Guided example',practice:'Focused practice',challenge:'New challenge'};
-  const reason=last.result==='new'?'You asked to start from the beginning.':
+  const reason=sourceIssue(config.probes[d.attempts.length-1])?
+    (last.result==='skip'?'This check needs source confirmation.':'This is your saved route. The sources now need another check.'):
+    last.result==='new'?'You asked to start from the beginning.':
     last.result==='skip'?'You skipped a starting check.':
     last.result==='met'?'You reported meeting the criteria.':
     last.result==='retry'?'You marked a part to work on.':
@@ -391,6 +400,12 @@ function routeSummary(parent,i){
     const task=config.probes[j];
     add(record,'p','',task.title+' · '+task.prompt);
     if(task.code)add(record,'pre','',task.code);
+    if(sourceIssue(task)){
+      add(record,'p','caution','Excluded from assessment · '+sourceIssue(task));
+      if(a.result!=='skip'&&a.result!=='new')add(record,'p','sub','Earlier response · '+(task.kind==='choice'?task.choices[a.input]:a.input));
+      return;
+    }
+    evidenceNotes(record,task.claimIds);
     const response=task.kind==='choice'?task.choices[a.input]:a.input;
     const label={skip:'Skipped',new:'Started from the beginning',incorrect:'Check again',correct:'Correct',
       met:'Self-check met',retry:'Self-check needs work'}[a.result];
@@ -566,6 +581,7 @@ function outcomes(i){
   return resolvedSteps(i).flatMap((task,n)=>{
     const a=record.attempts[n+(i?1:0)];
     if(!['choice','answer','practice'].includes(task.kind))return [];
+    if(sourceIssue(task)||a.ungraded)return [];
     const practical=task.kind==='practice';
     const met=practical?task.criteria.filter((_,j)=>a.criteria[j]).length:0;
     const independent=practical?met===task.criteria.length&&!a.hint:
@@ -579,17 +595,21 @@ function outcomes(i){
 function verdict(i){
   const ev=outcomes(i);
   const gaps=ev.filter(x=>!x.independent);
-  const advance=!gaps.length&&log()[i].self==='ready';
+  const advance=!!ev.length&&!gaps.length&&log()[i].self==='ready';
   let reason,focus;
-  if(gaps.length){
+  if(!ev.length)reason='The checks need source confirmation. Your work is saved without a current score.';
+  else if(log()[i].self==='ungraded')reason='Your reflection is ungraded pending a source check.';
+  else if(gaps.length){
     const gap=gaps.find(g=>g.a.shown)||gaps.find(g=>g.practical)||gaps[gaps.length-1];
     focus=gap.task.revisit;
     const missing=gap.practical&&gap.task.criteria.find((c,j)=>!gap.a.criteria[j]);
     reason=missing?'Revisit this self-check from lesson '+(i+1)+' — '+missing:
       (gap.a.shown?'You viewed the solution to “':gap.a.hint?'You used a hint for “':'You retried “')+gap.task.title+'”';
   }else if(!advance)reason='You asked for another try with your explanation.';
-  else reason=ev.some(x=>x.practical)?'You reported meeting all criteria without hints and checked your explanation.':
-    'You answered each check on the first try and checked your explanation.';
+  else reason=ev.some(x=>x.practical)?'You reported meeting the assessed criteria without hints and checked your explanation.':
+    'You answered each graded check on the first try and checked your explanation.';
+  const held=resolvedSteps(i).some((task,j)=>sourceIssue(task)||log()[i].attempts[j+(i?1:0)].ungraded);
+  if(held&&ev.length)reason+=' Steps waiting for source confirmation did not count.';
   return {advance,reason,ev,focus};
 }
 function resolvedSteps(i){
@@ -724,18 +744,91 @@ async function sendForReview(number){
   }finally{reviewSending=false;paintReview();checkUpdate()}
 }
 if(linked)setInterval(()=>{if(reviewStatus.state==='running'||reviewStatus.state==='checking')refreshTutor()},2200);
+// Check the recorded evidence locally. Research and source changes happen in study chat.
+const utcDay=()=>new Date().toISOString().slice(0,10);
+const sourcesById=new Map((course.sources||[]).map(s=>[s.id,s]));
+const claimsById=new Map((course.claims||[]).map(c=>[c.id,c]));
+function claimIssue(claim,today=utcDay()){
+  if(!claim)return 'Missing evidence. Ask for a source check.';
+  if(claim.status!=='verified')return claim.issue;
+  if(claim.role==='supplement')return 'Supplementary reading only.';
+  const records=claim.sourceIds.map(id=>sourcesById.get(id));
+  if(records.some(s=>!s))return 'A cited source is missing.';
+  const controls=records.some(s=>s.authority==='controlling');
+  if(claim.role==='requirement'&&!controls)return 'Confirm the requirement with the controlling authority.';
+  if(claim.role==='reference'&&!controls&&!records.some(s=>s.authority==='primary')){
+    const issuers=new Set(records.map(s=>s.issuer.trim().toLowerCase().replace(/\s+/g,' ')));
+    const documents=new Set(records.map(s=>s.url.split('#')[0]));
+    if(issuers.size<2||documents.size<2)return 'Find a primary source or two independent publishers.';
+  }
+  for(const s of records){
+    if(today<s.checkedOn)return s.id+' has a future check date.';
+    if(s.effectiveOn&&today<s.effectiveOn)return s.id+' takes effect on '+s.effectiveOn+'.';
+    if(today>=s.reviewOn)return 'Recheck '+s.id+'. Review due '+s.reviewOn+'.';
+  }
+  return '';
+}
+function sourceIssue(task){
+  return (task.claimIds||[]).map(id=>claimIssue(claimsById.get(id))).find(Boolean)||'';
+}
+function evidenceNotes(parent,ids){
+  const claims=ids?ids.map(id=>claimsById.get(id)):course.claims;
+  if(!claims?.length)return;
+  const count=claims.filter(c=>claimIssue(c)&&c.role!=='supplement').length;
+  const block=details(parent,ids?'Evidence for this step':'Source checks'+(count?' · '+count+' to confirm':''));
+  block.className='evidence-notes';
+  add(block,'p','sub','Based on the saved research. Ask Study Plan to recheck sources in chat when requirements change.');
+  for(const c of claims){
+    const issue=claimIssue(c);
+    const row=add(block,'div','reading');
+    const roles={reference:'Reference',requirement:'Requirement',supplement:'Further reading'};
+    const state={conflict:'Conflicting evidence',unverified:'Unconfirmed',superseded:'Superseded','out-of-scope':'Outside scope'};
+    const label=state[c.status]||(issue?'Discussion only':'Checked');
+    add(row,'strong',issue?'caution':'',roles[c.role]+' · '+label);
+    add(row,'p','',c.statement);
+    add(row,'p','sub',c.applicability);
+    if(issue)add(row,'p','caution',issue);
+    if(c.sourceIds.length)showReadings(row,c.sourceIds,'Supporting sources');
+  }
+}
+function ungradedNotice(panel,task){
+  const issue=sourceIssue(task);
+  const note=add(panel,'div','feedback warm source-warning');
+  add(note,'strong','','Discussion only · ungraded');
+  add(note,'p','',issue||'This attempt was saved as a discussion.');
+  add(note,'p','sub','This step won’t affect your score. Ask for a source check in your study chat.');
+  evidenceNotes(note,task.claimIds);
+}
+// Recheck at interaction time too, in case a tab stayed open past a review date.
+function watchEvidence(panel,task){
+  if(!task.claimIds?.length)return;
+  const guard=event=>{
+    if(!sourceIssue(task))return;
+    event.preventDefault();event.stopImmediatePropagation();
+    lesson();
+  };
+  panel.addEventListener('click',guard,true);
+  panel.addEventListener('keydown',guard,true);
+}
 function showReadings(parent,ids,heading){
   if(!course.sources?.length||ids?.length===0)return;
   const list=ids?course.sources.filter(item=>ids.includes(item.id)):course.sources;
   const block=details(parent,(heading||(ids?'Lesson sources':'Course sources'))+' · '+list.length);
   block.className='readings';
-  if(course.sourceNote)add(block,'p','sub',course.sourceNote);
+  if(course.sourceNote&&heading!=='Supporting sources')add(block,'p','sub',course.sourceNote);
+  if(!course.claims)add(block,'p','sub','These readings have no per-question verification record. Recheck current requirements before relying on them.');
   for(const item of list){
     const row=add(block,'div','reading');
     add(row,'div','label',item.issuer);
     const anchor=add(row,'a','',item.title+' ↗');
     if(/^https:\/\/[^\s]+$/i.test(item.url)){
       anchor.href=item.url;anchor.target='_blank';anchor.rel='noopener noreferrer';
+    }
+    if(course.claims){
+      const dates=['Checked '+item.checkedOn,item.effectiveOn?'Effective '+item.effectiveOn:'','Review by '+item.reviewOn];
+      add(row,'p','source-meta',item.authority[0].toUpperCase()+item.authority.slice(1)+' · '+item.edition);
+      add(row,'p','sub',dates.filter(Boolean).join(' · '));
+      if(utcDay()>=item.reviewOn)add(row,'p','caution','Due for a fresh check.');
     }
     add(row,'p','',item.section);
     add(row,'p','sub',item.scope);
@@ -835,6 +928,7 @@ function brief(){
   summary();
   learnerProfile(left);
   showReadings(left);
+  evidenceNotes(left);
   focusTitle();
 }
 function printGroup(parent,g){
@@ -874,6 +968,7 @@ function plan(){
     }
   }
   showReadings(intro);
+  evidenceNotes(intro);
   const box=add(grid,'div','timebox');
   add(box,'small','','Time planned');
   add(box,'div').append(make('strong','',duration(used)));
@@ -958,6 +1053,12 @@ function startingCheck(state){
   add(panel,'h1','',task.title);
   add(panel,'p','lead',task.prompt);
   if(task.code)add(panel,'pre','',task.code);
+  if(sourceIssue(task)){
+    ungradedNotice(panel,task);
+    button(add(panel,'div','actions'),'Continue with guidance',()=>record('skip'));
+    focusTitle();return;
+  }
+  watchEvidence(panel,task);
   const practical=task.kind==='practice';
   const comparing=a.criteria!==null;
   const body=add(panel,'div');
@@ -1049,7 +1150,14 @@ function lesson(index=log()[current].step){
   if(task.reason)add(panel,'div','reviewnote',task.reason);
   add(panel,'p','lead',task.prompt);
   if(task.code)add(panel,'pre','',task.code);
-  if(path.lessons[current].readings)showReadings(panel,path.lessons[current].readings);
+  if(!sourceIssue(task)&&!result.ungraded){
+    watchEvidence(panel,task);
+    if(task.claimIds?.length){
+      const refs=task.claimIds.flatMap(key=>claimsById.get(key).sourceIds);
+      if(['answer','choice','practice'].includes(task.kind))showReadings(panel,refs,'Sources for this step');
+      else evidenceNotes(panel,task.claimIds);
+    }else if(!course.claims&&path.lessons[current].readings)showReadings(panel,path.lessons[current].readings);
+  }
   const body=add(panel,'div');
   const message=add(panel,'div','feedback');
   message.hidden=true;
@@ -1076,7 +1184,15 @@ function lesson(index=log()[current].step){
     actions.replaceChildren();
     button(actions,'Continue  →',next);
   }
-  if(task.kind==='opening'){
+  if(sourceIssue(task)||result.ungraded){
+    ungradedNotice(body,task);
+    userField(body,result,'discussion','Notes for later · optional','What would you want to verify before answering?');
+    button(actions,task.kind==='reflect'?'Finish lesson':'Continue ungraded',()=>{
+      result.ungraded=true;
+      if(task.kind==='reflect')state.self='ungraded';
+      next();
+    });
+  }else if(task.kind==='opening'){
     if(current>0){
       const previous=log()[current-1];
       if(previous.notes){
@@ -1263,11 +1379,23 @@ function showEvidence(panel,i){
       if(a.shown)add(text,'p','sub','Shown · '+(task.kind==='choice'?task.choices[task.correct]:task.answers[0]));
     }
   }
+  for(const [j,task] of stepsFor(i).entries()){
+    const a=state.attempts[j];
+    if(!sourceIssue(task)&&!a.ungraded)continue;
+    const line=add(panel,'div','worked');
+    add(line,'strong','',task.title);
+    const text=add(line,'div');
+    add(text,'p','caution','Ungraded · '+(sourceIssue(task)||'Saved as discussion'));
+    if(a.discussion)add(text,'p','output',a.discussion);
+    if(a.tries.length)add(text,'p','sub','Earlier attempts · '+a.tries.map(v=>task.kind==='choice'?task.choices[v]:v).join(' → '));
+    if(a.response)add(text,'p','output',a.response);
+    if(a.ok&&!a.ungraded)add(text,'p','sub','Historical result only · '+(task.kind==='practice'?'Self-check':a.shown?'Solution viewed':a.hint||a.tries.length>1?'With help':'First try'));
+  }
   const reflection=add(panel,'div','worked');
   add(reflection,'strong','','Your reflection');
   const words=add(reflection,'div');
   if(state.notes)add(words,'p','',state.notes);
-  add(words,'p','sub',state.self==='ready'?'Self-checked against the rubric':'Another try requested');
+  add(words,'p','sub',state.self==='ungraded'?'No self-rating required':state.self==='ready'?'Self-checked against the rubric':'Another try requested');
   if(state.work||state.question||state.pace){
     const work=details(panel,'Work and questions for the tutor');
     if(state.work)add(work,'p','output',state.work);
@@ -1278,6 +1406,8 @@ function showEvidence(panel,i){
   stepsFor(i).forEach(step=>{
     add(recap,'h3','',step.title);
     add(recap,'p','',step.prompt);
+    if(sourceIssue(step)){add(recap,'p','caution','Discussion only · '+sourceIssue(step));return}
+    if(step.claimIds?.length)evidenceNotes(recap,step.claimIds);
     if(step.code)add(recap,'pre','',step.code);
     if(step.kind==='trace'){
       step.lines.forEach(([line,explain])=>{
@@ -1303,13 +1433,14 @@ function finish(i){
   const last=next===path.lessons.length;
   add(panel,'div','label','Lesson '+pad(i+1)+' complete   /   '+titleAt(i));
   const coach=path.lessons[i].tutor;
-  add(panel,'h1','',coach?'Your tutor’s review':last?'You’ve reached the final check':result.advance?'Ready for a new challenge':'Start with a short review');
+  add(panel,'h1','',coach?'Your tutor’s review':!result.ev.length?'Your notes are saved':last?'You’ve reached the final check':result.advance?'Ready for a new challenge':'Start with a short review');
   const checked=result.ev.filter(x=>!x.practical);
   const practical=result.ev.filter(x=>x.practical);
   const stats=[];
   if(checked.length)stats.push([checked.filter(x=>x.independent).length+' / '+checked.length,'First try · no help']);
   if(practical.length)stats.push([practical.reduce((a,x)=>a+x.a.criteria.filter(Boolean).length,0)+' / '+practical.reduce((a,x)=>a+x.task.criteria.length,0),'Self-rated criteria']);
-  if(!practical.length||!checked.length)stats.push([result.ev.filter(x=>x.a.hint||x.a.shown).length,'Tasks with help']);
+  if(!result.ev.length)stats.push(['—','Ungraded']);
+  else if(!practical.length||!checked.length)stats.push([result.ev.filter(x=>x.a.hint||x.a.shown).length,'Tasks with help']);
   stats.push([state.actual!==null?duration(state.actual):duration(allMinutes(i)),state.actual!==null?'Time logged':'Planned time']);
   totals(panel,stats);
   if(!coach)add(panel,'p','',result.reason);
@@ -1338,23 +1469,35 @@ function objectiveRecord(parent){
     const entry=log()[i];
     if(!entry)return;
     const addCheck=(task,status,detail)=>byObjective.get(task.objectiveId).push({
-      status,detail,title:'Lesson '+(i+1)+' · '+task.title
+      status,detail,title:'Lesson '+(i+1)+' · '+task.title,claimIds:task.claimIds,number:i+1
     });
     entry.diagnostic?.attempts.forEach((a,j)=>{
       if(!a.result||['new','skip'].includes(a.result))return;
       const task=unit.diagnostic.probes[j];
+      if(sourceIssue(task)){addCheck(task,'Source check due',sourceIssue(task));return}
       const status=task.kind==='practice'?'Self-reported':a.result==='incorrect'?'Check again':
         a.hint?'With help':['guessing','unsure'].includes(a.confidence)?'Check again':'On your own';
       const result={correct:'Correct',incorrect:'Incorrect',met:'Criteria met',retry:'Criteria to revisit'}[a.result];
       addCheck(task,status,['Starting check',result,a.hint?'Hint used':'',a.confidence].filter(Boolean).join(' · '));
     });
-    for(const {task,a,label,practical,independent} of outcomes(i)){
-      if(!a.ok&&!a.shown&&!a.tries.length)continue;
+    const marked=new Map(outcomes(i).map(item=>[item.task,item]));
+    resolvedSteps(i).forEach((task,j)=>{
+      if(!task.objectiveId)return;
+      const a=entry.attempts[j+(i?1:0)];
+      if(!a.ok&&!a.shown&&!a.tries.length&&!a.ungraded)return;
+      if(!marked.has(task)){
+        addCheck(task,a.ungraded?'Ungraded':'Source check due',sourceIssue(task)||'Saved as discussion');
+        return;
+      }
+      const {label,practical,independent}=marked.get(task);
       const status=practical?'Self-reported':a.shown?'Solution viewed':!a.ok?'Check again':
         independent?'On your own':'With help';
       addCheck(task,status,(a.ok?label:'Try again')+(a.hint&&!label.includes('hint')?' · hint used':''));
-    }
+    });
     for(const item of unit.tutor?.skills||[]){
+      const checks=byObjective.get(item.objectiveId);
+      const last=checks[checks.length-1];
+      if(last?.number===i+1&&['Source check due','Ungraded'].includes(last.status))continue;
       byObjective.get(item.objectiveId).push({status:tutorLabels[item.status],title:'Lesson '+(i+1)+' · Tutor review',
         detail:item.evidence,probe:item.probe});
     }
@@ -1372,6 +1515,7 @@ function objectiveRecord(parent){
     for(const item of checks){
       add(row,'p','',item.title+' · '+item.status);
       add(row,'p','sub',item.detail);
+      if(item.claimIds?.length)evidenceNotes(row,item.claimIds);
       if(item.probe)add(row,'p','', 'Next check · '+item.probe);
     }
   }
@@ -1417,7 +1561,8 @@ function historyPage(){
   if(latest>=0)tutorPanel(view,latest);
   if(latest<0||path.lessons[latest].tutor||!linked)learnerProfile(view);
   skillRecord(view);
-  const reminders=records.map((r,i)=>[i,verdict(i)]).filter(([,v])=>!v.advance);
+  evidenceNotes(view);
+  const reminders=records.map((r,i)=>[i,verdict(i)]).filter(([,v])=>!v.advance&&v.ev.length);
   if(reminders.length){
     const detailsBox=details(view,'Review history · '+reminders.length+(reminders.length===1?' lesson':' lessons'));
     for(const [i,v] of reminders)add(detailsBox,'p','',titleAt(i)+' — '+v.reason);
@@ -1429,7 +1574,7 @@ function historyPage(){
     add(text,'h3','',title);
     const timing=record?.actual!=null?record.actual+' min logged':mins+' min planned';
     const date=done?new Date(record.finished).toLocaleDateString()+' · ':'';
-    const status=path.lessons[i].tutor?'Tutor reviewed':done?(verdict(i).advance?'Completed':'Completed · review suggested'):record?'In progress':'Upcoming';
+    const status=path.lessons[i].tutor?'Tutor reviewed':done?(!verdict(i).ev.length?'Completed · ungraded':verdict(i).advance?'Completed':'Completed · review suggested'):record?'In progress':'Upcoming';
     add(text,'p','sub',date+status+' · '+timing);
     if(done)button(card,'View results',()=>finish(i),'btn alt');
     else if(i===nextIndex())button(card,record?'Resume':'Start',openNext,'btn alt');

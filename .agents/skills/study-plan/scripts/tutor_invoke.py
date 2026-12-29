@@ -76,7 +76,7 @@ def enum(*values):
     return dict(type="string", enum=list(values))
 
 
-def schema(adapt, objectives=()):
+def schema(adapt, objectives=(), claims=()):
     string = {"type": "string"}
     integer = {"type": "integer"}
     identity = ({"objectiveId": enum(*(item["id"] for item in objectives))}
@@ -98,6 +98,9 @@ def schema(adapt, objectives=()):
             step("answer", answers=array(string), hint=string, success=string, retry=string),
             step("reflect", rubric=string),
         ]
+        if claims:
+            # The worker never has to copy a key whose evidence is withheld.
+            variants.append(obj(kind=enum("keep"), stepNumber=integer, minutes=integer))
         fields["next"] = obj(title=string, activity=string, check=string, openingMinutes=integer,
                              review=string, advance=string, steps=array({"anyOf": variants}))
     return obj(**fields)
@@ -122,6 +125,15 @@ and why, verify = a fresh check. Include one to three skill observations with di
 names, evidence and a probe. Mark an unaided demonstration independent, assisted work supported,
 self-assessment reported, and insufficient evidence unknown. Do not grade unstarted work.
 """
+    if info.get("claims"):
+        prompt += """
+Use only the saved claims and their exact applicability. You cannot refresh sources in this review.
+The claimIssues map names claims that cannot support grading. Any step marked ungraded is for
+discussion only. Do not infer a right answer, assign credit or penalties, or use that work to
+assess readiness, even if an older review or diagnostic route suggests success or difficulty.
+Use unknown for a withheld check. Explain the missing confirmation. Assess unaffected work
+separately. Do not introduce new requirements, sources or disputed facts in any feedback.
+"""
     if info.get("objectives"):
         prompt += """
 Use objectiveId from objectives for every observation, even if a task title changed or two labels
@@ -140,13 +152,23 @@ Keep each practical objective in a practice step. Keep each prepared check objec
 choice or answer step. If an objective uses both types, retain both.
 Do not attach an objectiveId to a trace or reflection. Keep assigned readings unchanged.
 """
+    if info.get("claims"):
+        prompt += """
+For EVERY nextLesson step with nonempty claimIds, including ungraded steps, return only
+{"kind":"keep","stepNumber":N,"minutes":M}. N counts from 1 in nextLesson.steps and excludes
+the opening. Keep those steps in their original order. You may change their time, never their
+content. A kept check or reflection counts toward the requirements below. Adapt the other
+steps as self-contained examples with no external facts. Preserve their existing objective IDs
+and evidence types. Use self-contained review and advance prompts. Keep source-linked material
+out of new exercises, the opening, and the summary. The helper sets claimIds on all steps.
+"""
     return prompt + """
 Produce a full replacement for nextLesson. Keep its objective, prerequisites, source assignments
 and future course sequence coherent while adapting examples, support, application and final check.
 Give title, activity and check for the plan, and alternative review and advance opening prompts.
 Select mode review for a supported retry or advance for a new application. Only one opening runs.
 Include one or more assessed practice, choice or answer steps. End with exactly one reflect step.
-Each step needs a meaningful short skill and label. Include any short code directly in the prompt.
+Each new step needs a meaningful short skill and label. Include any short code directly in the prompt.
 Practice uses observable self-check criteria. Each choice needs >=2 choices, a zero-based correct
 index and one feedback string per choice. Trace lines are arrays of exactly three strings
 (action, explanation, result). Each answer needs accepted strings for an unambiguous short answer.
@@ -163,6 +185,12 @@ def normalize(info, data):
     if "nextLesson" in info:
         draft = data["next"]
         lesson = {k: draft[k] for k in ("openingMinutes", "review", "advance", "steps")}
+        if info.get("claims"):
+            # The remaining variants are self-contained. Only keep can bind a source.
+            if any("claimIds" in step for step in draft["steps"]):
+                raise ValueError("The worker cannot bind or remove claims")
+            lesson["steps"] = [s if s["kind"] == "keep" else dict(s, claimIds=[])
+                               for s in draft["steps"]]
         if info["nextLesson"].get("readings"):
             lesson["readings"] = info["nextLesson"]["readings"]
         response["next"] = dict(minutes=info["availableNextMinutes"], lesson=lesson,
@@ -184,7 +212,8 @@ def generate(exe, info):
         folder = Path(tmp)
         output = folder / "review.json"
         shape = folder / "shape.json"
-        shape.write_text(json.dumps(schema("nextLesson" in info, info.get("objectives", ()))),
+        shape.write_text(json.dumps(schema("nextLesson" in info, info.get("objectives", ()),
+                                           info.get("claims", ()))),
                          encoding="utf-8")
         executable = list(exe) if isinstance(exe, tuple) else [exe]
         command = executable + ["-a", "never", "exec", "--ephemeral", "--skip-git-repo-check",

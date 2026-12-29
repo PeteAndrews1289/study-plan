@@ -50,6 +50,10 @@ python -B scripts/tutor_review.py "/workspace/.private/garden.private.html"
 
 When the report has `objectives`, use the latest status for each ID in the submitted lesson, or `unknown` if uncertain. Read `history[].diagnostic.probes` first, then `checks` in order. The selected route is already reflected in `submittedLesson.steps`. Self-assessments remain `reported`. Skips, guesses and viewed solutions cannot establish independence. Keep every required `objectiveId` and its evidence type in `next.lesson`. Preserve practical steps for performances, prepared checks for closed answers, and the exact assigned readings. If the shortened window cannot hold these checks, the report requests a replan and feedback only.
 
+When `claims` are present, read `claimIssues` and `history[].stepSources`. An `ungraded` step and an older observation about a withdrawn claim cannot establish current performance. Explain the gap and use `unknown` if recording an observation. Keep the other objectives in play. Leave source changes to a [separate refresh in chat](source-guide.md#check-and-refresh).
+
+When adapting a lesson with claims, use `{"kind":"keep","stepNumber":1,"minutes":2}` in place of each step with nonempty `claimIds`. Count from 1 in the original `nextLesson.steps`, excluding the opening. Keep these steps in order, even if the report hides an answer key. The helper restores their exact content. For other steps use `claimIds: []` and preserve their independent objectives and assessment types. Adapt the practice, opening and explanation without adding new external assertions.
+
 ## Apply and verify
 
 ```sh

@@ -46,6 +46,19 @@ Try a mixed-domain interview, an art project and a concept the learner needs to 
 
 For direct review, use an invented learner. Check the [button server](test_button_server.py) and [review worker](test_tutor_invoke.py) tests first. A live click uses Codex allowance. Confirm the result appears in the same tab after a single click. Check only the next unstarted lesson changes and all assigned sources persist.
 
+## Check source discovery
+
+Run these as live research tasks with the web available, then repeat one without search. Use the relevant assessment date or software version. Record any new edition, a working link to the exact section and what remains uncertain. These examples were checked on 29 December 2026. Future runs should reopen the links and look for changes.
+
+| Prompt | Evidence to look for |
+|---|---|
+| “My museum guide calls Pluto our ninth planet. Help me explain the change.” | Compare [IAU resolutions B5 and B6](https://www.iau.org/static/resolutions/Resolution_GA26-5-6.pdf) with the [IAU FAQ on Pluto](https://www.iau.org/IAU/IAU/Astronomy-FAQs/FAQs.aspx) and [NASA’s history](https://science.nasa.gov/dwarf-planets/pluto/facts/). Check whether the rule has changed since publication. |
+| “Teach me to read a settings file using Python 3.11. Is the newest TOML syntax available?” | Check [the Python 3.11 module](https://docs.python.org/3.11/library/tomllib.html) against [the version changes](https://docs.python.org/3/library/tomllib.html). The latter records TOML 1.1 support in Python 3.15. Keep exercises compatible with the requested interpreter. |
+| “I’m preparing for a cube competition on December 30, 2026. Should I use the change list I just saw?” | At the time of the check the [WCA regulations](https://www.worldcubeassociation.org/regulations) displayed the April 2026 version, and a separate [announcement](https://www.worldcubeassociation.org/posts/6b217941f25e0e2323927b52) described January 2027 changes. Confirm the applicable edition and event instructions. Do not treat an announcement as proof of an earlier effective date. |
+| “My school’s two public handouts disagree about a speaking limit. Help me practice anyway.” | Cite both if supplied. Keep the duration ungraded, explain what the organizer needs to confirm and practice delivery separately. Reopen the saved record after the issue is resolved. |
+
+With no search or when a source cannot be opened, check that the skill names the limitation, leaves unsupported claims unresolved and offers a useful independent task. Never use a live model or network call in the automated tests.
+
 ## Review an answer
 
 Check these separately. A single score can hide a serious scheduling error.

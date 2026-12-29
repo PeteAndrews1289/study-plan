@@ -23,7 +23,7 @@ Work checked below is on the development branch until it appears in a release.
 - [x] **Adaptive diagnostic.** Choose a small question or practical task that can change the starting lesson. End the diagnostic as soon as it stops helping. Charge it against the learner’s time.
 - [x] **Opening confidence.** Let learners flag guesses and uncertainty before feedback. Offer focused practice after an uncertain correct answer.
 - [ ] **Confidence over time.** Compare predictions with later independent work and test how the tutor responds to confident errors.
-- [ ] **Source verification.** Track the issuing body, edition, effective date, relevant section and last check. Flag replaced or conflicting material. Keep provisional examples separate from official requirements.
+- [x] **Source verification.** Track the issuing body, edition, effective date, relevant section and last check. Flag replaced or conflicting material. Keep provisional examples separate from official requirements.
 - [x] **Mixed-subject coverage.** Map assessment objectives to readings and exercises. Show gaps when, for example, good technical answers hide weak oral explanations.
 
 **Ready when** two different starting points produce different, justified first lessons within the same time cap, and a disputed source cannot silently become an answer key.

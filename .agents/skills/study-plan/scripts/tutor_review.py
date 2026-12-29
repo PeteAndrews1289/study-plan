@@ -11,7 +11,8 @@ from pathlib import Path
 
 from build_workbook import require, required_checks, strings, render
 from diagnostics import resolved_steps
-from revise_workbook import guard_replacement, read_saved, read_json_element, report
+from revise_workbook import (guard_replacement, independent_checks, read_saved, read_json_element,
+                             reject_source_edits, report, source_evidence, task_for_review)
 from tutor_server import atomic_write, book_lock
 
 
@@ -19,6 +20,28 @@ def read_book(page):
     require(read_json_element(page, "progress") is not None,
             "No activity saved. Open the connected workbook and finish a lesson first.")
     return read_saved(page)
+
+
+def minimum_minutes(unit):
+    """Reserve a slot for every locked task and every remaining evidence type."""
+    if "claimIds" not in unit["steps"][0]:
+        return 2 + max(1, len(required_checks(unit)))
+    locked = sum(bool(task["claimIds"]) for task in unit["steps"])
+    checks = independent_checks(unit["steps"])
+    return 1 + locked + len(checks) + int(not unit["steps"][-1]["claimIds"])
+
+
+def latest_checks(record):
+    checks = record.get("diagnostic", {}).get("probes", []) + record["checks"]
+    return {check["objectiveId"]: check for check in checks if "objectiveId" in check}
+
+
+def reviewed_lesson(unit, issues, mappings=None):
+    """Filter any withdrawn keys from completed and upcoming lesson material."""
+    if mappings is None:
+        mappings = [source_evidence(step, issues) for step in unit["steps"]]
+    steps = [task_for_review(task, source) for task, source in zip(unit["steps"], mappings)]
+    return dict(unit, steps=steps)
 
 
 def evidence(course, progress):
@@ -38,9 +61,13 @@ def evidence(course, progress):
         if "beforeRubric" in entry:
             record["firstExplanation"] = entry["beforeRubric"]
         if unit.get("tutor"):
-            record["review"] = unit["tutor"]
-            for item in unit["tutor"].get("skills", []):
+            review = record["review"] = deepcopy(unit["tutor"])
+            previous = latest_checks(record)
+            for item in review.get("skills", []):
                 key = item["objectiveId"] if "objectives" in course else item["skill"].casefold()
+                if previous.get(key, {}).get("ungraded"):
+                    item.update(status="unknown", ungraded=True, claimIssues=previous[key]["claimIssues"])
+                    review["historical"] = True
                 skills[key] = dict(item, lesson=number)
         if record["finished"]:
             latest = number
@@ -57,6 +84,11 @@ def evidence(course, progress):
             # The attempted probes are already in history. Exclude unchosen exercises.
             submitted = dict(submitted, steps=resolved_steps(submitted, state["log"][latest-1]))
             del submitted["diagnostic"]
+        if "claims" in course:
+            record = history["history"][latest-1]
+            submitted = reviewed_lesson(submitted, history["claimIssues"], record["stepSources"])
+            if "review" in record:
+                submitted["tutor"] = record["review"]
         history["submittedLesson"] = submitted
         if latest < len(rows) and state["log"][latest] is None:
             tail = sum(r[2] for r in rows[latest+1:])
@@ -66,13 +98,16 @@ def evidence(course, progress):
             room = min(window, rows[latest][2], max(0, history["minutesRemaining"] - tail))
             history["availableNextMinutes"] = room
             upcoming = path["lessons"][latest]
-            # One minute each for the opening, every required check and the reflection.
-            if room >= 2 + max(1, len(required_checks(upcoming))):
-                history["nextLesson"] = upcoming
+            if room >= minimum_minutes(upcoming):
+                history["nextLesson"] = (reviewed_lesson(upcoming, history["claimIssues"])
+                                         if "claims" in course else upcoming)
             else:
                 history["replan"] = "Too little time remains for all required checks after reserving later sessions."
     # Exclude routine navigation and status updates. Any learner edits invalidate a draft.
     relevant = [course, active, state["log"], state.get("profile", {})]
+    if "claimIssues" in history:
+        # A source can expire while a draft is being generated, without a file edit.
+        relevant.append(history["claimIssues"])
     data = json.dumps(relevant, sort_keys=True, ensure_ascii=True).encode()
     history["basis"] = hashlib.sha256(data).hexdigest()
     return history
@@ -83,15 +118,17 @@ def observations(info, items):
     if "objectives" in info:
         labels = {obj["id"]: obj["label"] for obj in info["objectives"]}
         record = info["history"][info["number"] - 1]
-        checks = record.get("diagnostic", {}).get("probes", []) + record["checks"]
         # A successful opening cannot override a later attempt that needed help.
-        latest = {check["objectiveId"]: check["status"] for check in checks}
+        latest = latest_checks(record)
         result = []
         for item in items:
             strings(item, "objectiveId status evidence probe")
+            if "claims" in info:
+                require(set(item) <= {"objectiveId", "status", "evidence", "probe", "skill"},
+                        "Do not attach new source information to an observation")
             key = item["objectiveId"]
             require(key in labels, "Use a known objectiveId for each observation")
-            require(item["status"] in ("unknown", latest.get(key)),
+            require(item["status"] in ("unknown", latest.get(key, {}).get("status")),
                     "Tie each status to the latest check of that objective in the completed lesson")
             result.append(dict(item, skill=labels[key]))
         return result  # The course validator checks distinct IDs on render.
@@ -108,6 +145,8 @@ def observations(info, items):
 
 def revised_page(page, response):
     course, progress = read_book(page)
+    if "claims" in course:
+        reject_source_edits(response)
     info = evidence(course, progress)
     number = info["number"]
     require(number is not None, "Wait for a completed lesson")
@@ -128,8 +167,10 @@ def revised_page(page, response):
     change = response.get("next")
     if "nextLesson" in info:
         require(isinstance(change, dict), "Provide the full next lesson and a summary")
+        if "claims" in course:
+            reject_source_edits(change)
         replacement = deepcopy(change["lesson"])
-        guard_replacement(info["nextLesson"], replacement)
+        guard_replacement(path["lessons"][number], replacement)
         summary = change["summary"]
         require(isinstance(summary, list) and len(summary) == 3,
                 "Supply a short title, activity and success check")

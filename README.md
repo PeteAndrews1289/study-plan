@@ -16,6 +16,7 @@ The first lesson helps you build a polite order, switch drinks and try it from m
 
 | Workbook | Study time | What you’ll try |
 | --- | --- | --- |
+| [Why did Pluto’s label change?](examples/pluto.html) | 2 × 12 min | Check an old exhibit against the IAU’s definition, then practice a visitor’s question. |
 | [Which stall costs less?](examples/market.html) | 2 × 20 min | Use a price tag to find your starting point. Compare two packs, then explain your choice. |
 | [A story in one minute](examples/storytelling.html) | 1 × 12 min | Tell a story aloud, check the turning point and try a different ending. |
 | [Café Spanish](examples/spanish.html) | 2 × 12 min | Order a drink and handle an unexpected follow-up. |
@@ -27,7 +28,7 @@ Each example works offline. Short answers use prepared checks. For a spoken resp
 
 ### Try the adaptive opening on this branch
 
-The two new examples above are part of the **unreleased v0.2.0 work**. Open [the market workbook](examples/market.html) locally. Select **Lesson 1** and try the first price tag. Using a hint changes what comes next, even if you give the same answer. If the first answer is clear, a second task checks whether you can compare two offers. Choose **I’m new to this** to begin with a worked example. All routes fit the same 20-minute limit.
+The market, storytelling and Pluto examples are part of the **unreleased v0.2.0 work**. Open [the market workbook](examples/market.html) locally. Select **Lesson 1** and try the first price tag. Using a hint changes what comes next, even if you give the same answer. If the first answer is clear, a second task checks whether you can compare two offers. Choose **I’m new to this** to begin with a worked example. All routes fit the same 20-minute limit.
 
 Open **Progress** to inspect each objective. A correct calculation and a good explanation are separate skills. The [storytelling workbook](examples/storytelling.html) shows how a task works when only you can observe the performance. Your checklist is labeled **Self-reported**. What a listener understood remains **Still to check**.
 
@@ -39,6 +40,22 @@ The skill creates these alternatives when it writes a new course. The browser pi
 ![A drawing plan with separate goals for the rim, the handle and a drawing from a new angle](docs/plan.png)
 
 </details>
+
+## Find current resources
+
+Ask for readings on their own or make them part of a lesson. For example,
+
+```text
+$study-plan I’m learning how to identify local trees in winter.
+Find reliable field guides for southern Ontario. I have 20 minutes today.
+Give me a short reading path and tell me which features to practice spotting.
+```
+
+The skill uses the assistant’s search tools to find the responsible publisher, open the exact section, check for updates and select a resource at your level. It distinguishes an assessment requirement from background reading or a suggested exercise. If it can’t verify something, it should tell you what remains uncertain.
+
+Open [the astronomy workbook](examples/pluto.html) and expand **Source checks**. You can see what each publication supports, the edition, the last check and when to check again. In lesson two the science is documented. The fictional event has no confirmed speaking limit, so the workbook lets you rehearse without judging your timing.
+
+**Keeping a workbook current.** Ask `$study-plan` to “refresh my workbook’s sources and show what changed.” Research happens in chat. The offline workbook checks the saved record and dates, and the review button uses that same record. Neither automatically searches the web. Recheck important rules before using them. Older workbooks with readings alone keep their original behavior. [How source checks and updates work](.agents/skills/study-plan/references/source-guide.md)
 
 ## Use the skill
 

@@ -3,7 +3,7 @@ name: study-plan
 license: MIT
 metadata:
   version: "0.1.0"
-description: "Turn a topic, goal or supplied materials into a personal study plan with timed lessons, practice and independent checks. Use for self-study in any field, mixed-subject board or exam prep, finding reliable learning resources, creating or resuming a workbook, and reviewing lesson work. Skip simple fact questions and classroom administration."
+description: "Turn a topic, goal or supplied materials into a personal study plan with timed lessons, practice and independent checks. Use for self-study in any field, mixed-subject board or exam prep, finding or refreshing reliable study resources, creating or resuming a workbook, and reviewing lesson work. Skip simple fact questions and classroom administration."
 ---
 
 # Study Plan
@@ -12,6 +12,7 @@ Help one learner do something specific in the time they have. Give them a lesson
 
 ## Start or continue
 
+- For “find resources”, “is this still current?” or “refresh my sources”, follow [source research](references/source-guide.md). For a resource request only, return a short annotated reading path with direct links. For a refresh, inspect the saved evidence, search again and keep the learner’s work intact.
 - For “review my work”, “I finished my lesson” or “continue my course” in a learning context, locate the existing private workbook first. Follow [local tutor](references/local-tutor.md) and [tutoring one learner](references/tutoring.md). You are the tutor. Read the saved evidence, write feedback and teach the next lesson in the same file. Never ask for another upload when the current file is accessible.
 - For an ongoing personalized course, prefer a connected workbook when you and the learner can access the same local files and run Python. When the learner wants direct reviews, use the [local tutor launcher](references/local-tutor.md) with the explicit `--codex` option. Explain what the button shares with Codex. Offer a portable workbook for offline study. In a chat without shared files, explain that limitation and teach in the chat or use an explicitly provided snapshot.
 - Adapt the course to what the learner wants to do independently, what they can already demonstrate and what they find difficult. Keep an editable learner profile and update the evidence for individual skills. Follow the [tutoring guide](references/tutoring.md) for all subjects.
@@ -20,7 +21,9 @@ Help one learner do something specific in the time they have. Give them a lesson
 
 Start from the learner's real performance. The examples are demonstrations, never a menu of supported subjects. Choose an appropriate evidence type, such as an explanation, computation, critique, performance, oral response or physical artifact. For a broad goal identify the smallest useful outcome first.
 
-Follow [source research](references/source-guide.md) for technical, unfamiliar, changing or high-stakes topics, all formal assessments and requests for learning resources. Research during course creation with available search tools. Locate authoritative resources and read the relevant sections. Bind the sources to specific lessons with named readings, distinguish confirmed requirements from practice choices, and flag what could not be checked. Never promise exact exam content.
+Use [source research](references/source-guide.md) before writing any lesson that relies on external facts, standards, techniques or recommendations. Search with the host’s web tools unless the learner limits sources. Open the relevant passages, check for revisions and confirm they apply to this learner’s version, location and date. Search each subject separately. Include a suitable learning resource and the source supporting each important claim. If tools or reliable evidence are missing, say so and leave the affected claim ungraded. Never promise exact exam content.
+
+For new source-dependent workbooks, record `sources` and `claims`, bind each step with `claimIds` and run [the saved-source audit](scripts/source_check.py). Check both today and any known target date. A link or a passing audit cannot establish factual accuracy. Keep a disputed point separate from other skills so learners can continue. Self-contained exercises need no invented citations.
 
 For interdisciplinary goals, identify each strand separately and test the learner on each. Show how the strands fit the goal and combine them in a realistic final task. Keep separate evidence for each so strength in one cannot mask a gap in another. Use original exercises and permitted materials. If the schedule is unknown, use flexible example blocks and label the assumptions. Do not carry a previous course's calendar into a new one.
 

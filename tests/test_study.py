@@ -25,7 +25,7 @@ class StudyCommands(unittest.TestCase):
         shutil.copytree(ROOT / SKILL, self.repo / SKILL, ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copy2(ROOT / "study.py", self.repo)
         (self.repo / "examples").mkdir()
-        for name in ("drawing", "ang-cyber-board", "python-with-ai", "spanish", "market", "storytelling"):
+        for name in ("drawing", "ang-cyber-board", "python-with-ai", "spanish", "market", "storytelling", "pluto"):
             shutil.copy2(ROOT / "examples" / (name + ".json"), self.repo / "examples")
 
     def cli(self, *args, ok=True):
@@ -99,7 +99,7 @@ class StudyCommands(unittest.TestCase):
             self.assertIn(word, report)
         self.assertNotIn(str(self.work), report)
         listing = self.cli("list")
-        for name in ("drawing", "ang-cyber-board", "python-with-ai", "spanish", "market", "storytelling"):
+        for name in ("drawing", "ang-cyber-board", "python-with-ai", "spanish", "market", "storytelling", "pluto"):
             self.assertIn(name, listing)
         self.assertFalse((self.home / ".agents").exists())
         self.assertFalse((self.repo / ".private").exists())

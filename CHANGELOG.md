@@ -2,6 +2,9 @@
 
 ## Unreleased · v0.2.0 in development
 
+- Find readings in chat, record what each source supports and check editions, applicability and review dates. Try the new [Pluto example](examples/pluto.html).
+- Keep disputed, superseded, out-of-scope and overdue material out of grading. Continue independent tasks in the same lesson.
+- Audit saved evidence offline. Apply a researched refresh to untouched lessons with a backup, preserving earlier attempts and source records.
 - Define learning objectives with stable IDs, observable criteria and optional readings. Inspect the latest check and earlier evidence for each objective in Progress.
 - Use one or two optional checks inside lesson one. Hints, confidence, results and practical self-checks can change the first exercise. The chosen route survives a reload and a portable save.
 - Give the tutor the exercises the learner saw. Preserve required objectives, practical assessments, prepared checks and assigned readings when adapting a lesson.

@@ -1,6 +1,7 @@
 """Render a local, single-file study workbook. No server or third-party modules."""
 
 import argparse
+from datetime import date
 import json
 from pathlib import Path
 import re
@@ -205,14 +206,37 @@ def validate_readings(item, references):
                 "Readings must refer to distinct known source IDs")
 
 
-def validate(course):
-    strings(course, "title request question rhythm", "subject lessonNote")
-    identifier(course.get("id"))
-    require(positive(course.get("version", 1)), "Version must be a positive integer")
-    require(positive(course.get("limit")), "Specify a positive total minute limit")
-    array(course, "facts", of_text=True)
-    if "context" in course:
-        array(course, "context", of_text=True)
+def iso_day(value, field):
+    """Require a calendar date common to the renderer and the browser."""
+    try:
+        day = date.fromisoformat(value)
+    except (TypeError, ValueError):
+        raise ValueError(f"Use YYYY-MM-DD for {field}") from None
+    require(day.isoformat() == value, f"Use YYYY-MM-DD for {field}")
+    return value
+
+
+def activity_groups(lesson):
+    """Enumerate authored tasks even when a branch has never been opened."""
+    yield "steps", lesson["steps"]
+    if "diagnostic" in lesson:
+        diagnostic = lesson["diagnostic"]
+        yield "probes", diagnostic["probes"]
+        for route in ("practice", "challenge"):
+            if route in diagnostic:
+                yield route, diagnostic[route]["steps"]
+
+
+def reference_list(obj, field, known):
+    refs = obj.get(field)
+    require(isinstance(refs, list) and all(text(x) and x in known for x in refs)
+            and len(refs) == len(set(refs)), f"Use an array of distinct known IDs for {field}")
+    return refs
+
+
+def validate_sources(course):
+    """Check the saved record's structure. Eligibility can change after rendering."""
+    mapped = "claims" in course
     references = set()
     if "sourceNote" in course:
         strings(course, "sourceNote")
@@ -223,9 +247,70 @@ def validate(course):
             require(key not in references, "Duplicate source id")
             references.add(key)
             url = urlsplit(item["url"])
-            require(url.scheme == "https" and url.hostname and url.username is None
-                    and not any(c.isspace() or c == "\\" for c in item["url"]),
+            require(url.scheme == "https" and url.hostname and url.username is None and url.port != 0
+                    and not any(c.isspace() or ord(c) < 32 or c == "\\" for c in item["url"]),
                     "Use a direct HTTPS source URL without credentials")
+            if not mapped:
+                require(not {"authority", "edition", "checkedOn", "reviewOn", "effectiveOn"} & item.keys(),
+                        "Include claims when providing verification metadata")
+                continue
+            strings(item, "edition authority checkedOn reviewOn", "effectiveOn")
+            require(item["authority"] in ("controlling", "primary", "secondary"),
+                    f"Unknown authority for {key}")
+            for field in ("checkedOn", "reviewOn", "effectiveOn"):
+                if field in item:
+                    iso_day(item[field], f"{key}.{field}")
+            require(item["reviewOn"] > item["checkedOn"], f"{key} needs reviewOn after checkedOn")
+
+    claims = {}
+    if mapped:
+        require(course.get("objectives"), "Include objectives when declaring claims")
+        for claim in array(course, "claims"):
+            strings(claim, "id role status statement applicability", "issue")
+            key = identifier(claim["id"])
+            require(key not in claims, f"Duplicate claim id {key}")
+            require(claim["role"] in ("requirement", "reference", "supplement"),
+                    f"Unknown role for {key}")
+            status = claim["status"]
+            require(status in ("verified", "conflict", "unverified", "superseded", "out-of-scope"),
+                    f"Unknown status for {key}")
+            require(status == "verified" or "issue" in claim, f"Describe the issue for {key}")
+            require(status != "verified" or "issue" not in claim, f"Resolve the issue for {key} first")
+            claims[key] = reference_list(claim, "sourceIds", references)
+            # A missing source can be logged, then retired when a new source is found.
+            require(claims[key] or status in ("unverified", "superseded"), f"Missing sourceIds for {key}")
+
+    for objective in course.get("objectives", []):
+        validate_readings(objective, references)
+    for pi, path in enumerate(course["paths"], 1):
+        for li, lesson in enumerate(path["lessons"], 1):
+            try:
+                validate_readings(lesson, references)
+                assigned = set(lesson.get("readings", ()))
+                for group, tasks in activity_groups(lesson):
+                    for pos, task in enumerate(tasks, 1):
+                        if not mapped:
+                            require("claimIds" not in task, "Include claims when using claimIds")
+                            continue
+                        try:
+                            keys = reference_list(task, "claimIds", claims)
+                        except ValueError as exc:
+                            raise ValueError(f"{group} {pos} — {exc}") from exc
+                        for key in keys:
+                            require(assigned.issuperset(claims[key]),
+                                    f"{group} {pos} needs every source for {key} in lesson readings")
+            except ValueError as exc:
+                raise ValueError(f"Path {pi} — Lesson {li} — {exc}") from exc
+
+
+def validate(course):
+    strings(course, "title request question rhythm", "subject lessonNote")
+    identifier(course.get("id"))
+    require(positive(course.get("version", 1)), "Version must be a positive integer")
+    require(positive(course.get("limit")), "Specify a positive total minute limit")
+    array(course, "facts", of_text=True)
+    if "context" in course:
+        array(course, "context", of_text=True)
     objectives = set()
     if "objectives" in course:
         for item in array(course, "objectives"):
@@ -233,7 +318,6 @@ def validate(course):
             key = identifier(item["id"])
             require(key not in objectives, f"Duplicate objective id {key}")
             objectives.add(key)
-            validate_readings(item, references)
     ids = set()
     for index, path in enumerate(array(course, "paths")):
         try:
@@ -242,10 +326,9 @@ def validate(course):
             require(path_id not in ids, f"Duplicate path id {path_id}")
             ids.add(path_id)
             validate_path(path, course["limit"], objectives)
-            for lesson in path["lessons"]:
-                validate_readings(lesson, references)
         except ValueError as exc:
             raise ValueError(f"Path {index + 1} — {exc}") from exc
+    validate_sources(course)
 
 
 def render(course):

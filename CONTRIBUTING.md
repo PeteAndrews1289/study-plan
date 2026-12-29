@@ -41,6 +41,8 @@ For workbook changes, open an example in a fresh browser profile. Try a wrong an
 
 To exercise the adaptive opening, use `python -B tests/browser_diagnostics.py -v` with the optional Playwright Python package and Chromium installed. Set `CHROMIUM_PATH` to use an existing Chromium executable. These tests use temporary workbooks and a local review draft. The regular test suite needs only Python.
 
+For source changes also run `python -B tests/browser_sources.py -v`. Check the demo with `python .agents/skills/study-plan/scripts/source_check.py examples/pluto.json --as-of 2026-12-30`. Expect one unverified event requirement. Try the same command with `--as-of 2027-12-29` to exercise the scheduled review. These commands inspect saved evidence offline. Test actual discovery using the [research scenarios](tests/scenarios.md#check-source-discovery) in a search-enabled session.
+
 ## Change a course
 
 Edit its JSON source. Keep every exercise and opening inside the session budget. Give learners a way to try a fresh case independently. For open-ended tasks, write criteria that allow more than one good answer.
