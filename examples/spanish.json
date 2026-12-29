@@ -8,6 +8,54 @@
   "question": "Which part of ordering a drink do you want to handle on your own?",
   "rhythm": "Say each new phrase aloud. On the second day, start with two minutes of recall or supported practice. Each session includes time to repeat the exchange and check your own work.",
   "lessonNote": "The workbook checks short written answers. You assess your own speech. It uses no microphone and cannot judge pronunciation. A coin or a clock helps you pick a surprise question.",
+  "objectives": [
+    {
+      "id": "polite-request",
+      "label": "Make a request politely",
+      "area": "Café phrases",
+      "criterion": "Supply the two Spanish words for please when asking for a drink.",
+      "quickCheck": {
+        "kind": "answer",
+        "label": "Recall",
+        "minutes": 1,
+        "title": "Before the drink arrives",
+        "prompt": "Your friend remembers gracias for thanking the server. Which two words would you add to “Un café” to say please when ordering? Type just those words.",
+        "answers": ["por favor", "Por favor", "por favor.", "Por favor.", "POR FAVOR", "POR FAVOR."],
+        "hint": "Begin with por. The next word looks like the English word favor.",
+        "retry": "Use the phrase for please and leave a space between the words.",
+        "success": "Un café, por favor. You can say gracias when the coffee arrives."
+      }
+    },
+    {
+      "id": "place-order",
+      "label": "Order a drink aloud",
+      "area": "Speaking",
+      "criterion": "Greet the server, ask for the intended drink politely and thank them when it arrives.",
+      "prerequisites": ["polite-request"],
+      "quickCheck": {
+        "kind": "practice",
+        "label": "Speak",
+        "minutes": 1,
+        "title": "An evening visit",
+        "prompt": "You arrive at the café in the evening and want tea with milk. Look away, greet the server and place the order in Spanish. Imagine receiving your drink and finish the exchange.",
+        "criteria": ["I used a greeting that fits the evening, such as Hola.", "I asked for un té con leche and included por favor.", "I said gracias when I received the drink."],
+        "hint": "Start with Hola. Combine un té with the words for with milk from the coffee order."
+      }
+    },
+    {
+      "id": "choose-location",
+      "label": "Answer for here or to go",
+      "area": "Café phrases",
+      "criterion": "Pick the words in the server’s question that mean to go."
+    },
+    {
+      "id": "whole-exchange",
+      "label": "Handle a surprise follow-up",
+      "area": "Speaking",
+      "criterion": "Place a polite order and give a spoken reply that fits the question drawn and the intended order.",
+      "prerequisites": ["place-order"]
+    }
+  ],
   "paths": [
     {
       "name": "A café exchange in Spanish",
@@ -42,6 +90,7 @@
             {
               "kind": "answer",
               "label": "Recall",
+              "objectiveId": "polite-request",
               "skill": "Polite requests",
               "minutes": 2,
               "title": "Switch to tea",
@@ -59,6 +108,7 @@
             {
               "kind": "practice",
               "label": "Speak",
+              "objectiveId": "place-order",
               "skill": "Ordering a drink",
               "minutes": 5,
               "title": "Two visits to the counter",
@@ -100,6 +150,7 @@
             {
               "kind": "answer",
               "label": "Choose",
+              "objectiveId": "choose-location",
               "skill": "Understanding café questions",
               "minutes": 2,
               "title": "You have a train to catch",
@@ -118,6 +169,7 @@
             {
               "kind": "practice",
               "label": "Respond",
+              "objectiveId": "whole-exchange",
               "skill": "Handling an unexpected question",
               "minutes": 4,
               "title": "One question you can’t predict",

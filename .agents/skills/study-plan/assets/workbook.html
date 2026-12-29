@@ -257,6 +257,31 @@ section,p,h3,summary,label,.trace strong,.feedback{overflow-wrap:anywhere}
 .record-item strong{font-size:16px}
 .record-item .sub{margin-top:3px;font-size:15px}
 .objectives{margin:26px 0}
+.map-focus{padding:clamp(15px,2vw,25px);border-radius:15px;background:var(--pale);margin:18px 0;overflow-wrap:anywhere}
+.map-flow,.map-links{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.map-flow{margin:14px 0}
+.map-flow>div{flex:1 1 170px;min-width:0}
+.map-focus h3{font-size:24px;margin:8px 0 0}
+.map-focus .actions{margin-top:16px}
+.map-focus .map-prompt{margin-top:10px}
+.map-flow{border-block:1px solid #b8d4c4;padding:12px 0}
+.map-arrow{font-size:26px;color:var(--green)}
+.map-link{color:var(--ink);font-size:20px;font-weight:650;line-height:1.3;text-align:left;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#8ba99a;padding:4px 0;overflow-wrap:anywhere}
+.map-links{gap:6px 14px;margin:10px 0}
+.map-links button{overflow-wrap:anywhere;text-align:left}
+.map-plan{display:block;margin-top:8px;font-size:15px;color:var(--green)}
+.map-plan b{display:block}
+.map-prompt{font-size:18px}
+.objectives>details{overflow-wrap:anywhere}
+.objectives .status[data-state=independent]{background:var(--pale);color:var(--green)}
+.objectives .status[data-state=retry],.objectives .status[data-state=supported],.objectives .status[data-state=uncertain]{background:#fcf0d2;color:#735116;border-color:#e2cc95}
+.objectives details[data-next=true]{border-left:3px solid var(--green);padding-left:14px}
+.objectives .output{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){
+  .map-flow{display:grid;gap:2px;grid-template-columns:minmax(0,1fr)}
+  .map-arrow{transform:rotate(90deg);width:24px;line-height:1}
+  .objectives summary{line-height:1.45}
+}
 .objectives h2{font-size:34px;margin-bottom:6px}
 .objectives>details{padding:14px 0;border-bottom:1px solid var(--line);margin:0}
 .objectives summary{line-height:1.9;font-size:16px}
@@ -746,11 +771,14 @@ function personalizedOpening(plan,minutes){
     prompt:goal.label+' · '+move,example:task};
 }
 /*__PROFILE_CODE__*/
+/*__KNOWLEDGE_MAP__*/
 function stepsFor(i){
   const unit=path.lessons[i];
   if(i===0)return resolvedSteps(i);
   const adjusted=adjustedOpening(i);
   if(adjusted)return [adjusted,...unit.steps];
+  const gap=plannedGap(i);
+  if(gap)return [gapOpening(i,gap),...unit.steps];
   const coach=log()[i]?path.lessons[i-1].tutor:currentCoach(i-1);
   const last=verdict(i-1);
   if(neutralOpening(i)){
@@ -786,9 +814,11 @@ function openNext(){
   }
   if(!log()[i]){
     const change=pendingDecision(i);
+    const gap=plannedGap(i);
     const neutral=neutralOpening(i);
     const record=log()[i]=startRecord(i);
-    if(!change&&neutral)record.neutralOpening=true;
+    if(gap)record.mapOpening={...gap};
+    else if(!change&&neutral)record.neutralOpening=true;
     if(change){
       const {lesson,check,status,approach}=change;
       record.profileOpening={lesson,check,status,...(approach?{approach}:{})};
@@ -1109,7 +1139,8 @@ function printGroup(parent,g){
     add(info,'h3','',name);
     if(log()[idx]?.finished)button(info,'✓ Review results',()=>finish(idx),'plain');
     else if(idx===nextIndex())button(info,log()[idx]?'Resume lesson':'Start lesson',openNext,'plain');
-    add(item,'p','',activity);
+    const description=add(item,'p','',activity);
+    if(!log()[idx])mapPlanNote(description,idx);
     const check=add(item,'p','check');
     add(check,'b','','Check');
     check.append(document.createTextNode(test));
@@ -1129,8 +1160,9 @@ function plan(){
     const scheduled=new Set(path.lessons.flatMap(unit=>
       [...unit.steps,...(unit.diagnostic?.probes||[])].map(task=>task.objectiveId)));
     for(const goal of course.objectives){
-      const label=scheduled.has(goal.id)?goal.label:goal.label+' (outside this plan)';
+      const label=scheduled.has(goal.id)?goal.label:goal.label+(mapLinks.get(goal.id).length?' (prerequisite)':' (outside this plan)');
       add(goals,'p','',label+' · '+goal.criterion);
+      if(goal.prerequisites?.length)add(goals,'p','sub','Builds on · '+goal.prerequisites.map(k=>mapGoals.get(k).label).join(', '));
     }
   }
   showReadings(intro);
@@ -1342,7 +1374,8 @@ function lesson(index=log()[current].step){
     }else if(!course.claims&&path.lessons[current].readings)showReadings(panel,path.lessons[current].readings);
   }
   const body=add(panel,'div');
-  const lockPrediction=task.objectiveId&&!sourceIssue(task)&&!result.ungraded&&
+  const mapProbe=index===0&&state.mapOpening?.quickCheck;
+  const lockPrediction=task.objectiveId&&!sourceIssue(task)&&!result.ungraded&&!result.skipped&&
       ['answer','choice','practice'].includes(task.kind)?prediction(panel,result):()=>{};
   const message=add(panel,'div','feedback');
   message.hidden=true;
@@ -1369,7 +1402,24 @@ function lesson(index=log()[current].step){
     actions.replaceChildren();
     button(actions,'Continue  →',next);
   }
-  if(sourceIssue(task)||result.ungraded){
+  if(mapProbe&&!result.skipped&&!result.ok&&!result.tries.length){
+    const skip=button(below,'Skip this check',()=>{
+      if(!canSkip())return;
+      result.skipped=true;
+      next();
+    },'plain');
+    const canSkip=()=>!result.ok&&!result.tries.length&&!result.criteria.some(Boolean)&&!result.response;
+    const update=()=>{skip.hidden=!canSkip()};
+    panel.addEventListener('input',update);
+    panel.addEventListener('change',update);
+    panel.addEventListener('click',update);
+    panel.addEventListener('keydown',update);
+    update();
+  }
+  if(mapProbe&&result.skipped){
+    add(body,'p','sub','You skipped this check. Your earlier evidence stays on the map.');
+    proceed();
+  }else if(sourceIssue(task)||result.ungraded){
     ungradedNotice(body,task);
     userField(body,result,'discussion','Notes for later · optional','What would you want to verify before answering?');
     button(actions,task.kind==='reflect'?'Finish lesson':'Continue ungraded',()=>{
@@ -1585,6 +1635,7 @@ function showEvidence(panel,i){
   const data=verdict(i);
   add(panel,'h3','','What you did');
   routeSummary(panel,i);
+  mapOpeningEvidence(panel,i);
   const warmup=state.attempts[0]?.warmup;
   if(warmup?.response){
     const note=details(panel,'Your warm-up response · ungraded');
@@ -1661,7 +1712,8 @@ function finish(i){
   add(panel,'div','label','Lesson '+pad(i+1)+' complete   /   '+titleAt(i));
   const coach=currentCoach(i);
   const adjusted=last?null:adjustedOpening(next);
-  const plan=last?null:adjusted||(neutralOpening(next)?stepsFor(next)[0]:coach?.adapted?coach.adaptation:recommendation(i));
+  const gap=last?null:plannedGap(next);
+  const plan=last?null:adjusted||(gap||neutralOpening(next)?stepsFor(next)[0]:coach?.adapted?coach.adaptation:recommendation(i));
   add(panel,'h1','',coach?'Your tutor’s review':!result.ev.length?'Your notes are saved':last?'You’ve reached the final check':
     plan?stepsFor(next)[0].title:result.advance?'Ready for a new challenge':'Start with a short review');
   const checked=result.ev.filter(x=>!x.practical);
@@ -1679,7 +1731,8 @@ function finish(i){
     const track=add(panel,'div','feedback');
     if(linked&&!path.lessons[i].tutor&&!log()[next])add(track,'div','label','Provisional · before tutor review');
     add(track,'strong','','Lesson '+(next+1)+' · '+titleAt(next)+' · '+allMinutes(next)+' min');
-    if(!adjusted&&coach?.adaptation)add(track,'p','sub',coach.adaptation.reason);
+    if(gap&&coach)add(track,'p','sub',gapReason(gap));
+    else if(!adjusted&&coach?.adaptation)add(track,'p','sub',coach.adaptation.reason);
     add(track,'p','',stepsFor(next)[0].prompt);
     add(track,'p','sub','This uses the first '+path.lessons[next].openingMinutes+' minutes of the session.');
   }else{
@@ -1700,8 +1753,8 @@ function objectiveRecord(parent){
   path.lessons.forEach((unit,i)=>{
     const entry=log()[i];
     if(!entry)return;
-    const addCheck=(task,status,detail)=>byObjective.get(task.objectiveId).push({
-      status,detail,title:'Lesson '+(i+1)+' · '+task.title,claimIds:task.claimIds,number:i+1
+    const addCheck=(task,status,detail,response)=>byObjective.get(task.objectiveId).push({
+      status,detail,response,title:'Lesson '+(i+1)+' · '+task.title,claimIds:task.claimIds,number:i+1
     });
     entry.diagnostic?.attempts.forEach((a,j)=>{
       if(!a.result||['new','skip'].includes(a.result))return;
@@ -1710,8 +1763,18 @@ function objectiveRecord(parent){
       const status=task.kind==='practice'?'Self-reported':a.result==='incorrect'?'Check again':
         a.hint?'With help':['guessing','unsure'].includes(a.confidence)?'Check again':'On your own';
       const result={correct:'Correct',incorrect:'Incorrect',met:'Criteria met',retry:'Criteria to revisit'}[a.result];
-      addCheck(task,status,['Starting check',result,a.hint?'Hint used':'',a.confidence].filter(Boolean).join(' · '));
+      addCheck(task,status,['Starting check',result,a.hint?'Hint used':'',a.confidence].filter(Boolean).join(' · '),
+        task.kind==='choice'?task.choices[a.input]:a.input);
     });
+    if(entry.mapOpening?.quickCheck){
+      const key=entry.mapOpening.objectiveId;
+      const task={...mapGoals.get(key).quickCheck,objectiveId:key},a=entry.attempts[0];
+      const result=mapAttempt(task,a);
+      if(result){
+        const detail=['Prerequisite check',predictionNote(task,a),a.hint?'Hint used':'',a.tries.length>1?'Retried':''].filter(Boolean).join(' · ');
+        addCheck(task,mapStatus({...result,lesson:i+1}),detail,mapResponse(task,a));
+      }
+    }
     const marked=new Map(outcomes(i).map(item=>[item.task,item]));
     resolvedSteps(i).forEach((task,j)=>{
       if(!task.objectiveId)return;
@@ -1726,7 +1789,7 @@ function objectiveRecord(parent){
         independent?(a.confidence==='guessing'?'Check again':'On your own'):'With help';
       const result=(a.ok?label:'Try again')+(a.hint&&!label.includes('hint')?' · hint used':'');
       const prediction=predictionNote(task,a);
-      addCheck(task,status,prediction?'Prediction · '+prediction+(label==='First try'?'':' · '+result):result);
+      addCheck(task,status,prediction?'Prediction · '+prediction+(label==='First try'?'':' · '+result):result,mapResponse(task,a));
     });
     for(const item of currentCoach(i)?.skills||[]){
       const checks=byObjective.get(item.objectiveId);
@@ -1738,29 +1801,42 @@ function objectiveRecord(parent){
     }
   });
   const box=add(parent,'section','objectives');
-  add(box,'h2','','Learning objectives');
-  add(box,'p','sub','Each label describes your latest check. Open an objective to see the evidence.');
-  const done=countDone();
+  add(box,'h2','','Knowledge map');
+  add(box,'p','sub','Open a skill to see your attempts and which skills depend on it. Completed lessons guide the next opening.');
+  const done=countDone(),rows=new Map();
+  const nodes=new Map(knowledgeMap().nodes.map(n=>[n.objectiveId,n]));
+  const gap=log()[done]?null:plannedGap(done);
+  mapOverview(box,gap,rows);
   const coach=done?currentCoach(done-1):null;
   const adjusted=done&&done<path.lessons.length?adjustedOpening(done):null;
   const plan=done&&done<path.lessons.length&&!log()[done]?
     (adjusted?{objectiveId:adjusted.target,reason:adjusted.reason}:neutralOpening(done)?null:coach?.adapted?coach.adaptation:recommendation(done-1)):null;
   for(const goal of course.objectives){
     const checks=byObjective.get(goal.id);
-    const latest=checks[checks.length-1];
+    const latest=checks.slice().reverse().find(x=>x.number);
+    const node=nodes.get(goal.id);
     const row=details(box,goal.label);
-    add(row.querySelector('summary'),'span','status',latest?.status||'Still to check');
+    rows.set(goal.id,row);
+    row.dataset.objective=goal.id;
+    const tag=add(row.querySelector('summary'),'span','status',mapStatus(node,latest));
+    if(!latest||latest.number===node.lesson)tag.dataset.state=node.status;
+    if(gap?.objectiveId===goal.id)row.dataset.next='true';
     add(row,'p','sub',goal.area+' · '+goal.criterion);
     if(goal.readings)showReadings(row,goal.readings,'Objective sources');
-    if(goal.id===plan?.objectiveId){
+    mapConnections(row,goal.id,rows);
+    if(gap?.objectiveId===goal.id){
+      const attempt=gapOpening(done,gap);
+      add(row,'p','reviewnote','Next opening · '+attempt.title+' · '+attempt.minutes+' min');
+    }else if(!gap&&goal.id===plan?.objectiveId){
       add(row,'p','reviewnote','Next opening · '+plan.reason+' '+stepsFor(done)[0].prompt);
     }
     for(const item of checks){
       const entry=add(row,'div','record-item');
       add(entry,'strong','',item.title+' · '+item.status);
       add(entry,'p','sub',item.detail);
+      if(item.response)add(entry,'p','output',item.response);
       if(item.claimIds?.length)evidenceNotes(entry,item.claimIds);
-      if(item.probe&&!(item===latest&&goal.id===plan?.objectiveId)){
+      if(item.probe&&!(gap?.objectiveId===goal.id||goal.id===plan?.objectiveId)){
         if(item.reason)add(entry,'p','sub',item.reason);
         add(entry,'p','', 'Next check · '+item.probe);
       }
@@ -1795,20 +1871,24 @@ function historyPage(){
   const planned=sessions(path).slice(records.length);
   totals(view,[[records.length+' / '+path.lessons.length,'Lessons finished'],[duration(sum(planned)),'Planned time left'],[entries.length?duration(logged):'—','Logged · '+entries.length+(entries.length===1?' session':' sessions')]]);
   budgetNote(view);
-  if(nextIndex()!==-1){
+  const mapFirst=!log()[nextIndex()]&&!!plannedGap(nextIndex());
+  if(!mapFirst&&nextIndex()!==-1){
     const i=nextIndex();
     const box=add(view,'div','feedback');
     add(box,'strong','','Next · '+titleAt(i)+' · '+allMinutes(i)+' min');
-    add(box,'p','',i>0?stepsFor(i)[0].prompt:sessions(path)[i][4]);
+    const entry=log()[i];
+    const summary=entry&&entry.step>0?stepsFor(i)[entry.step].title:i>0?stepsFor(i)[0].prompt:sessions(path)[i][4];
+    add(box,'p','',summary);
     button(add(box,'div','actions'),nextLabel(),openNext);
-  }else{
+  }else if(!mapFirst){
     add(view,'p','lead','All lessons complete. Revisit a result below to see your attempts, reflections and any areas for review.');
   }
+  if(mapFirst&&!linked)skillRecord(view);
   profileIntro(view);
   const latest=records.length-1;
   if(latest>=0)tutorPanel(view,latest);
 
-  skillRecord(view);
+  if(!mapFirst||linked)skillRecord(view);
   evidenceNotes(view);
   const reminders=records.map((r,i)=>[i,verdict(i)]).filter(([,v])=>!v.advance&&v.ev.length);
   if(reminders.length){

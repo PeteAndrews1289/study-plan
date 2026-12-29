@@ -20,6 +20,7 @@ FILES = (
     "agents/openai.yaml",
     "assets/workbook.html",
     "assets/profile.js",
+    "assets/knowledge-map.js",
     "references/local-tutor.md",
     "references/source-guide.md",
     "references/tutoring.md",

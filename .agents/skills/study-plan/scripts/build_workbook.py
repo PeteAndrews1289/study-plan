@@ -390,6 +390,8 @@ def render(course):
     # Keep authored strings inside the JSON script element, including literal HTML.
     profile = (template.parent / "profile.js").read_text(encoding="utf-8")
     page = template.read_text(encoding="utf-8").replace("/*__PROFILE_CODE__*/", profile)
+    knowledge = (template.parent / "knowledge-map.js").read_text(encoding="utf-8")
+    page = page.replace("/*__KNOWLEDGE_MAP__*/", knowledge)
     return page.replace("__COURSE_DATA__", data.replace("<", "\\u003c"))
 
 

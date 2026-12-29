@@ -20,6 +20,13 @@ function lessonChecks(i){
     const eligible=!a.ungraded&&!sourceIssue(task)&&(task.kind==='practice'?a.ok:a.tries.length>0);
     items.push({lesson:i+1,check:items.length+1,task,a,eligible});
   });
+  if(entry.mapOpening?.quickCheck){
+    const objectiveId=entry.mapOpening.objectiveId;
+    const task={...mapGoals.get(objectiveId).quickCheck,objectiveId};
+    const a=entry.attempts[0];
+    const eligible=!a.skipped&&(task.kind==='practice'?a.ok:a.tries.length>0);
+    items.push({lesson:i+1,check:items.length+1,task,a,eligible,opening:true});
+  }
   return items;
 }
 function localSuggestion(task,a){
@@ -35,7 +42,8 @@ function profileRows(){
   for(let i=sessionState().personalization?.clearedThrough||0;i<countDone();i++){
     const unit=path.lessons[i],checks=lessonChecks(i);
     const review=unit.tutor?.correction?currentCoach(i):unit.tutor;
-    const last=new Map(checks.map(row=>[row.task.objectiveId,row.check]));
+    const last=new Map();
+    for(const row of checks)if(!row.opening||!last.has(row.task.objectiveId))last.set(row.task.objectiveId,row.check);
     for(const item of checks){
       if(!item.eligible)continue;
       const {lesson,check,task,a}=item;
@@ -43,6 +51,7 @@ function profileRows(){
       if(['removed','dismissed'].includes(choice?.status))continue;
       const obs={lesson,check,task:task.title,date:log()[i].finished,status:choice?.status||'tentative'};
       if(key)obs.objectiveId=key;
+      if(item.opening)obs.kind='opening';
       const skill=key&&last.get(key)===check&&review?.skills?.find(s=>s.objectiveId===key);
       const authored=skill&&(obs.status!=='confirmed'||['tutor','evidence'].includes(choice.origin));
       let origin='offline';
@@ -97,7 +106,9 @@ function correctionTarget(coach){
 }
 function neutralOpening(i){
   if(!i)return false;
-  return log()[i]?!!log()[i].neutralOpening:!!path.lessons[i-1].tutor?.adapted&&!currentCoach(i-1);
+  if(log()[i])return !!log()[i].neutralOpening;
+  const coach=path.lessons[i-1].tutor;
+  return !!coach?.adapted&&(!currentCoach(i-1)||(!!coach.prerequisite&&!plannedGap(i)));
 }
 
 // The review remains in the historical workbook. Do not use a superseded
@@ -148,7 +159,7 @@ function evidenceCard(parent,item){
   const header=add(card,'div','profile-row');
   const stamp=new Date(obs.date);
   const date=Number.isNaN(stamp.getTime())?'':stamp.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
-  add(header,'div','label',['Lesson '+pad(lesson),'Check '+check,date].filter(Boolean).join(' · '));
+  add(header,'div','label',['Lesson '+pad(lesson),item.opening?'Prerequisite check':'Check '+check,date].filter(Boolean).join(' · '));
   add(header,'span','profile-tag '+obs.status,{tentative:'Tentative',corrected:'Corrected',confirmed:'Confirmed'}[obs.status]);
   add(card,'h3','',task.title);
   const goal=course.objectives?.find(o=>o.id===task.objectiveId);

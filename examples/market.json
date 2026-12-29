@@ -13,19 +13,43 @@
       "id": "one-piece",
       "label": "Find the price of one piece",
       "area": "Unit prices",
-      "criterion": "Use the pack price and the number of pieces to give the price of one piece in cents."
+      "criterion": "Use the pack price and the number of pieces to give the price of one piece in cents.",
+      "quickCheck": {
+        "kind": "answer",
+        "label": "Unit price",
+        "minutes": 1,
+        "title": "The missing price tag",
+        "prompt": "A tray of 7 nectarines costs $3.36. The price per nectarine is missing. What number of cents belongs on the tag?",
+        "field": "Cents per nectarine",
+        "answers": ["48", "48¢", "48 cents"],
+        "hint": "Write the tray price in cents and share it equally among seven pieces.",
+        "retry": "Multiply your price by 7. Does it give you 336 cents?",
+        "success": "Each nectarine costs 48 cents. Seven at that price cost 336 cents."
+      }
     },
     {
       "id": "compare-packs",
       "label": "Compare two packs",
       "area": "Unit prices",
-      "criterion": "Pick the lower price per piece or recognize a tie, even when pack sizes differ."
+      "criterion": "Pick the lower price per piece or recognize a tie, even when pack sizes differ.",
+      "prerequisites": ["one-piece"],
+      "quickCheck": {
+        "kind": "choice",
+        "label": "Compare",
+        "minutes": 1,
+        "title": "A choice of cucumber packs",
+        "prompt": "A small pack holds 4 cucumbers for $2.40. A large pack holds 7 for $4.06. Which has the lower price per cucumber?",
+        "choices": ["The small pack", "The large pack", "They cost the same per cucumber"],
+        "correct": 1,
+        "feedback": ["The small pack costs less at checkout. Divide each price by its count to compare one cucumber.", "The large pack costs 58 cents per cucumber. The small pack costs 60 cents each.", "At the small pack’s rate, seven cucumbers would cost $4.20. Compare that with $4.06."]
+      }
     },
     {
       "id": "explain-pick",
       "label": "Explain your choice",
       "area": "Communication",
-      "criterion": "Tell a friend what each stall charges per piece and how the two prices support your choice."
+      "criterion": "Tell a friend what each stall charges per piece and how the two prices support your choice.",
+      "prerequisites": ["compare-packs"]
     },
     {
       "id": "by-weight",

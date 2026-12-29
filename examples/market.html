@@ -257,6 +257,31 @@ section,p,h3,summary,label,.trace strong,.feedback{overflow-wrap:anywhere}
 .record-item strong{font-size:16px}
 .record-item .sub{margin-top:3px;font-size:15px}
 .objectives{margin:26px 0}
+.map-focus{padding:clamp(15px,2vw,25px);border-radius:15px;background:var(--pale);margin:18px 0;overflow-wrap:anywhere}
+.map-flow,.map-links{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.map-flow{margin:14px 0}
+.map-flow>div{flex:1 1 170px;min-width:0}
+.map-focus h3{font-size:24px;margin:8px 0 0}
+.map-focus .actions{margin-top:16px}
+.map-focus .map-prompt{margin-top:10px}
+.map-flow{border-block:1px solid #b8d4c4;padding:12px 0}
+.map-arrow{font-size:26px;color:var(--green)}
+.map-link{color:var(--ink);font-size:20px;font-weight:650;line-height:1.3;text-align:left;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#8ba99a;padding:4px 0;overflow-wrap:anywhere}
+.map-links{gap:6px 14px;margin:10px 0}
+.map-links button{overflow-wrap:anywhere;text-align:left}
+.map-plan{display:block;margin-top:8px;font-size:15px;color:var(--green)}
+.map-plan b{display:block}
+.map-prompt{font-size:18px}
+.objectives>details{overflow-wrap:anywhere}
+.objectives .status[data-state=independent]{background:var(--pale);color:var(--green)}
+.objectives .status[data-state=retry],.objectives .status[data-state=supported],.objectives .status[data-state=uncertain]{background:#fcf0d2;color:#735116;border-color:#e2cc95}
+.objectives details[data-next=true]{border-left:3px solid var(--green);padding-left:14px}
+.objectives .output{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){
+  .map-flow{display:grid;gap:2px;grid-template-columns:minmax(0,1fr)}
+  .map-arrow{transform:rotate(90deg);width:24px;line-height:1}
+  .objectives summary{line-height:1.45}
+}
 .objectives h2{font-size:34px;margin-bottom:6px}
 .objectives>details{padding:14px 0;border-bottom:1px solid var(--line);margin:0}
 .objectives summary{line-height:1.9;font-size:16px}
@@ -316,7 +341,7 @@ section,p,h3,summary,label,.trace strong,.feedback{overflow-wrap:anywhere}
 </svg>
 </template>
 <script id="progress" type="application/json">null</script>
-<script id="data" type="application/json">{"id":"market-labels","subject":"math","title":"Which stall costs less?","request":"Two stalls sell the same produce in different pack sizes. I want to compare the prices quickly and explain my choice to a friend.","facts":["Everyday arithmetic","2 visits","20 minutes each"],"limit":40,"question":"When the cheaper bag holds fewer pieces, how will you decide which stall charges less per piece?","rhythm":"Set aside 20 minutes today and another 20 tomorrow. The opening check takes up to 3 minutes of the first visit. Stop at the end of each visit, even if you finish early.","lessonNote":"Use a calculator or scratch paper. The labels are fictional. Assume the produce is the same size and quality at both stalls.","objectives":[{"id":"one-piece","label":"Find the price of one piece","area":"Unit prices","criterion":"Use the pack price and the number of pieces to give the price of one piece in cents."},{"id":"compare-packs","label":"Compare two packs","area":"Unit prices","criterion":"Pick the lower price per piece or recognize a tie, even when pack sizes differ."},{"id":"explain-pick","label":"Explain your choice","area":"Communication","criterion":"Tell a friend what each stall charges per piece and how the two prices support your choice."},{"id":"by-weight","label":"Compare prices by weight","area":"Next steps","criterion":"Compare a price per kilogram with a price per 100 grams using the same weight for both."}],"paths":[{"name":"Two trips to the market","detail":"Work with whole cents and counts of fruit or vegetables. You can check your arithmetic by multiplying back.","goal":"Read two unfamiliar signs, work out which stall charges less per piece and explain the comparison in one sentence.","omit":"Leave weights for another day. The question here is price per piece, regardless of how many pieces you need.","groups":[{"label":"Market days","title":"From one price tag to a pair of signs","sessions":[["Day 1",20,20,"Read the price per piece","Try a short check, then work through labels chosen for your starting point.","Choose the lower price per piece on a fresh pair of signs."],["Day 2",20,20,"Explain your pick","Check a tie and talk a friend through a new comparison.","Give both prices in cents per piece and say which is lower."]]}],"lessons":[{"diagnostic":{"probes":[{"kind":"answer","label":"One price","minutes":1,"objectiveId":"one-piece","title":"A basket of peaches","prompt":"Maya sells 4 peaches for $3.20. How many cents does one peach cost? Type a whole number in cents.","field":"Cents per peach","answers":["80","80¢","80 cents"],"hint":"The basket costs 320 cents. Split those cents evenly among four peaches.","success":"Four lots of 80 cents make $3.20.","retry":"One peach costs 80 cents. Check by multiplying 80 by 4."},{"kind":"choice","label":"Two prices","minutes":2,"objectiveId":"compare-packs","title":"The corn stands","prompt":"Eli sells 5 ears of corn for $2.25. Rosa sells 8 for $3.44. Who charges less per ear?","choices":["Eli","Rosa","They charge the same"],"correct":1,"feedback":["Eli’s pack costs less in total, but each ear costs 45 cents. Rosa charges 43 cents per ear.","Rosa charges 43 cents per ear. Eli charges 45 cents.","Check each pack separately. Eli charges 45 cents per ear and Rosa charges 43 cents."]}],"guidedReason":"Start by sharing the cost of a bag across its pieces. Then compare two bags of different sizes.","practice":{"reason":"Practice comparing two prices on the same scale, then check your work by multiplying back.","steps":[{"kind":"trace","label":"Check","minutes":3,"title":"Catch a swapped label","prompt":"A handwritten sign reads “5 apples for $2.70, just 45 cents each.” Check that claim before revealing the steps.","lines":[["Try the sign’s price","Multiply the claimed 45 cents per apple by the number of apples. The result falls short of 270 cents.","45 × 5 = 225 cents"],["Write a matching price","Divide 270 cents by 5. Multiply your result by 5 to verify the bag price.","54 cents per apple × 5 = 270 cents"]]},{"kind":"answer","label":"Repair","minutes":4,"objectiveId":"one-piece","skill":"Correct a label","title":"Fix the plum sign","prompt":"An old tag says 50 cents per plum. Today a box of 8 costs $3.76. Work out the new price per plum and multiply back to check it. Enter the new price in whole cents.","field":"Cents per plum","answers":["47","47¢","47 cents"],"hint":"A price of 50 cents would make the box cost $4.00. How much of the 24-cent difference belongs to each plum?","errors":[["3","That’s how far the price has fallen. Subtract it from the old price."]],"retry":"Divide 376 cents by 8. Check that eight of your prices add up to 376.","success":"At 47 cents per plum, eight plums cost 376 cents."},{"kind":"choice","label":"Verify","minutes":5,"objectiveId":"compare-packs","skill":"Check two claims","title":"Two signs, one claim","prompt":"Fran sells 5 pears for $3.15. Kit sells 8 for $4.96. Each claims to charge less than the other per pear. Calculate both prices, then multiply each back to check the sign. Whose claim holds?","choices":["Fran’s","Kit’s","Neither, because the unit prices match"],"correct":1,"feedback":["Fran’s smaller pack costs less in total. Compare 315 ÷ 5 with 496 ÷ 8.","Kit charges 62 cents and Fran charges 63 per pear. The checks are 62 × 8 = 496 and 63 × 5 = 315.","At Fran’s price of 63 cents, eight pears would cost 504 cents. Kit charges 496 cents for eight."]},{"kind":"choice","label":"Fresh signs","minutes":3,"objectiveId":"compare-packs","skill":"A new comparison","title":"One last stop for limes","prompt":"Noah sells 6 limes for $2.82. Ivy sells 4 for $1.92. Work out each price on your own. Who charges less per lime?","choices":["Ivy","The prices per lime are equal","Noah"],"correct":2,"feedback":["Ivy’s bag costs less in total. Each lime costs 48 cents there, compared with 47 cents at Noah’s stall.","The prices are close. Divide 282 by 6 and 192 by 4 to see the one-cent difference.","Noah charges 47 cents per lime and Ivy charges 48. The larger bag costs more in total and one cent less per lime."]},{"kind":"reflect","label":"Review","minutes":2,"title":"What did you compare?","prompt":"Write down your two lime prices with units. Which number on the signs could have tempted you to choose the other stall?","rubric":"Look for 47 cents per lime at Noah’s stall and 48 at Ivy’s. The $1.92 bag is cheaper to buy, but each lime in it costs a cent more."}]},"challenge":{"reason":"Try the problem in reverse. Set a price that just beats the stall next door, then test it on a different pack size.","steps":[{"kind":"trace","label":"Reverse","minutes":2,"title":"Name a price that wins by a cent","prompt":"A stall charges $2.16 for 4 apples. You have bags of 6. How would you set a price exactly one cent lower per apple?","lines":[["Find the target per apple","Divide 216 cents by 4 to get 54. Reduce that by one cent per apple.","53 cents per apple"],["Price the new bag","Six apples at 53 cents cost 318 cents. The price of the bag can be higher even when each apple costs less.","$3.18 for 6 apples"]]},{"kind":"answer","label":"Set a target","minutes":5,"objectiveId":"one-piece","skill":"Set a unit price","title":"Price a bag of pears","prompt":"Sana offers 8 pears for $4.08. Your bags hold 5. On paper, price a bag that costs exactly one cent less per pear than Sana’s. Enter your price for just one pear in whole cents.","field":"Your cents per pear","answers":["50","50¢","50 cents"],"hint":"Divide 408 cents by 8, then subtract one cent. Multiply your price by 5 for the bag.","errors":[["51","That matches Sana’s price. Your target is one cent lower."],["250","That buys the whole bag. Enter your price for a single pear."]],"retry":"Find the price of one of Sana’s pears, then take off a cent.","success":"Sana charges 51 cents per pear. Your price of 50 cents makes a bag of five cost $2.50."},{"kind":"choice","label":"Test offers","minutes":5,"objectiveId":"compare-packs","skill":"Break a tie","title":"A new rival at the market","prompt":"Your sign says “5 pears for $2.50.” Sana now offers 8 for $4.00. Leo offers 7 for $3.43. Work out the price of one pear at each stall. Which sign has the lowest price per pear?","choices":["Yours alone","You and Sana tie for lowest","Leo’s alone"],"correct":2,"feedback":["Your price is 50 cents per pear. Another stall charges less. Try dividing 343 by 7.","You and Sana tie at 50 cents. Check what seven pears would cost at that price and compare with Leo’s sign.","Leo charges 49 cents per pear, beating both 50-cent offers by one cent."]},{"kind":"choice","label":"Fresh signs","minutes":3,"objectiveId":"compare-packs","skill":"A new comparison","title":"One last stop for limes","prompt":"Noah sells 6 limes for $2.82. Ivy sells 4 for $1.92. Work out each price on your own. Who charges less per lime?","choices":["Ivy","The prices per lime are equal","Noah"],"correct":2,"feedback":["Ivy’s bag costs less in total. Each lime costs 48 cents there, compared with 47 cents at Noah’s stall.","The prices are close. Divide 282 by 6 and 192 by 4 to see the one-cent difference.","Noah charges 47 cents per lime and Ivy charges 48. The larger bag costs more in total and one cent less per lime."]},{"kind":"reflect","label":"Review","minutes":2,"title":"What did you compare?","prompt":"Write down your two lime prices with units. Which number on the signs could have tempted you to choose the other stall?","rubric":"Look for 47 cents per lime at Noah’s stall and 48 at Ivy’s. The $1.92 bag is cheaper to buy, but each lime in it costs a cent more."}]}},"steps":[{"kind":"trace","label":"Share out","minutes":6,"title":"Put a price under each apple","prompt":"Draw three apples. A bag costs $1.80. Predict what to write under each apple before opening each step.","lines":[["Start with the whole bag","One dollar is 100 cents. Add the remaining 80 cents to keep everything in the same unit.","180 cents for 3 apples"],["Share the cost equally","Divide the total cents by the number of apples. Write 60 under each apple.","180 ÷ 3 = 60 cents per apple"],["Check the bag price","Add up the three labels. The sum should match the sign.","60 + 60 + 60 = 180 cents"],["Compare with the next stall","A pair of apples costs $1.30. Divide 130 cents by 2. Each apple costs 65 cents, so the three-apple bag has the lower price per apple.","60 cents per apple beats 65"]]},{"kind":"answer","label":"Divide","minutes":3,"objectiveId":"one-piece","skill":"Split the pack price","title":"Six oranges in a net","prompt":"A net of 6 oranges costs $3.90. What does one orange cost? Enter a whole number in cents.","field":"Cents per orange","answers":["65","65¢","65 cents"],"hint":"First write $3.90 as 390 cents. Share it evenly across 6 oranges.","errors":[["390","That buys the whole net. What does one of the six cost?"]],"retry":"Try 390 divided by 6. Enter the price for one orange in cents.","success":"Six oranges at 65 cents each cost 390 cents."},{"kind":"choice","label":"Compare","minutes":3,"objectiveId":"compare-packs","skill":"Compare with another stall","title":"The stall across the aisle","prompt":"The first net works out to 65 cents per orange. Ben sells 4 oranges for $2.68. Which has the lower price per orange?","choices":["The first net","Ben’s pack","They cost the same per orange"],"correct":0,"feedback":["Ben charges 268 ÷ 4 = 67 cents per orange. The first net is two cents less per orange.","Ben’s pack costs less in total. Divide 268 cents by 4 and compare the result with 65 cents.","Four oranges at 65 cents would cost $2.60. Ben charges eight cents more for four."]},{"kind":"choice","label":"Fresh signs","minutes":3,"objectiveId":"compare-packs","skill":"A new comparison","title":"One last stop for limes","prompt":"Noah sells 6 limes for $2.82. Ivy sells 4 for $1.92. Work out each price on your own. Who charges less per lime?","choices":["Ivy","The prices per lime are equal","Noah"],"correct":2,"feedback":["Ivy’s bag costs less in total. Each lime costs 48 cents there, compared with 47 cents at Noah’s stall.","The prices are close. Divide 282 by 6 and 192 by 4 to see the one-cent difference.","Noah charges 47 cents per lime and Ivy charges 48. The larger bag costs more in total and one cent less per lime."]},{"kind":"reflect","label":"Review","minutes":2,"title":"What did you compare?","prompt":"Write down your two lime prices with units. Which number on the signs could have tempted you to choose the other stall?","rubric":"Look for 47 cents per lime at Noah’s stall and 48 at Ivy’s. The $1.92 bag is cheaper to buy, but each lime in it costs a cent more."}]},{"openingMinutes":3,"review":"Draw five circles for five tomatoes at $2.10. Divide 210 cents by 5 and write the result in each circle. Multiply back to check. A second stall charges 45 cents each. Which is lower? Check your work against 42 cents per tomato at the first stall.","advance":"A sign says “7 tomatoes for $2.94.” Set a price for 4 tomatoes that ties the first stall per tomato. Check your answer by dividing both totals by their counts. Each tomato should cost 42 cents.","steps":[{"kind":"trace","label":"Explain","minutes":3,"title":"A small bag can win, too","prompt":"Omar sells 3 pears for $1.74. Tess sells 5 for $3.00. A friend says bigger packs are always cheaper per piece. What would you say?","lines":[["Name both rates","Divide each total in cents by the number of pears. Give the unit so your friend knows what the numbers mean.","Omar charges 58 cents per pear. Tess charges 60."],["Make a claim the numbers support","Put the winner and the evidence in a sentence you could say at the stall.","“I’d pick Omar’s pears because they cost 58 cents each and Tess charges 60 cents each.”"]]},{"kind":"choice","label":"Test a tie","minutes":4,"objectiveId":"compare-packs","skill":"Spot equal prices","title":"Two bags of sweet peppers","prompt":"Nia sells 4 peppers for $3.12. Sam sells 7 for $5.46. Write both prices per pepper before choosing the claim the signs support.","choices":["Nia charges less per pepper.","Sam charges less per pepper.","Each charges the same per pepper."],"correct":2,"feedback":["Nia’s bag costs less. Divide 312 by 4 and compare it with 546 divided by 7.","The larger bag has three more peppers. Compare the two prices per pepper before deciding.","Both charge 78 cents per pepper. Check by multiplying 78 first by 4 and then by 7."]},{"kind":"practice","label":"Tell a friend","minutes":7,"objectiveId":"explain-pick","skill":"Explain the comparison","title":"Meet a friend at the lemon stalls","prompt":"Ava offers 5 lemons for $2.35. Luis offers 8 for $3.60. Your friend is reaching for Ava’s bag because it costs less in total. Explain in one sentence which stall charges less per lemon and why. Say it aloud, then write the sentence you used.","criteria":["I named Luis as the seller with the lower price per lemon.","I gave both prices with a unit. Ava charges 47 cents per lemon and Luis charges 45.","I used those prices to explain my choice without claiming Luis’s whole bag costs less."],"hint":"Work out 235 ÷ 5 and 360 ÷ 8. Try “I’d choose ___ because each lemon costs ___ there and ___ at the other stall.”"},{"kind":"reflect","label":"Review","minutes":3,"title":"What if your friend only needs five?","prompt":"Your friend says, “I know Luis charges less per lemon, but I only need five.” The stalls sell whole bags only. Write one sentence explaining why your friend might still choose Ava’s bag.","rubric":"Ava sells the five lemons your friend needs for $2.35. Luis’s bag costs $3.60 and includes three extra lemons. Distinguish the amount paid at the stall from the cost per lemon."}]}]}]}</script>
+<script id="data" type="application/json">{"id":"market-labels","subject":"math","title":"Which stall costs less?","request":"Two stalls sell the same produce in different pack sizes. I want to compare the prices quickly and explain my choice to a friend.","facts":["Everyday arithmetic","2 visits","20 minutes each"],"limit":40,"question":"When the cheaper bag holds fewer pieces, how will you decide which stall charges less per piece?","rhythm":"Set aside 20 minutes today and another 20 tomorrow. The opening check takes up to 3 minutes of the first visit. Stop at the end of each visit, even if you finish early.","lessonNote":"Use a calculator or scratch paper. The labels are fictional. Assume the produce is the same size and quality at both stalls.","objectives":[{"id":"one-piece","label":"Find the price of one piece","area":"Unit prices","criterion":"Use the pack price and the number of pieces to give the price of one piece in cents.","quickCheck":{"kind":"answer","label":"Unit price","minutes":1,"title":"The missing price tag","prompt":"A tray of 7 nectarines costs $3.36. The price per nectarine is missing. What number of cents belongs on the tag?","field":"Cents per nectarine","answers":["48","48¢","48 cents"],"hint":"Write the tray price in cents and share it equally among seven pieces.","retry":"Multiply your price by 7. Does it give you 336 cents?","success":"Each nectarine costs 48 cents. Seven at that price cost 336 cents."}},{"id":"compare-packs","label":"Compare two packs","area":"Unit prices","criterion":"Pick the lower price per piece or recognize a tie, even when pack sizes differ.","prerequisites":["one-piece"],"quickCheck":{"kind":"choice","label":"Compare","minutes":1,"title":"A choice of cucumber packs","prompt":"A small pack holds 4 cucumbers for $2.40. A large pack holds 7 for $4.06. Which has the lower price per cucumber?","choices":["The small pack","The large pack","They cost the same per cucumber"],"correct":1,"feedback":["The small pack costs less at checkout. Divide each price by its count to compare one cucumber.","The large pack costs 58 cents per cucumber. The small pack costs 60 cents each.","At the small pack’s rate, seven cucumbers would cost $4.20. Compare that with $4.06."]}},{"id":"explain-pick","label":"Explain your choice","area":"Communication","criterion":"Tell a friend what each stall charges per piece and how the two prices support your choice.","prerequisites":["compare-packs"]},{"id":"by-weight","label":"Compare prices by weight","area":"Next steps","criterion":"Compare a price per kilogram with a price per 100 grams using the same weight for both."}],"paths":[{"name":"Two trips to the market","detail":"Work with whole cents and counts of fruit or vegetables. You can check your arithmetic by multiplying back.","goal":"Read two unfamiliar signs, work out which stall charges less per piece and explain the comparison in one sentence.","omit":"Leave weights for another day. The question here is price per piece, regardless of how many pieces you need.","groups":[{"label":"Market days","title":"From one price tag to a pair of signs","sessions":[["Day 1",20,20,"Read the price per piece","Try a short check, then work through labels chosen for your starting point.","Choose the lower price per piece on a fresh pair of signs."],["Day 2",20,20,"Explain your pick","Check a tie and talk a friend through a new comparison.","Give both prices in cents per piece and say which is lower."]]}],"lessons":[{"diagnostic":{"probes":[{"kind":"answer","label":"One price","minutes":1,"objectiveId":"one-piece","title":"A basket of peaches","prompt":"Maya sells 4 peaches for $3.20. How many cents does one peach cost? Type a whole number in cents.","field":"Cents per peach","answers":["80","80¢","80 cents"],"hint":"The basket costs 320 cents. Split those cents evenly among four peaches.","success":"Four lots of 80 cents make $3.20.","retry":"One peach costs 80 cents. Check by multiplying 80 by 4."},{"kind":"choice","label":"Two prices","minutes":2,"objectiveId":"compare-packs","title":"The corn stands","prompt":"Eli sells 5 ears of corn for $2.25. Rosa sells 8 for $3.44. Who charges less per ear?","choices":["Eli","Rosa","They charge the same"],"correct":1,"feedback":["Eli’s pack costs less in total, but each ear costs 45 cents. Rosa charges 43 cents per ear.","Rosa charges 43 cents per ear. Eli charges 45 cents.","Check each pack separately. Eli charges 45 cents per ear and Rosa charges 43 cents."]}],"guidedReason":"Start by sharing the cost of a bag across its pieces. Then compare two bags of different sizes.","practice":{"reason":"Practice comparing two prices on the same scale, then check your work by multiplying back.","steps":[{"kind":"trace","label":"Check","minutes":3,"title":"Catch a swapped label","prompt":"A handwritten sign reads “5 apples for $2.70, just 45 cents each.” Check that claim before revealing the steps.","lines":[["Try the sign’s price","Multiply the claimed 45 cents per apple by the number of apples. The result falls short of 270 cents.","45 × 5 = 225 cents"],["Write a matching price","Divide 270 cents by 5. Multiply your result by 5 to verify the bag price.","54 cents per apple × 5 = 270 cents"]]},{"kind":"answer","label":"Repair","minutes":4,"objectiveId":"one-piece","skill":"Correct a label","title":"Fix the plum sign","prompt":"An old tag says 50 cents per plum. Today a box of 8 costs $3.76. Work out the new price per plum and multiply back to check it. Enter the new price in whole cents.","field":"Cents per plum","answers":["47","47¢","47 cents"],"hint":"A price of 50 cents would make the box cost $4.00. How much of the 24-cent difference belongs to each plum?","errors":[["3","That’s how far the price has fallen. Subtract it from the old price."]],"retry":"Divide 376 cents by 8. Check that eight of your prices add up to 376.","success":"At 47 cents per plum, eight plums cost 376 cents."},{"kind":"choice","label":"Verify","minutes":5,"objectiveId":"compare-packs","skill":"Check two claims","title":"Two signs, one claim","prompt":"Fran sells 5 pears for $3.15. Kit sells 8 for $4.96. Each claims to charge less than the other per pear. Calculate both prices, then multiply each back to check the sign. Whose claim holds?","choices":["Fran’s","Kit’s","Neither, because the unit prices match"],"correct":1,"feedback":["Fran’s smaller pack costs less in total. Compare 315 ÷ 5 with 496 ÷ 8.","Kit charges 62 cents and Fran charges 63 per pear. The checks are 62 × 8 = 496 and 63 × 5 = 315.","At Fran’s price of 63 cents, eight pears would cost 504 cents. Kit charges 496 cents for eight."]},{"kind":"choice","label":"Fresh signs","minutes":3,"objectiveId":"compare-packs","skill":"A new comparison","title":"One last stop for limes","prompt":"Noah sells 6 limes for $2.82. Ivy sells 4 for $1.92. Work out each price on your own. Who charges less per lime?","choices":["Ivy","The prices per lime are equal","Noah"],"correct":2,"feedback":["Ivy’s bag costs less in total. Each lime costs 48 cents there, compared with 47 cents at Noah’s stall.","The prices are close. Divide 282 by 6 and 192 by 4 to see the one-cent difference.","Noah charges 47 cents per lime and Ivy charges 48. The larger bag costs more in total and one cent less per lime."]},{"kind":"reflect","label":"Review","minutes":2,"title":"What did you compare?","prompt":"Write down your two lime prices with units. Which number on the signs could have tempted you to choose the other stall?","rubric":"Look for 47 cents per lime at Noah’s stall and 48 at Ivy’s. The $1.92 bag is cheaper to buy, but each lime in it costs a cent more."}]},"challenge":{"reason":"Try the problem in reverse. Set a price that just beats the stall next door, then test it on a different pack size.","steps":[{"kind":"trace","label":"Reverse","minutes":2,"title":"Name a price that wins by a cent","prompt":"A stall charges $2.16 for 4 apples. You have bags of 6. How would you set a price exactly one cent lower per apple?","lines":[["Find the target per apple","Divide 216 cents by 4 to get 54. Reduce that by one cent per apple.","53 cents per apple"],["Price the new bag","Six apples at 53 cents cost 318 cents. The price of the bag can be higher even when each apple costs less.","$3.18 for 6 apples"]]},{"kind":"answer","label":"Set a target","minutes":5,"objectiveId":"one-piece","skill":"Set a unit price","title":"Price a bag of pears","prompt":"Sana offers 8 pears for $4.08. Your bags hold 5. On paper, price a bag that costs exactly one cent less per pear than Sana’s. Enter your price for just one pear in whole cents.","field":"Your cents per pear","answers":["50","50¢","50 cents"],"hint":"Divide 408 cents by 8, then subtract one cent. Multiply your price by 5 for the bag.","errors":[["51","That matches Sana’s price. Your target is one cent lower."],["250","That buys the whole bag. Enter your price for a single pear."]],"retry":"Find the price of one of Sana’s pears, then take off a cent.","success":"Sana charges 51 cents per pear. Your price of 50 cents makes a bag of five cost $2.50."},{"kind":"choice","label":"Test offers","minutes":5,"objectiveId":"compare-packs","skill":"Break a tie","title":"A new rival at the market","prompt":"Your sign says “5 pears for $2.50.” Sana now offers 8 for $4.00. Leo offers 7 for $3.43. Work out the price of one pear at each stall. Which sign has the lowest price per pear?","choices":["Yours alone","You and Sana tie for lowest","Leo’s alone"],"correct":2,"feedback":["Your price is 50 cents per pear. Another stall charges less. Try dividing 343 by 7.","You and Sana tie at 50 cents. Check what seven pears would cost at that price and compare with Leo’s sign.","Leo charges 49 cents per pear, beating both 50-cent offers by one cent."]},{"kind":"choice","label":"Fresh signs","minutes":3,"objectiveId":"compare-packs","skill":"A new comparison","title":"One last stop for limes","prompt":"Noah sells 6 limes for $2.82. Ivy sells 4 for $1.92. Work out each price on your own. Who charges less per lime?","choices":["Ivy","The prices per lime are equal","Noah"],"correct":2,"feedback":["Ivy’s bag costs less in total. Each lime costs 48 cents there, compared with 47 cents at Noah’s stall.","The prices are close. Divide 282 by 6 and 192 by 4 to see the one-cent difference.","Noah charges 47 cents per lime and Ivy charges 48. The larger bag costs more in total and one cent less per lime."]},{"kind":"reflect","label":"Review","minutes":2,"title":"What did you compare?","prompt":"Write down your two lime prices with units. Which number on the signs could have tempted you to choose the other stall?","rubric":"Look for 47 cents per lime at Noah’s stall and 48 at Ivy’s. The $1.92 bag is cheaper to buy, but each lime in it costs a cent more."}]}},"steps":[{"kind":"trace","label":"Share out","minutes":6,"title":"Put a price under each apple","prompt":"Draw three apples. A bag costs $1.80. Predict what to write under each apple before opening each step.","lines":[["Start with the whole bag","One dollar is 100 cents. Add the remaining 80 cents to keep everything in the same unit.","180 cents for 3 apples"],["Share the cost equally","Divide the total cents by the number of apples. Write 60 under each apple.","180 ÷ 3 = 60 cents per apple"],["Check the bag price","Add up the three labels. The sum should match the sign.","60 + 60 + 60 = 180 cents"],["Compare with the next stall","A pair of apples costs $1.30. Divide 130 cents by 2. Each apple costs 65 cents, so the three-apple bag has the lower price per apple.","60 cents per apple beats 65"]]},{"kind":"answer","label":"Divide","minutes":3,"objectiveId":"one-piece","skill":"Split the pack price","title":"Six oranges in a net","prompt":"A net of 6 oranges costs $3.90. What does one orange cost? Enter a whole number in cents.","field":"Cents per orange","answers":["65","65¢","65 cents"],"hint":"First write $3.90 as 390 cents. Share it evenly across 6 oranges.","errors":[["390","That buys the whole net. What does one of the six cost?"]],"retry":"Try 390 divided by 6. Enter the price for one orange in cents.","success":"Six oranges at 65 cents each cost 390 cents."},{"kind":"choice","label":"Compare","minutes":3,"objectiveId":"compare-packs","skill":"Compare with another stall","title":"The stall across the aisle","prompt":"The first net works out to 65 cents per orange. Ben sells 4 oranges for $2.68. Which has the lower price per orange?","choices":["The first net","Ben’s pack","They cost the same per orange"],"correct":0,"feedback":["Ben charges 268 ÷ 4 = 67 cents per orange. The first net is two cents less per orange.","Ben’s pack costs less in total. Divide 268 cents by 4 and compare the result with 65 cents.","Four oranges at 65 cents would cost $2.60. Ben charges eight cents more for four."]},{"kind":"choice","label":"Fresh signs","minutes":3,"objectiveId":"compare-packs","skill":"A new comparison","title":"One last stop for limes","prompt":"Noah sells 6 limes for $2.82. Ivy sells 4 for $1.92. Work out each price on your own. Who charges less per lime?","choices":["Ivy","The prices per lime are equal","Noah"],"correct":2,"feedback":["Ivy’s bag costs less in total. Each lime costs 48 cents there, compared with 47 cents at Noah’s stall.","The prices are close. Divide 282 by 6 and 192 by 4 to see the one-cent difference.","Noah charges 47 cents per lime and Ivy charges 48. The larger bag costs more in total and one cent less per lime."]},{"kind":"reflect","label":"Review","minutes":2,"title":"What did you compare?","prompt":"Write down your two lime prices with units. Which number on the signs could have tempted you to choose the other stall?","rubric":"Look for 47 cents per lime at Noah’s stall and 48 at Ivy’s. The $1.92 bag is cheaper to buy, but each lime in it costs a cent more."}]},{"openingMinutes":3,"review":"Draw five circles for five tomatoes at $2.10. Divide 210 cents by 5 and write the result in each circle. Multiply back to check. A second stall charges 45 cents each. Which is lower? Check your work against 42 cents per tomato at the first stall.","advance":"A sign says “7 tomatoes for $2.94.” Set a price for 4 tomatoes that ties the first stall per tomato. Check your answer by dividing both totals by their counts. Each tomato should cost 42 cents.","steps":[{"kind":"trace","label":"Explain","minutes":3,"title":"A small bag can win, too","prompt":"Omar sells 3 pears for $1.74. Tess sells 5 for $3.00. A friend says bigger packs are always cheaper per piece. What would you say?","lines":[["Name both rates","Divide each total in cents by the number of pears. Give the unit so your friend knows what the numbers mean.","Omar charges 58 cents per pear. Tess charges 60."],["Make a claim the numbers support","Put the winner and the evidence in a sentence you could say at the stall.","“I’d pick Omar’s pears because they cost 58 cents each and Tess charges 60 cents each.”"]]},{"kind":"choice","label":"Test a tie","minutes":4,"objectiveId":"compare-packs","skill":"Spot equal prices","title":"Two bags of sweet peppers","prompt":"Nia sells 4 peppers for $3.12. Sam sells 7 for $5.46. Write both prices per pepper before choosing the claim the signs support.","choices":["Nia charges less per pepper.","Sam charges less per pepper.","Each charges the same per pepper."],"correct":2,"feedback":["Nia’s bag costs less. Divide 312 by 4 and compare it with 546 divided by 7.","The larger bag has three more peppers. Compare the two prices per pepper before deciding.","Both charge 78 cents per pepper. Check by multiplying 78 first by 4 and then by 7."]},{"kind":"practice","label":"Tell a friend","minutes":7,"objectiveId":"explain-pick","skill":"Explain the comparison","title":"Meet a friend at the lemon stalls","prompt":"Ava offers 5 lemons for $2.35. Luis offers 8 for $3.60. Your friend is reaching for Ava’s bag because it costs less in total. Explain in one sentence which stall charges less per lemon and why. Say it aloud, then write the sentence you used.","criteria":["I named Luis as the seller with the lower price per lemon.","I gave both prices with a unit. Ava charges 47 cents per lemon and Luis charges 45.","I used those prices to explain my choice without claiming Luis’s whole bag costs less."],"hint":"Work out 235 ÷ 5 and 360 ÷ 8. Try “I’d choose ___ because each lemon costs ___ there and ___ at the other stall.”"},{"kind":"reflect","label":"Review","minutes":3,"title":"What if your friend only needs five?","prompt":"Your friend says, “I know Luis charges less per lemon, but I only need five.” The stalls sell whole bags only. Write one sentence explaining why your friend might still choose Ava’s bag.","rubric":"Ava sells the five lemons your friend needs for $2.35. Luis’s bag costs $3.60 and includes three extra lemons. Distinguish the amount paid at the stall from the cost per lemon."}]}]}]}</script>
 <script>
 'use strict';
 const byId=id=>document.getElementById(id);
@@ -767,6 +792,13 @@ function lessonChecks(i){
     const eligible=!a.ungraded&&!sourceIssue(task)&&(task.kind==='practice'?a.ok:a.tries.length>0);
     items.push({lesson:i+1,check:items.length+1,task,a,eligible});
   });
+  if(entry.mapOpening?.quickCheck){
+    const objectiveId=entry.mapOpening.objectiveId;
+    const task={...mapGoals.get(objectiveId).quickCheck,objectiveId};
+    const a=entry.attempts[0];
+    const eligible=!a.skipped&&(task.kind==='practice'?a.ok:a.tries.length>0);
+    items.push({lesson:i+1,check:items.length+1,task,a,eligible,opening:true});
+  }
   return items;
 }
 function localSuggestion(task,a){
@@ -782,7 +814,8 @@ function profileRows(){
   for(let i=sessionState().personalization?.clearedThrough||0;i<countDone();i++){
     const unit=path.lessons[i],checks=lessonChecks(i);
     const review=unit.tutor?.correction?currentCoach(i):unit.tutor;
-    const last=new Map(checks.map(row=>[row.task.objectiveId,row.check]));
+    const last=new Map();
+    for(const row of checks)if(!row.opening||!last.has(row.task.objectiveId))last.set(row.task.objectiveId,row.check);
     for(const item of checks){
       if(!item.eligible)continue;
       const {lesson,check,task,a}=item;
@@ -790,6 +823,7 @@ function profileRows(){
       if(['removed','dismissed'].includes(choice?.status))continue;
       const obs={lesson,check,task:task.title,date:log()[i].finished,status:choice?.status||'tentative'};
       if(key)obs.objectiveId=key;
+      if(item.opening)obs.kind='opening';
       const skill=key&&last.get(key)===check&&review?.skills?.find(s=>s.objectiveId===key);
       const authored=skill&&(obs.status!=='confirmed'||['tutor','evidence'].includes(choice.origin));
       let origin='offline';
@@ -844,7 +878,9 @@ function correctionTarget(coach){
 }
 function neutralOpening(i){
   if(!i)return false;
-  return log()[i]?!!log()[i].neutralOpening:!!path.lessons[i-1].tutor?.adapted&&!currentCoach(i-1);
+  if(log()[i])return !!log()[i].neutralOpening;
+  const coach=path.lessons[i-1].tutor;
+  return !!coach?.adapted&&(!currentCoach(i-1)||(!!coach.prerequisite&&!plannedGap(i)));
 }
 
 // The review remains in the historical workbook. Do not use a superseded
@@ -895,7 +931,7 @@ function evidenceCard(parent,item){
   const header=add(card,'div','profile-row');
   const stamp=new Date(obs.date);
   const date=Number.isNaN(stamp.getTime())?'':stamp.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
-  add(header,'div','label',['Lesson '+pad(lesson),'Check '+check,date].filter(Boolean).join(' · '));
+  add(header,'div','label',['Lesson '+pad(lesson),item.opening?'Prerequisite check':'Check '+check,date].filter(Boolean).join(' · '));
   add(header,'span','profile-tag '+obs.status,{tentative:'Tentative',corrected:'Corrected',confirmed:'Confirmed'}[obs.status]);
   add(card,'h3','',task.title);
   const goal=course.objectives?.find(o=>o.id===task.objectiveId);
@@ -1027,11 +1063,224 @@ function profilePage(message='',key='',previous=''){
   focusTitle();
 }
 
+// Keep the evidence and ranking rules aligned with scripts/knowledge_map.py.
+// Derive the map from this path's attempts every time. A tutor's prose or a
+// learner's correction can guide teaching, but neither is performance evidence.
+const mapGoals=new Map((course.objectives||[]).map(o=>[o.id,o]));
+const mapLinks=new Map([...mapGoals.keys()].map(id=>[id,[]]));
+const dependencyOrder=[];
+{
+  const pending=new Map();
+  for(const [id,goal] of mapGoals){
+    const before=goal.prerequisites||[];
+    pending.set(id,before.length);
+    if(!before.length)dependencyOrder.push(id);
+    for(const key of before)mapLinks.get(key).push(id);
+  }
+  for(const key of dependencyOrder)for(const id of mapLinks.get(key)){
+    pending.set(id,pending.get(id)-1);
+    if(!pending.get(id))dependencyOrder.push(id);
+  }
+}
+function mapAttempt(task,a,probe=false){
+  if(!a||a.skipped)return null;
+  if(probe&&(!a.result||['new','skip'].includes(a.result)))return null;
+  const practical=task.kind==='practice',tries=a.tries||[];
+  const help=a.shown?'solution':a.hint?'hint':tries.length>1?'retry':'none';
+  if(a.ungraded||sourceIssue(task))return {status:'ungraded',help};
+  if(!probe&&(practical?!a.ok:!tries.length&&!a.shown))return null;
+  const correct=probe?a.result==='correct':!practical&&a.ok&&matchesAnswer(task,String(tries[tries.length-1]));
+  const status=practical?'reported':a.shown||!correct?'retry':
+    help!=='none'?'supported':['guessing','unsure'].includes(a.confidence)?'uncertain':'independent';
+  return {status,help};
+}
+function knowledgeMap(route=null){
+  const byId=new Map([...mapGoals].map(([objectiveId,goal])=>[objectiveId,
+    {objectiveId,prerequisites:goal.prerequisites||[],status:'untested'}]));
+  const used=new Set(),blocked=new Set();
+  path.lessons.forEach((unit,i)=>{
+    const d=unit.diagnostic;
+    for(const task of [...unit.steps,...(d?.probes||[]),...(d?.practice?.steps||[]),...(d?.challenge?.steps||[])]){
+      if(task.objectiveId&&sourceIssue(task))blocked.add(task.objectiveId);
+    }
+    const entry=log()[i];
+    if(!entry?.finished)return;
+    function record(task,a,kind,check,id=task.objectiveId){
+      const result=mapAttempt(task,a,kind==='probe');
+      if(result)Object.assign(byId.get(id),result,{lesson:i+1,check,kind});
+    }
+    entry.diagnostic?.attempts.forEach((a,j)=>record(d.probes[j],a,'probe',j+1));
+    if(entry.mapOpening?.quickCheck){
+      const id=entry.mapOpening.objectiveId;
+      used.add(id);
+      record(mapGoals.get(id).quickCheck,entry.attempts[0],'opening',1,id);
+    }
+    let ordinal=0;
+    resolvedSteps(i).forEach((task,j)=>{
+      if(task.objectiveId)record(task,entry.attempts[j+(i?1:0)],'check',++ordinal);
+    });
+  });
+  const map={nodes:[...byId.values()],recommendation:null};
+  const i=nextIndex();
+  if(i<=0||log()[i])return map;
+  // Compute the deepest unproven dependency once per node, even on graphs
+  // with many shared branches. Ties keep the authored order.
+  const priority={retry:5,supported:4,uncertain:3,reported:2,untested:1};
+  const better=(candidate,best)=>candidate&&(!best||candidate.depth>best.depth||
+    (candidate.depth===best.depth&&priority[candidate.status]>priority[best.status]));
+  const best=new Map();
+  for(const id of dependencyOrder){
+    const {status,prerequisites}=byId.get(id);
+    if(blocked.has(id)||!priority[status])continue;
+    let found={objectiveId:id,status,depth:0};
+    for(const key of prerequisites){
+      const child=best.get(key);
+      if(!child)continue;
+      const candidate={...child,depth:child.depth+1,via:key};
+      if(better(candidate,found))found=candidate;
+    }
+    best.set(id,found);
+  }
+  const unit=path.lessons[i];
+  let selected;
+  for(const {objectiveId} of unit.steps){
+    const candidate=best.get(objectiveId);
+    if(candidate?.depth&&better(candidate,selected))selected={...candidate,forObjectiveId:objectiveId};
+  }
+  if(selected){
+    const {objectiveId,forObjectiveId,status}=selected;
+    const probe=mapGoals.get(objectiveId).quickCheck;
+    const quickCheck=!!probe&&probe.minutes<=unit.openingMinutes&&!used.has(objectiveId);
+    map.recommendation={objectiveId,forObjectiveId,status,quickCheck};
+    if(route){
+      for(let id=forObjectiveId;id;id=best.get(id)?.via)route.push(id);
+      route.reverse();
+    }
+  }
+  return map;
+}
+function plannedGap(i){
+  if(!i||!mapGoals.size||!path.lessons[i])return null;
+  if(log()[i])return log()[i].mapOpening||null;
+  if(i!==nextIndex()||pendingDecision(i))return null;
+  const coach=currentCoach(i-1);
+  if(coach?.adapted&&!coach.prerequisite)return null;
+  const gap=knowledgeMap().recommendation;
+  // A review may have shortened the opening and requested a written probe.
+  if(coach?.prerequisite&&gap?.objectiveId===coach.prerequisite.objectiveId&&
+      gap.forObjectiveId===coach.prerequisite.forObjectiveId&&(!coach.prerequisite.quickCheck||gap.quickCheck))
+    return coach.prerequisite;
+  return gap;
+}
+function gapExplanation(gap){
+  const why={
+    retry:'The last check needs another try.',
+    supported:'Last time you used a hint or needed another try. Try a new example on your own.',
+    uncertain:'Your answer was right, but you marked it uncertain. Check it on a new case.',
+    reported:'Your last check was self-rated. Try a new demonstration.',
+    untested:'There is no check for this skill yet.'
+  };
+  return why[gap.status];
+}
+function gapReason(gap){
+  return '“'+mapGoals.get(gap.forObjectiveId).label+'” builds on “'+mapGoals.get(gap.objectiveId).label+'”. '+gapExplanation(gap);
+}
+function gapOpening(i,gap){
+  const unit=path.lessons[i],goal=mapGoals.get(gap.objectiveId);
+  const minutes=unit.openingMinutes,reason=gapReason(gap);
+  if(gap.quickCheck)return {...goal.quickCheck,objectiveId:goal.id,label:'Prerequisite',reason,minutes};
+  const coach=log()[i]?path.lessons[i-1].tutor:currentCoach(i-1);
+  const fromReview=coach?.prerequisite;
+  const authored=fromReview&&!fromReview.quickCheck&&fromReview.objectiveId===goal.id&&
+    fromReview.forObjectiveId===gap.forObjectiveId;
+  const prompt=authored?unit.review:goal.criterion+' Use a fresh example of your own. Show your first decision and how you would check it without help.';
+  return {kind:'opening',target:goal.id,title:goal.label,label:'Prerequisite',minutes,
+    reason:reason+' This short practice is ungraded.',prompt};
+}
+function mapStatus(node,last){
+  if(!node.lesson||last?.number>node.lesson)return last?.status||'Still to check';
+  if(node.status==='ungraded')return last?.status==='Source check due'?last.status:'Ungraded';
+  if(node.help==='solution')return 'Solution viewed';
+  return {independent:'On your own',reported:'Self-reported',supported:'With help',
+    uncertain:'Check again',retry:'Check again'}[node.status];
+}
+function mapResponse(task,a){
+  if(task.kind==='practice')return a.response||'';
+  return a.tries.map(value=>task.kind==='choice'?task.choices[value]:value).join(' → ');
+}
+function mapOpeningEvidence(parent,i){
+  const state=log()[i],gap=state?.mapOpening;
+  if(!gap?.quickCheck)return;
+  const a=state.attempts[0],task=mapGoals.get(gap.objectiveId).quickCheck;
+  const box=details(parent,'Prerequisite check · '+task.title);
+  add(box,'p','',task.prompt);
+  if(task.code)add(box,'pre','',task.code);
+  if(task.choices){
+    const options=add(box,'ol');
+    task.choices.forEach(text=>add(options,'li','',text));
+  }
+  const result=mapAttempt(task,a);
+  if(!result){add(box,'p','sub',a.skipped?'Skipped · earlier evidence kept':'No result yet');return}
+  const label=mapStatus({...result,lesson:i+1});
+  add(box,'p','sub',[label,predictionNote(task,a),a.hint?'Hint used':''].filter(Boolean).join(' · '));
+  const work=mapResponse(task,a);
+  if(work)add(box,'p','output',work);
+  task.criteria?.forEach((c,j)=>add(box,'p','sub',(a.criteria[j]?'✓ ':'Revisit · ')+c));
+}
+function mapOverview(parent,gap,rows){
+  if(!gap)return;
+  const slot=nextIndex(),unit=path.lessons[slot];
+  const banner=add(parent,'div','map-focus');
+  add(banner,'div','label','Lesson '+pad(slot+1)+'   /   First '+unit.openingMinutes+' of '+allMinutes(slot)+' min');
+  add(banner,'h3','',titleAt(slot));
+  const line=add(banner,'div','map-flow');
+  function link(id,label){
+    const group=add(line,'div');
+    add(group,'p','sub',label);
+    button(group,mapGoals.get(id).label,()=>showMapNode(rows.get(id)),'map-link');
+  }
+  const route=[];
+  knowledgeMap(route);
+  route.forEach((id,i)=>{
+    if(i)add(line,'span','map-arrow','→').setAttribute('aria-hidden','true');
+    link(id,i===0?'Check first':i===route.length-1?'Apply it to':'Build toward');
+  });
+  add(banner,'p','sub',gapExplanation(gap));
+  const task=gapOpening(slot,gap);
+  add(banner,'p','map-prompt',task.prompt);
+  const controls=add(banner,'div','actions');
+  button(controls,nextLabel(),openNext);
+  button(controls,'See the evidence',()=>showMapNode(rows.get(gap.objectiveId)),'plain');
+}
+function showMapNode(row){
+  row.open=true;
+  row.querySelector('summary').focus({preventScroll:true});
+  row.scrollIntoView({block:'center'});
+}
+function mapConnections(row,key,rows){
+  const pairs=[['Builds on',mapGoals.get(key).prerequisites||[]],['Used in',mapLinks.get(key)]];
+  for(const [title,ids] of pairs){
+    if(!ids.length)continue;
+    const links=add(row,'div','map-links');
+    add(links,'strong','sub',title);
+    for(const id of ids)button(links,mapGoals.get(id).label,()=>showMapNode(rows.get(id)),'plain');
+  }
+}
+function mapPlanNote(parent,i){
+  const gap=plannedGap(i);
+  if(!gap)return;
+  const box=add(parent,'span','map-plan');
+  add(box,'b','','First '+path.lessons[i].openingMinutes+' min');
+  add(box,'span','',mapGoals.get(gap.objectiveId).label+' → '+mapGoals.get(gap.forObjectiveId).label);
+}
+
 function stepsFor(i){
   const unit=path.lessons[i];
   if(i===0)return resolvedSteps(i);
   const adjusted=adjustedOpening(i);
   if(adjusted)return [adjusted,...unit.steps];
+  const gap=plannedGap(i);
+  if(gap)return [gapOpening(i,gap),...unit.steps];
   const coach=log()[i]?path.lessons[i-1].tutor:currentCoach(i-1);
   const last=verdict(i-1);
   if(neutralOpening(i)){
@@ -1067,9 +1316,11 @@ function openNext(){
   }
   if(!log()[i]){
     const change=pendingDecision(i);
+    const gap=plannedGap(i);
     const neutral=neutralOpening(i);
     const record=log()[i]=startRecord(i);
-    if(!change&&neutral)record.neutralOpening=true;
+    if(gap)record.mapOpening={...gap};
+    else if(!change&&neutral)record.neutralOpening=true;
     if(change){
       const {lesson,check,status,approach}=change;
       record.profileOpening={lesson,check,status,...(approach?{approach}:{})};
@@ -1390,7 +1641,8 @@ function printGroup(parent,g){
     add(info,'h3','',name);
     if(log()[idx]?.finished)button(info,'✓ Review results',()=>finish(idx),'plain');
     else if(idx===nextIndex())button(info,log()[idx]?'Resume lesson':'Start lesson',openNext,'plain');
-    add(item,'p','',activity);
+    const description=add(item,'p','',activity);
+    if(!log()[idx])mapPlanNote(description,idx);
     const check=add(item,'p','check');
     add(check,'b','','Check');
     check.append(document.createTextNode(test));
@@ -1410,8 +1662,9 @@ function plan(){
     const scheduled=new Set(path.lessons.flatMap(unit=>
       [...unit.steps,...(unit.diagnostic?.probes||[])].map(task=>task.objectiveId)));
     for(const goal of course.objectives){
-      const label=scheduled.has(goal.id)?goal.label:goal.label+' (outside this plan)';
+      const label=scheduled.has(goal.id)?goal.label:goal.label+(mapLinks.get(goal.id).length?' (prerequisite)':' (outside this plan)');
       add(goals,'p','',label+' · '+goal.criterion);
+      if(goal.prerequisites?.length)add(goals,'p','sub','Builds on · '+goal.prerequisites.map(k=>mapGoals.get(k).label).join(', '));
     }
   }
   showReadings(intro);
@@ -1623,7 +1876,8 @@ function lesson(index=log()[current].step){
     }else if(!course.claims&&path.lessons[current].readings)showReadings(panel,path.lessons[current].readings);
   }
   const body=add(panel,'div');
-  const lockPrediction=task.objectiveId&&!sourceIssue(task)&&!result.ungraded&&
+  const mapProbe=index===0&&state.mapOpening?.quickCheck;
+  const lockPrediction=task.objectiveId&&!sourceIssue(task)&&!result.ungraded&&!result.skipped&&
       ['answer','choice','practice'].includes(task.kind)?prediction(panel,result):()=>{};
   const message=add(panel,'div','feedback');
   message.hidden=true;
@@ -1650,7 +1904,24 @@ function lesson(index=log()[current].step){
     actions.replaceChildren();
     button(actions,'Continue  →',next);
   }
-  if(sourceIssue(task)||result.ungraded){
+  if(mapProbe&&!result.skipped&&!result.ok&&!result.tries.length){
+    const skip=button(below,'Skip this check',()=>{
+      if(!canSkip())return;
+      result.skipped=true;
+      next();
+    },'plain');
+    const canSkip=()=>!result.ok&&!result.tries.length&&!result.criteria.some(Boolean)&&!result.response;
+    const update=()=>{skip.hidden=!canSkip()};
+    panel.addEventListener('input',update);
+    panel.addEventListener('change',update);
+    panel.addEventListener('click',update);
+    panel.addEventListener('keydown',update);
+    update();
+  }
+  if(mapProbe&&result.skipped){
+    add(body,'p','sub','You skipped this check. Your earlier evidence stays on the map.');
+    proceed();
+  }else if(sourceIssue(task)||result.ungraded){
     ungradedNotice(body,task);
     userField(body,result,'discussion','Notes for later · optional','What would you want to verify before answering?');
     button(actions,task.kind==='reflect'?'Finish lesson':'Continue ungraded',()=>{
@@ -1866,6 +2137,7 @@ function showEvidence(panel,i){
   const data=verdict(i);
   add(panel,'h3','','What you did');
   routeSummary(panel,i);
+  mapOpeningEvidence(panel,i);
   const warmup=state.attempts[0]?.warmup;
   if(warmup?.response){
     const note=details(panel,'Your warm-up response · ungraded');
@@ -1942,7 +2214,8 @@ function finish(i){
   add(panel,'div','label','Lesson '+pad(i+1)+' complete   /   '+titleAt(i));
   const coach=currentCoach(i);
   const adjusted=last?null:adjustedOpening(next);
-  const plan=last?null:adjusted||(neutralOpening(next)?stepsFor(next)[0]:coach?.adapted?coach.adaptation:recommendation(i));
+  const gap=last?null:plannedGap(next);
+  const plan=last?null:adjusted||(gap||neutralOpening(next)?stepsFor(next)[0]:coach?.adapted?coach.adaptation:recommendation(i));
   add(panel,'h1','',coach?'Your tutor’s review':!result.ev.length?'Your notes are saved':last?'You’ve reached the final check':
     plan?stepsFor(next)[0].title:result.advance?'Ready for a new challenge':'Start with a short review');
   const checked=result.ev.filter(x=>!x.practical);
@@ -1960,7 +2233,8 @@ function finish(i){
     const track=add(panel,'div','feedback');
     if(linked&&!path.lessons[i].tutor&&!log()[next])add(track,'div','label','Provisional · before tutor review');
     add(track,'strong','','Lesson '+(next+1)+' · '+titleAt(next)+' · '+allMinutes(next)+' min');
-    if(!adjusted&&coach?.adaptation)add(track,'p','sub',coach.adaptation.reason);
+    if(gap&&coach)add(track,'p','sub',gapReason(gap));
+    else if(!adjusted&&coach?.adaptation)add(track,'p','sub',coach.adaptation.reason);
     add(track,'p','',stepsFor(next)[0].prompt);
     add(track,'p','sub','This uses the first '+path.lessons[next].openingMinutes+' minutes of the session.');
   }else{
@@ -1981,8 +2255,8 @@ function objectiveRecord(parent){
   path.lessons.forEach((unit,i)=>{
     const entry=log()[i];
     if(!entry)return;
-    const addCheck=(task,status,detail)=>byObjective.get(task.objectiveId).push({
-      status,detail,title:'Lesson '+(i+1)+' · '+task.title,claimIds:task.claimIds,number:i+1
+    const addCheck=(task,status,detail,response)=>byObjective.get(task.objectiveId).push({
+      status,detail,response,title:'Lesson '+(i+1)+' · '+task.title,claimIds:task.claimIds,number:i+1
     });
     entry.diagnostic?.attempts.forEach((a,j)=>{
       if(!a.result||['new','skip'].includes(a.result))return;
@@ -1991,8 +2265,18 @@ function objectiveRecord(parent){
       const status=task.kind==='practice'?'Self-reported':a.result==='incorrect'?'Check again':
         a.hint?'With help':['guessing','unsure'].includes(a.confidence)?'Check again':'On your own';
       const result={correct:'Correct',incorrect:'Incorrect',met:'Criteria met',retry:'Criteria to revisit'}[a.result];
-      addCheck(task,status,['Starting check',result,a.hint?'Hint used':'',a.confidence].filter(Boolean).join(' · '));
+      addCheck(task,status,['Starting check',result,a.hint?'Hint used':'',a.confidence].filter(Boolean).join(' · '),
+        task.kind==='choice'?task.choices[a.input]:a.input);
     });
+    if(entry.mapOpening?.quickCheck){
+      const key=entry.mapOpening.objectiveId;
+      const task={...mapGoals.get(key).quickCheck,objectiveId:key},a=entry.attempts[0];
+      const result=mapAttempt(task,a);
+      if(result){
+        const detail=['Prerequisite check',predictionNote(task,a),a.hint?'Hint used':'',a.tries.length>1?'Retried':''].filter(Boolean).join(' · ');
+        addCheck(task,mapStatus({...result,lesson:i+1}),detail,mapResponse(task,a));
+      }
+    }
     const marked=new Map(outcomes(i).map(item=>[item.task,item]));
     resolvedSteps(i).forEach((task,j)=>{
       if(!task.objectiveId)return;
@@ -2007,7 +2291,7 @@ function objectiveRecord(parent){
         independent?(a.confidence==='guessing'?'Check again':'On your own'):'With help';
       const result=(a.ok?label:'Try again')+(a.hint&&!label.includes('hint')?' · hint used':'');
       const prediction=predictionNote(task,a);
-      addCheck(task,status,prediction?'Prediction · '+prediction+(label==='First try'?'':' · '+result):result);
+      addCheck(task,status,prediction?'Prediction · '+prediction+(label==='First try'?'':' · '+result):result,mapResponse(task,a));
     });
     for(const item of currentCoach(i)?.skills||[]){
       const checks=byObjective.get(item.objectiveId);
@@ -2019,29 +2303,42 @@ function objectiveRecord(parent){
     }
   });
   const box=add(parent,'section','objectives');
-  add(box,'h2','','Learning objectives');
-  add(box,'p','sub','Each label describes your latest check. Open an objective to see the evidence.');
-  const done=countDone();
+  add(box,'h2','','Knowledge map');
+  add(box,'p','sub','Open a skill to see your attempts and which skills depend on it. Completed lessons guide the next opening.');
+  const done=countDone(),rows=new Map();
+  const nodes=new Map(knowledgeMap().nodes.map(n=>[n.objectiveId,n]));
+  const gap=log()[done]?null:plannedGap(done);
+  mapOverview(box,gap,rows);
   const coach=done?currentCoach(done-1):null;
   const adjusted=done&&done<path.lessons.length?adjustedOpening(done):null;
   const plan=done&&done<path.lessons.length&&!log()[done]?
     (adjusted?{objectiveId:adjusted.target,reason:adjusted.reason}:neutralOpening(done)?null:coach?.adapted?coach.adaptation:recommendation(done-1)):null;
   for(const goal of course.objectives){
     const checks=byObjective.get(goal.id);
-    const latest=checks[checks.length-1];
+    const latest=checks.slice().reverse().find(x=>x.number);
+    const node=nodes.get(goal.id);
     const row=details(box,goal.label);
-    add(row.querySelector('summary'),'span','status',latest?.status||'Still to check');
+    rows.set(goal.id,row);
+    row.dataset.objective=goal.id;
+    const tag=add(row.querySelector('summary'),'span','status',mapStatus(node,latest));
+    if(!latest||latest.number===node.lesson)tag.dataset.state=node.status;
+    if(gap?.objectiveId===goal.id)row.dataset.next='true';
     add(row,'p','sub',goal.area+' · '+goal.criterion);
     if(goal.readings)showReadings(row,goal.readings,'Objective sources');
-    if(goal.id===plan?.objectiveId){
+    mapConnections(row,goal.id,rows);
+    if(gap?.objectiveId===goal.id){
+      const attempt=gapOpening(done,gap);
+      add(row,'p','reviewnote','Next opening · '+attempt.title+' · '+attempt.minutes+' min');
+    }else if(!gap&&goal.id===plan?.objectiveId){
       add(row,'p','reviewnote','Next opening · '+plan.reason+' '+stepsFor(done)[0].prompt);
     }
     for(const item of checks){
       const entry=add(row,'div','record-item');
       add(entry,'strong','',item.title+' · '+item.status);
       add(entry,'p','sub',item.detail);
+      if(item.response)add(entry,'p','output',item.response);
       if(item.claimIds?.length)evidenceNotes(entry,item.claimIds);
-      if(item.probe&&!(item===latest&&goal.id===plan?.objectiveId)){
+      if(item.probe&&!(gap?.objectiveId===goal.id||goal.id===plan?.objectiveId)){
         if(item.reason)add(entry,'p','sub',item.reason);
         add(entry,'p','', 'Next check · '+item.probe);
       }
@@ -2076,20 +2373,24 @@ function historyPage(){
   const planned=sessions(path).slice(records.length);
   totals(view,[[records.length+' / '+path.lessons.length,'Lessons finished'],[duration(sum(planned)),'Planned time left'],[entries.length?duration(logged):'—','Logged · '+entries.length+(entries.length===1?' session':' sessions')]]);
   budgetNote(view);
-  if(nextIndex()!==-1){
+  const mapFirst=!log()[nextIndex()]&&!!plannedGap(nextIndex());
+  if(!mapFirst&&nextIndex()!==-1){
     const i=nextIndex();
     const box=add(view,'div','feedback');
     add(box,'strong','','Next · '+titleAt(i)+' · '+allMinutes(i)+' min');
-    add(box,'p','',i>0?stepsFor(i)[0].prompt:sessions(path)[i][4]);
+    const entry=log()[i];
+    const summary=entry&&entry.step>0?stepsFor(i)[entry.step].title:i>0?stepsFor(i)[0].prompt:sessions(path)[i][4];
+    add(box,'p','',summary);
     button(add(box,'div','actions'),nextLabel(),openNext);
-  }else{
+  }else if(!mapFirst){
     add(view,'p','lead','All lessons complete. Revisit a result below to see your attempts, reflections and any areas for review.');
   }
+  if(mapFirst&&!linked)skillRecord(view);
   profileIntro(view);
   const latest=records.length-1;
   if(latest>=0)tutorPanel(view,latest);
 
-  skillRecord(view);
+  if(!mapFirst||linked)skillRecord(view);
   evidenceNotes(view);
   const reminders=records.map((r,i)=>[i,verdict(i)]).filter(([,v])=>!v.advance&&v.ev.length);
   if(reminders.length){

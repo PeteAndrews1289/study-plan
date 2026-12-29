@@ -257,6 +257,31 @@ section,p,h3,summary,label,.trace strong,.feedback{overflow-wrap:anywhere}
 .record-item strong{font-size:16px}
 .record-item .sub{margin-top:3px;font-size:15px}
 .objectives{margin:26px 0}
+.map-focus{padding:clamp(15px,2vw,25px);border-radius:15px;background:var(--pale);margin:18px 0;overflow-wrap:anywhere}
+.map-flow,.map-links{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.map-flow{margin:14px 0}
+.map-flow>div{flex:1 1 170px;min-width:0}
+.map-focus h3{font-size:24px;margin:8px 0 0}
+.map-focus .actions{margin-top:16px}
+.map-focus .map-prompt{margin-top:10px}
+.map-flow{border-block:1px solid #b8d4c4;padding:12px 0}
+.map-arrow{font-size:26px;color:var(--green)}
+.map-link{color:var(--ink);font-size:20px;font-weight:650;line-height:1.3;text-align:left;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#8ba99a;padding:4px 0;overflow-wrap:anywhere}
+.map-links{gap:6px 14px;margin:10px 0}
+.map-links button{overflow-wrap:anywhere;text-align:left}
+.map-plan{display:block;margin-top:8px;font-size:15px;color:var(--green)}
+.map-plan b{display:block}
+.map-prompt{font-size:18px}
+.objectives>details{overflow-wrap:anywhere}
+.objectives .status[data-state=independent]{background:var(--pale);color:var(--green)}
+.objectives .status[data-state=retry],.objectives .status[data-state=supported],.objectives .status[data-state=uncertain]{background:#fcf0d2;color:#735116;border-color:#e2cc95}
+.objectives details[data-next=true]{border-left:3px solid var(--green);padding-left:14px}
+.objectives .output{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){
+  .map-flow{display:grid;gap:2px;grid-template-columns:minmax(0,1fr)}
+  .map-arrow{transform:rotate(90deg);width:24px;line-height:1}
+  .objectives summary{line-height:1.45}
+}
 .objectives h2{font-size:34px;margin-bottom:6px}
 .objectives>details{padding:14px 0;border-bottom:1px solid var(--line);margin:0}
 .objectives summary{line-height:1.9;font-size:16px}
@@ -316,7 +341,7 @@ section,p,h3,summary,label,.trace strong,.feedback{overflow-wrap:anywhere}
 </svg>
 </template>
 <script id="progress" type="application/json">null</script>
-<script id="data" type="application/json">{"id":"spanish-cafe","subject":"language","title":"Order in a Spanish-speaking café","request":"Ask for a drink in Spanish, then keep the conversation going when the server asks a question.","facts":["Beginner","2 sessions","12 minutes each"],"limit":24,"question":"Which part of ordering a drink do you want to handle on your own?","rhythm":"Say each new phrase aloud. On the second day, start with two minutes of recall or supported practice. Each session includes time to repeat the exchange and check your own work.","lessonNote":"The workbook checks short written answers. You assess your own speech. It uses no microphone and cannot judge pronunciation. A coin or a clock helps you pick a surprise question.","paths":[{"name":"A café exchange in Spanish","detail":"You want to order politely and answer a follow-up even when you don’t know which question will come next.","goal":"Greet the server, order a drink and respond to one unannounced follow-up from two familiar possibilities. Try it without reading your replies.","omit":"Keep the menu to coffee and tea. Save prices, payment and longer conversations for later.","groups":[{"label":"Week 1","title":"At the counter","sessions":[["Day 1",12,12,"Order a drink","Build a polite order, then switch drinks without reading a script.","Give a greeting, name your drink and say please."],["Day 2",12,12,"Answer the server","Place your order and draw one of two possible follow-up questions.","Answer the question asked and keep your order consistent."]]}],"lessons":[{"steps":[{"kind":"trace","label":"Rehearse","minutes":3,"title":"Build one order","prompt":"Imagine the server has just turned toward you. Read each part aloud, then say the whole exchange at a comfortable pace.","lines":[["Buenos días.","Use this greeting in the morning. For a greeting at any time, try “Hola.”","Good morning."],["Un café con leche, por favor.","Un café is a coffee. Con leche means with milk. At the counter, naming the drink and adding por favor is a natural way to order.","A coffee with milk, please."],["Gracias.","Say this when the server hands you your drink.","Thank you."]]},{"kind":"answer","label":"Recall","skill":"Polite requests","minutes":2,"title":"Switch to tea","prompt":"Un té means a tea. Finish “Un té, ___” with the two Spanish words for “please.” Type only the missing phrase.","field":"Missing phrase","answers":["por favor","Por favor","por favor.","Por favor.","POR FAVOR","POR FAVOR."],"hint":"The first word is por. The second looks like the English word favor.","errors":[["gracias","Gracias means thank you. Here you’re making a request. Try the two words for please."],["porfavor","You have the sounds. Leave a space between the two words."]],"retry":"Try the two-word phrase alone, with a space between the words.","success":"Un té, por favor. You changed the drink and kept the request polite."},{"kind":"practice","label":"Speak","skill":"Ordering a drink","minutes":5,"title":"Two visits to the counter","prompt":"Look away from the screen. First, imagine a morning visit and order a coffee with milk. Then imagine an afternoon visit and order a tea. In each scene, greet the server, ask for the drink and thank them when it arrives. Repeat the harder scene once.","criteria":["I greeted the server in Spanish at both visits.","I asked for coffee with milk in the first scene and tea in the second.","I included a polite request and thanked the server when the drink arrived."],"hint":"Try “Buenos días. Un café con leche, por favor.” For the afternoon, begin with “Hola” and change the drink to “un té.”"},{"kind":"reflect","label":"Review","minutes":2,"title":"Which part stayed the same?","prompt":"Write the two requests you said. What did you swap out? Mention any part you needed to look up.","rubric":"Compare your requests with “Un café con leche, por favor” and “Un té, por favor.” The drink changes while por favor can stay at the end. If you missed a part, name the words you want to recall next time."}]},{"openingMinutes":2,"review":"Read “Hola. Un café con leche, por favor. Gracias.” Say it again without looking. Now change the drink to un té. If you pause, repeat just the drink and por favor before trying the full order.","advance":"From memory, greet the server and ask for a tea. Now switch to a coffee with milk. Say both requests without reading. Check that you kept the polite ending each time.","steps":[{"kind":"trace","label":"Notice","minutes":2,"title":"Listen for the clue","prompt":"Say the server’s question aloud, then read its meaning. Practice putting the reply in your own voice.","lines":[["¿Para aquí o para llevar?","The server asks whether you’ll stay or take the drink away. Aquí means here. To stay, say “Para aquí, por favor.”","For here or to go?"],["Para llevar, por favor.","Use para llevar when you plan to leave with the drink.","To go, please."],["¿Algo más?","The server is asking if you want anything else. If your order is complete, say “No, gracias.”","Anything else?"]]},{"kind":"answer","label":"Choose","skill":"Understanding café questions","minutes":2,"title":"You have a train to catch","prompt":"You want to take your tea with you. The server asks “¿Para aquí o para llevar?” Type the two words from the question that express your choice.","field":"Your reply","answers":["Para llevar","para llevar","Para llevar.","para llevar.","PARA LLEVAR","PARA LLEVAR.","Para llevar, por favor.","Para llevar, por favor","para llevar, por favor.","para llevar, por favor"],"hint":"The second option in the question is the phrase for taking your order away.","errors":[["Para aquí","That means for here. You need to leave with the tea. Try the other option."],["para aquí","Aquí means here. You need to leave with the tea. Try the other option."],["No, gracias","That declines an offer. This server is asking you to choose a location."]],"retry":"Copy the two words that mean to go. In conversation, you can add por favor.","success":"Para llevar, por favor. This tells the server you’ll take your tea with you."},{"kind":"practice","label":"Respond","skill":"Handling an unexpected question","minutes":4,"title":"One question you can’t predict","prompt":"This time you’re staying in the café and want only a coffee with milk. Place your order aloud first. Then flip a coin. For heads, read “¿Algo más?” For tails, read “¿Para aquí o para llevar?” You can also use an even or odd second on a clock. Look away and answer in Spanish. If you get stuck, use the hint, then try again.","criteria":["I greeted the server and ordered a coffee with milk politely.","I waited until after ordering to draw my question.","My reply told the server I wanted nothing else or that I was staying, depending on the question."],"hint":"Answer “¿Algo más?” with “No, gracias.” If asked “¿Para aquí o para llevar?”, choose “Para aquí, por favor.”"},{"kind":"reflect","label":"Review","minutes":2,"title":"Did your reply fit?","prompt":"Write the question you drew and the reply you gave. Which word helped you decide? Record whether you needed the hint.","rubric":"Más means more. For “¿Algo más?” a fitting reply is “No, gracias.” Aquí means here. For “¿Para aquí o para llevar?” you were staying, so “Para aquí, por favor” fits. Check the meaning of your own reply. This is a self-check of the exchange, with no pronunciation score."}]}]}]}</script>
+<script id="data" type="application/json">{"id":"spanish-cafe","subject":"language","title":"Order in a Spanish-speaking café","request":"Ask for a drink in Spanish, then keep the conversation going when the server asks a question.","facts":["Beginner","2 sessions","12 minutes each"],"limit":24,"question":"Which part of ordering a drink do you want to handle on your own?","rhythm":"Say each new phrase aloud. On the second day, start with two minutes of recall or supported practice. Each session includes time to repeat the exchange and check your own work.","lessonNote":"The workbook checks short written answers. You assess your own speech. It uses no microphone and cannot judge pronunciation. A coin or a clock helps you pick a surprise question.","objectives":[{"id":"polite-request","label":"Make a request politely","area":"Café phrases","criterion":"Supply the two Spanish words for please when asking for a drink.","quickCheck":{"kind":"answer","label":"Recall","minutes":1,"title":"Before the drink arrives","prompt":"Your friend remembers gracias for thanking the server. Which two words would you add to “Un café” to say please when ordering? Type just those words.","answers":["por favor","Por favor","por favor.","Por favor.","POR FAVOR","POR FAVOR."],"hint":"Begin with por. The next word looks like the English word favor.","retry":"Use the phrase for please and leave a space between the words.","success":"Un café, por favor. You can say gracias when the coffee arrives."}},{"id":"place-order","label":"Order a drink aloud","area":"Speaking","criterion":"Greet the server, ask for the intended drink politely and thank them when it arrives.","prerequisites":["polite-request"],"quickCheck":{"kind":"practice","label":"Speak","minutes":1,"title":"An evening visit","prompt":"You arrive at the café in the evening and want tea with milk. Look away, greet the server and place the order in Spanish. Imagine receiving your drink and finish the exchange.","criteria":["I used a greeting that fits the evening, such as Hola.","I asked for un té con leche and included por favor.","I said gracias when I received the drink."],"hint":"Start with Hola. Combine un té with the words for with milk from the coffee order."}},{"id":"choose-location","label":"Answer for here or to go","area":"Café phrases","criterion":"Pick the words in the server’s question that mean to go."},{"id":"whole-exchange","label":"Handle a surprise follow-up","area":"Speaking","criterion":"Place a polite order and give a spoken reply that fits the question drawn and the intended order.","prerequisites":["place-order"]}],"paths":[{"name":"A café exchange in Spanish","detail":"You want to order politely and answer a follow-up even when you don’t know which question will come next.","goal":"Greet the server, order a drink and respond to one unannounced follow-up from two familiar possibilities. Try it without reading your replies.","omit":"Keep the menu to coffee and tea. Save prices, payment and longer conversations for later.","groups":[{"label":"Week 1","title":"At the counter","sessions":[["Day 1",12,12,"Order a drink","Build a polite order, then switch drinks without reading a script.","Give a greeting, name your drink and say please."],["Day 2",12,12,"Answer the server","Place your order and draw one of two possible follow-up questions.","Answer the question asked and keep your order consistent."]]}],"lessons":[{"steps":[{"kind":"trace","label":"Rehearse","minutes":3,"title":"Build one order","prompt":"Imagine the server has just turned toward you. Read each part aloud, then say the whole exchange at a comfortable pace.","lines":[["Buenos días.","Use this greeting in the morning. For a greeting at any time, try “Hola.”","Good morning."],["Un café con leche, por favor.","Un café is a coffee. Con leche means with milk. At the counter, naming the drink and adding por favor is a natural way to order.","A coffee with milk, please."],["Gracias.","Say this when the server hands you your drink.","Thank you."]]},{"kind":"answer","label":"Recall","objectiveId":"polite-request","skill":"Polite requests","minutes":2,"title":"Switch to tea","prompt":"Un té means a tea. Finish “Un té, ___” with the two Spanish words for “please.” Type only the missing phrase.","field":"Missing phrase","answers":["por favor","Por favor","por favor.","Por favor.","POR FAVOR","POR FAVOR."],"hint":"The first word is por. The second looks like the English word favor.","errors":[["gracias","Gracias means thank you. Here you’re making a request. Try the two words for please."],["porfavor","You have the sounds. Leave a space between the two words."]],"retry":"Try the two-word phrase alone, with a space between the words.","success":"Un té, por favor. You changed the drink and kept the request polite."},{"kind":"practice","label":"Speak","objectiveId":"place-order","skill":"Ordering a drink","minutes":5,"title":"Two visits to the counter","prompt":"Look away from the screen. First, imagine a morning visit and order a coffee with milk. Then imagine an afternoon visit and order a tea. In each scene, greet the server, ask for the drink and thank them when it arrives. Repeat the harder scene once.","criteria":["I greeted the server in Spanish at both visits.","I asked for coffee with milk in the first scene and tea in the second.","I included a polite request and thanked the server when the drink arrived."],"hint":"Try “Buenos días. Un café con leche, por favor.” For the afternoon, begin with “Hola” and change the drink to “un té.”"},{"kind":"reflect","label":"Review","minutes":2,"title":"Which part stayed the same?","prompt":"Write the two requests you said. What did you swap out? Mention any part you needed to look up.","rubric":"Compare your requests with “Un café con leche, por favor” and “Un té, por favor.” The drink changes while por favor can stay at the end. If you missed a part, name the words you want to recall next time."}]},{"openingMinutes":2,"review":"Read “Hola. Un café con leche, por favor. Gracias.” Say it again without looking. Now change the drink to un té. If you pause, repeat just the drink and por favor before trying the full order.","advance":"From memory, greet the server and ask for a tea. Now switch to a coffee with milk. Say both requests without reading. Check that you kept the polite ending each time.","steps":[{"kind":"trace","label":"Notice","minutes":2,"title":"Listen for the clue","prompt":"Say the server’s question aloud, then read its meaning. Practice putting the reply in your own voice.","lines":[["¿Para aquí o para llevar?","The server asks whether you’ll stay or take the drink away. Aquí means here. To stay, say “Para aquí, por favor.”","For here or to go?"],["Para llevar, por favor.","Use para llevar when you plan to leave with the drink.","To go, please."],["¿Algo más?","The server is asking if you want anything else. If your order is complete, say “No, gracias.”","Anything else?"]]},{"kind":"answer","label":"Choose","objectiveId":"choose-location","skill":"Understanding café questions","minutes":2,"title":"You have a train to catch","prompt":"You want to take your tea with you. The server asks “¿Para aquí o para llevar?” Type the two words from the question that express your choice.","field":"Your reply","answers":["Para llevar","para llevar","Para llevar.","para llevar.","PARA LLEVAR","PARA LLEVAR.","Para llevar, por favor.","Para llevar, por favor","para llevar, por favor.","para llevar, por favor"],"hint":"The second option in the question is the phrase for taking your order away.","errors":[["Para aquí","That means for here. You need to leave with the tea. Try the other option."],["para aquí","Aquí means here. You need to leave with the tea. Try the other option."],["No, gracias","That declines an offer. This server is asking you to choose a location."]],"retry":"Copy the two words that mean to go. In conversation, you can add por favor.","success":"Para llevar, por favor. This tells the server you’ll take your tea with you."},{"kind":"practice","label":"Respond","objectiveId":"whole-exchange","skill":"Handling an unexpected question","minutes":4,"title":"One question you can’t predict","prompt":"This time you’re staying in the café and want only a coffee with milk. Place your order aloud first. Then flip a coin. For heads, read “¿Algo más?” For tails, read “¿Para aquí o para llevar?” You can also use an even or odd second on a clock. Look away and answer in Spanish. If you get stuck, use the hint, then try again.","criteria":["I greeted the server and ordered a coffee with milk politely.","I waited until after ordering to draw my question.","My reply told the server I wanted nothing else or that I was staying, depending on the question."],"hint":"Answer “¿Algo más?” with “No, gracias.” If asked “¿Para aquí o para llevar?”, choose “Para aquí, por favor.”"},{"kind":"reflect","label":"Review","minutes":2,"title":"Did your reply fit?","prompt":"Write the question you drew and the reply you gave. Which word helped you decide? Record whether you needed the hint.","rubric":"Más means more. For “¿Algo más?” a fitting reply is “No, gracias.” Aquí means here. For “¿Para aquí o para llevar?” you were staying, so “Para aquí, por favor” fits. Check the meaning of your own reply. This is a self-check of the exchange, with no pronunciation score."}]}]}]}</script>
 <script>
 'use strict';
 const byId=id=>document.getElementById(id);
@@ -767,6 +792,13 @@ function lessonChecks(i){
     const eligible=!a.ungraded&&!sourceIssue(task)&&(task.kind==='practice'?a.ok:a.tries.length>0);
     items.push({lesson:i+1,check:items.length+1,task,a,eligible});
   });
+  if(entry.mapOpening?.quickCheck){
+    const objectiveId=entry.mapOpening.objectiveId;
+    const task={...mapGoals.get(objectiveId).quickCheck,objectiveId};
+    const a=entry.attempts[0];
+    const eligible=!a.skipped&&(task.kind==='practice'?a.ok:a.tries.length>0);
+    items.push({lesson:i+1,check:items.length+1,task,a,eligible,opening:true});
+  }
   return items;
 }
 function localSuggestion(task,a){
@@ -782,7 +814,8 @@ function profileRows(){
   for(let i=sessionState().personalization?.clearedThrough||0;i<countDone();i++){
     const unit=path.lessons[i],checks=lessonChecks(i);
     const review=unit.tutor?.correction?currentCoach(i):unit.tutor;
-    const last=new Map(checks.map(row=>[row.task.objectiveId,row.check]));
+    const last=new Map();
+    for(const row of checks)if(!row.opening||!last.has(row.task.objectiveId))last.set(row.task.objectiveId,row.check);
     for(const item of checks){
       if(!item.eligible)continue;
       const {lesson,check,task,a}=item;
@@ -790,6 +823,7 @@ function profileRows(){
       if(['removed','dismissed'].includes(choice?.status))continue;
       const obs={lesson,check,task:task.title,date:log()[i].finished,status:choice?.status||'tentative'};
       if(key)obs.objectiveId=key;
+      if(item.opening)obs.kind='opening';
       const skill=key&&last.get(key)===check&&review?.skills?.find(s=>s.objectiveId===key);
       const authored=skill&&(obs.status!=='confirmed'||['tutor','evidence'].includes(choice.origin));
       let origin='offline';
@@ -844,7 +878,9 @@ function correctionTarget(coach){
 }
 function neutralOpening(i){
   if(!i)return false;
-  return log()[i]?!!log()[i].neutralOpening:!!path.lessons[i-1].tutor?.adapted&&!currentCoach(i-1);
+  if(log()[i])return !!log()[i].neutralOpening;
+  const coach=path.lessons[i-1].tutor;
+  return !!coach?.adapted&&(!currentCoach(i-1)||(!!coach.prerequisite&&!plannedGap(i)));
 }
 
 // The review remains in the historical workbook. Do not use a superseded
@@ -895,7 +931,7 @@ function evidenceCard(parent,item){
   const header=add(card,'div','profile-row');
   const stamp=new Date(obs.date);
   const date=Number.isNaN(stamp.getTime())?'':stamp.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
-  add(header,'div','label',['Lesson '+pad(lesson),'Check '+check,date].filter(Boolean).join(' · '));
+  add(header,'div','label',['Lesson '+pad(lesson),item.opening?'Prerequisite check':'Check '+check,date].filter(Boolean).join(' · '));
   add(header,'span','profile-tag '+obs.status,{tentative:'Tentative',corrected:'Corrected',confirmed:'Confirmed'}[obs.status]);
   add(card,'h3','',task.title);
   const goal=course.objectives?.find(o=>o.id===task.objectiveId);
@@ -1027,11 +1063,224 @@ function profilePage(message='',key='',previous=''){
   focusTitle();
 }
 
+// Keep the evidence and ranking rules aligned with scripts/knowledge_map.py.
+// Derive the map from this path's attempts every time. A tutor's prose or a
+// learner's correction can guide teaching, but neither is performance evidence.
+const mapGoals=new Map((course.objectives||[]).map(o=>[o.id,o]));
+const mapLinks=new Map([...mapGoals.keys()].map(id=>[id,[]]));
+const dependencyOrder=[];
+{
+  const pending=new Map();
+  for(const [id,goal] of mapGoals){
+    const before=goal.prerequisites||[];
+    pending.set(id,before.length);
+    if(!before.length)dependencyOrder.push(id);
+    for(const key of before)mapLinks.get(key).push(id);
+  }
+  for(const key of dependencyOrder)for(const id of mapLinks.get(key)){
+    pending.set(id,pending.get(id)-1);
+    if(!pending.get(id))dependencyOrder.push(id);
+  }
+}
+function mapAttempt(task,a,probe=false){
+  if(!a||a.skipped)return null;
+  if(probe&&(!a.result||['new','skip'].includes(a.result)))return null;
+  const practical=task.kind==='practice',tries=a.tries||[];
+  const help=a.shown?'solution':a.hint?'hint':tries.length>1?'retry':'none';
+  if(a.ungraded||sourceIssue(task))return {status:'ungraded',help};
+  if(!probe&&(practical?!a.ok:!tries.length&&!a.shown))return null;
+  const correct=probe?a.result==='correct':!practical&&a.ok&&matchesAnswer(task,String(tries[tries.length-1]));
+  const status=practical?'reported':a.shown||!correct?'retry':
+    help!=='none'?'supported':['guessing','unsure'].includes(a.confidence)?'uncertain':'independent';
+  return {status,help};
+}
+function knowledgeMap(route=null){
+  const byId=new Map([...mapGoals].map(([objectiveId,goal])=>[objectiveId,
+    {objectiveId,prerequisites:goal.prerequisites||[],status:'untested'}]));
+  const used=new Set(),blocked=new Set();
+  path.lessons.forEach((unit,i)=>{
+    const d=unit.diagnostic;
+    for(const task of [...unit.steps,...(d?.probes||[]),...(d?.practice?.steps||[]),...(d?.challenge?.steps||[])]){
+      if(task.objectiveId&&sourceIssue(task))blocked.add(task.objectiveId);
+    }
+    const entry=log()[i];
+    if(!entry?.finished)return;
+    function record(task,a,kind,check,id=task.objectiveId){
+      const result=mapAttempt(task,a,kind==='probe');
+      if(result)Object.assign(byId.get(id),result,{lesson:i+1,check,kind});
+    }
+    entry.diagnostic?.attempts.forEach((a,j)=>record(d.probes[j],a,'probe',j+1));
+    if(entry.mapOpening?.quickCheck){
+      const id=entry.mapOpening.objectiveId;
+      used.add(id);
+      record(mapGoals.get(id).quickCheck,entry.attempts[0],'opening',1,id);
+    }
+    let ordinal=0;
+    resolvedSteps(i).forEach((task,j)=>{
+      if(task.objectiveId)record(task,entry.attempts[j+(i?1:0)],'check',++ordinal);
+    });
+  });
+  const map={nodes:[...byId.values()],recommendation:null};
+  const i=nextIndex();
+  if(i<=0||log()[i])return map;
+  // Compute the deepest unproven dependency once per node, even on graphs
+  // with many shared branches. Ties keep the authored order.
+  const priority={retry:5,supported:4,uncertain:3,reported:2,untested:1};
+  const better=(candidate,best)=>candidate&&(!best||candidate.depth>best.depth||
+    (candidate.depth===best.depth&&priority[candidate.status]>priority[best.status]));
+  const best=new Map();
+  for(const id of dependencyOrder){
+    const {status,prerequisites}=byId.get(id);
+    if(blocked.has(id)||!priority[status])continue;
+    let found={objectiveId:id,status,depth:0};
+    for(const key of prerequisites){
+      const child=best.get(key);
+      if(!child)continue;
+      const candidate={...child,depth:child.depth+1,via:key};
+      if(better(candidate,found))found=candidate;
+    }
+    best.set(id,found);
+  }
+  const unit=path.lessons[i];
+  let selected;
+  for(const {objectiveId} of unit.steps){
+    const candidate=best.get(objectiveId);
+    if(candidate?.depth&&better(candidate,selected))selected={...candidate,forObjectiveId:objectiveId};
+  }
+  if(selected){
+    const {objectiveId,forObjectiveId,status}=selected;
+    const probe=mapGoals.get(objectiveId).quickCheck;
+    const quickCheck=!!probe&&probe.minutes<=unit.openingMinutes&&!used.has(objectiveId);
+    map.recommendation={objectiveId,forObjectiveId,status,quickCheck};
+    if(route){
+      for(let id=forObjectiveId;id;id=best.get(id)?.via)route.push(id);
+      route.reverse();
+    }
+  }
+  return map;
+}
+function plannedGap(i){
+  if(!i||!mapGoals.size||!path.lessons[i])return null;
+  if(log()[i])return log()[i].mapOpening||null;
+  if(i!==nextIndex()||pendingDecision(i))return null;
+  const coach=currentCoach(i-1);
+  if(coach?.adapted&&!coach.prerequisite)return null;
+  const gap=knowledgeMap().recommendation;
+  // A review may have shortened the opening and requested a written probe.
+  if(coach?.prerequisite&&gap?.objectiveId===coach.prerequisite.objectiveId&&
+      gap.forObjectiveId===coach.prerequisite.forObjectiveId&&(!coach.prerequisite.quickCheck||gap.quickCheck))
+    return coach.prerequisite;
+  return gap;
+}
+function gapExplanation(gap){
+  const why={
+    retry:'The last check needs another try.',
+    supported:'Last time you used a hint or needed another try. Try a new example on your own.',
+    uncertain:'Your answer was right, but you marked it uncertain. Check it on a new case.',
+    reported:'Your last check was self-rated. Try a new demonstration.',
+    untested:'There is no check for this skill yet.'
+  };
+  return why[gap.status];
+}
+function gapReason(gap){
+  return '“'+mapGoals.get(gap.forObjectiveId).label+'” builds on “'+mapGoals.get(gap.objectiveId).label+'”. '+gapExplanation(gap);
+}
+function gapOpening(i,gap){
+  const unit=path.lessons[i],goal=mapGoals.get(gap.objectiveId);
+  const minutes=unit.openingMinutes,reason=gapReason(gap);
+  if(gap.quickCheck)return {...goal.quickCheck,objectiveId:goal.id,label:'Prerequisite',reason,minutes};
+  const coach=log()[i]?path.lessons[i-1].tutor:currentCoach(i-1);
+  const fromReview=coach?.prerequisite;
+  const authored=fromReview&&!fromReview.quickCheck&&fromReview.objectiveId===goal.id&&
+    fromReview.forObjectiveId===gap.forObjectiveId;
+  const prompt=authored?unit.review:goal.criterion+' Use a fresh example of your own. Show your first decision and how you would check it without help.';
+  return {kind:'opening',target:goal.id,title:goal.label,label:'Prerequisite',minutes,
+    reason:reason+' This short practice is ungraded.',prompt};
+}
+function mapStatus(node,last){
+  if(!node.lesson||last?.number>node.lesson)return last?.status||'Still to check';
+  if(node.status==='ungraded')return last?.status==='Source check due'?last.status:'Ungraded';
+  if(node.help==='solution')return 'Solution viewed';
+  return {independent:'On your own',reported:'Self-reported',supported:'With help',
+    uncertain:'Check again',retry:'Check again'}[node.status];
+}
+function mapResponse(task,a){
+  if(task.kind==='practice')return a.response||'';
+  return a.tries.map(value=>task.kind==='choice'?task.choices[value]:value).join(' → ');
+}
+function mapOpeningEvidence(parent,i){
+  const state=log()[i],gap=state?.mapOpening;
+  if(!gap?.quickCheck)return;
+  const a=state.attempts[0],task=mapGoals.get(gap.objectiveId).quickCheck;
+  const box=details(parent,'Prerequisite check · '+task.title);
+  add(box,'p','',task.prompt);
+  if(task.code)add(box,'pre','',task.code);
+  if(task.choices){
+    const options=add(box,'ol');
+    task.choices.forEach(text=>add(options,'li','',text));
+  }
+  const result=mapAttempt(task,a);
+  if(!result){add(box,'p','sub',a.skipped?'Skipped · earlier evidence kept':'No result yet');return}
+  const label=mapStatus({...result,lesson:i+1});
+  add(box,'p','sub',[label,predictionNote(task,a),a.hint?'Hint used':''].filter(Boolean).join(' · '));
+  const work=mapResponse(task,a);
+  if(work)add(box,'p','output',work);
+  task.criteria?.forEach((c,j)=>add(box,'p','sub',(a.criteria[j]?'✓ ':'Revisit · ')+c));
+}
+function mapOverview(parent,gap,rows){
+  if(!gap)return;
+  const slot=nextIndex(),unit=path.lessons[slot];
+  const banner=add(parent,'div','map-focus');
+  add(banner,'div','label','Lesson '+pad(slot+1)+'   /   First '+unit.openingMinutes+' of '+allMinutes(slot)+' min');
+  add(banner,'h3','',titleAt(slot));
+  const line=add(banner,'div','map-flow');
+  function link(id,label){
+    const group=add(line,'div');
+    add(group,'p','sub',label);
+    button(group,mapGoals.get(id).label,()=>showMapNode(rows.get(id)),'map-link');
+  }
+  const route=[];
+  knowledgeMap(route);
+  route.forEach((id,i)=>{
+    if(i)add(line,'span','map-arrow','→').setAttribute('aria-hidden','true');
+    link(id,i===0?'Check first':i===route.length-1?'Apply it to':'Build toward');
+  });
+  add(banner,'p','sub',gapExplanation(gap));
+  const task=gapOpening(slot,gap);
+  add(banner,'p','map-prompt',task.prompt);
+  const controls=add(banner,'div','actions');
+  button(controls,nextLabel(),openNext);
+  button(controls,'See the evidence',()=>showMapNode(rows.get(gap.objectiveId)),'plain');
+}
+function showMapNode(row){
+  row.open=true;
+  row.querySelector('summary').focus({preventScroll:true});
+  row.scrollIntoView({block:'center'});
+}
+function mapConnections(row,key,rows){
+  const pairs=[['Builds on',mapGoals.get(key).prerequisites||[]],['Used in',mapLinks.get(key)]];
+  for(const [title,ids] of pairs){
+    if(!ids.length)continue;
+    const links=add(row,'div','map-links');
+    add(links,'strong','sub',title);
+    for(const id of ids)button(links,mapGoals.get(id).label,()=>showMapNode(rows.get(id)),'plain');
+  }
+}
+function mapPlanNote(parent,i){
+  const gap=plannedGap(i);
+  if(!gap)return;
+  const box=add(parent,'span','map-plan');
+  add(box,'b','','First '+path.lessons[i].openingMinutes+' min');
+  add(box,'span','',mapGoals.get(gap.objectiveId).label+' → '+mapGoals.get(gap.forObjectiveId).label);
+}
+
 function stepsFor(i){
   const unit=path.lessons[i];
   if(i===0)return resolvedSteps(i);
   const adjusted=adjustedOpening(i);
   if(adjusted)return [adjusted,...unit.steps];
+  const gap=plannedGap(i);
+  if(gap)return [gapOpening(i,gap),...unit.steps];
   const coach=log()[i]?path.lessons[i-1].tutor:currentCoach(i-1);
   const last=verdict(i-1);
   if(neutralOpening(i)){
@@ -1067,9 +1316,11 @@ function openNext(){
   }
   if(!log()[i]){
     const change=pendingDecision(i);
+    const gap=plannedGap(i);
     const neutral=neutralOpening(i);
     const record=log()[i]=startRecord(i);
-    if(!change&&neutral)record.neutralOpening=true;
+    if(gap)record.mapOpening={...gap};
+    else if(!change&&neutral)record.neutralOpening=true;
     if(change){
       const {lesson,check,status,approach}=change;
       record.profileOpening={lesson,check,status,...(approach?{approach}:{})};
@@ -1390,7 +1641,8 @@ function printGroup(parent,g){
     add(info,'h3','',name);
     if(log()[idx]?.finished)button(info,'✓ Review results',()=>finish(idx),'plain');
     else if(idx===nextIndex())button(info,log()[idx]?'Resume lesson':'Start lesson',openNext,'plain');
-    add(item,'p','',activity);
+    const description=add(item,'p','',activity);
+    if(!log()[idx])mapPlanNote(description,idx);
     const check=add(item,'p','check');
     add(check,'b','','Check');
     check.append(document.createTextNode(test));
@@ -1410,8 +1662,9 @@ function plan(){
     const scheduled=new Set(path.lessons.flatMap(unit=>
       [...unit.steps,...(unit.diagnostic?.probes||[])].map(task=>task.objectiveId)));
     for(const goal of course.objectives){
-      const label=scheduled.has(goal.id)?goal.label:goal.label+' (outside this plan)';
+      const label=scheduled.has(goal.id)?goal.label:goal.label+(mapLinks.get(goal.id).length?' (prerequisite)':' (outside this plan)');
       add(goals,'p','',label+' · '+goal.criterion);
+      if(goal.prerequisites?.length)add(goals,'p','sub','Builds on · '+goal.prerequisites.map(k=>mapGoals.get(k).label).join(', '));
     }
   }
   showReadings(intro);
@@ -1623,7 +1876,8 @@ function lesson(index=log()[current].step){
     }else if(!course.claims&&path.lessons[current].readings)showReadings(panel,path.lessons[current].readings);
   }
   const body=add(panel,'div');
-  const lockPrediction=task.objectiveId&&!sourceIssue(task)&&!result.ungraded&&
+  const mapProbe=index===0&&state.mapOpening?.quickCheck;
+  const lockPrediction=task.objectiveId&&!sourceIssue(task)&&!result.ungraded&&!result.skipped&&
       ['answer','choice','practice'].includes(task.kind)?prediction(panel,result):()=>{};
   const message=add(panel,'div','feedback');
   message.hidden=true;
@@ -1650,7 +1904,24 @@ function lesson(index=log()[current].step){
     actions.replaceChildren();
     button(actions,'Continue  →',next);
   }
-  if(sourceIssue(task)||result.ungraded){
+  if(mapProbe&&!result.skipped&&!result.ok&&!result.tries.length){
+    const skip=button(below,'Skip this check',()=>{
+      if(!canSkip())return;
+      result.skipped=true;
+      next();
+    },'plain');
+    const canSkip=()=>!result.ok&&!result.tries.length&&!result.criteria.some(Boolean)&&!result.response;
+    const update=()=>{skip.hidden=!canSkip()};
+    panel.addEventListener('input',update);
+    panel.addEventListener('change',update);
+    panel.addEventListener('click',update);
+    panel.addEventListener('keydown',update);
+    update();
+  }
+  if(mapProbe&&result.skipped){
+    add(body,'p','sub','You skipped this check. Your earlier evidence stays on the map.');
+    proceed();
+  }else if(sourceIssue(task)||result.ungraded){
     ungradedNotice(body,task);
     userField(body,result,'discussion','Notes for later · optional','What would you want to verify before answering?');
     button(actions,task.kind==='reflect'?'Finish lesson':'Continue ungraded',()=>{
@@ -1866,6 +2137,7 @@ function showEvidence(panel,i){
   const data=verdict(i);
   add(panel,'h3','','What you did');
   routeSummary(panel,i);
+  mapOpeningEvidence(panel,i);
   const warmup=state.attempts[0]?.warmup;
   if(warmup?.response){
     const note=details(panel,'Your warm-up response · ungraded');
@@ -1942,7 +2214,8 @@ function finish(i){
   add(panel,'div','label','Lesson '+pad(i+1)+' complete   /   '+titleAt(i));
   const coach=currentCoach(i);
   const adjusted=last?null:adjustedOpening(next);
-  const plan=last?null:adjusted||(neutralOpening(next)?stepsFor(next)[0]:coach?.adapted?coach.adaptation:recommendation(i));
+  const gap=last?null:plannedGap(next);
+  const plan=last?null:adjusted||(gap||neutralOpening(next)?stepsFor(next)[0]:coach?.adapted?coach.adaptation:recommendation(i));
   add(panel,'h1','',coach?'Your tutor’s review':!result.ev.length?'Your notes are saved':last?'You’ve reached the final check':
     plan?stepsFor(next)[0].title:result.advance?'Ready for a new challenge':'Start with a short review');
   const checked=result.ev.filter(x=>!x.practical);
@@ -1960,7 +2233,8 @@ function finish(i){
     const track=add(panel,'div','feedback');
     if(linked&&!path.lessons[i].tutor&&!log()[next])add(track,'div','label','Provisional · before tutor review');
     add(track,'strong','','Lesson '+(next+1)+' · '+titleAt(next)+' · '+allMinutes(next)+' min');
-    if(!adjusted&&coach?.adaptation)add(track,'p','sub',coach.adaptation.reason);
+    if(gap&&coach)add(track,'p','sub',gapReason(gap));
+    else if(!adjusted&&coach?.adaptation)add(track,'p','sub',coach.adaptation.reason);
     add(track,'p','',stepsFor(next)[0].prompt);
     add(track,'p','sub','This uses the first '+path.lessons[next].openingMinutes+' minutes of the session.');
   }else{
@@ -1981,8 +2255,8 @@ function objectiveRecord(parent){
   path.lessons.forEach((unit,i)=>{
     const entry=log()[i];
     if(!entry)return;
-    const addCheck=(task,status,detail)=>byObjective.get(task.objectiveId).push({
-      status,detail,title:'Lesson '+(i+1)+' · '+task.title,claimIds:task.claimIds,number:i+1
+    const addCheck=(task,status,detail,response)=>byObjective.get(task.objectiveId).push({
+      status,detail,response,title:'Lesson '+(i+1)+' · '+task.title,claimIds:task.claimIds,number:i+1
     });
     entry.diagnostic?.attempts.forEach((a,j)=>{
       if(!a.result||['new','skip'].includes(a.result))return;
@@ -1991,8 +2265,18 @@ function objectiveRecord(parent){
       const status=task.kind==='practice'?'Self-reported':a.result==='incorrect'?'Check again':
         a.hint?'With help':['guessing','unsure'].includes(a.confidence)?'Check again':'On your own';
       const result={correct:'Correct',incorrect:'Incorrect',met:'Criteria met',retry:'Criteria to revisit'}[a.result];
-      addCheck(task,status,['Starting check',result,a.hint?'Hint used':'',a.confidence].filter(Boolean).join(' · '));
+      addCheck(task,status,['Starting check',result,a.hint?'Hint used':'',a.confidence].filter(Boolean).join(' · '),
+        task.kind==='choice'?task.choices[a.input]:a.input);
     });
+    if(entry.mapOpening?.quickCheck){
+      const key=entry.mapOpening.objectiveId;
+      const task={...mapGoals.get(key).quickCheck,objectiveId:key},a=entry.attempts[0];
+      const result=mapAttempt(task,a);
+      if(result){
+        const detail=['Prerequisite check',predictionNote(task,a),a.hint?'Hint used':'',a.tries.length>1?'Retried':''].filter(Boolean).join(' · ');
+        addCheck(task,mapStatus({...result,lesson:i+1}),detail,mapResponse(task,a));
+      }
+    }
     const marked=new Map(outcomes(i).map(item=>[item.task,item]));
     resolvedSteps(i).forEach((task,j)=>{
       if(!task.objectiveId)return;
@@ -2007,7 +2291,7 @@ function objectiveRecord(parent){
         independent?(a.confidence==='guessing'?'Check again':'On your own'):'With help';
       const result=(a.ok?label:'Try again')+(a.hint&&!label.includes('hint')?' · hint used':'');
       const prediction=predictionNote(task,a);
-      addCheck(task,status,prediction?'Prediction · '+prediction+(label==='First try'?'':' · '+result):result);
+      addCheck(task,status,prediction?'Prediction · '+prediction+(label==='First try'?'':' · '+result):result,mapResponse(task,a));
     });
     for(const item of currentCoach(i)?.skills||[]){
       const checks=byObjective.get(item.objectiveId);
@@ -2019,29 +2303,42 @@ function objectiveRecord(parent){
     }
   });
   const box=add(parent,'section','objectives');
-  add(box,'h2','','Learning objectives');
-  add(box,'p','sub','Each label describes your latest check. Open an objective to see the evidence.');
-  const done=countDone();
+  add(box,'h2','','Knowledge map');
+  add(box,'p','sub','Open a skill to see your attempts and which skills depend on it. Completed lessons guide the next opening.');
+  const done=countDone(),rows=new Map();
+  const nodes=new Map(knowledgeMap().nodes.map(n=>[n.objectiveId,n]));
+  const gap=log()[done]?null:plannedGap(done);
+  mapOverview(box,gap,rows);
   const coach=done?currentCoach(done-1):null;
   const adjusted=done&&done<path.lessons.length?adjustedOpening(done):null;
   const plan=done&&done<path.lessons.length&&!log()[done]?
     (adjusted?{objectiveId:adjusted.target,reason:adjusted.reason}:neutralOpening(done)?null:coach?.adapted?coach.adaptation:recommendation(done-1)):null;
   for(const goal of course.objectives){
     const checks=byObjective.get(goal.id);
-    const latest=checks[checks.length-1];
+    const latest=checks.slice().reverse().find(x=>x.number);
+    const node=nodes.get(goal.id);
     const row=details(box,goal.label);
-    add(row.querySelector('summary'),'span','status',latest?.status||'Still to check');
+    rows.set(goal.id,row);
+    row.dataset.objective=goal.id;
+    const tag=add(row.querySelector('summary'),'span','status',mapStatus(node,latest));
+    if(!latest||latest.number===node.lesson)tag.dataset.state=node.status;
+    if(gap?.objectiveId===goal.id)row.dataset.next='true';
     add(row,'p','sub',goal.area+' · '+goal.criterion);
     if(goal.readings)showReadings(row,goal.readings,'Objective sources');
-    if(goal.id===plan?.objectiveId){
+    mapConnections(row,goal.id,rows);
+    if(gap?.objectiveId===goal.id){
+      const attempt=gapOpening(done,gap);
+      add(row,'p','reviewnote','Next opening · '+attempt.title+' · '+attempt.minutes+' min');
+    }else if(!gap&&goal.id===plan?.objectiveId){
       add(row,'p','reviewnote','Next opening · '+plan.reason+' '+stepsFor(done)[0].prompt);
     }
     for(const item of checks){
       const entry=add(row,'div','record-item');
       add(entry,'strong','',item.title+' · '+item.status);
       add(entry,'p','sub',item.detail);
+      if(item.response)add(entry,'p','output',item.response);
       if(item.claimIds?.length)evidenceNotes(entry,item.claimIds);
-      if(item.probe&&!(item===latest&&goal.id===plan?.objectiveId)){
+      if(item.probe&&!(gap?.objectiveId===goal.id||goal.id===plan?.objectiveId)){
         if(item.reason)add(entry,'p','sub',item.reason);
         add(entry,'p','', 'Next check · '+item.probe);
       }
@@ -2076,20 +2373,24 @@ function historyPage(){
   const planned=sessions(path).slice(records.length);
   totals(view,[[records.length+' / '+path.lessons.length,'Lessons finished'],[duration(sum(planned)),'Planned time left'],[entries.length?duration(logged):'—','Logged · '+entries.length+(entries.length===1?' session':' sessions')]]);
   budgetNote(view);
-  if(nextIndex()!==-1){
+  const mapFirst=!log()[nextIndex()]&&!!plannedGap(nextIndex());
+  if(!mapFirst&&nextIndex()!==-1){
     const i=nextIndex();
     const box=add(view,'div','feedback');
     add(box,'strong','','Next · '+titleAt(i)+' · '+allMinutes(i)+' min');
-    add(box,'p','',i>0?stepsFor(i)[0].prompt:sessions(path)[i][4]);
+    const entry=log()[i];
+    const summary=entry&&entry.step>0?stepsFor(i)[entry.step].title:i>0?stepsFor(i)[0].prompt:sessions(path)[i][4];
+    add(box,'p','',summary);
     button(add(box,'div','actions'),nextLabel(),openNext);
-  }else{
+  }else if(!mapFirst){
     add(view,'p','lead','All lessons complete. Revisit a result below to see your attempts, reflections and any areas for review.');
   }
+  if(mapFirst&&!linked)skillRecord(view);
   profileIntro(view);
   const latest=records.length-1;
   if(latest>=0)tutorPanel(view,latest);
 
-  skillRecord(view);
+  if(!mapFirst||linked)skillRecord(view);
   evidenceNotes(view);
   const reminders=records.map((r,i)=>[i,verdict(i)]).filter(([,v])=>!v.advance&&v.ev.length);
   if(reminders.length){
