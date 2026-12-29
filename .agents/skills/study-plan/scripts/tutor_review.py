@@ -38,8 +38,7 @@ def minimum_minutes(unit):
 
 def latest_checks(record):
     checks = list(record.get("diagnostic", {}).get("probes", []))
-    if "mapCheck" in record:
-        checks.append(record["mapCheck"])
+    checks.extend(record[key] for key in ("mapCheck", "recallCheck") if key in record)
     return {check["objectiveId"]: check for check in checks + record["checks"] if "objectiveId" in check}
 
 
@@ -54,6 +53,18 @@ def plan_prerequisite(history, course, spare):
         else:
             gap["quickCheck"] = False
     history.update(openingGap=gap, requiredMode="review")
+
+
+def planned_recall(history, course, spare):
+    """Reserve the private check only if the revised window can still fit it."""
+    selected = history.get("spacedReview", {}).get("next")
+    if not selected:
+        return None
+    goal = next(obj for obj in course["objectives"] if obj["id"] == selected["objectiveId"])
+    minutes = goal["recallChecks"][selected["check"] - 1]["minutes"]
+    if minutes <= spare:
+        return dict(objectiveId=goal["id"], check=selected["check"], minutes=minutes)
+    return None
 
 
 def opening_adaptation(history, number):
@@ -122,8 +133,11 @@ def evidence(course, progress):
     hidden = withdrawn_reviews(state) | inactive_corrections(state, history, path["lessons"])
     # A review may be requested after the next lesson has started. Its log
     # includes prompts for locked checks. Keep that lesson local until finished.
-    history["history"] = [row for row in history["history"]
-                          if row["finished"] or not has_teaching(path["lessons"][row["number"] - 1])]
+    history["history"] = [
+        row for row in history["history"]
+        if row["finished"] or ("recallOpening" not in state["log"][row["number"] - 1]
+                               and not has_teaching(path["lessons"][row["number"] - 1]))
+    ]
     skills = {}
     used = 0
     for record in history["history"]:
@@ -150,6 +164,8 @@ def evidence(course, progress):
                    facts=course["facts"], subject=course.get("subject"), project=path["name"],
                    request=course["request"], scope=path["omit"],
                    number=latest, minutesRemaining=max(0, course["limit"] - used))
+    if "maxWindowMinutes" in path:
+        history["maxWindowMinutes"] = path["maxWindowMinutes"]
     if "schedule" in history:
         history["minutesRemaining"] = history["schedule"]["remaining"]
     if course.get("sources"):
@@ -168,7 +184,7 @@ def evidence(course, progress):
         if latest in hidden:
             submitted = {k: v for k, v in submitted.items() if k != "tutor"}
         entry = state["log"][latest-1]
-        if "profileOpening" in entry or "neutralOpening" in entry or "mapOpening" in entry:
+        if any(key in entry for key in ("profileOpening", "neutralOpening", "mapOpening", "recallOpening")):
             # Both stored alternatives were bypassed. Only the actual warm-up is evidence.
             submitted = {k: v for k, v in submitted.items() if k not in ("review", "advance")}
         if "diagnostic" in submitted:
@@ -202,12 +218,15 @@ def evidence(course, progress):
             if room > reserved:
                 visible = reviewed_lesson(upcoming, history["claimIssues"]) if "claims" in course else upcoming
                 history["nextLesson"] = teaching_context(visible)
+                recall = planned_recall(history, course, room - reserved)
                 if teaching and not reviewed:
                     history["teachingPlan"] = teaching
                 if correction and not reviewed:
                     history.update(openingCorrection=correction, requiredMode="review")
                 elif history.get("knowledgeMap", {}).get("recommendation") and not reviewed:
                     plan_prerequisite(history, course, room - reserved)
+                elif recall and not reviewed:
+                    history.update(openingRecall=recall, requiredMode="review")
                 elif "confidenceHistory" in history and not reviewed:
                     adaptation = opening_adaptation(history, latest)
                     if adaptation:
@@ -227,6 +246,9 @@ def evidence(course, progress):
         relevant.append(state["memory"])
     if "schedule" in state:
         relevant.append(state["schedule"])
+    if "spacedReview" in history:
+        # A check can become due during a review without an edit to the saved file.
+        relevant.append(history["spacedReview"])
     if "claimIssues" in history:
         # A source can expire while a draft is being generated, without a file edit.
         relevant.append(history["claimIssues"])
@@ -290,8 +312,9 @@ def require_fresh_opening(info, lesson, opening):
         # test transfer instead of replaying the question that exposed it.
         existing.extend(check["prompt"] for check in record["checks"] if "prompt" in check)
         existing.extend(probe["task"]["prompt"] for probe in record.get("diagnostic", {}).get("probes", []))
-        if "mapCheck" in record:
-            existing.append(record["mapCheck"]["prompt"])
+        for key in ("mapCheck", "recallCheck"):
+            if key in record:
+                existing.append(record[key]["prompt"])
         if "warmup" in record:
             existing.append(record["warmup"]["prompt"])
     for step in info["submittedLesson"]["steps"] + original["steps"] + lesson["steps"]:
@@ -322,7 +345,7 @@ def revised_page(page, response):
     require(mode in ("review", "advance"), "Use review or advance for the next opening")
     if "requiredMode" in info:
         require(mode == info["requiredMode"],
-                "Use review mode for a prerequisite, correction or request to slow down or have another try")
+                "Use review mode for a prerequisite, recall check, correction or request to slow down or have another try")
     require("adaptation" in info or "adaptation" not in response,
             "No confidence adaptation was requested for this review")
     correction = info.get("openingCorrection")
@@ -371,6 +394,10 @@ def revised_page(page, response):
                     and type(replacement.get("openingMinutes")) is int
                     and replacement["openingMinutes"] >= probe["minutes"],
                     "Keep the prepared prerequisite prompt and allow enough time for its check")
+        elif "openingRecall" in info:
+            require(type(replacement.get("openingMinutes")) is int
+                    and replacement["openingMinutes"] >= info["openingRecall"]["minutes"],
+                    "Leave enough opening time for the prepared recall check")
         elif correction or gap:
             strings(replacement, "review")
             require_fresh_opening(info, replacement, replacement["review"])
