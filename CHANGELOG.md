@@ -2,6 +2,7 @@
 
 ## 0.5.0 · Practice (in development)
 
+- Open the [Python workbook](examples/python-with-ai.html) to see the next activity, its planned time and up to three upcoming lessons on the Brief. Start or resume there, or open the full plan to adjust your schedule.
 - [Try a mock exam or interview](docs/workbook-guide.md#try-a-mock-exam-or-interview). Choose a timed or untimed attempt. Answers stay editable until submission. The timer survives a reload. Practical responses are self-assessed against visible criteria after submission.
 - Keep upcoming questions and unfinished replies out of tutor reviews. Preserve the original responses and track blanks separately from checked answers.
 

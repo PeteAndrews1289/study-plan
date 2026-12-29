@@ -18,7 +18,7 @@ If `python` is unavailable, try `py --version` on Windows or `python3 --version`
 
 ## Try v0.5 practice
 
-Open `examples/mock-exam.html` or `examples/mock-interview.html` locally. You can choose a timer or work at your own pace. [Review an attempt](workbook-guide.md#try-a-mock-exam-or-interview) or open `docs/design-preview.html` to compare three proposed layouts. This is a development build. Use this version or later to resume a workbook with mock sessions. Earlier renderers do not know how to withhold feedback for this format.
+Open `examples/mock-exam.html` or `examples/mock-interview.html` locally. You can choose a timer or work at your own pace. [Review an attempt](workbook-guide.md#try-a-mock-exam-or-interview) or open [the Python example](../examples/python-with-ai.html) to see how the Brief previews a longer course. The [three earlier layouts](design-preview.html) are design studies. This is a development build. Use this version or later to resume a workbook with mock sessions. Earlier renderers do not know how to withhold feedback for this format.
 
 ## Try v0.4.0 locally
 

@@ -19,6 +19,8 @@ For retention, replanning and calendar export, use [the v0.4.0 examples in this 
 | [Reading Python with AI](../examples/python-with-ai.html) | 15 × 30 min | Trace a study planner and catch a plausible bug in an AI edit. |
 | [Air National Guard cyber board](../examples/ang-cyber-board.html) | 6 × 20 min | Rehearse a fictional briefing that combines Guard knowledge and defensive cyber reasoning. This sample uses public sources and carries no official endorsement. |
 
+In the local v0.5 preview, open **Brief** to start or resume your next lesson. Its time is the full session budget, even if you already started. **See my plan** opens the full schedule. Try shortening the first Spanish session to nine minutes in Plan, then return to Brief to see the revised task.
+
 Each example works offline. Short answers use prepared checks. For a spoken response or a sketch, you compare your work with visible criteria. The workbook records hints and retries, then chooses a prepared opening for the next session.
 
 ### Try the adaptive opening
