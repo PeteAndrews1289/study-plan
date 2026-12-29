@@ -221,7 +221,7 @@ section,p,h3,summary,label,.trace strong,.feedback{overflow-wrap:anywhere}
 .probe h1{font-size:clamp(30px,3.4vw,46px)}
 .probe .btn{transition:none}
 .probe .choice[aria-pressed=true],.confidence button[aria-pressed=true]{background:var(--pale);border-color:var(--green);color:#075142}
-.probe .btn:disabled{background:#dce5de;color:#4e6258;cursor:default}
+.panel .btn:disabled{background:#dce5de;color:#4e6258;cursor:default}
 .confidence{margin:18px 0 0;border:0;padding:0;display:flex;gap:7px;flex-wrap:wrap;min-width:0}
 .confidence legend{font-size:15px;font-weight:650;padding:0;margin-bottom:8px}
 .confidence button,.objectives .status{padding:6px 12px;font-size:14px;font-weight:600;border:1px solid #afc1b6;border-radius:18px}
@@ -431,7 +431,8 @@ function compatible(x){
           return compatibleCheck(p.lessons[j],entry)&&(j===0||s.log[j-1]?.finished)&&Number.isInteger(entry.step)&&entry.step>=0&&
             entry.step<count&&entry.unlocked>=entry.step&&entry.unlocked<count&&
             Array.isArray(entry.attempts)&&entry.attempts.length===count&&
-            entry.attempts.every(a=>a&&Array.isArray(a.tries)&&Array.isArray(a.criteria));
+            entry.attempts.every(a=>a&&Array.isArray(a.tries)&&Array.isArray(a.criteria)&&
+              (a.confidence==null||['guessing','unsure','confident'].includes(a.confidence)));
         });
     });
 }
@@ -595,7 +596,8 @@ function outcomes(i){
 function verdict(i){
   const ev=outcomes(i);
   const gaps=ev.filter(x=>!x.independent);
-  const advance=!!ev.length&&!gaps.length&&log()[i].self==='ready';
+  const slower=course.objectives&&log()[i].pace==='slower';
+  const advance=!!ev.length&&!gaps.length&&log()[i].self==='ready'&&!slower;
   let reason,focus;
   if(!ev.length)reason='The checks need source confirmation. Your work is saved without a current score.';
   else if(log()[i].self==='ungraded')reason='Your reflection is ungraded pending a source check.';
@@ -605,7 +607,8 @@ function verdict(i){
     const missing=gap.practical&&gap.task.criteria.find((c,j)=>!gap.a.criteria[j]);
     reason=missing?'Revisit this self-check from lesson '+(i+1)+' — '+missing:
       (gap.a.shown?'You viewed the solution to “':gap.a.hint?'You used a hint for “':'You retried “')+gap.task.title+'”';
-  }else if(!advance)reason='You asked for another try with your explanation.';
+  }else if(slower)reason='You asked for smaller steps. Begin with a short review.';
+  else if(!advance)reason='You asked for another try with your explanation.';
   else reason=ev.some(x=>x.practical)?'You reported meeting the assessed criteria without hints and checked your explanation.':
     'You answered each graded check on the first try and checked your explanation.';
   const held=resolvedSteps(i).some((task,j)=>sourceIssue(task)||log()[i].attempts[j+(i?1:0)].ungraded);
@@ -616,13 +619,114 @@ function resolvedSteps(i){
   const unit=path.lessons[i],route=log()[i]?.diagnostic?.route;
   return route==='practice'||route==='challenge'?unit.diagnostic[route].steps:unit.steps;
 }
+// Match scripts/confidence.py. Only completed, currently gradeable work counts.
+// Keep the last attempt for each objective within a lesson, in step order.
+function firstOutcome(task,a){
+  if(task.kind==='practice')return a.ok?'reported':null;
+  if(!a.tries.length)return a.shown?'supported':null;
+  if(a.hint&&!a.hintAfter)return 'supported';
+  if(!matchesAnswer(task,String(a.tries[0])))return 'miss';
+  return a.shown?'supported':'independent';
+}
+function predictionNote(task,a){
+  if(!a.confidence)return '';
+  const result={reported:'self-check only',supported:'help first',miss:'first try missed',independent:'first try correct'};
+  return [a.confidence,result[firstOutcome(task,a)]].filter(Boolean).join(' → ');
+}
+function recommendation(i){
+  if(!course.objectives||!log()[i]?.finished)return null;
+  const latest=new Map(),previous=new Map(),baseline=new Map();
+  let gap=false;
+  const unit=path.lessons[0];
+  log()[0].diagnostic?.attempts.forEach((a,k)=>{
+    const task=unit.diagnostic.probes[k];
+    if(a.confidence&&!a.hint&&['correct','incorrect'].includes(a.result)&&!sourceIssue(task))
+      baseline.set(task.objectiveId,{outcome:a.result==='correct'?'independent':'miss'});
+  });
+  const ineligible=new Map();
+  resolvedSteps(i).forEach((task,j)=>{
+    if(task.objectiveId)ineligible.set(task.objectiveId,sourceIssue(task)||log()[i].attempts[j+(i?1:0)].ungraded);
+  });
+  for(let n=0;n<=i;n++){
+    if(!log()[n]?.finished)continue;
+    for(const {task,a} of outcomes(n)){
+      const key=task.objectiveId,outcome=firstOutcome(task,a);
+      if(!outcome)continue;
+      const event={outcome,confidence:a.confidence,task};
+      if(n<i){
+        if(outcome!=='reported')previous.set(key,event);
+      }else if(!ineligible.get(key)){
+        if(outcome==='miss'||outcome==='supported')gap=true;
+        latest.delete(key);latest.set(key,event);
+      }
+    }
+  }
+  const priorities=['contrast','revisit','fade','observe','confirm','stretch'];
+  const state=log()[i];
+  const ready=state.self==='ready'&&state.pace!=='slower'&&
+    outcomes(i).every(x=>x.independent&&!x.practical&&x.a.confidence!=='guessing')&&
+    resolvedSteps(i).every((task,j)=>!sourceIssue(task)&&!state.attempts[j+(i?1:0)].ungraded);
+  let best=null;
+  for(const [key,{confidence,outcome,task}] of latest){
+    if(!confidence)continue;
+    const prior=previous.get(key);
+    let action,reason;
+    if(outcome==='miss'&&confidence==='confident'){
+      action='contrast';
+      reason=prior?.outcome==='miss'&&prior.confidence==='confident'?
+        'Two confident predictions missed this target in different lessons.':
+        'You felt confident, but your first try missed the target.';
+    }else if(outcome==='miss'&&(prior||baseline.get(key))?.outcome==='independent'){
+      action='revisit';reason='You got this independently before and missed it this time.';
+    }else if(outcome==='supported'||outcome==='miss'){
+      action='fade';reason='Your first try needed another step. Try again before taking a hint.';
+    }else if(gap)continue;
+    else if(outcome==='reported'){
+      action='observe';reason='You rated your own performance. A fresh demonstration will help check it.';
+    }else if(confidence!=='confident'){
+      action='confirm';
+      reason=prior?.outcome==='independent'&&['guessing','unsure'].includes(prior.confidence)?
+        'You solved this independently in two lessons, even though you felt unsure.':
+        'You got it on your own despite some uncertainty.';
+    }else if(ready&&prior?.outcome==='independent'&&prior.confidence!=='guessing'){
+      action='stretch';reason='You got this independently in two lessons and now feel confident.';
+    }else continue;
+    if(!best||priorities.indexOf(action)<=priorities.indexOf(best.action))
+      best={action,reason,mode:action==='stretch'?'advance':'review',objectiveId:key,task};
+  }
+  return best;
+}
+function personalizedOpening(plan,minutes){
+  const goal=course.objectives.find(o=>o.id===plan.objectiveId);
+  const task=plan.task;
+  const moves={
+    contrast:['Test your prediction','Recall your first answer. Which detail would have changed it? Try the task again, then explain where the two answers diverge.'],
+    revisit:['Recover the earlier step','Recall how you solved the earlier example. Try this one again from memory and identify where the same approach helps.'],
+    fade:['Try with less help','Cover the hint and take the first step from memory. If you stall, use one cue, hide it and restart.'],
+    observe:['Demonstrate it again','Try the performance again before checking the criteria. Capture one concrete detail a listener or observer could verify.'],
+    confirm:['Check your reasoning','Try it again without notes. Explain why your answer works and name a detail that would make you change it.'],
+    stretch:['Change one condition','Change one condition in this task. Predict how the result will change, then test your prediction without help.']
+  };
+  const [title,move]=moves[plan.action];
+  return {kind:'opening',label:plan.mode==='advance'?'Apply':'Revisit',minutes,title,reason:plan.reason,
+    prompt:goal.label+' · '+move,example:task};
+}
 function stepsFor(i){
   const unit=path.lessons[i];
   if(i===0)return resolvedSteps(i);
   const coach=path.lessons[i-1].tutor;
   const last=verdict(i-1);
+  const plan=coach?.adapted?coach.adaptation:recommendation(i-1);
+  if(plan&&!coach?.adapted){
+    const opening=personalizedOpening(plan,unit.openingMinutes);
+    if(unit.revised){
+      opening.prompt=unit[plan.mode];
+      delete opening.example;
+    }
+    return [opening,...unit.steps];
+  }
   if(coach?.adapted)return [{kind:'opening',label:coach.mode==='review'?'Revisit':'Apply',minutes:unit.openingMinutes,
-    title:coach.mode==='review'?'Practice the key decision':'Try a new challenge',reason:coach.plan,
+    title:coach.mode==='review'?'Practice the key decision':'Try a new challenge',reason:plan?plan.reason+' '+coach.plan:coach.plan,
     prompt:coach.mode==='review'?unit.review:unit.advance},...unit.steps];
   return [{kind:'opening',label:last.advance?'Apply':'Revisit',minutes:unit.openingMinutes,
            title:last.advance?'Try a new case':'Start with a review',reason:last.reason,
@@ -862,8 +966,8 @@ function tutorPanel(parent,i){
       add(schedule,'p','sub','Later sessions keep their original lengths. If the required checks won’t fit, the tutor will give feedback and flag the need to replan.');
     }
     const consent=add(box,'p','',adapting?
-      'Send saved course evidence, profile, answers and notes to Codex for feedback and a tailored next lesson if time allows. This uses your Codex allowance.':
-      'Send saved course evidence, profile, answers and notes to Codex for feedback. This uses your Codex allowance. Started lessons stay intact.');
+      'Send saved course evidence, profile, predictions, answers and notes to Codex for feedback and a tailored next lesson if time allows. This uses your Codex allowance.':
+      'Send saved course evidence, profile, predictions, answers and notes to Codex for feedback. This uses your Codex allowance. Started lessons stay intact.');
     consent.id='reviewConsent';
     const action=button(box,'Review my work',()=>sendForReview(i+1),'btn review');
     action.id='reviewButton';
@@ -1033,6 +1137,29 @@ function sourceCard(parent,i){
   const filename='lesson-'+pad(i+1)+'.py';
   button(add(sample,'div','actions'),'Save '+filename,()=>download(filename,unit.source),'btn alt');
 }
+// A prediction is optional and locks as soon as the learner sees help or feedback.
+function prediction(parent,a){
+  const slot=add(parent,'div');
+  function lock(){
+    slot.replaceChildren();
+    if(a.confidence)add(slot,'p','sub hintline','Your prediction · '+a.confidence);
+  }
+  if(a.hint||a.shown||a.ok||a.compared||a.tries?.length||a.criteria?.length){
+    lock();
+    return lock;
+  }
+  const confidence=add(slot,'fieldset','confidence');
+  add(confidence,'legend','','How sure are you? · optional');
+  for(const [value,label] of [['guessing','Guessing'],['unsure','Unsure'],['confident','Confident']]){
+    const b=button(confidence,label,()=>{
+      a.confidence=a.confidence===value?null:value;
+      for(const item of confidence.querySelectorAll('button'))item.setAttribute('aria-pressed',String(item===b&&!!a.confidence));
+      save();
+    },'');
+    b.setAttribute('aria-pressed',String(a.confidence===value));
+  }
+  return lock;
+}
 function startingCheck(state){
   const config=path.lessons[current].diagnostic,d=state.diagnostic;
   const index=d.attempts.filter(a=>a.result).length;
@@ -1095,17 +1222,8 @@ function startingCheck(state){
       checkbox.onchange=()=>{a.criteria[k]=checkbox.checked;save()};
     });
   }else{
-    const confidence=add(panel,'fieldset','confidence');
-    add(confidence,'legend','','How sure are you? · optional');
-    for(const [value,label] of [['guessing','Guessing'],['unsure','Unsure'],['confident','Confident']]){
-      const b=button(confidence,label,()=>{
-        a.confidence=a.confidence===value?null:value;
-        for(const item of confidence.querySelectorAll('button'))item.setAttribute('aria-pressed',String(item===b&&!!a.confidence));
-        save();
-      },'');
-      b.setAttribute('aria-pressed',String(a.confidence===value));
-    }
   }
+  const lockPrediction=comparing?null:prediction(panel,a);
   function record(result){
     a.result=result;
     d.route=nextRoute(config,d.attempts);
@@ -1121,7 +1239,7 @@ function startingCheck(state){
   });
   submit.disabled=!practical&&!a.input.trim();
   if(task.hint&&!a.hint&&!comparing)button(actions,'Hint',event=>{
-    a.hint=true;hint.hidden=false;event.currentTarget.hidden=true;save();
+    a.hint=true;lockPrediction();hint.hidden=false;event.currentTarget.hidden=true;save();
   },'plain');
   const skip=add(panel,'div','actions');
   if(!index)button(skip,'I’m new to this',()=>record('new'),'plain');
@@ -1159,6 +1277,8 @@ function lesson(index=log()[current].step){
     }else if(!course.claims&&path.lessons[current].readings)showReadings(panel,path.lessons[current].readings);
   }
   const body=add(panel,'div');
+  const lockPrediction=task.objectiveId&&!sourceIssue(task)&&!result.ungraded&&
+      ['answer','choice','practice'].includes(task.kind)?prediction(panel,result):()=>{};
   const message=add(panel,'div','feedback');
   message.hidden=true;
   message.setAttribute('role','status');
@@ -1193,6 +1313,21 @@ function lesson(index=log()[current].step){
       next();
     });
   }else if(task.kind==='opening'){
+    if(task.example){
+      const ex=task.example;
+      add(body,'h3','',ex.title);
+      add(body,'p','',ex.prompt);
+      if(ex.code)add(body,'pre','',ex.code);
+      if(ex.choices){
+        const list=add(body,'ol');
+        ex.choices.forEach(option=>add(list,'li','',option));
+      }
+      if(ex.criteria){
+        const criteria=details(body,'Check after performing');
+        ex.criteria.forEach(item=>add(criteria,'p','',item));
+      }
+      if(ex.claimIds?.length)evidenceNotes(body,ex.claimIds);
+    }
     if(current>0){
       const previous=log()[current-1];
       if(previous.notes){
@@ -1204,20 +1339,32 @@ function lesson(index=log()[current].step){
     add(body,'p','hintline','This warm-up is included in today’s '+allMinutes(current)+' minutes.');
     proceed();
   }else if(task.kind==='choice'){
-    const show=()=>{
+    // Objective courses let learners read all options before predicting.
+    // Older courses keep one-click answers.
+    const check=task.objectiveId?button(actions,'Check my answer',submit):null;
+    function submit(){
+      if(result.selection<0||result.ok)return;
+      lockPrediction();
+      result.tries.push(result.selection);
+      result.ok=result.selection===task.correct;
+      save();show();
+    }
+    function show(){
       Array.from(body.children).forEach((el,i)=>{
         el.classList.toggle('selected',result.selection===i);
         el.setAttribute('aria-pressed',String(result.selection===i));
         el.disabled=result.ok;
       });
-      if(result.selection>=0)say((result.shown?'Solution shown. ':'')+task.feedback[result.selection],!result.ok);
+      const tried=result.tries[result.tries.length-1]===result.selection;
+      if(check)check.disabled=result.selection<0||tried;
+      if(result.shown||tried)say((result.shown?'Solution shown. ':'')+task.feedback[result.selection],!result.ok);
+      else message.hidden=true;
       if(result.ok)proceed();
-    };
+    }
     task.choices.forEach((option,i)=>{
       const b=button(body,'',()=>{
         result.selection=i;
-        result.tries.push(i);
-        result.ok=i===task.correct;
+        if(!check)return submit();
         save();show();
       },'choice');
       add(b,'span','',String.fromCharCode(65+i));
@@ -1225,7 +1372,7 @@ function lesson(index=log()[current].step){
     });
     show();
     if(!result.ok)button(actions,'Show the explanation',()=>{
-      result.shown=true;result.selection=task.correct;result.ok=true;save();show();
+      lockPrediction();result.shown=true;result.selection=task.correct;result.ok=true;save();show();
     },'plain');
   }else if(task.kind==='trace'){
     function reveal(){
@@ -1263,6 +1410,7 @@ function lesson(index=log()[current].step){
       if(result.ok)return;
       const value=input.value.trim();
       if(!value){say('Give it a try or use the hint.',true);return}
+      lockPrediction();
       result.tries.push(value);
       if(matchesAnswer(task,value)){
         result.ok=true;
@@ -1277,14 +1425,14 @@ function lesson(index=log()[current].step){
     }
     function offerKey(){
       if(!actions.querySelector('.key'))button(actions,'Show a solution',()=>{
-        result.shown=true;result.ok=true;result.input=task.answers[0];
+        lockPrediction();result.shown=true;result.ok=true;result.input=task.answers[0];
         input.value=result.input;save();solved();
       },'plain key');
     }
     if(result.ok)solved();
     else{
       button(actions,'Check answer',check);
-      button(actions,'Hint',()=>{if(!result.hint)result.hintAfter=result.tries.length;result.hint=true;result.message=task.hint;save();say(task.hint,true);offerKey()},'plain');
+      button(actions,'Hint',()=>{lockPrediction();if(!result.hint)result.hintAfter=result.tries.length;result.hint=true;result.message=task.hint;save();say(task.hint,true);offerKey()},'plain');
       input.onkeydown=event=>{if(event.key==='Enter')check()};
       if(result.message){say(result.message,true);offerKey()}
     }
@@ -1293,9 +1441,11 @@ function lesson(index=log()[current].step){
     if(linked||task.objectiveId){
       userField(body,result,'response','Your attempt · optional','Write what you said, your reasoning or the work you want reviewed. Use public, non-sensitive examples only.',4);
       checklist=details(body,'Compare with the criteria');
+      if(task.objectiveId)panel.insertBefore(checklist,message);
       checklist.open=!!result.compared;
       checklist.ontoggle=()=>{
         if(checklist.open&&!result.compared){
+          lockPrediction();
           result.compared=true;
           result.beforeCriteria=result.response||'';
           save();
@@ -1313,7 +1463,7 @@ function lesson(index=log()[current].step){
     });
     if(result.hint)say(task.hint,true);
     button(checklist===body?actions:checklist,'Record my self-check  →',()=>{result.ok=true;next()});
-    button(actions,'Hint',()=>{if(!result.hint)result.hintAfter=result.tries.length;result.hint=true;save();say(task.hint,true)},'plain');
+    button(actions,'Hint',()=>{lockPrediction();if(!result.hint)result.hintAfter=result.tries.length;result.hint=true;save();say(task.hint,true)},'plain');
   }else{
     const label=add(body,'label','','Explain it in your own words');
     const text=add(label,'textarea');
@@ -1370,6 +1520,7 @@ function showEvidence(panel,i){
     add(line,'strong','',course.objectives?.find(o=>o.id===task.objectiveId)?.label||task.skill||task.label);
     const text=add(line,'div');
     add(text,'p','',label+(a.hint&&!label.includes('hint')?' · hint used':''));
+    if(a.confidence)add(text,'p','sub','Prediction · '+predictionNote(task,a));
     if(practical){
       if(a.response)add(text,'p','output',a.response);
       task.criteria.forEach((item,n)=>add(text,'p','sub',(a.criteria[n]?'✓ ':'Revisit · ')+item));
@@ -1433,7 +1584,9 @@ function finish(i){
   const last=next===path.lessons.length;
   add(panel,'div','label','Lesson '+pad(i+1)+' complete   /   '+titleAt(i));
   const coach=path.lessons[i].tutor;
-  add(panel,'h1','',coach?'Your tutor’s review':!result.ev.length?'Your notes are saved':last?'You’ve reached the final check':result.advance?'Ready for a new challenge':'Start with a short review');
+  const plan=last?null:coach?.adapted?coach.adaptation:recommendation(i);
+  add(panel,'h1','',coach?'Your tutor’s review':!result.ev.length?'Your notes are saved':last?'You’ve reached the final check':
+    plan?stepsFor(next)[0].title:result.advance?'Ready for a new challenge':'Start with a short review');
   const checked=result.ev.filter(x=>!x.practical);
   const practical=result.ev.filter(x=>x.practical);
   const stats=[];
@@ -1443,12 +1596,13 @@ function finish(i){
   else if(!practical.length||!checked.length)stats.push([result.ev.filter(x=>x.a.hint||x.a.shown).length,'Tasks with help']);
   stats.push([state.actual!==null?duration(state.actual):duration(allMinutes(i)),state.actual!==null?'Time logged':'Planned time']);
   totals(panel,stats);
-  if(!coach)add(panel,'p','',result.reason);
+  if(!coach)add(panel,'p','',plan?.reason||result.reason);
   tutorPanel(panel,i);
   if(!last){
     const track=add(panel,'div','feedback');
     if(linked&&!coach&&!log()[next])add(track,'div','label','Provisional · before tutor review');
     add(track,'strong','','Lesson '+(next+1)+' · '+titleAt(next)+' · '+allMinutes(next)+' min');
+    if(coach?.adaptation)add(track,'p','sub',coach.adaptation.reason);
     add(track,'p','',stepsFor(next)[0].prompt);
     add(track,'p','sub','This uses the first '+path.lessons[next].openingMinutes+' minutes of the session.');
   }else{
@@ -1491,8 +1645,9 @@ function objectiveRecord(parent){
       }
       const {label,practical,independent}=marked.get(task);
       const status=practical?'Self-reported':a.shown?'Solution viewed':!a.ok?'Check again':
-        independent?'On your own':'With help';
-      addCheck(task,status,(a.ok?label:'Try again')+(a.hint&&!label.includes('hint')?' · hint used':''));
+        independent?(a.confidence==='guessing'?'Check again':'On your own'):'With help';
+      addCheck(task,status,[(a.ok?label:'Try again')+(a.hint&&!label.includes('hint')?' · hint used':''),
+        predictionNote(task,a)].filter(Boolean).join(' · '));
     });
     for(const item of unit.tutor?.skills||[]){
       const checks=byObjective.get(item.objectiveId);
@@ -1505,6 +1660,10 @@ function objectiveRecord(parent){
   const box=add(parent,'section','objectives');
   add(box,'h2','','Learning objectives');
   add(box,'p','sub','Each label describes your latest check. Open an objective to see the evidence.');
+  const done=countDone();
+  const coach=path.lessons[done-1]?.tutor;
+  const plan=done&&done<path.lessons.length&&!log()[done]?
+    (coach?.adapted?coach.adaptation:recommendation(done-1)):null;
   for(const goal of course.objectives){
     const checks=byObjective.get(goal.id);
     const latest=checks[checks.length-1];
@@ -1512,6 +1671,9 @@ function objectiveRecord(parent){
     add(row.querySelector('summary'),'span','status',latest?.status||'Still to check');
     add(row,'p','sub',goal.area+' · '+goal.criterion);
     if(goal.readings)showReadings(row,goal.readings,'Objective sources');
+    if(goal.id===plan?.objectiveId){
+      add(row,'p','reviewnote','Next opening · '+plan.reason+' '+stepsFor(done)[0].prompt);
+    }
     for(const item of checks){
       add(row,'p','',item.title+' · '+item.status);
       add(row,'p','sub',item.detail);
@@ -1580,6 +1742,7 @@ function historyPage(){
     else if(i===nextIndex())button(card,record?'Resume':'Start',openNext,'btn alt');
   });
   const info=details(view,'How saving and feedback work');
+  if(course.objectives)add(info,'p','','You can mark a prediction before checking your work. It locks when you see help or feedback. Open an objective to compare predictions with first attempts across lessons. Skipping a prediction is fine.');
   add(info,'p','','Objective checks compare with prepared answers. Hints, retries, shown solutions and any criteria you leave unchecked select a review for the next opening. Your explanations and practical work are self-assessed.');
   if(linked)add(info,'p','','The local tutor saves to your private workbook file. Request a review after completing a lesson. Use the review button when enabled or ask in your study chat. The tutor receives your saved evidence on request.');
   else add(info,'p','','This browser saves your place, attempts and notes when storage is available. A private copy includes the whole workbook and your current history. It is a snapshot, so save again after making progress on another device.');

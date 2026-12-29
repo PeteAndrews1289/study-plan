@@ -1,0 +1,183 @@
+"""Optional Chromium tests for predictions and next openings. No live model."""
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / ".agents/skills/study-plan/scripts"))
+from learner_cases import cases
+from tutor_review import evidence, read_saved, revised_page
+from tutor_server import _render
+
+
+class ConfidenceBrowserTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tool = sync_playwright().start()
+        cls.browser = cls.tool.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.tool.stop()
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.file = Path(temp.name) / "example.private.html"
+        self.page = self.browser.new_page(viewport={"width": 390, "height": 844})
+        self.addCleanup(self.page.close)
+        self.page.set_default_timeout(3500)
+        self.errors = []
+        self.page.on("pageerror", lambda exc: self.errors.append(str(exc)))
+
+    def tearDown(self):
+        self.assertEqual(self.errors, [])
+        self.assertTrue(self.page.locator("#saveAlert").is_hidden())
+
+    def click(self, name):
+        self.page.get_by_role("button", name=name).first.click()
+
+    def export(self):
+        with self.page.expect_download() as download:
+            self.page.locator("#backup").click()
+        return download.value.path().read_text(encoding="utf-8")
+
+    def test_rating_before_first_attempt_survives_correction_hint_and_backup(self):
+        p = self.page
+        p.goto((ROOT / "examples/market.html").as_uri())
+        p.locator("#lesson").click()
+        self.click("Skip this check")
+        while p.get_by_role("button", name="Next step").count():
+            self.click("Next step")
+        self.click("Continue")
+        p.fill(".panel input", "390")
+        self.click("Unsure")
+        self.click("Unsure")
+        self.assertEqual(p.locator(".confidence [aria-pressed=true]").count(), 0)
+        self.click("Confident")
+        p.reload()
+        self.assertEqual(p.locator(".confidence [aria-pressed=true]").inner_text(), "Confident")
+        p.locator(".panel input").press("Enter")
+        self.assertEqual(p.locator(".confidence").count(), 0)
+        self.click("Hint")
+        p.reload()
+        self.assertEqual(p.locator(".confidence").count(), 0)
+        p.fill(".panel input", "65")
+        self.click("Check answer")
+        self.click("Continue")
+        for index in [0, 2]:
+            p.locator(".choice").nth(index).click()
+            self.assertFalse(p.locator(".panel .feedback").is_visible())
+            self.click("Check my answer")
+            self.click("Continue")
+        p.fill(".panel textarea", "I divided the price by six.")
+        self.click("Compare my reasoning")
+        self.click("I can explain it")
+        self.assertIn("Test your prediction", p.inner_text("h1"))
+        text = self.export()
+        info = evidence(*read_saved(text))
+        first = info["confidenceHistory"][0]
+        self.assertEqual((first["confidence"], first["outcome"]), ("confident", "miss"))
+        self.assertEqual(info["adaptation"]["action"], "contrast")
+        self.assertEqual(info["history"][0]["checks"][0]["attemptsBeforeHint"], 1)
+        p.locator("#history").click()
+        p.locator(".objectives summary").first.click()
+        self.assertIn("confident → first try missed", p.inner_text(".objectives"))
+        self.assertIn("Next opening", p.inner_text(".objectives"))
+        self.click("Start lesson 2")
+        self.assertIn("Six oranges in a net", p.inner_text(".panel"))
+        p.reload()
+        self.assertIn("Test your prediction", p.inner_text("h1"))
+
+        # A reviewed copy should show the authored probe in the actual warm-up.
+        prompt = "What changes if 210 cents buys two pears instead of one? Explain."
+        lesson = dict(info["nextLesson"], review=prompt)
+        reply = dict(number=1, basis=info["basis"], mode="review",
+                     adaptation=dict(objectiveId="one-piece", action="contrast"),
+                     feedback=dict(observed="You gave the total.", focus="Check the unit.",
+                                   plan="Contrast a pair and a single.", verify=prompt),
+                     skills=[dict(objectiveId="one-piece", status="supported",
+                                  evidence="You divided on a retry.", probe=prompt)],
+                     next=dict(lesson=lesson, summary=["Compare", "Try a pair.", "Find one price."]))
+        self.file.write_text(revised_page(text, reply), encoding="utf-8")
+        p.goto(self.file.as_uri())
+        self.click("Start lesson 2")
+        self.assertEqual(p.inner_text(".panel .lead"), prompt)
+        self.assertIn("You felt confident", p.inner_text(".panel"))
+
+    def test_hint_first_and_shown_solution_cannot_be_rated_afterwards(self):
+        p = self.page
+        p.goto((ROOT / "examples/market.html").as_uri())
+        p.locator("#lesson").click()
+        self.click("Hint")
+        self.assertEqual(p.locator(".confidence").count(), 0)
+        self.click("Skip this check")
+        while p.get_by_role("button", name="Next step").count():
+            self.click("Next step")
+        self.click("Continue")
+        self.click("Guessing")
+        self.click("Hint")
+        p.reload()
+        self.assertEqual(p.locator(".confidence").count(), 0)
+        self.click("Show a solution")
+        self.click("Continue")
+        self.click("Confident")
+        self.click("Show the explanation")
+        self.assertEqual(p.locator(".confidence").count(), 0)
+        info = evidence(*read_saved(self.export()))
+        self.assertEqual(info["confidenceHistory"], [])
+        self.assertEqual([x["confidence"] for x in info["history"][0]["checks"]],
+                         ["guessing", "confident", None])
+
+    def test_practical_rating_locked_on_comparison_is_only_a_report(self):
+        p = self.page
+        _, course, progress, _, _ = next(row for row in cases() if row[0] == "Nia")
+        progress["paths"][0]["log"][0] = None
+        progress["page"] = "brief"
+        self.file.write_text(_render(course, progress), encoding="utf-8")
+        p.goto(self.file.as_uri())
+        p.locator("#lesson").click()
+        p.fill(".panel textarea", "I missed the train so I walked.")
+        self.click("Confident")
+        p.locator("summary").filter(has_text="Compare with the criteria").click()
+        p.locator(".confidence").wait_for(state="detached")
+        p.reload()
+        self.assertEqual(p.locator(".confidence").count(), 0)
+        for box in p.locator(".checklist input").all():
+            box.check()
+        self.click("Record my self-check")
+        self.click("I need another try")
+        info = evidence(*read_saved(self.export()))
+        self.assertEqual(info["confidenceHistory"][0]["outcome"], "reported")
+        self.assertEqual(info["adaptation"]["action"], "observe")
+        self.click("Start lesson 2")
+        self.assertIn("Demonstrate it again", p.inner_text(".panel"))
+
+    def test_offline_plans_match_tutor_across_all_fictional_histories(self):
+        p = self.page
+        for name, course, progress, expected, reason in cases():
+            with self.subTest(learner=name):
+                source = _render(course, progress)
+                info = evidence(*read_saved(source))
+                self.file.write_text(source, encoding="utf-8")
+                p.goto(self.file.as_uri() + "?" + name)
+                plan = p.evaluate("recommendation(countDone()-1)")
+                self.assertEqual(plan and plan["action"], expected, reason)
+                if plan:
+                    del plan["task"]
+                    self.assertEqual(plan, info["adaptation"])
+                p.locator("#lesson").click()
+                if plan:
+                    self.assertIn(plan["reason"], p.inner_text(".panel"))
+                elif info.get("requiredMode"):
+                    self.assertIn(info["nextLesson"]["review"], p.inner_text(".panel"))
+                self.assertTrue(p.evaluate("document.documentElement.scrollWidth<=window.innerWidth"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -82,6 +82,14 @@ In a course with objectives, put exactly one `objectiveId` on every `choice`, `a
 
 Progress lists all objectives for the selected path, including any without evidence. It shows the latest check and retains earlier attempts under the same ID. A practical checklist records a learner report. A hint, retry, uncertain prediction or viewed solution is distinct from an unaided first answer. Check that evidence matches what the criterion actually asks. A validator cannot decide whether the exercise teaches the right thing.
 
+## Confidence across lessons
+
+With objective IDs the workbook offers **Guessing**, **Unsure** and **Confident** on each prepared answer, choice or performance. A second click clears a rating. Learners can skip it. The first submission, hint, comparison or solution freezes the prediction. For choices the learner selects an option before checking it. Ratings live on attempts in the existing private progress record. Old records need no migration.
+
+Inspect `confidenceHistory` alongside the original attempts. Only finished lessons contribute. Read `independent` as a first-try match without help, `miss` as a wrong first try even after a repair, `supported` as help before the attempt or a direct reveal, and `reported` as a self-check. Check the actual prediction before drawing conclusions. Missing ratings carry no confidence signal. Skipped and ungraded tasks cannot contribute.
+
+The last eligible check per objective in the latest lesson can change the next warm-up. A confident miss takes priority, followed by a setback or need for help, a performance to observe, uncertain success and finally repeated independent success. Two checks in a single lesson cannot trigger a harder opening. The offline version reuses a prior task with a different instruction. A connected tutor provides a fresh task following the [teaching moves](tutoring.md#compare-predictions-with-later-work). Progress shows the evidence and the planned opening.
+
 ## Choose the opening inside lesson one
 
 Use an optional `diagnostic` on the first lesson of a path when a sample will change the teaching. It requires course objectives. Author the content for this learner. No subject names, fixed time splits or external calls drive the decision.

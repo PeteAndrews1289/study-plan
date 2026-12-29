@@ -159,6 +159,7 @@ class SourceBrowserTests(unittest.TestCase):
         self.click("Continue")
         for index in [1, 0]:
             p.locator(".choice").nth(index).click()
+            self.click("Check my answer")
             self.click("Continue")
         self.finish()
         p.locator("#lesson").click()

@@ -82,6 +82,7 @@ class OpeningTest(unittest.TestCase):
         self.click("Continue")
         for _ in range(2):
             p.locator(".choice").nth(2).click()
+            self.click("Check my answer")
             self.click("Continue")
         p.fill(".panel textarea", "I compared the price of one piece from each stall.")
         self.click("Compare my reasoning")
@@ -107,6 +108,7 @@ class OpeningTest(unittest.TestCase):
         self.click("Next step")
         self.click("Continue")
         p.locator(".choice").nth(2).click()
+        self.click("Check my answer")
         self.click("Continue")
         p.fill(".panel textarea", "Luis charges 45 cents per lemon and Ava charges 47.")
         self.assertFalse(p.locator(".checklist").is_visible())
