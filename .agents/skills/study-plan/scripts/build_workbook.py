@@ -388,6 +388,9 @@ def validate_quick_checks(course):
             checks.extend(("recallChecks", t) for t in array(goal, "recallChecks"))
         for field, task in checks:
             validate_step(task)
+            if "reviewFocus" in task:
+                require(field == "recallChecks" and task["reviewFocus"] in ("foundation", "transfer"),
+                        "Use foundation or transfer as reviewFocus on recall checks")
             require(task["kind"] in CHECKS, f"Use an answer, choice or practice for {field}")
             require(goal["id"] not in linked and not ({"claimIds", "readings"} & task.keys()),
                     f"Use a self-contained {field} for an objective without linked claims")

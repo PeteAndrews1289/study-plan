@@ -14,6 +14,7 @@ from diagnostics import matches_answer, resolved_steps, validate_diagnostic
 from knowledge_map import knowledge_map, validate_map_opening
 from learner_profile import opening_correction, profile_view, validate_profile
 from recall import spaced_review, timeline
+from retention import retention_report
 from scheduling import schedule_report, scheduled_rows, validate_schedule
 from source_check import claim_issues
 from teaching import teaching_report, validate_teaching
@@ -289,6 +290,7 @@ def report(course, progress, now=None):
         result["openingCorrection"] = correction
     banks = {key: goal for key, goal in goals.items() if "recallChecks" in goal}
     if banks:
+        result["retention"] = retention_report(banks, path, log)
         result["spacedReview"] = spaced_review(banks, path, state, result, now)
     return result
 

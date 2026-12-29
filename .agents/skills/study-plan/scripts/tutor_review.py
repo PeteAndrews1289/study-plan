@@ -249,6 +249,7 @@ def evidence(course, progress):
     if "spacedReview" in history:
         # A check can become due during a review without an edit to the saved file.
         relevant.append(history["spacedReview"])
+        relevant.append(history["retention"])
     if "claimIssues" in history:
         # A source can expire while a draft is being generated, without a file edit.
         relevant.append(history["claimIssues"])

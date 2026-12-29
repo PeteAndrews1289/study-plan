@@ -165,12 +165,20 @@ def spaced_review(goals, path, state, report, now=None):
             return dict(view, reason="budget")
 
     minutes = path["lessons"][index]["openingMinutes"]
-    due.sort(key=lambda item: (item["dueAt"], PRIORITY.index(item["status"])))
+    # A failed delayed check takes precedence over an ordinary reminder. Due
+    # dates still determine eligibility, and history never changes a started lesson.
+    actions = {item["objectiveId"]: item["action"] for item in report["retention"]["items"]}
+    due.sort(key=lambda item: (actions.get(item["objectiveId"]) != "rebuild",
+                               item["dueAt"], PRIORITY.index(item["status"])))
     view["reason"] = "exhausted"
     for item in due:
         key = item["objectiveId"]
+        tasks = goals[key]["recallChecks"]
+        focus = {"rebuild": "foundation", "transfer": "transfer"}.get(actions.get(key))
+        if focus:
+            available[key].sort(key=lambda n: tasks[n - 1].get("reviewFocus") != focus)
         for number in available[key]:
-            if goals[key]["recallChecks"][number - 1]["minutes"] <= minutes:
+            if tasks[number - 1]["minutes"] <= minutes:
                 return dict(view, next=dict(objectiveId=key, check=number), reason="ready")
             view["reason"] = "tooShort"
     return view

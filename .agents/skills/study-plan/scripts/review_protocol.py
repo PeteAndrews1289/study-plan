@@ -166,6 +166,20 @@ start, the workbook can use it in the existing opening. Do not add a separate ex
 predict the hidden prompt or disclose an answer. Only openingRecall asks you to reserve
 time for a specific delayed check.
 """
+    if "retention" in info:
+        prompt += """
+Use retention.items by objective. Compare the original baseline with dated checks.
+gapDays counts whole days from the most recent recorded practice to the start of a
+fresh check. afterWeek and afterMonth overlap. Compare the independent and attempted
+counts within each, never add them. A miss is a wrong unaided first answer even if
+corrected. Supported, uncertain, skipped and self-reported work stays separate.
+A later correct exercise in that lesson cannot erase a delayed miss.
+Use the action to adapt relevant examples and feedback. For rebuild, isolate the
+decision the learner missed. For verify, request a new independent attempt. For
+transfer, vary the context. For observe, ask for a performance against visible
+criteria. Wait means no measured return yet. Honor the selected opening, the time
+limit and protected tasks. Never assume retention beyond the gaps actually checked.
+"""
     if "teachingHistory" in info:
         prompt += """
 Use teachingHistory for the approaches the learner actually tried on this path.
