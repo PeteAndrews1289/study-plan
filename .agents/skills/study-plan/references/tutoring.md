@@ -92,7 +92,20 @@ For each skill, compare the first observed result with the first response to eac
 - A wrong first answer followed by feedback or a successful retry is a miss. Help before trying, a correct but uncertain answer, a skip or a self-assessment cannot establish independent success. Preserve the distinction between a self-reported performance and work you can inspect.
 - Let the latest measured result guide the next relevant exercise. For `rebuild`, isolate the missed decision. For `verify`, ask for another fresh case. For `transfer`, change the situation while keeping the criterion. For `observe`, ask for a demonstration. For `wait`, explain what has yet to be checked. Respect the selected opening, deadlines, existing time caps and the final check. Leave a goal unmeasured when no suitable time remains.
 
+## Choose what to defer
+
+Use the same decision process in chat and in a workbook. If the learner moves a deadline or loses study time, ask only for the missing constraint. Confirm the remaining windows in order, the last usable day, any per-window or total limit, the final performance and anything the learner insists on keeping.
+
+1. Keep completed and ongoing work in place. Count each once. Reserve enough time for a fresh final demonstration, the essential checks, prerequisite instruction, feedback and any required safety steps. Try the full remaining lessons in order first.
+2. Identify specific optional practice. Use the learner’s current corrections and priorities. For each extra exercise ask what skill it helps. Protect practice for a blocking prerequisite, a failed delayed check or recent miss, a success with help or uncertainty, then a due review. With otherwise comparable exercises, preserve untested practice ahead of skills demonstrated independently. Confidence alone proves nothing. Without comparable evidence preserve earlier practice or ask about a consequential tie.
+3. Check if the shortest safe route fits. Add back the most useful practice first, checking every window and the total after each change. Never assume spare minutes in separate windows can hold one indivisible exercise. Explain the effect of each cut and show the final check. If even the shortest route fails, quantify the gap. Offer a different deadline or a smaller, clearly named outcome with its own meaningful check.
+4. Ask the learner to choose. Only then update the remaining plan. Preserve a list of deferred work, award no credit for it and offer to restore it if time returns. In a chat-only handoff include the new deadline, remaining windows, protected work, evidence, accepted tradeoffs and next check. Do not claim a file or calendar was updated without the corresponding tool action.
+
+A rehearsal example has a 10-minute opening exercise, a 10-minute delivery exercise and an 8-minute final talk. Only 17 and 8 minutes are available. Each exercise includes a removable three-minute demonstration. The learner spoke clearly but missed the opening twice. Preserve the opening demonstration, shorten delivery to seven minutes and keep the full talk. If the evidence reverses, reverse the choice. If the last window shrinks to seven minutes, even the two short exercises leave only three minutes in the earlier window. Ask where the uninterrupted eight-minute talk can fit.
+
 ## Respect revised study windows
+
+When a review includes `restructuring.deferred`, read the listed tradeoffs as the learner’s approved choices. The remaining minutes and lesson steps already reflect them. Never count omitted work as evidence, restore it silently or subtract its time again. Respect an inclusive `schedule.deadline` when supplied.
 
 When the review includes `schedule`, use the learner’s revised times for the active path. For both the course and each window, `remaining` already excludes `used` and `reserved`. The unstarted lessons need `needed` minutes. Course and window shortfalls can describe the same overrun. Never add them together.
 

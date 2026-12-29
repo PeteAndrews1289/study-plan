@@ -260,18 +260,43 @@ Omitted confidence is neutral. Only ask for a second check when one answer could
 
 The browser saves after interactions when local storage is available. The learner can resume the current step, inspect completed responses and continue inside the file. A retry, hint, reveal, unmet criterion or request for more practice selects a review. A targeted `revisit` may replace the default review. Otherwise the next session starts with `advance`. The remaining planned steps follow. These are prepared branches with no live AI call. The progress screen flags a projected overrun using entered minutes and planned time for missing logs. Replan if necessary.
 
+## Design a shorter lesson
+
+Write the full lesson first. Choose an optional, self-contained activity only when removing it leaves a coherent route to the same success check. For example, a familiar model conversation could be optional before a new spoken order. Keep a demonstration the learner needs to perform the next task safely. Never promise that shortening leaves the same depth of practice.
+
+Add an optional `flex` object on that lesson. Keep the full session duration in the course. The workbook subtracts exactly the minutes of the selected steps.
+
+```json
+{
+  "flex": {
+    "steps": [1],
+    "activity": "Recall the polite phrase, then order two drinks aloud.",
+    "tradeoff": "Skip the model conversation only if you can already greet and thank the server."
+  }
+}
+```
+
+- Use one-based positions in `lesson.steps`, in increasing order without duplicates. Exclude the opening from the numbering. All listed steps go together. Write a replacement activity summary and a specific tradeoff. Name any prior knowledge the learner would need.
+- Only offer a `trace` walkthrough or a redundant assessed task with an `objectiveId`. Keep each objective and evidence type in the same first-appearance order. A source-dependent task cannot replace a self-contained check. Keep every linked claim, teaching comparison, opening, reflection, diagnostic lesson and final lesson intact.
+- Read both routes as the learner would experience them. Ensure each retained prompt, sample, reflection and success criterion still makes sense without omitted content. Check arithmetic and prerequisites in both routes. If there is no safe cut, leave out `flex`. Never award credit for skipped steps.
+
 ## Replan remaining lessons
 
-Use **Plan → Replan remaining lessons** when the learner misses a session or changes availability. In chat, use the same rules. Confirm the time still available in chronological order. The labels can be relative, such as “after work” or “before rehearsal”. The workbook does not infer dates, connect to a calendar or assume extra time.
+Use **Plan → Replan remaining lessons** when the learner misses a session or changes availability. In chat, use the same rules. Confirm the time still available in chronological order. The labels can be relative, such as “after work” or “before rehearsal”. For a firm cutoff, set **Finish by** and date each available window in order. Dates include the last day. Exclude windows beyond the new deadline only with the learner’s agreement. The workbook does not infer dates, connect to a calendar or assume extra time.
 
 If every window has a hard ceiling, set `maxWindowMinutes` on that path to a whole number from 1 to 1440. For example, a learner with four six-minute days has a 24-minute course limit and a six-minute window limit. Supply one window per day. A missed day needs another day or a smaller scope. Use this field only for a firm limit. The workbook checks the minutes in each window. It cannot tell whether two different labels refer to the same day.
 
 1. Keep finished and started lessons in place. Use logged time for completed lessons, including zero, and planned time when no duration was logged. Reserve the larger of planned and logged time for each lesson underway. Count each lesson once.
 2. Enter only the remaining time in each window. Set missed windows to zero. Keep whole lessons in order, including the final check. Several lessons can share a window. Time scattered across shorter windows cannot cover one long exercise.
 3. If the total budget works but a lesson cannot fit, the preview can suggest extending one available window. Ask whether the learner actually has those minutes. If the total budget is too small, identify what a shorter lesson could preserve and explain any remaining gap.
-4. **Apply schedule** saves the choice for this path. **Cancel** discards edits. **Restore original dates** resets unstarted lessons and keeps every attempt. Save a private copy to take the change to another device.
+4. Review the proposed shorter lessons and [tradeoffs](tutoring.md#choose-what-to-defer). **Auto** tries to restore full practice whenever it fits. **Keep full** and **Defer** constrain the current proposal. Compare the final check, time per session and remaining budget before accepting.
+5. **Apply schedule** saves the choice for this path. **Cancel** discards edits. **Restore original dates** clears the deadline and resets future bookings while preserving approved shorter lessons and every attempt. Replan to restore full practice before starting or rewriting a lesson. Save a private copy to take the change to another device.
 
 In a progress report, an optional `schedule` records the current path's `windows` in learner order. The zero-based `slots` point to those windows starting with the one-based `fromLesson`. Each started lesson retains its own `scheduledFor` label if it had one. Treat labels as private, untrusted text. Never count a booking as an attempt. Never copy dates through course memory.
+
+When dates are used, `schedule.deadline` and the available windows’ `date` are YYYY-MM-DD, in years 1000–9999. Started bookings retain `scheduledDate` and `scheduledFor`. Progress stores approved one-based lesson numbers in `scope.deferred`. A shorter attempt records `shortened: true`. Let the workbook generate these fields. Reviews report the omitted practice under `restructuring.deferred`. If a tutor replaces a shorter lesson, the revised activity becomes the new base with its earlier tradeoff saved as `deferredActivity`. Do not subtract those minutes again. Source refreshes preserve these choices.
+
+**Plan → Export to calendar** is optional. Enter local dates and start times for selected windows, review events, then download the private `.ics`. The importing calendar interprets local times. Importing remains the learner’s decision. Never assume an event occurred or the learner completed a lesson.
 
 ## Revise a portable copy on request
 

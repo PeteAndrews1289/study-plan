@@ -1,6 +1,8 @@
 # Study Plan workbook guide
 
-[Try a lesson](#try-a-lesson) · [Retention](#see-what-lasted) · [Spaced review](#check-what-you-remember) · [Replanning](#move-lessons-after-a-missed-day) · [Knowledge map](#find-a-gap-with-the-knowledge-map) · [Teaching approaches](#see-which-explanations-help) · [Profile corrections](#correct-the-tutors-assumptions) · [Course memory](#choose-what-carries-over) · [Sources](#find-current-resources) · [Tutor reviews](#enable-tutor-reviews)
+[Try a lesson](#try-a-lesson) · [Retention](#see-what-lasted) · [Spaced review](#check-what-you-remember) · [Replanning](#move-lessons-after-a-missed-day) · [Deadlines](#fit-a-shorter-deadline) · [Calendar](#export-a-calendar-file) · [Knowledge map](#find-a-gap-with-the-knowledge-map) · [Teaching approaches](#see-which-explanations-help) · [Profile corrections](#correct-the-tutors-assumptions) · [Course memory](#choose-what-carries-over) · [Sources](#find-current-resources) · [Tutor reviews](#enable-tutor-reviews)
+
+For retention, replanning and calendar export, use [the v0.4.0 examples in this checkout](setup.md#try-v040-locally). The public v0.3.0 ZIP predates these features.
 
 ## Try a lesson
 
@@ -40,7 +42,7 @@ New workbooks can use these features for any subject. The market, storytelling a
 
 ## Check what you remember
 
-**v0.4 development preview.** Use the [neighborhood fair workbook](../examples/ratios.html) from this checkout. Finish the first lesson, then open **Progress → Spaced review**. You’ll see which skill is due, what you did last time and when a new question can appear. Come back later and open your next lesson. The workbook checks the clock again and can replace the usual warm-up with one fresh question. It still counts toward the same six minutes.
+Use the [neighborhood fair workbook](../examples/ratios.html) from this checkout. Finish the first lesson, then open **Progress → Spaced review**. You’ll see which skill is due, what you did last time and when a new question can appear. Come back later and open your next lesson. The workbook checks the clock again and can replace the usual warm-up with one fresh question. It still counts toward the same six minutes.
 
 | What happened | When a fresh question can return |
 | --- | --- |
@@ -58,7 +60,7 @@ The [authoring guide](../.agents/skills/study-plan/references/workbook.md#prepar
 
 ## See what lasted
 
-**v0.4 development preview.** Open **Progress → What you remembered** after a lesson in a workbook with prepared review questions. Each skill has a timeline. Follow a lesson link to see your attempts and the help you used. The next review uses an existing warm-up, so it adds no minutes.
+Open **Progress → What you remembered** after a lesson in a workbook with prepared review questions. Each skill has a timeline. Follow a lesson link to see your attempts and the help you used. The next review uses an existing warm-up, so it adds no minutes.
 
 Imagine getting the first task right, missing a fresh question seven days later, then solving a different one on your own after another 30 days. The timeline keeps the miss even if you corrected it immediately. Your longest demonstrated gap is 30 days. The 7+ day group shows **1 of 2 correct**. The 30+ day group shows **1 of 1 correct** because that same success belongs to both groups.
 
@@ -70,7 +72,7 @@ The workbook measures full days from your last recorded practice of the skill to
 
 ## Move lessons after a missed day
 
-**v0.4 development preview.** Use a workbook built from this checkout. The published v0.3.0 examples predate this feature.
+Use a workbook built with v0.4.0. Earlier versions keep their original features.
 
 In the [neighborhood fair workbook](../examples/ratios.html), try missing the second day.
 
@@ -79,6 +81,25 @@ In the [neighborhood fair workbook](../examples/ratios.html), try missing the se
 3. Choose **Apply schedule**, then **Save a copy with progress** to keep a portable copy. **Cancel** leaves your saved plan untouched. **Restore original dates** returns future lessons to their initial slots.
 
 You can rename windows, remove them and add new ones in time order. When your course has a hard limit per window, the planner keeps each window within it. If your limit applies to a whole day, use one window per day. A window can hold several whole lessons. A missed day earns no credit. Started lessons keep their work and date. When you run over the total course budget, extra days alone won’t help. Ask your tutor to shorten the remaining work and keep the final check.
+
+## Fit a shorter deadline
+
+Try [ordering a drink in Spanish](../examples/spanish.html). You have nine minutes today and twelve tomorrow. The full plan needs 24 minutes.
+
+1. Open **Plan → Replan remaining lessons**. Enter **9** and **12**. Use **Finish by** to set a deadline if you have one. Give each available window a date in order. You can use the last day. If the deadline moves earlier, **Exclude later windows** sets those windows to zero in the preview.
+2. Look at the proposed cut. Skipping the three-minute model conversation leaves both speaking practice and the full final exchange. If you still need the model, select **Keep full**. The workbook will show how much more time you need.
+3. Choose **Auto**, **Keep full** or **Defer** for each option. **Auto** tries the full plan first. When time is short it favors practice for missing prerequisites, weak skills and due reviews. With no evidence it favors earlier lessons. You decide whether to accept the tradeoff.
+4. Choose **Apply schedule** to save the proposal in the same workbook. **Cancel** keeps the previous plan. Replan with more time to restore optional practice before you start the lesson or your tutor rewrites it. **Restore original dates** removes deadline and booking changes while keeping shorter lessons.
+
+Only lessons with a prepared shorter version offer a cut. Your attempts, required checks and final lesson stay intact. Deferred work earns no credit. When the essentials won’t fit, ask the tutor which goal or deadline you could change. A ten-minute task still needs a ten-minute window, even if several smaller windows add up to more.
+
+## Export a calendar file
+
+Choose **Plan → Export to calendar** after applying your changes. Set the date and start time for each window you want to include. A prefilled date without a time creates no event. Lessons sharing a window make one event. Finished lessons, missed days and unused time are excluded. A lesson underway uses its full planned duration.
+
+Choose **Review events**, then **Download .ics**. The default title is “Study session”. The file omits lesson text, answers and notes. A custom title will be visible wherever you import the file. Keep the download private.
+
+Review dates in the importing calendar’s local time. Changing the workbook will not update imported events. Importing again can create duplicates. The workbook does not connect to your calendar or record attendance.
 
 ## Find a gap with the knowledge map
 

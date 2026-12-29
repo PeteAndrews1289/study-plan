@@ -22,7 +22,7 @@ python -B scripts/tutor_server.py "/workspace/.private/garden.private.html" --re
 
 On review the launcher runs `python -B <script>` with its own Python interpreter and a 240-second timeout. Read one UTF-8 JSON object from standard input. The [protocol](../scripts/review_protocol.py) supplies `protocol` (`study-plan.review.v1`), `instructions`, `evidence` and `responseSchema`. Keep evidence separate from trusted instructions. Write one matching JSON response to standard output, at most 1 MiB, and exit successfully. Keep credentials and logs out of the exchange. The local helper validates the reply before changing the workbook.
 
-The learner can shorten the next session before requesting review. For external artifacts, source refreshes or major replanning, use an authorized chat with the necessary tools.
+The learner can shorten the next session or use **Plan → Replan remaining lessons** before requesting review. For external artifacts, source refreshes or a change to the course goal, use an authorized chat with the necessary tools.
 
 ## Open or resume
 
@@ -66,6 +66,7 @@ python -B scripts/tutor_review.py "/workspace/.private/garden.private.html"
 - Use [the teaching protocol](tutoring.md). Compare the goal, latest profile, earlier reviews, skill evidence, attempts, help, reflection before and after checking, optional work and question. Missing entries are unknown. Evaluate alternate answers yourself. If no lesson is complete, help with the current task. If `submittedLesson.tutor` exists, show the saved feedback and resume without regrading it.
 - Draft one private response JSON using the fields below. Write it in a temporary private working location. Let the current chat message override stale preferences. Make the change to the instruction substantial enough to answer the learner's question. Keep at least one independent check and account for the entire lesson. Test your own examples.
 - If the report has `nextLesson`, supply the entire adapted lesson. Choose `review` for supported practice or uncertain evidence and `advance` for a new application. Revisit an earlier weakness after a delay. Respect `availableNextMinutes`, the learner's current windows and the overall remaining budget. A later prerequisite may need to move if you displace a topic. Preserve the final demonstration.
+- Read `restructuring.deferred` for [approved tradeoffs](tutoring.md#choose-what-to-defer). Use the visible steps and their current numbering, including for protected steps. Omitted activities earned no credit. The lesson times and `availableNextMinutes` already include savings. Honor `schedule.deadline` and the learner’s remaining windows. A change to a booking or scope invalidates an outstanding response. Request fresh evidence before drafting again.
 - If no `nextLesson` exists, omit `next`. Give feedback only for a final lesson or when the next lesson has started. If the report asks for a replan, explain what can fit before continuing. Never erase partial work or silently increase the time limit.
 
 | Response field | What to write |
