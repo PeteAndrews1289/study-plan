@@ -150,6 +150,8 @@ def evidence(course, progress):
                    facts=course["facts"], subject=course.get("subject"), project=path["name"],
                    request=course["request"], scope=path["omit"],
                    number=latest, minutesRemaining=max(0, course["limit"] - used))
+    if "schedule" in history:
+        history["minutesRemaining"] = history["schedule"]["remaining"]
     if course.get("sources"):
         history.update(sources=course["sources"], sourceNote=course.get("sourceNote", ""))
     # Expose a correction as an opening instruction only during a new review
@@ -187,6 +189,13 @@ def evidence(course, progress):
             require(type(window) is int and 3 <= window <= rows[latest][1],
                     "Check the requested next lesson duration")
             room = min(window, rows[latest][2], max(0, history["minutesRemaining"] - tail))
+            if "schedule" in history:
+                schedule = history["schedule"]
+                slot = schedule["slots"][latest + 1 - schedule["fromLesson"]]
+                shared = schedule["windows"][slot]
+                # An earlier overrun must not take time reserved for later checks.
+                later = shared["needed"] - rows[latest][2]
+                room = min(room, max(0, shared["remaining"] - later))
             history["availableNextMinutes"] = room
             upcoming = path["lessons"][latest]
             reserved = minimum_minutes(upcoming) - 1  # Everything except the one-minute opening.
@@ -216,6 +225,8 @@ def evidence(course, progress):
         relevant.append(state["teachingPreferences"])
     if "memory" in state:
         relevant.append(state["memory"])
+    if "schedule" in state:
+        relevant.append(state["schedule"])
     if "claimIssues" in history:
         # A source can expire while a draft is being generated, without a file edit.
         relevant.append(history["claimIssues"])

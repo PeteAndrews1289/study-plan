@@ -13,6 +13,7 @@ from course_memory import validate_memory
 from diagnostics import matches_answer, resolved_steps, validate_diagnostic
 from knowledge_map import knowledge_map, validate_map_opening
 from learner_profile import opening_correction, profile_view, validate_profile
+from scheduling import schedule_report, scheduled_rows, validate_schedule
 from source_check import claim_issues
 from teaching import teaching_report, validate_teaching
 
@@ -79,6 +80,7 @@ def read_saved(page):
                             "Invalid confidence rating or check")
         validate_profile(state, path["lessons"])
         validate_memory(state, path["lessons"])
+        validate_schedule(path, state)
         validate_teaching(state, path["lessons"])
     return course, progress
 
@@ -186,8 +188,9 @@ def report(course, progress):
     issues = claim_issues(course) if "claims" in course else {}
     active = progress["active"]
     path = course["paths"][active]
-    log = progress["paths"][active]["log"]
-    sessions = [row for group in path["groups"] for row in group["sessions"]]
+    state = progress["paths"][active]
+    log = state["log"]
+    sessions = scheduled_rows(path, state)
     history = []
     predictions = []
     for i, record in enumerate(log):
@@ -253,10 +256,11 @@ def report(course, progress):
     if "claims" in course:
         result.update(sources=course.get("sources", []), sourceNote=course.get("sourceNote", ""),
                       claims=course["claims"], claimIssues=issues)
-    state = progress["paths"][active]
     result["learnerProfile"] = profile_view(state, result, path["lessons"])
     if "memory" in state:
         result["courseMemory"] = state["memory"]
+    if "schedule" in state:
+        result["schedule"] = schedule_report(path, state, course["limit"])
     result.update(teaching_report(state, path["lessons"], goals, history, issues))
     correction = opening_correction(state, result)
     if correction:
