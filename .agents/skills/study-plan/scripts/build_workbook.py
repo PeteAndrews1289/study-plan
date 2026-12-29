@@ -336,7 +336,9 @@ def render(course):
     template = Path(__file__).resolve().parents[1] / "assets" / "workbook.html"
     data = json.dumps(course, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     # Keep authored strings inside the JSON script element, including literal HTML.
-    return template.read_text(encoding="utf-8").replace("__COURSE_DATA__", data.replace("<", "\\u003c"))
+    profile = (template.parent / "profile.js").read_text(encoding="utf-8")
+    page = template.read_text(encoding="utf-8").replace("/*__PROFILE_CODE__*/", profile)
+    return page.replace("__COURSE_DATA__", data.replace("<", "\\u003c"))
 
 
 def main():

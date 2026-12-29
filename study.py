@@ -19,6 +19,7 @@ FILES = (
     "SKILL.md",
     "agents/openai.yaml",
     "assets/workbook.html",
+    "assets/profile.js",
     "references/local-tutor.md",
     "references/source-guide.md",
     "references/tutoring.md",

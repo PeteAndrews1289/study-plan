@@ -216,6 +216,29 @@ section,p,h3,summary,label,.trace strong,.feedback{overflow-wrap:anywhere}
 .profile label{font-size:15px}
 .profile select{display:block;font:inherit;color:var(--ink);background:white;border-radius:7px;border:1px solid #9cb3a6;padding:8px;margin-top:6px;max-width:100%}
 .profile .sub{margin-top:10px}
+.profile-brief,.profile-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.profile-brief{border-block:1px solid var(--line);margin:24px 0;padding:16px 0}
+.profile-brief .sub,.profile-note p,.profile-next p,.profile-controls p{margin-top:6px}
+.profile-layout{display:grid;grid-template-columns:minmax(270px, .84fr) minmax(0,1.36fr);gap:clamp(18px,4vw,45px);align-items:start;margin:24px 0}
+.profile-layout aside,.profile-note,.profile-next{min-width:0;border:1px solid var(--line);background:var(--white);border-radius:14px;padding:clamp(16px,2vw,24px);overflow-wrap:anywhere}
+.profile-next{background:var(--pale);margin-bottom:22px}
+.profile-layout h2{font-size:32px;letter-spacing:-.035em;margin:0 0 12px}
+.profile-layout h3{font-size:21px;margin-top:12px}
+.profile-layout .profile{border:0;padding:0;margin:0}
+.profile-layout .profile summary{font:400 26px/1.2 Georgia,serif;letter-spacing:-.035em}
+.profile-layout .actions{gap:12px;margin-top:14px}
+.profile-layout .btn{padding:9px 15px;font-size:15px}
+.profile-layout .profile-tag{color:#735116;padding:4px 10px;border-radius:15px;background:#fcf0d2;font-size:14px;font-weight:650}
+.profile-layout .corrected,.profile-layout .confirmed{background:var(--pale);color:var(--green)}
+.profile-idea{border-left:3px solid #ce942c;background:#f9f5e8;padding:12px 16px;margin:16px 0}
+.profile-idea.confirmed,.profile-idea.corrected{border-color:var(--green)}
+.profile-idea strong{font-size:14px}
+.profile-edit,.profile-controls{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.profile-layout select{font:inherit;font-weight:450;width:100%;border:1px solid #98b7a9;color:var(--ink);padding:10px;background:white;border-radius:8px;margin:6px 0 14px}
+.profile-layout .output{white-space:pre-wrap;overflow-wrap:anywhere}
+.profile-controls pre{font-size:14px;max-height:260px;overflow:auto}
+@media(max-width:760px){.profile-layout{grid-template-columns:minmax(0,1fr)}.profile-layout aside{order:2}.profile-layout section{min-width:0}.profile-layout .profile-tag{font-size:13px}}
+@media print{.profile-layout,.profile-brief{display:none}}
 #liveStatus{margin:12px auto -10px;color:var(--green);font-size:14px;text-align:center}
 @media(max-width:500px){.tutorCard{padding:17px}}
 .probe h1{font-size:clamp(30px,3.4vw,46px)}
@@ -722,11 +745,19 @@ function personalizedOpening(plan,minutes){
   return {kind:'opening',target:plan.objectiveId,label:plan.mode==='advance'?'Apply':'Revisit',minutes,title,reason:plan.reason,
     prompt:goal.label+' · '+move,example:task};
 }
+/*__PROFILE_CODE__*/
 function stepsFor(i){
   const unit=path.lessons[i];
   if(i===0)return resolvedSteps(i);
-  const coach=path.lessons[i-1].tutor;
+  const adjusted=adjustedOpening(i);
+  if(adjusted)return [adjusted,...unit.steps];
+  const coach=log()[i]?path.lessons[i-1].tutor:currentCoach(i-1);
   const last=verdict(i-1);
+  if(neutralOpening(i)){
+    return [{kind:'opening',label:'Practice',minutes:unit.openingMinutes,
+      title:'Start with a fresh check',reason:'Previous feedback stays in your history.',
+      prompt:'Recall the last task. Give a new example and explain your first decision without looking at your notes.'},...unit.steps];
+  }
   const plan=coach?.adapted?coach.adaptation:recommendation(i-1);
   if(plan&&!coach?.adapted){
     const opening=personalizedOpening(plan,unit.openingMinutes);
@@ -736,7 +767,7 @@ function stepsFor(i){
     }
     return [opening,...unit.steps];
   }
-  if(coach?.adapted)return [{kind:'opening',target:plan?.objectiveId,label:coach.mode==='review'?'Revisit':'Apply',minutes:unit.openingMinutes,
+  if(coach?.adapted)return [{kind:'opening',target:plan?.objectiveId||correctionTarget(coach),label:coach.mode==='review'?'Revisit':'Apply',minutes:unit.openingMinutes,
     title:coach.mode==='review'?'Practice the key decision':'Try a new challenge',reason:plan?plan.reason+' '+coach.plan:coach.plan,
     prompt:coach.mode==='review'?unit.review:unit.advance},...unit.steps];
   return [{kind:'opening',label:last.advance?'Apply':'Revisit',minutes:unit.openingMinutes,
@@ -753,7 +784,17 @@ function openNext(){
   if(linked&&i>0&&!log()[i]&&!path.lessons[i-1].tutor){
     if(!window.confirm('Start the planned lesson now? For a personalized lesson, cancel and request a review in Progress first. Once you start, the tutor will preserve this lesson.'))return;
   }
-  if(!log()[i])log()[i]=startRecord(i);
+  if(!log()[i]){
+    const change=pendingDecision(i);
+    const neutral=neutralOpening(i);
+    const record=log()[i]=startRecord(i);
+    if(!change&&neutral)record.neutralOpening=true;
+    if(change){
+      const {lesson,check,status,approach}=change;
+      record.profileOpening={lesson,check,status,...(approach?{approach}:{})};
+      for(const decision of decisions())if(decision.targetLesson===i+1)delete decision.targetLesson;
+    }
+  }
   sessionState().week=groupAt(i);
   lesson();
 }
@@ -794,9 +835,9 @@ function userField(parent,target,key,title,placeholder,lines=2){
   input.maxLength=key==='work'||key==='response'?14000:1800;
   input.oninput=()=>{target[key]=input.value;save()};
 }
-function learnerProfile(parent){
-  if(!linked&&!sessionState().profile)return;
-  const prefs=details(parent,'Personalize my lessons');
+function learnerProfile(parent,full=false){
+  const prefs=details(parent,full?'What you told me':'Personalize my lessons');
+  if(full)prefs.open=true;
   prefs.className='profile';
   add(prefs,'p','sub','Optional. Use examples that matter to you. You can correct these details as you learn. Keep private or confidential information out.');
   const data=sessionState().profile??={};
@@ -805,6 +846,7 @@ function learnerProfile(parent){
   userField(prefs,data,'experience','What can you already do?','Tell me what feels familiar and where you get stuck.');
   userField(prefs,data,'preferences','What helps you learn?','Examples, feedback, pace, tools or access needs');
   add(prefs,'p','sub','These details guide the next tutor review. Your current lesson will stay intact.');
+  if(!full&&page==='brief')openProfileButton(add(prefs,'div','actions'));
 }
 function learnerWork(parent,entry){
   const block=details(parent,'Add your work or a question for the tutor');
@@ -830,7 +872,12 @@ function paintReview(){
   action.hidden=state==='off'||state==='unavailable';
   action.textContent=active?'Reviewing…':state==='failed'?'Try review again':'Review my work';
   const detail=byId('reviewConsent');
-  detail.hidden=action.hidden;
+  detail.hidden=action.hidden||state==='checking';
+  const provider=reviewStatus.provider;
+  const name=provider==='Codex'?'Codex':provider?'the local adapter “'+provider+'”':'your configured reviewer';
+  detail.textContent='Send saved course evidence, profile, corrections, answers and notes to '+name+' for feedback'+
+    (detail.dataset.adapting==='true'?' and a tailored next lesson if time allows.':'. Started lessons stay intact.')+
+    (provider==='Codex'?' This uses your Codex allowance.':' The reviewer may send data to a model service and incur charges.');
   note.textContent=active?'Your tutor is reviewing the saved work. You can leave this tab open. The new review will appear here automatically.':
     (state==='ready'?'':reviewStatus.message);
   document.querySelectorAll('.tutorCard select,.tutorCard textarea').forEach(x=>{x.disabled=active});
@@ -952,7 +999,7 @@ function showReadings(parent,ids,heading){
 function tutorPanel(parent,i){
   const review=path.lessons[i].tutor;
   if(!review&&!linked)return;
-  const box=add(parent,'section','tutorCard');
+  let box=add(parent,'section','tutorCard');
   if(!review){
     add(box,'div','label','Tutor review   /   Optional');
     if(i!==countDone()-1){
@@ -976,9 +1023,8 @@ function tutorPanel(parent,i){
       input.onchange=()=>{record.nextMinutes=Number(input.value);save()};
       add(schedule,'p','sub','Later sessions keep their original lengths. If the required checks won’t fit, the tutor will give feedback and flag the need to replan.');
     }
-    const consent=add(box,'p','',adapting?
-      'Send saved course evidence, profile, predictions, answers and notes to Codex for feedback and a tailored next lesson if time allows. This uses your Codex allowance.':
-      'Send saved course evidence, profile, predictions, answers and notes to Codex for feedback. This uses your Codex allowance. Started lessons stay intact.');
+    const consent=add(box,'p');
+    consent.dataset.adapting=String(adapting);
     consent.id='reviewConsent';
     const action=button(box,'Review my work',()=>sendForReview(i+1),'btn review');
     action.id='reviewButton';
@@ -987,6 +1033,11 @@ function tutorPanel(parent,i){
     paintReview();refreshTutor();
     learnerProfile(box);
   }else{
+    if(!currentCoach(i)){
+      add(box,'div','label','Earlier review   /   Lesson '+pad(i+1));
+      add(box,'p','sub','Your profile has changed. The original review stays in the workbook as history.');
+      box=details(box,'Read historical feedback');
+    }
     add(box,'div','label','Tutor feedback   /   Lesson '+pad(i+1));
     for(const [key,label] of [['observed','What you showed'],['focus','What to work on'],['plan','How this changes the plan'],['verify','Your next check']]){
       add(box,'strong','',label);
@@ -1608,8 +1659,9 @@ function finish(i){
   const panel=add(view,'article','panel report');
   const last=next===path.lessons.length;
   add(panel,'div','label','Lesson '+pad(i+1)+' complete   /   '+titleAt(i));
-  const coach=path.lessons[i].tutor;
-  const plan=last?null:coach?.adapted?coach.adaptation:recommendation(i);
+  const coach=currentCoach(i);
+  const adjusted=last?null:adjustedOpening(next);
+  const plan=last?null:adjusted||(neutralOpening(next)?stepsFor(next)[0]:coach?.adapted?coach.adaptation:recommendation(i));
   add(panel,'h1','',coach?'Your tutor’s review':!result.ev.length?'Your notes are saved':last?'You’ve reached the final check':
     plan?stepsFor(next)[0].title:result.advance?'Ready for a new challenge':'Start with a short review');
   const checked=result.ev.filter(x=>!x.practical);
@@ -1625,9 +1677,9 @@ function finish(i){
   tutorPanel(panel,i);
   if(!last){
     const track=add(panel,'div','feedback');
-    if(linked&&!coach&&!log()[next])add(track,'div','label','Provisional · before tutor review');
+    if(linked&&!path.lessons[i].tutor&&!log()[next])add(track,'div','label','Provisional · before tutor review');
     add(track,'strong','','Lesson '+(next+1)+' · '+titleAt(next)+' · '+allMinutes(next)+' min');
-    if(coach?.adaptation)add(track,'p','sub',coach.adaptation.reason);
+    if(!adjusted&&coach?.adaptation)add(track,'p','sub',coach.adaptation.reason);
     add(track,'p','',stepsFor(next)[0].prompt);
     add(track,'p','sub','This uses the first '+path.lessons[next].openingMinutes+' minutes of the session.');
   }else{
@@ -1637,6 +1689,7 @@ function finish(i){
   const actions=add(panel,'div','actions');
   button(actions,nextIndex()<0?'View course progress':nextLabel(),nextIndex()<0?historyPage:openNext);
   if(nextIndex()>=0)button(actions,'View progress',historyPage,'btn alt');
+  openProfileButton(actions);
   showEvidence(panel,i);
   focusTitle();
 }
@@ -1675,7 +1728,7 @@ function objectiveRecord(parent){
       const prediction=predictionNote(task,a);
       addCheck(task,status,prediction?'Prediction · '+prediction+(label==='First try'?'':' · '+result):result);
     });
-    for(const item of unit.tutor?.skills||[]){
+    for(const item of currentCoach(i)?.skills||[]){
       const checks=byObjective.get(item.objectiveId);
       const last=checks[checks.length-1];
       if(last?.number===i+1&&['Source check due','Ungraded'].includes(last.status))continue;
@@ -1688,9 +1741,10 @@ function objectiveRecord(parent){
   add(box,'h2','','Learning objectives');
   add(box,'p','sub','Each label describes your latest check. Open an objective to see the evidence.');
   const done=countDone();
-  const coach=path.lessons[done-1]?.tutor;
+  const coach=done?currentCoach(done-1):null;
+  const adjusted=done&&done<path.lessons.length?adjustedOpening(done):null;
   const plan=done&&done<path.lessons.length&&!log()[done]?
-    (coach?.adapted?coach.adaptation:recommendation(done-1)):null;
+    (adjusted?{objectiveId:adjusted.target,reason:adjusted.reason}:neutralOpening(done)?null:coach?.adapted?coach.adaptation:recommendation(done-1)):null;
   for(const goal of course.objectives){
     const checks=byObjective.get(goal.id);
     const latest=checks[checks.length-1];
@@ -1717,7 +1771,7 @@ function skillRecord(parent){
   if(course.objectives)return objectiveRecord(parent);
   const latest=new Map();
   path.lessons.forEach((unit,i)=>{
-    for(const item of unit.tutor?.skills||[])latest.set(item.skill.toLowerCase(),{...item,number:i+1});
+    for(const item of currentCoach(i)?.skills||[])latest.set(item.skill.toLowerCase(),{...item,number:i+1});
   });
   if(!latest.size)return;
   const labels={independent:'On your own',supported:'With help',reported:'Self-reported',unknown:'Still to check'};
@@ -1750,9 +1804,10 @@ function historyPage(){
   }else{
     add(view,'p','lead','All lessons complete. Revisit a result below to see your attempts, reflections and any areas for review.');
   }
+  profileIntro(view);
   const latest=records.length-1;
   if(latest>=0)tutorPanel(view,latest);
-  if(latest<0||path.lessons[latest].tutor||!linked)learnerProfile(view);
+
   skillRecord(view);
   evidenceNotes(view);
   const reminders=records.map((r,i)=>[i,verdict(i)]).filter(([,v])=>!v.advance&&v.ev.length);
@@ -1788,6 +1843,7 @@ byId('history').onclick=historyPage;
 if(page==='lesson'&&nextIndex()>=0&&log()[nextIndex()])openNext();
 else if(page==='result'&&log()[snapshot.current]?.finished)finish(snapshot.current);
 else if(page==='history')historyPage();
+else if(page==='profile')profilePage();
 else if(page==='plan')plan();
 else brief();
 hydrating=false;
