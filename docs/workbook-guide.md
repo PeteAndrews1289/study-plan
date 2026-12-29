@@ -1,6 +1,6 @@
 # Study Plan workbook guide
 
-[Try a lesson](#try-a-lesson) · [Knowledge map](#find-a-gap-with-the-knowledge-map) · [Teaching approaches](#see-which-explanations-help) · [Profile corrections](#correct-the-tutors-assumptions) · [Course memory](#choose-what-carries-over) · [Sources](#find-current-resources) · [Tutor reviews](#enable-tutor-reviews)
+[Try a lesson](#try-a-lesson) · [Replanning](#move-lessons-after-a-missed-day) · [Knowledge map](#find-a-gap-with-the-knowledge-map) · [Teaching approaches](#see-which-explanations-help) · [Profile corrections](#correct-the-tutors-assumptions) · [Course memory](#choose-what-carries-over) · [Sources](#find-current-resources) · [Tutor reviews](#enable-tutor-reviews)
 
 ## Try a lesson
 
@@ -37,6 +37,18 @@ New workbooks can use these features for any subject. The market, storytelling a
 ![A drawing plan with separate goals for the rim, the handle and a drawing from a new angle](plan.png)
 
 </details>
+
+## Move lessons after a missed day
+
+**v0.4 development preview.** Use a workbook built from this checkout. The published v0.3.0 examples predate this feature.
+
+In the [neighborhood fair workbook](../examples/ratios.html), try missing the second day.
+
+1. Open **Plan → Replan remaining lessons**. Select **Missed** beside Day 2. The preview shows which lesson no longer fits.
+2. If you can spare six extra minutes on Day 3, set it to **12**. Check that both making lemonade and painting signs now fit on Day 3. The final task stays on Day 7.
+3. Choose **Apply schedule**, then **Save a copy with progress** to keep a portable copy. **Cancel** leaves your saved plan untouched. **Restore original dates** returns future lessons to their initial slots.
+
+You can rename windows, remove them and add new ones in time order. A window can hold several whole lessons. A missed day earns no credit. Started lessons keep their work and date. When you run over the total course budget, extra days alone won’t help. Ask your tutor to shorten the remaining work and keep the final check.
 
 ## Find a gap with the knowledge map
 

@@ -74,6 +74,12 @@ Use **Progress → Learner profile**. Open **What happened** together if a concl
 
 In chat without a shared workbook, summarize the agreed goal, dated evidence, unresolved questions and corrections for the learner to keep. Explain that another session needs access to this record to continue.
 
+## Respect revised study windows
+
+When the review includes `schedule`, use the learner’s revised times for the active path. For both the course and each window, `remaining` already excludes `used` and `reserved`. The unstarted lessons need `needed` minutes. Course and window shortfalls can describe the same overrun. Never add them together.
+
+For example, a 20-minute window holds two ten-minute activities. The first took 13 minutes. Only seven minutes remain in that window, even if the overall course has time to spare. Respect `availableNextMinutes`, which also protects later lessons in the same window. When the review asks for a replan, explain the constraint and preserve the learner’s bookings and final check. A missed day alone says nothing about mastery.
+
 ## Give feedback and teach the next lesson
 
 Address the learner directly. Cite one concrete choice they made, explain its consequence, name what they already did well and give one achievable next move. Explain how the evidence changed the plan. Keep the next independent task’s solution hidden until they try it.

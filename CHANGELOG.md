@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- [Move remaining lessons after a missed day](docs/workbook-guide.md#move-lessons-after-a-missed-day). Preview changes, see time left, and try extending a single study window when that would let every lesson fit.
+- Keep answers and started lessons intact across schedule edits, backups and tutor reviews. Reviews reserve time for other lessons sharing a window and reject drafts based on an older schedule.
+
 ## 0.3.0 · Learner profiles and adaptive teaching
 
 See why the tutor chose an exercise, correct an assumption and decide what to carry to another course. [Download v0.3.0](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.3.0/study-plan-v0.3.0.zip) or [update an existing installation](docs/setup.md#backups-updates-and-removal).

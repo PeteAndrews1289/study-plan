@@ -42,7 +42,8 @@ The versions below describe a proposed order of work. They carry no release date
 ## v0.4 · Remember and replan
 
 - [ ] **Delayed recall and spaced repetition.** Schedule fresh questions in real study windows. Revisit material that required help and reduce reminders after demonstrated recall.
-- [ ] **Adaptive scheduling.** Rebalance all remaining sessions after a missed day, changed deadline or unexpected overrun. Show what moved, what was dropped and what remains achievable.
+- [x] **Replan after a missed day.** [Preview and move whole lessons](docs/workbook-guide.md#move-lessons-after-a-missed-day) within the remaining budget. Protect started work and the final check. Show a feasible extension when one window can cover the gap.
+- [ ] **Adapt scope to a deadline.** When moving lessons cannot solve a shortfall, propose a shorter path with explicit tradeoffs. Let the learner decide what to defer and keep the final check achievable.
 - [ ] **Long-term retention checks.** Use an unfamiliar task after a delay. Compare unaided performance with the original result. Keep the review inside the total budget.
 - [ ] **Calendar export.** Explore opt-in, local calendar files if learners need them. Keep importing events under learner control.
 
