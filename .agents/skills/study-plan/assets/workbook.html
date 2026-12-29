@@ -387,7 +387,17 @@ pre.teach-example{background:var(--ink);border:0;white-space:pre;overflow:auto;f
  .schedule-row span:first-of-type{grid-column:1/-1;grid-row:2}
  .schedule-panel .actions .btn{width:100%}
 }
-@media print{.schedule-editor,.schedule-panel .actions{display:none}}
+.calendar-panel{margin:18px 0;border:1px solid var(--line);background:var(--white);padding:16px;border-radius:12px;overflow-wrap:anywhere}
+.calendar-row{display:grid;grid-template-columns:minmax(0,1fr) 165px 135px;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.calendar-row label,.calendar-title{display:block;min-width:0;font-size:14px}
+.calendar-panel input{display:block;width:100%;min-width:0;padding:9px;background:var(--white);border:1px solid #869b90;border-radius:6px}
+.calendar-row label{margin:0}
+.calendar-title{margin-bottom:12px}
+.calendar-preview{margin:12px 0}
+.calendar-panel .actions{flex-wrap:wrap}
+.calendar-panel button:disabled{opacity:.5;cursor:default}
+@media(max-width:720px){.calendar-row{grid-template-columns:minmax(0,1fr)}}
+@media print{.schedule-editor,.schedule-panel .actions,.calendar-panel{display:none}}
 .recall-panel,.recall-note{margin:20px 0;padding:clamp(16px,2vw,24px);border-radius:12px;border:1px solid var(--line);background:var(--white);overflow-wrap:anywhere}
 .recall-panel .label,.recall-note .label{margin-bottom:6px}
 .recall-panel p,.recall-note p{margin:4px 0}
@@ -499,9 +509,9 @@ function details(parent,title){
   add(e,'summary','',title);
   return e;
 }
-function download(file,contents){
+function download(file,contents,type='text/plain;charset=utf-8'){
   const link=make('a');
-  link.href=URL.createObjectURL(new Blob([contents],{type:'text/plain;charset=utf-8'}));
+  link.href=URL.createObjectURL(new Blob([contents],{type}));
   link.download=file;
   link.click();
   setTimeout(()=>URL.revokeObjectURL(link.href),5000);
@@ -908,6 +918,7 @@ function personalizedOpening(plan,minutes){
 /*__SCHEDULING_CODE__*/
 /*__RECALL_CODE__*/
 /*__RETENTION_CODE__*/
+/*__CALENDAR_CODE__*/
 // Ignore malformed imported context without discarding the learner’s work.
 snapshot.paths.forEach((state,i)=>{
   for(const entry of state.log){
@@ -1350,6 +1361,7 @@ function plan(){
   const schedulePanel=add(view,'div','schedule-panel');
   budgetNote(schedulePanel);
   scheduleSummary(schedulePanel);
+  calendarPanel(view);
   const strip=add(view,'div','strip');
   const area=add(view,'div');
   function pick(i){
