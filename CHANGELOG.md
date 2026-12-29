@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- [Check recall after a delay](docs/workbook-guide.md#check-what-you-remember) inside existing lesson minutes. New tasks return sooner after help and later after independent success. See the reason in Progress. The fair and market examples include fresh questions.
+- Keep future review questions out of tutor and source review packets. Portable reviews and offline workbooks use the same evidence and timing. Preserve self-assessments as learner reports.
+- Set an optional limit per study window. When a six-minute window is a hard limit, the planner won’t suggest extending it to twelve minutes.
+
 - [Move remaining lessons after a missed day](docs/workbook-guide.md#move-lessons-after-a-missed-day). Preview changes, see time left, and try extending a single study window when that would let every lesson fit.
 - Keep answers and started lessons intact across schedule edits, backups and tutor reviews. Reviews reserve time for other lessons sharing a window and reject drafts based on an older schedule.
 

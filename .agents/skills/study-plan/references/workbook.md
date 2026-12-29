@@ -121,6 +121,31 @@ On the objective that **uses** a skill, list its immediate prerequisites by ID. 
 - The [map builder](../scripts/knowledge_map.py) and [browser](../assets/knowledge-map.js) use the same rules. The active path owns the attempts. `mapOpening` freezes the selected IDs, status and check type on start. The first attempt belongs to this opening. `history[].mapCheck` records a prepared task separately from ordinary checks. `skippedMapCheck` identifies a skip. Existing profile references keep their original numbers. A completed prepared check has the final profile index after the ordinary checks and `kind: "opening"`. The actual event order still puts this check before the lesson's regular assessments.
 - Older objectives without links still show their own evidence. Without declared links, continue with the existing correction, confidence or course opening. Preserve older workbooks without objectives. Never invent a dependency from a mistaken answer.
 
+## Prepare spaced review
+
+For a multi-day course, give each important, self-contained objective a `recallChecks` array of fresh, short tasks. Include enough variants for likely returns. Write them in the order you want to offer them. Each must fit an existing later lesson’s `openingMinutes`, including feedback. Never add their durations to the session total. Keep both ordinary opening prompts as fallbacks.
+
+For example, a learner practicing clear handoffs could use this field on their objective.
+
+```json
+{
+  "recallChecks": [
+    {
+      "kind": "practice", "label": "Speak", "minutes": 1,
+      "title": "A shift change",
+      "prompt": "Jo has the keys. Lee must lock the hall at six. Give the next volunteer a short handoff without looking back.",
+      "hint": "Name the person, action and deadline.",
+      "criteria": ["I named who has the keys.", "I said who must lock up and when."]
+    }
+  ]
+}
+```
+
+- Use the same `answer`, `choice` or `practice` format as an ordinary check. The enclosing objective supplies the ID. Omit `objectiveId`, `teaching`, `readings` and `claimIds`. Change the case or decision. Avoid reusing a lesson, diagnostic, example or prerequisite prompt. Never give the question or solution in advance.
+- For a changing rule or another fact requiring a source, keep the graded task in a verified, claim-linked lesson. An objective with a claim-linked check cannot carry a private question bank. You can still revisit a separate, self-contained skill in the same course. Never detach a source to enable review.
+- The workbook checks [what is due](tutoring.md#check-recall-after-a-delay) again at lesson start. A correction or prerequisite takes priority. Among due skills it tries the oldest due date first, breaking ties by need and then course order. It chooses the first unused task that fits. Missing times, exhausted questions and unavailable minutes earn no credit. Preserve the original lesson when nothing fits.
+- The path log freezes `recallOpening` with the objective ID and one-based `check` when the lesson starts. Never reorder or replace used variants in a continuing course. A skipped question is retired. Wait a full day before offering another question on that objective. The local checker owns the answers. Use the [Python report](../scripts/recall.py) or [browser implementation](../assets/recall.js) for the current selection.
+
 ## Compare teaching approaches
 
 When a learner will revisit an objective, add a `teaching` block to the first check of that objective. Use at most one such block per lesson on each possible route. Pick an ordinary `answer`, `choice` or `practice` step with an `objectiveId` and no linked claims. Keep diagnostic probes and prerequisite checks separate. A single visit can offer a choice but cannot establish a pattern.
@@ -235,6 +260,8 @@ The browser saves after interactions when local storage is available. The learne
 ## Replan remaining lessons
 
 Use **Plan → Replan remaining lessons** when the learner misses a session or changes availability. In chat, use the same rules. Confirm the time still available in chronological order. The labels can be relative, such as “after work” or “before rehearsal”. The workbook does not infer dates, connect to a calendar or assume extra time.
+
+If every window has a hard ceiling, set `maxWindowMinutes` on that path to a whole number from 1 to 1440. For example, a learner with four six-minute days has a 24-minute course limit and a six-minute window limit. Supply one window per day. A missed day needs another day or a smaller scope. Use this field only for a firm limit. The workbook checks the minutes in each window. It cannot tell whether two different labels refer to the same day.
 
 1. Keep finished and started lessons in place. Use logged time for completed lessons, including zero, and planned time when no duration was logged. Reserve the larger of planned and logged time for each lesson underway. Count each lesson once.
 2. Enter only the remaining time in each window. Set missed windows to zero. Keep whole lessons in order, including the final check. Several lessons can share a window. Time scattered across shorter windows cannot cover one long exercise.

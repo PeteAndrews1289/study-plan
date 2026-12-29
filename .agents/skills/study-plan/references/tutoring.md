@@ -74,6 +74,15 @@ Use **Progress → Learner profile**. Open **What happened** together if a concl
 
 In chat without a shared workbook, summarize the agreed goal, dated evidence, unresolved questions and corrections for the learner to keep. Explain that another session needs access to this record to continue.
 
+## Check recall after a delay
+
+In any assistant, use actual elapsed time since practice. In chat, keep the objective ID, dated result, interval, next eligible time and tasks already seen in the learner’s resume note. If timing is unknown, ask when they last practiced or offer ordinary practice. Calendar labels alone cannot establish a delay.
+
+1. Use a day (24 hours) after help, a retry, a shown answer, a guess, uncertainty or a missed performance criterion. Use two days after an unaided first success or a complete self-check. Keep performance reports explicitly self-assessed.
+2. At the next eligible study opportunity use at most one existing warm-up for a new case. Get an attempt before teaching or revealing criteria. Keep time for required checks, feedback and the final task. If no such window remains, say what still needs testing.
+3. Double the gap after a correct, independent delayed attempt, up to 30 days. Bring it back to a day after difficulty. Ordinary practice can postpone a return to avoid immediate repetition but cannot double the interval. A later correct exercise in the same lesson cannot erase a missed recall attempt. A skip earns no credit. Wait at least a day before offering a different case on that objective.
+4. Treat these intervals as adjustable planning defaults in chat. They are not estimates of mastery. For workbooks, follow `spacedReview` and its current selection. Each item records the decision behind the next date. Look at `history[].recallCheck` separately from later work and `skippedRecallCheck` for skipped questions.
+
 ## Respect revised study windows
 
 When the review includes `schedule`, use the learner’s revised times for the active path. For both the course and each window, `remaining` already excludes `used` and `reserved`. The unstarted lessons need `needed` minutes. Course and window shortfalls can describe the same overrun. Never add them together.

@@ -1,6 +1,6 @@
 # Study Plan workbook guide
 
-[Try a lesson](#try-a-lesson) · [Replanning](#move-lessons-after-a-missed-day) · [Knowledge map](#find-a-gap-with-the-knowledge-map) · [Teaching approaches](#see-which-explanations-help) · [Profile corrections](#correct-the-tutors-assumptions) · [Course memory](#choose-what-carries-over) · [Sources](#find-current-resources) · [Tutor reviews](#enable-tutor-reviews)
+[Try a lesson](#try-a-lesson) · [Spaced review](#check-what-you-remember) · [Replanning](#move-lessons-after-a-missed-day) · [Knowledge map](#find-a-gap-with-the-knowledge-map) · [Teaching approaches](#see-which-explanations-help) · [Profile corrections](#correct-the-tutors-assumptions) · [Course memory](#choose-what-carries-over) · [Sources](#find-current-resources) · [Tutor reviews](#enable-tutor-reviews)
 
 ## Try a lesson
 
@@ -38,6 +38,24 @@ New workbooks can use these features for any subject. The market, storytelling a
 
 </details>
 
+## Check what you remember
+
+**v0.4 development preview.** Use the [neighborhood fair workbook](../examples/ratios.html) from this checkout. Finish the first lesson, then open **Progress → Spaced review**. You’ll see which skill is due, what you did last time and when a new question can appear. Come back later and open your next lesson. The workbook checks the clock again and can replace the usual warm-up with one fresh question. It still counts toward the same six minutes.
+
+| What happened | When a fresh question can return |
+| --- | --- |
+| First correct answer without help | After two full days |
+| Correct independent answer on a delayed check | Double the previous interval, up to 30 days |
+| Hint, retry, viewed answer, uncertainty or a missed performance criterion | After a day |
+| You report meeting every performance criterion without help | After two days, recorded as self-assessed |
+| You skip | The question retires. The earlier result stays. Wait at least a day for another variant. |
+
+These are scheduling defaults. A correct answer on an exercise immediately after review cannot prove you’ll remember the skill later. Self-checks tell the tutor what you reported. The workbook does not watch or listen to you.
+
+A correction or a missing prerequisite comes first. If time is short, the existing plan needs attention before review. The workbook leaves started lessons alone, keeps the final exercise, and never adds a calendar event. When you run out of fresh questions, ask the tutor for a new case.
+
+The [authoring guide](../.agents/skills/study-plan/references/workbook.md#prepare-spaced-review) explains how to prepare review questions. Older workbooks without them keep their usual openings. [Chat-only tutors](../.agents/skills/study-plan/references/tutoring.md#check-recall-after-a-delay) can use the same timing with a dated resume note.
+
 ## Move lessons after a missed day
 
 **v0.4 development preview.** Use a workbook built from this checkout. The published v0.3.0 examples predate this feature.
@@ -48,7 +66,7 @@ In the [neighborhood fair workbook](../examples/ratios.html), try missing the se
 2. If you can spare six extra minutes on Day 3, set it to **12**. Check that both making lemonade and painting signs now fit on Day 3. The final task stays on Day 7.
 3. Choose **Apply schedule**, then **Save a copy with progress** to keep a portable copy. **Cancel** leaves your saved plan untouched. **Restore original dates** returns future lessons to their initial slots.
 
-You can rename windows, remove them and add new ones in time order. A window can hold several whole lessons. A missed day earns no credit. Started lessons keep their work and date. When you run over the total course budget, extra days alone won’t help. Ask your tutor to shorten the remaining work and keep the final check.
+You can rename windows, remove them and add new ones in time order. When your course has a hard limit per window, the planner keeps each window within it. If your limit applies to a whole day, use one window per day. A window can hold several whole lessons. A missed day earns no credit. Started lessons keep their work and date. When you run over the total course budget, extra days alone won’t help. Ask your tutor to shorten the remaining work and keep the final check.
 
 ## Find a gap with the knowledge map
 
