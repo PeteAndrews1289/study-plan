@@ -19,6 +19,13 @@ def _text(kind, prompt, **context):
 
 def _task_items(location, task):
     yield location, task
+    coach = task.get("coach", {})
+    context = dict(original=task["prompt"], claimIds=task.get("claimIds", []))
+    if "rephrase" in coach:
+        yield location + ".coach.rephrase", _text("rephrase", coach["rephrase"], **context)
+    for key in ("probe", "transfer"):
+        if key in coach:
+            yield location + ".coach." + key, _text(key, coach[key]["prompt"], **context)
     if "revisit" in task:
         yield location + ".revisit", _text("revisit", task["revisit"])
     if "rehearsal" in task:
@@ -105,6 +112,29 @@ def findings(entries):
     return notes
 
 
+def teaching_gaps(course):
+    """Flag runs of checks before instruction, without classifying intentional retrieval as an error."""
+    for i, path in enumerate(course["paths"]):
+        for j, unit in enumerate(path["lessons"]):
+            if "mock" in unit:
+                continue
+            for group, steps in activity_groups(unit):
+                if group == "probes":
+                    continue
+                checks = 0
+                for task in steps:
+                    if (task["kind"] == "trace" or task.get("teaching")
+                            or task.get("coach", {}).get("reading")):
+                        break
+                    if task["kind"] in CHECKS:
+                        checks += 1
+                if checks >= 3:
+                    location = f"paths[{i}].lessons[{j}].{group}"
+                    yield (location, "teach-first", f"{checks} checks before any instruction. "
+                           "If this is new material, add a short reading and a separate worked example. "
+                           "Leave deliberate retrieval or assessment unaided.")
+
+
 def show_advisories(notes):
     for location, code, message in notes:
         print(f"  {location} [{code}] {message}", file=sys.stderr)
@@ -112,8 +142,11 @@ def show_advisories(notes):
 
 def _view(task):
     # Deliberately select fields. Never copy the task, the solution, or a learner log.
-    view = {k: task[k] for k in ("title", "prompt", "code", "field", "caption", "observation")
+    view = {k: task[k] for k in ("title", "prompt", "code", "field", "caption", "observation", "original")
             if isinstance(task.get(k), str)}
+    if "coach" in task:
+        view["availableHelp"] = {k: v for k, v in task["coach"].items()
+                                 if k in ("reading", "prerequisite", "rephrase", "commitFirst")}
     if task["kind"] == "choice":
         view["choices"] = list(task["choices"])
     if task["kind"] == "trace":
@@ -131,6 +164,7 @@ def worksheet(course):
                    response="", reason="", decision="")
         if blocked.keys() & set(task.get("claimIds", [])):
             row["view"]["discussionOnly"] = True
+            row["view"].pop("availableHelp", None)
         elif task["kind"] == "choice":
             row["optionReasons"] = [""] * len(task["choices"])
         rows.append(row)
@@ -232,6 +266,7 @@ def check_build(course, review_path=None, *, quiet=False):
         reviewer, score = verify(course, review)
     entries = list(items(course))
     notes = findings(entries)
+    notes.extend(teaching_gaps(course))
     status = f"review recorded ({reviewer})" if reviewer else "automated checks only"
     if score:
         hits, attempts, total = score

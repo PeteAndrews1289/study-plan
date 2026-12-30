@@ -11,7 +11,7 @@ SKILL = ROOT / ".agents/skills/study-plan"
 sys.path.insert(0, str(SKILL / "scripts"))
 from build_workbook import validate
 from diagnostics import validate_answer_fields, validate_lesson_answers
-from question_review import findings, items, verify, worksheet
+from question_review import findings, items, teaching_gaps, verify, worksheet
 from test_diagnostics import catalog_course
 from test_source_check import sample
 from tutor_server import initialize
@@ -34,6 +34,57 @@ def reviews(course):
 
 
 class QuestionReview(unittest.TestCase):
+    def test_question_only_opening_suggests_a_reading_except_in_a_mock(self):
+        course = draft()
+        lesson = course["paths"][0]["lessons"][0]
+        _, check, reflect = lesson["steps"]
+        lesson["steps"] = [deepcopy(check) for _ in range(3)] + [reflect]
+        self.assertEqual([item[1] for item in teaching_gaps(course)], ["teach-first"])
+        lesson["mock"] = dict(kind="exam", brief="Try without help.")
+        self.assertEqual(list(teaching_gaps(course)), [])
+        del lesson["mock"]
+        lesson["steps"][0]["coach"] = dict(reading=dict(title="Cast", text="List names.", example="Owl arrives."))
+        self.assertEqual(list(teaching_gaps(course)), [])
+
+    def test_echoing_a_different_choice_does_not_hide_the_same_feedback(self):
+        step = draft()["paths"][0]["lessons"][0]["steps"][1]
+        step["feedback"] = [f"You chose “{name}”. Read again." for name in step["choices"]]
+        self.assertIn("feedback-template", [code for _, code, _ in findings([("one", step)])])
+
+    def test_review_covers_coaching_without_revealing_comparison_keys(self):
+        course = draft()
+        step = course["paths"][0]["lessons"][0]["steps"][1]
+        step["coach"] = dict(reading=dict(title="Names", text="List the cast.", example="Owl returns."),
+                             rephrase="Who remains?", probe=dict(prompt="Who left?", comparison="hidden one"),
+                             transfer=dict(prompt="Who would a return add?", comparison="hidden two"))
+        review = worksheet(course)
+        self.assertEqual([r["kind"] for r in review["items"] if ".coach." in r["id"]],
+                         ["rephrase", "probe", "transfer"])
+        self.assertIn("Owl returns.", json.dumps(review))
+        self.assertNotIn("hidden", json.dumps(review))
+        self.assertEqual(verify(course, reviews(course)), ("fresh", None))
+        for bad in (dict(commitFirst=False), dict(unknown=True), dict(rephrase=step["prompt"]),
+                    dict(prerequisite=dict(title="Missing example")), dict(probe=dict(prompt="x")),
+                    dict(reading=dict(title=" ", text="One", example="Two"))):
+            step["coach"] = bad
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                validate(course)
+
+    def test_coach_cannot_open_on_a_diagnostic_or_expired_source(self):
+        course = catalog_course()
+        probe = course["paths"][0]["lessons"][0]["diagnostic"]["probes"][0]
+        probe["coach"] = dict(rephrase="Try a new wording.")
+        with self.assertRaisesRegex(ValueError, "diagnostic"):
+            validate(course)
+        course = sample()
+        step = next(s for _, s in items(course) if s["kind"] == "answer")
+        step["coach"] = dict(rephrase="Does the old limit apply?",
+                             prerequisite=dict(title="Old rule", text="Expired content."))
+        sheet = worksheet(course)
+        self.assertNotIn("Expired content.", json.dumps(sheet))
+        row = next(r for r in sheet["items"] if r["kind"] == "rephrase")
+        self.assertTrue(row["view"]["discussionOnly"])
+
     def test_conflicting_sources_never_force_agreement_with_a_blocked_key(self):
         course = sample()
         review = reviews(course)

@@ -4,6 +4,8 @@ Apply [the tutor’s question review](tutoring.md#review-each-question) in the l
 
 ## First read
 
+The worksheet includes each coaching rephrase, reasoning probe and transfer case. Inspect the available reading and prerequisite with the parent task. Check that the method is taught and every term needed for the first step is explained or already demonstrated. Try solving by copying the example or matching a heading to one option. Rewrite an item if either shortcut works. Compare the rephrase with the original for equivalent difficulty. Check the probe against each plausible miss and the fresh case against the original decision. The comparison texts stay out of the first read. Inspect them with the key in the second pass. Removing a quoted option from feedback should still leave an explanation of the particular error.
+
 From the skill directory run these commands on the editable draft. Use a new private worksheet filename for each edition.
 
 ```sh

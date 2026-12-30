@@ -64,6 +64,17 @@ def signals(task):
     if len(set(responses)) < len(responses):
         notes.append(("feedback-shared", "Different outcomes share feedback. "
                       "Explain the specific reasoning behind each outcome."))
+    elif task["kind"] == "choice" and len(responses) == len(choices):
+        # Quoting an option before the same explanation can mask shared feedback.
+        # Ignore the quoted text only, preserving genuine option-specific reasoning.
+        normalized = []
+        for option, response in zip(choices, responses):
+            selected = _display(option).casefold()
+            body = response.replace(selected, "", 1) if selected else response
+            normalized.append(body.strip())
+        if len(set(normalized)) < len(normalized):
+            notes.append(("feedback-template", "Feedback differs only by the selected option. "
+                          "Explain what each mistake overlooks and how to reconsider it."))
     copied = {_display(a).casefold() for a in answers} if isinstance(answers, list) else set()
     copied.add(prompt)
     if copied.intersection(responses):
