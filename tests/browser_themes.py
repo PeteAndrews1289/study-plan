@@ -83,6 +83,23 @@ class WorkbookThemes(unittest.TestCase):
                 self.assertEqual(self.page.locator(".bookplate").get_attribute("aria-hidden"), "true")
                 self.fits()
 
+    def test_small_illustrations_yield_space_to_actions_on_phones_and_print(self):
+        self.open("archive")
+        p = self.page
+        for page_id in ("plan", "history"):
+            p.set_viewport_size({"width": 1200, "height": 820})
+            p.locator("#" + page_id).click()
+            plate = p.locator(".bookplate")
+            self.assertTrue(plate.is_visible())
+            self.assertEqual(plate.get_attribute("aria-hidden"), "true")
+            self.assertEqual(plate.locator("[data-plate]").get_attribute("data-plate"), "postcard")
+            p.emulate_media(media="print")
+            self.assertFalse(plate.is_visible())
+            p.emulate_media(media="screen")
+            p.set_viewport_size({"width": 320, "height": 568})
+            self.assertFalse(plate.is_visible())
+            self.fits()
+
     def test_keyboard_opens_lesson_and_reaches_review(self):
         self.open("market")
         p = self.page
