@@ -15,6 +15,7 @@ import time
 import webbrowser
 
 from build_workbook import render, require
+from follow_up import preserve_follow_up
 from revise_workbook import read_json_element, read_saved
 
 
@@ -103,6 +104,7 @@ def save(path, request):
                 "Invalid next revision")
         updated = _render(course, progress)
         read_saved(updated)
+        preserve_follow_up(previous, progress)
         atomic_write(path, updated)
         return dict(version=status["version"], revision=revision)
 

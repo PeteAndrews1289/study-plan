@@ -233,6 +233,7 @@ def validate_mock(lesson):
 
 def validate_lesson(lesson, number, planned, objectives=frozenset(), visuals=None):
     require(isinstance(lesson, dict), "Expected a lesson object")
+    require("followUp" not in lesson, "Place the optional followUp on its path")
     if "source" in lesson or "run" in lesson:
         strings(lesson, "source run")
     if objectives and "tutor" in lesson:
@@ -507,6 +508,62 @@ def validate_quick_checks(course):
             seen.add(key)
 
 
+def validate_follow_ups(course, objectives):
+    """Reserve one new question outside the ordinary lesson sequence."""
+    def signature(task):
+        return tuple(" ".join(task.get(k, "").casefold().split()) for k in ("prompt", "code"))
+
+    seen = {signature(task) for path in course["paths"] for unit in path["lessons"]
+            for _, tasks in activity_groups(unit) for task in tasks}
+    for goal in course.get("objectives", []):
+        for task in goal.get("recallChecks", []):
+            seen.add(signature(task))
+        if "quickCheck" in goal:
+            seen.add(signature(goal["quickCheck"]))
+    visible = dict(course, paths=[{k: v for k, v in p.items() if k != "followUp"} for p in course["paths"]])
+    public_strings = set(teaching_strings(visible))
+    for path in course["paths"]:
+        if "followUp" not in path:
+            continue
+        spec = path["followUp"]
+        require(isinstance(spec, dict) and set(spec) - {"deadline"} == {"afterDays", "task"}
+                and positive(spec["afterDays"]) and spec["afterDays"] <= 365,
+                "For a follow-up, give afterDays from 1 to 365 and a fresh task")
+        if "deadline" in spec:
+            iso_day(spec["deadline"], "the follow-up deadline")
+        task = spec["task"]
+        require(isinstance(task, dict) and task.get("kind") in CHECKS and objectives
+                and not {"teaching", "rehearsal", "claimIssues", "ungraded", "readings"}.intersection(task),
+                "Use one follow-up answer, choice or performance without teaching aids")
+        validate_step(task, objectives)
+        minutes = task["minutes"]
+        total = sum(row[2] for group in path["groups"] for row in group["sessions"])
+        require(minutes <= path.get("maxWindowMinutes", 1440) and total + minutes <= course["limit"],
+                "Fit the follow-up inside the original study limit and one study window")
+        prompt, code = signature(task)
+        require(signature(task) not in seen and (code or prompt not in public_strings),
+                "Use a fresh follow-up instead of repeating a question")
+        seen.add(signature(task))
+        # The comparison is against the last check of this skill in the final
+        # lesson, whichever diagnostic route the learner takes. Use its sources.
+        if "claims" in course:
+            ids = reference_list(task, "claimIds", {c["id"] for c in course["claims"]})
+        else:
+            require("claimIds" not in task, "Include claims when using claimIds")
+            ids = []
+        for group, tasks in activity_groups(path["lessons"][-1]):
+            if group == "probes":
+                continue
+            baseline = next((t for t in reversed(tasks) if t.get("objectiveId") == task["objectiveId"]), None)
+            require(baseline and (baseline["kind"] == "practice") == (task["kind"] == "practice"),
+                    "Check the same objective and evidence type in every final lesson route")
+            retired = {c["id"] for c in course.get("claims", ()) if c["status"] == "superseded"}
+            # Replacing an obsolete final question must not block a source refresh.
+            # Its old follow-up stays unavailable while any claim is retired.
+            require(set(ids) == set(baseline.get("claimIds", ())) or retired.intersection(ids),
+                    "Keep the final check and follow-up linked to the same claims")
+
+
 def validate(course, *, visuals=None):
     if visuals is None:
         visuals = VisualBook()
@@ -539,6 +596,8 @@ def validate(course, *, visuals=None):
         prerequisite_order(course["objectives"])
         if any("quickCheck" in goal or "recallChecks" in goal for goal in course["objectives"]):
             validate_quick_checks(course)
+    if any("followUp" in path for path in course["paths"]):
+        validate_follow_ups(course, objectives)
 
 
 def visual_assets(visuals):
@@ -579,6 +638,12 @@ def render(course):
     page = page.replace("/*__RECALL_CODE__*/", recall)
     retention = (template.parent / "retention.js").read_text(encoding="utf-8")
     page = page.replace("/*__RETENTION_CODE__*/", retention)
+    if any("followUp" in path for path in course["paths"]):
+        follow_up = (template.parent / "follow-up.js").read_text(encoding="utf-8")
+    else:
+        follow_up = ("function validFollowUp(p,state){return !Object.hasOwn(state,'followUp')}\n"
+                     "function followUpMinutes(){return 0}")
+    page = page.replace("/*__FOLLOW_UP_CODE__*/", follow_up)
     calendar = (template.parent / "calendar.js").read_text(encoding="utf-8")
     page = page.replace("/*__CALENDAR_CODE__*/", calendar)
     for marker, filename in (("/*__LESSON_DESIGN__*/", "lesson-design.js"),

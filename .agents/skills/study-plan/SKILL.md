@@ -88,6 +88,8 @@ When the learner has more than one day, plan [fresh recall checks](references/wo
 
 Use [retention history](references/tutoring.md#read-retention-over-time) to compare the original attempt with fresh, delayed first tries. Measure from the last recorded practice of that skill. Explain how the evidence changes the next lesson. Keep calendar targets and self-assessment separate from demonstrated recall.
 
+If the learner can return later, offer [one optional delayed check](references/workbook.md#reserve-a-final-return-check) when planning. Agree on the gap and take the minutes from the existing budget. If that would pass the deadline or displace essential practice, ask before changing the plan. Keep any completed course closed. In chat, save the timing and objective in the resume note and ask a fresh question only when the learner returns.
+
 ## Revise and resume
 
 Preserve completed work and use actual minutes spent when known. Remove lost windows. Subtract spent minutes from original caps only once, and respect any new remaining cap. Replace lower-priority work with a correction and a fresh attempt if needed. Keep a final independent check. Show the remaining minutes, what changed and what was cut. If the learner succeeds early, use remaining time to vary the application or finish early.

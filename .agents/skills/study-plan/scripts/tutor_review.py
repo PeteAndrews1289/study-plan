@@ -252,6 +252,9 @@ def evidence(course, progress):
         relevant.append(state["schedule"])
     if "scope" in state:
         relevant.append(state["scope"])
+    if "followUp" in history:
+        # A launch, draft, submission or deadline change invalidates old feedback.
+        relevant.extend((state.get("followUp"), history["followUp"]))
     if "spacedReview" in history:
         # A check can become due during a review without an edit to the saved file.
         relevant.append(history["spacedReview"])

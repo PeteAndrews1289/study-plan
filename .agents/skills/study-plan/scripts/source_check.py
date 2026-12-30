@@ -87,6 +87,11 @@ def audit(course, today=None):
                     if keys:
                         affected.append(dict(path=pi, lesson=li, group=group, step=pos,
                                              kind=task["kind"], claimIds=keys))
+        task = path.get("followUp", {}).get("task", {})
+        keys = [key for key in task.get("claimIds", []) if key in blocked]
+        if keys:
+            affected.append(dict(path=pi, lesson=None, group="followUp", step=1,
+                                 kind=task["kind"], claimIds=keys))
     dates = {}
     if claims:
         for item in sources:

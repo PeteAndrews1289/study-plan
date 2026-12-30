@@ -223,6 +223,38 @@ For example, a learner practicing clear handoffs could use this field on their o
 
 The [retention report](../scripts/retention.py) and [Progress view](../assets/retention.js) reconstruct results from existing attempts on the active path. Never supply a percentage or a retention record in a response. Keep the original lesson times and opening assignments when moving a workbook. The [tutor guide](tutoring.md#read-retention-over-time) explains how to read the results.
 
+## Reserve a final return check
+
+When a learner wants to test recall beyond the final lesson, agree on a short return visit while building the plan. For 40 available minutes, try 20 minutes of instruction and practice, 15 of independent work and 5 for a new case a week later. Verify that the learner can actually return then. If the delay or minutes will not fit, omit the check or ask before changing the deadline, budget or scope.
+
+Add `followUp` to the **path**. This example assumes the learner chose to check the `scale` objective.
+
+```json
+{
+  "followUp": {
+    "afterDays": 7,
+    "task": {
+      "kind": "answer", "objectiveId": "scale", "label": "Return", "minutes": 5,
+      "title": "Pack a new order",
+      "prompt": "Six tarts need 96 g of cocoa. How many grams do nine tarts need?",
+      "field": "Grams of cocoa, digits only", "answers": ["144"],
+      "hint": "First find the amount in one tart.",
+      "success": "At 16 g each, nine tarts need 144 g.",
+      "retry": "Divide 96 by six, then multiply the amount for one tart by nine."
+    }
+  }
+}
+```
+
+- Choose `afterDays` from 1 to 365. Count full 24-hour intervals from the actual completion of the last lesson. An optional `deadline` uses `YYYY-MM-DD` through the end of that day in UTC. The earlier of this date and a revised schedule deadline applies.
+- Include one new `answer`, `choice` or `practice` task in the time allowance. It must fit `maxWindowMinutes` and the total of all planned lessons plus this task must fit `limit`. Keep the return visit separate from the ordinary lesson windows when replanning. This check has no calendar event or automated notification.
+- Match the last check for that objective in every final lesson route. Compare a performance with another performance, or a prepared answer or choice with another prepared task. Keep the same `claimIds` for mapped courses. Include no teaching block, rehearsal, new readings or copied question. Review the case for genuine transfer because an exact repetition check cannot detect a paraphrase.
+- The browser saves a single response and whether the learner used help. Give a concrete hint and useful feedback. A performance prompts the learner to describe what happened and compare it with the authored criteria. Keep self-reports separate from scored work.
+- A tutor packet includes only the derived `followUp` summary. Its `baseline` is the initial result on the final lesson’s comparable task. Compare it to `outcome` only for `status` of `complete`. The elapsed `gapDays` ends at the first opening, even when a draft is resumed later. `late` means at least one more full day elapsed beyond the planned interval. Report a single observation with that actual delay. Help, uncertainty and self-reports cannot establish unaided recall.
+- An unavailable source, missing baseline, invalid clock, time overrun or impossible deadline can prevent a score. A missed or declined task earns no credit or penalty. Preserve finished lessons and their ratings. Never invent a replacement question or extend a finished course in a review.
+
+In chat-only mode, save the agreed budget, final attempt, objective, actual finish time, delay and deadline in the learner’s resume note. On return, verify eligibility and ask a new equivalent question before offering any hints. Record the first answer, any help and the observed gap separately. Use the same evidence rules without assuming access to the workbook.
+
 ## Compare teaching approaches
 
 For an [adaptive visual comparison](adaptive-visuals.md), add `purpose` and a one-stage `visual` object to the `method: "visual"` option. Keep a complete text example and at least one other method. The plain visual option with no extra fields remains available.

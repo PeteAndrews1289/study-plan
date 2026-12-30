@@ -14,6 +14,7 @@ from diagnostics import matches_answer, resolved_steps, validate_diagnostic
 from knowledge_map import knowledge_map, validate_map_opening
 from learner_profile import opening_correction, profile_view, validate_profile
 from mock_practice import mark_unanswered, mock_summary, validate_mock_record
+from follow_up import follow_up_report, validate_follow_up_record
 from recall import spaced_review, timeline
 from retention import retention_report
 from scheduling import effective_path, schedule_report, scheduled_rows, scope_report, validate_schedule
@@ -87,6 +88,7 @@ def read_saved(page):
                             "Invalid confidence rating or check")
         if any(entry and "recallOpening" in entry for entry in state["log"]):
             timeline(banks, path, state["log"])
+        validate_follow_up_record(path, state)
         validate_profile(state, path["lessons"])
         validate_memory(state, path["lessons"])
         validate_teaching(state, path["lessons"])
@@ -313,6 +315,8 @@ def report(course, progress, now=None):
     if banks:
         result["retention"] = retention_report(banks, path, log)
         result["spacedReview"] = spaced_review(banks, path, state, result, now)
+    if "followUp" in path:
+        result["followUp"] = follow_up_report(path, state, course["limit"], issues, now)
     return result
 
 

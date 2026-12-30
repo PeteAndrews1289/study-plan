@@ -118,6 +118,14 @@ def _charges(path, state):
             charges.append(("used", actual))
         else:
             charges.append(("reserved", max(planned, actual)))
+    # A separately agreed return has no lesson number or editable slot.
+    # Keep it out of the schedulable minutes, even if a lesson overruns.
+    if "followUp" in path:
+        record = state.get("followUp", {})
+        require(isinstance(record, dict), "Invalid follow-up record")
+        if "declinedAt" not in record and "missedAt" not in record:
+            kind = "used" if "submittedAt" in record else "reserved"
+            charges.append((kind, path["followUp"]["task"]["minutes"]))
     return charges
 
 

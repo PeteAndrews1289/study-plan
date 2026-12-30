@@ -138,6 +138,17 @@ observed = a specific result, focus = one important gap or growth area, plan = w
 and why, verify = a fresh check. Include one to three skill observations with distinct stable
 names, evidence and a probe. Mark an unaided demonstration independent, assisted work supported,
 self-assessment reported, and insufficient evidence unknown. Do not grade unstarted work.
+A changed answer shows a correction. Only the learner can tell you which method they
+used. If the method matters, ask. Describe what happened on this task. One success
+cannot establish mastery. Honor a request to leave an old mistake behind in every
+learner-facing field, including skills.evidence. Use the most recent relevant attempt.
+Keep verification criteria free of solutions, including the answers to warm-ups.
+"""
+    if info.get("replan"):
+        prompt += """
+Protect the final check. State the actual shortfall if known. Ask a direct question about
+which optional work to defer or what other window is available. Stop there. Do not
+promise that every session fits, silently extend the budget or choose for the learner.
 """
     if "nextMock" in info:
         prompt += """
@@ -245,6 +256,15 @@ transfer, vary the context. For observe, ask for a performance against visible
 criteria. Wait means no measured return yet. Honor the selected opening, the time
 limit and protected tasks. Never assume retention beyond the gaps actually checked.
 """
+    if "followUp" in info:
+        prompt += """
+followUp is an optional check after all lessons. Its minutes are already accounted for.
+Leave its timing and task to the workbook. Never guess the question, reopen lessons or
+add minutes. Contrast the final baseline with a completed outcome only. An independent
+answer or a miss describes one unaided attempt after gapDays. A self-report, help, guess,
+missing result or unavailable source cannot demonstrate unaided recall. Use action for
+feedback only. Keep skill statuses tied to the submitted lesson.
+"""
     if "teachingHistory" in info:
         prompt += """
 Compare teachingHistory only for fresh independent or miss outcomes matching objective,
@@ -326,6 +346,9 @@ Use the supplied adaptation.mode for the opening. Return adaptation with just it
 and action. Include that objective in skills. Write a fresh probe for it and copy the probe
 verbatim into next.review for review mode or next.advance for advance mode. Explain in plan
 why the learner's confidence and attempts led to this practice. Keep the answer hidden.
+For fade, remove the earlier aid for the independent check. If the learner still needs
+a cue, place a short cue in the opening before that check. Never make a final hint the
+only opportunity to learn the method.
 Preserve the lesson's scheduled checks and count this probe only as the opening.
 """
     elif info.get("requiredMode") == "review":
@@ -362,7 +385,10 @@ Produce a full replacement for nextLesson. Keep its objective, prerequisites, so
 and future course sequence coherent while adapting examples, support, application and final check.
 Give title, activity and check for the plan, and alternative review and advance opening prompts.
 If mode is open, select review for a supported retry or advance for a new application.
-Only one opening runs.
+Only one opening runs. Use a different situation, inputs and decision for the main
+task. Do not reuse a previous sequence, reverse a solved example or give its solution
+in feedback. State enough context for each task to stand on its own. A rubric should
+accept any valid reasoning unless the objective specifically requires a method.
 Include one or more assessed practice, choice or answer steps. End with exactly one reflect step.
 Each new step needs a meaningful short skill and label. Include any short code directly in the prompt.
 Practice uses observable self-check criteria. Each choice needs >=2 choices, a zero-based correct
