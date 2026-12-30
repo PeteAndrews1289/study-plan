@@ -2329,7 +2329,13 @@ function gapReason(gap){
 function gapOpening(i,gap){
   const unit=path.lessons[i],goal=mapGoals.get(gap.objectiveId);
   const minutes=unit.openingMinutes,reason=gapReason(gap);
-  if(gap.quickCheck)return {...goal.quickCheck,objectiveId:goal.id,label:'Prerequisite',reason,minutes};
+  // Preview the skill, including when comparing two profile decisions. A
+  // learner must start the lesson before seeing the fresh question or its title.
+  if(gap.quickCheck){
+    if(!log()[i])return {kind:'opening',label:'Prerequisite',title:goal.label,reason,minutes,
+      prompt:'Try one fresh question about this skill when you start the lesson.'};
+    return {...goal.quickCheck,objectiveId:goal.id,label:'Prerequisite',reason,minutes};
+  }
   const coach=log()[i]?path.lessons[i-1].tutor:currentCoach(i-1);
   const fromReview=coach?.prerequisite;
   const authored=fromReview&&!fromReview.quickCheck&&fromReview.objectiveId===goal.id&&
