@@ -30,6 +30,21 @@ Open **Brief** to start or resume your next lesson. Its time is the full session
 
 Each example works offline. Short answers use prepared checks. For a spoken response or a sketch, you compare your work with visible criteria. The workbook records hints and retries, then chooses a prepared opening for the next session.
 
+### Test my reasoning
+
+Give your answer and the reason behind it before checking it. On an ordinary lesson question, open **Test my reasoning**. If the exercise has no writing space, opening that section gives you one. For a two-stage case, reveal the new record first.
+
+- **Ask my tutor** sends your work to the [connected reviewer](setup.md#connect-a-reviewer) you chose. Wait until your draft finishes saving. The reviewer may charge for a call.
+- **Prepare a request** works offline. Check the text, copy it into an assistant you trust, paste its JSON reply into the workbook and select **Use this question**. You can do this without uploading the workbook.
+
+The tutor quotes a phrase you wrote and asks about one part of your reasoning. A question can test a sound idea too. Try answering in your own words, revising the main answer, or both. You can ask one more question about the reply or revision. The tutor can stop sooner. You can also go straight to the normal answer check, hint or comparison.
+
+Reading a tutor question counts as help. A check after that is guided practice. Opening the control, preparing a request, a failed request or a tutor choosing to stop adds no help flag. The workbook keeps the original reasoning, questions, replies and your submitted work separate. It never assigns a grade to your explanation.
+
+This option stays out of diagnostic probes, mocks, recall tasks, warm-ups, return checks and voice rehearsals. A learner can ask for [a conversational explanation](../.agents/skills/study-plan/references/tutoring.md#test-the-reasoning) at any time.
+
+See [five fictional examples from a tutor trial](socratic-trial.md) for how to tell whether a follow-up would change the next teaching step.
+
 ### Make a decision when the facts change
 
 In either [technical lab](labs/README.md#work-from-the-project), try step 7. Write your recommendation and the reason behind it. **Reveal update** saves that answer in place. To continue without answering, open **Pass this decision**. A reason is optional.

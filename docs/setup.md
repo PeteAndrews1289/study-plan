@@ -119,6 +119,8 @@ The helper checks the response and saved evidence before writing feedback and an
 
 To use **Review my work** with another provider, supply your own trusted Python script. Replace the sample path below. Choose only one of `--reviewer` and `--codex`. Omit both for local saving and manual review.
 
+The same connection offers **Ask my tutor** under [Test my reasoning](workbook-guide.md#test-my-reasoning) before you check an answer. Custom reviewers need to handle [the separate question request](../.agents/skills/study-plan/references/local-tutor.md#ask-one-question-before-feedback) for this feature. You can always select **Prepare a request** and use a chat assistant instead.
+
 ```sh
 python study.py start drawing --reviewer "/path/to/my_tutor.py"
 ```

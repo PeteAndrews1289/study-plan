@@ -28,6 +28,8 @@ The launcher listens on `127.0.0.1` with a new private link each time. Treat the
 
 ## Before you ask for a review
 
+**Test my reasoning** is optional. Opening it never calls a model. **Ask my tutor** sends the current question, visible records and choices, written reasoning, any revealed update and first decision, and any preceding exchange to the configured reviewer. A second question can use a revised answer. No answer key, private feedback, pass reason, personal profile or unrelated lesson is part of this request. **Prepare a request** lets you inspect the same material before sharing it yourself. Anyone given the full workbook can read the saved conversation. A later lesson review can include these exchanges. A trusted local adapter runs with your permissions.
+
 For [two-stage decisions](workbook-guide.md#make-a-decision-when-the-facts-change), a review of completed work can include your first decision or pass, any reason for passing, the new evidence, your answer before comparison and the latest edit. They travel with your work even if you keep feedback comments private. Use fictional details. A saved workbook can also contain drafts.
 
 **Feedback on this step** is optional. The workbook stores the reason, note and sharing choice with the step. It keeps them out of print and profile exports. **Include in tutor review** starts off for each step. Turning it on includes the reason, note, step number and task context in the review evidence for this course path. It does not contact a reviewer by itself. Use the lesson results to check sharing before requesting a review.

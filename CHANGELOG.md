@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Test your reasoning](docs/workbook-guide.md#test-my-reasoning) before checking an answer. Ask a connected tutor or bring a question back from another assistant. Keep your first explanation, up to two questions and later revisions separate. Reviewers can use them to choose the next exercise.
+
 - [Flag a confusing step](docs/workbook-guide.md#flag-an-issue-while-you-study) and choose which comments to share with a tutor.
 - [Reconsider a decision](docs/workbook-guide.md#make-a-decision-when-the-facts-change) when a new record arrives. The two [technical labs](docs/labs/README.md#work-from-the-project) keep the same study budgets. Authors can [adapt the exercise](.agents/skills/study-plan/references/workbook.md#reveal-new-evidence) to another subject and check whether different evidence would change a sound answer.
 
