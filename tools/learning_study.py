@@ -156,11 +156,15 @@ def load(folder):
         require(person["baseline"] in BASELINES, "Unknown baseline.")
         sessions = person["sessions"]
         require(type(sessions) is list and len(sessions) == 2, "Keep both assigned sessions.")
-        for item, (arm, task) in zip(sessions, order(plan, slot)):
+        for index, (item, (arm, task)) in enumerate(zip(sessions, order(plan, slot)), 1):
             fields(item, ("planner", "task", "sameSetup", *PHASES))
             require((item["planner"], item["task"]) == (arm, task), "Restore the assigned order.")
             for phase in PHASES:
-                validate_check(phase, item[phase])
+                try:
+                    validate_check(phase, item[phase])
+                except ValueError as exc:
+                    # The filename has a checked six-digit format. Never echo an answer or a path.
+                    raise ValueError(f"{path.name} · assignment {index} · {phase}. {exc}") from exc
             if item["immediate"]["seconds"] is None:
                 require(item["sameSetup"] is None and item["week"]["seconds"] is None,
                         "A follow-up needs an earlier session.")
@@ -367,7 +371,7 @@ def outside(path):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("init", "enroll", "blind", "report"):
+    for name in ("init", "enroll", "validate", "blind", "report"):
         cmd = commands.add_parser(name)
         cmd.add_argument("folder", type=Path)
         if name == "init":
@@ -393,6 +397,9 @@ def main(argv=None):
             print("Fictional rehearsal ready." if args.demo else "Complete the private protocol before enrollment.")
             return
         plan, people = load(folder)
+        if args.command == "validate":
+            print("Protocol and session records are valid.")
+            return
         if args.command == "enroll":
             require(not plan["fictional"], "Never enroll real participants in a rehearsal.")
             print(enroll(folder, plan, next_slot(folder), args.baseline, args.consented))

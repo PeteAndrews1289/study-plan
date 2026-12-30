@@ -40,6 +40,24 @@ class LearningStudyTests(unittest.TestCase):
         self.cmd("init", "--demo")
         return study.load(self.folder)
 
+    def test_validate_is_read_only_and_pinpoints_a_mistake_without_printing_private_values(self):
+        self.demo()
+        before = {p.name: p.read_bytes() for p in self.folder.iterdir()}
+        self.assertEqual(self.cmd("validate"), "Protocol and session records are valid.")
+        self.assertEqual({p.name: p.read_bytes() for p in self.folder.iterdir()}, before)
+        session = self.folder / "session-000004.private.json"
+        person = study.read(session)
+        person["sessions"][1]["week"]["practiced"] = "private-sentinel"
+        self.save(session, person)
+        err = io.StringIO()
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(err):
+            study.main(["validate", str(self.folder)])
+        self.assertIn(session.name + " · assignment 2 · week", err.getvalue())
+        self.assertIn("intervening practice", err.getvalue())
+        self.assertNotIn("private-sentinel", err.getvalue())
+        self.assertNotIn(str(self.folder), err.getvalue())
+        self.assertFalse(self.sheet.exists())
+
     def test_rehearsal_covers_the_entire_workflow(self):
         self.demo()
         self.cmd("blind", self.sheet)

@@ -83,6 +83,10 @@ Spare time cannot move between teaching and the check. Reports show `teachingOve
 
 Leave **all fields of a missing check session** null, including the timer. A timed session without a submitted check counts as incomplete. If help is uncertain, mark the check assisted. The tool supports redacted text that a scorer can assess directly. A self-report of a performance cannot establish that the learner performed it correctly.
 
+## Check the records after each entry
+
+Run `python tools/learning_study.py validate ../comparison` to read the protocol and session files without changing them or creating a scoring sheet. A mistyped observation identifies the numbered file, assignment and phase. Check the original notes before correcting a value. The command checks the record format and consistency. Only the facilitator can verify consent and what happened.
+
 ## Score once the follow-up window closes
 
 ```sh
