@@ -26,7 +26,7 @@ Keep a recent copy somewhere private. Browser storage can disappear when you cle
 
 `python tests/browser_transfer.py` exercises offline handoff in isolated Chromium profiles, divergent edits, restoration, competing tabs and unavailable storage. It uses fictional learner data and checks that no HTTP requests are attempted.
 
-The [cross-platform check](../.github/workflows/tests.yml) uses a synthetic v0.3 history with a partial answer. Windows Chromium edits and downloads the workbook. A separate Linux runner opens that exact file, completes the exercise offline, saves a new copy and checks the original result and new independent attempt. Only that generated fictional file goes into a one-day CI artifact. Never put a real workbook into the public workflow.
+The [cross-platform check](../.github/workflows/tests.yml) uses a synthetic v0.3 history with a partial answer. Windows Chromium edits and downloads the workbook. Separate Linux jobs open that exact file in Chromium, Firefox and WebKit. They finish the exercise offline, save a new copy and check the original result and new independent attempt. This is a transfer check. Linux WebKit does not establish compatibility with Safari or iOS. Only that generated fictional file goes into a one-day CI artifact. Never put a real workbook into the public workflow.
 
 ### Physical device check · pending
 

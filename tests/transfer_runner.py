@@ -17,12 +17,14 @@ def require(value, message):
         raise ValueError(message)
 
 
-def transfer(mode, handoff):
+def transfer(mode, handoff, engine="chromium"):
     data = legacy()
     errors = []
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as api:
         temp = Path(tmp)
-        browser = api.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+        options = {"executable_path": os.environ.get("CHROMIUM_PATH")} if engine == "chromium" else {}
+        browser = getattr(api, engine).launch(**options)
+        print("Testing", engine, browser.version)
         context = browser.new_context(offline=True, viewport={"width": 390, "height": 844})
         page = context.new_page()
         page.set_default_timeout(10000)
@@ -72,12 +74,13 @@ def transfer(mode, handoff):
             require(page.locator("#saveAlert").is_hidden(), "Export did not reopen cleanly")
         require(not errors, "Browser or network error")
         browser.close()
-        print(mode, "passed offline with Chromium")
+        print(mode, "passed offline with", engine)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("export", "resume"))
     parser.add_argument("file", type=Path)
+    parser.add_argument("--engine", choices=("chromium", "firefox", "webkit"), default="chromium")
     args = parser.parse_args()
-    transfer(args.mode, args.file.resolve())
+    transfer(args.mode, args.file.resolve(), args.engine)
