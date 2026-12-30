@@ -19,4 +19,6 @@
   .visual-plot{grid-column:1;margin-bottom:18px}
   .visual-panel{width:clamp(228px,34cqw,300px);padding:0 0 18px 22px;grid-column:2}
 }
+/* Preserve the paired inks and paper only inside the plot. Controls follow the OS. */
+@media (forced-colors:active){.visual-plot,.visual-plot svg{forced-color-adjust:none;background:#fffdf6}}
 @media print{.visual-reset,.visual-control input[type=range]{display:none}.visual-plot{print-color-adjust:exact}}

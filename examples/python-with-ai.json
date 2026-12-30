@@ -193,6 +193,7 @@
               "label": "Trace",
               "minutes": 6,
               "title": "How did 30 become 3030?",
+              "reveal": "on-request",
               "figure": "text-times-number",
               "prompt": "Imagine the learner typed 30 into a form. The program receives text, shown here in quotes. Before revealing each line, guess what Python will store or display.",
               "lines": [

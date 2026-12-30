@@ -64,6 +64,15 @@ class InteractiveVisuals(unittest.TestCase):
         self.course = json.loads((ROOT / "examples/visuals/atlas.json").read_text(encoding="utf8"))
         return self.course["paths"]
 
+    def test_forced_colors_preserve_mark_contrast_only_inside_the_plot(self):
+        self.page.emulate_media(forced_colors="active", color_scheme="dark")
+        self.start()
+        plot = self.plate.locator(".visual-plot")
+        self.assertEqual(plot.evaluate("el => getComputedStyle(el).backgroundColor"), "rgb(255, 253, 246)")
+        style = "el => getComputedStyle(el).forcedColorAdjust"
+        self.assertEqual(plot.locator("svg").evaluate(style), "none")
+        self.assertEqual(self.plate.locator("input").first.evaluate(style), "auto")
+
     def test_mobile_instruction_precedes_the_instrument_and_help_stays_reachable(self):
         self.page.set_viewport_size({"width": 390, "height": 844})
         self.course["lessonNote"] = "Try a second example with the same measurement."

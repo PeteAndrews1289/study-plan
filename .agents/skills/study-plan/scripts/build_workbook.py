@@ -56,6 +56,29 @@ CHECKS = ("choice", "answer", "practice")
 TEACHING_METHODS = ("worked", "visual", "analogy", "experiment", "contrast")
 
 
+DOCUMENTS = {"envelope": 11, "notebook": 14, "ledger": 18, "ticket": 18, "specimen": 18}
+
+
+def validate_documents(step):
+    """Keep the record readable without the illustration or its decorative label."""
+    require(step.get("kind") == "trace" and not {"visual", "figure", "reveal"}.intersection(step),
+            "Use documents on a plain trace only")
+    items = array(step, "documents")
+    text_rows(step, "lines", 3)
+    require(len(items) == len(step["lines"]) <= 12, "Use one document per line and at most 12 lines")
+    for item, row in zip(items, step["lines"]):
+        strings(item, "art title caption question")
+        require(set(item) == {"art", "title", "caption", "question", "mark"} and item["art"] in DOCUMENTS,
+                "Use a built-in document with title, caption, question and mark")
+        require(len(item["title"]) <= 72 and len(item["caption"]) <= 160 and len(item["question"]) <= 240,
+                "Keep the document title, caption and question short")
+        mark = item["mark"]
+        require(isinstance(mark, str) and len(mark) <= DOCUMENTS[item["art"]]
+                and (not mark or (mark.isprintable() and mark.strip() == mark
+                                   and (mark in item["caption"] or mark in row[0]))),
+                "Leave mark empty or repeat a short exact phrase from the visible text")
+
+
 def teaching_strings(value):
     """Look for a copied transfer question inside nested labels or scenarios."""
     if isinstance(value, str):
@@ -131,6 +154,12 @@ def validate_step(step, objectives=frozenset(), visuals=None):
         validate_teaching_options(step, visuals)
     if "rehearsal" in step:
         validate_rehearsal(step)
+    if "documents" in step:
+        validate_documents(step)
+    if "reveal" in step:
+        require(kind == "trace" and step["reveal"] == "on-request"
+                and "visual" not in step and step.get("figure") in (None, "text-times-number"),
+                "Use on-request explanations with a plain trace or type example")
     if "visual" in step:
         require(kind == "trace" and "figure" not in step,
                 "Use visual only on a trace without a legacy figure")
@@ -655,6 +684,15 @@ def render(course):
                              ("/*__MOCK_CODE__*/", "mock-practice.js"),
                              ("/*__MOCK_CSS__*/", "mock-practice.css")):
         page = page.replace(marker, (template.parent / filename).read_text(encoding="utf-8"))
+    # Copy only trusted local artwork. Text stays inside the escaped JSON below.
+    documents = ""
+    if '"documents":' in data:
+        art = (template.parent / "documents.html").read_text(encoding="utf-8")
+        for name in DOCUMENTS:
+            if f'"art":"{name}"' in data:
+                start = art.index(f'<template id="document-{name}">')
+                documents += art[start:art.index("</template>", start) + len("</template>")] + "\n"
+    page = page.replace("<!--__DOCUMENTS__-->", documents)
     # Only workbooks with a rehearsal need recorder code or local media playback.
     voice = '"rehearsal":' in data
     page = page.replace("/*__VOICE_CODE__*/", (template.parent / "voice.js").read_text(encoding="utf-8")

@@ -7,7 +7,7 @@ checks lesson semantics and the evidence revision before applying any result.
 import json
 from pathlib import Path
 
-from build_workbook import validate_rehearsal, validate_teaching_options
+from build_workbook import DOCUMENTS, validate_documents, validate_rehearsal, validate_teaching_options
 from visual_engine import VisualBook
 
 
@@ -87,6 +87,9 @@ def schema(adapt, objectives=(), claims=(), adaptation=None, required_mode=None,
                  rehearsal=obj(seconds=integer, textPrompt=string)),
             step("choice", **choice),
             step("trace", lines=array(array(string))),
+            step("trace", lines=array(array(string)), reveal=enum("on-request")),
+            step("trace", lines=array(array(string)), documents=array(obj(
+                art=enum(*DOCUMENTS), title=string, caption=string, question=string, mark=string))),
             step("trace", lines=array(array(string)), visual=visual),
             step("answer", **answer),
             step("reflect", rubric=string),
@@ -399,6 +402,12 @@ For a spoken task, practice can include rehearsal with a textPrompt (up to 360 c
 and 5–120 seconds, at most 30 per practice minute. Recording is optional and never shared.
 Only written work and self-reports are available. Never claim to have heard speech.
 
+For a prediction, use reveal "on-request" on a plain trace to withhold the explanation.
+For reading evidence, use documents instead, one per trace line, up to 12. Supply art, a
+short title, caption, question and mark. Use "" for mark or copy a short visible phrase
+from the caption or action, up to 11 characters. The artwork is decorative. Omit documents
+when the object would misrepresent the evidence. Opening a note never earns credit.
+
 Use visual in an ungraded trace of 1-12 lines or a visual teaching option where offered.
 Ask for a prediction, a change and an explanation. Keep a text alternative. Omit visual if words
 suffice, time is tight or the model is uncertain. Supply every field for the chosen format
@@ -509,6 +518,8 @@ def decode_response(info, raw, *, request_id=None):
             for step in draft["next"]["steps"]:
                 if "rehearsal" in step:
                     validate_rehearsal(step)
+                if "documents" in step:
+                    validate_documents(step)
                 if "visual" in step:
                     visuals.include(step["visual"], len(step["lines"]))
                 if "teaching" in step:

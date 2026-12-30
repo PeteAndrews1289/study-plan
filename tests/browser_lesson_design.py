@@ -71,6 +71,63 @@ class LessonDesign(unittest.TestCase):
             self.assertNotEqual(controls.nth(1).evaluate(style), "underline")
         self.assert_fits()
 
+    def test_each_market_record_has_its_price_in_reach_on_short_screens(self):
+        self.page.set_viewport_size({"width": 320, "height": 568})
+        self.start("market")
+        self.click("Skip this check")
+        title = self.panel.locator("h1")
+        for index, doc in enumerate(self.steps[0]["documents"]):
+            if index:
+                self.panel.get_by_role("button", name="Next step").press("Enter")
+            self.assertTrue(title.evaluate("el => el === document.activeElement"))
+            self.assertTrue(title.evaluate("el => {const b=el.getBoundingClientRect();return b.top>=0 && b.bottom<=innerHeight}"))
+            self.assertIn(doc["caption"], self.page.locator("#" + title.get_attribute("aria-describedby")).inner_text())
+            self.assert_fits()
+
+    def test_records_hide_the_interpretation_across_reveal_backup_and_print(self):
+        self.start("archive")
+        p = self.page
+        observation, explanation, result = self.steps[0]["lines"][0]
+        self.assertIn(observation, self.panel.inner_text())
+        self.assertEqual(p.locator("figure [data-mark]").text_content(), "12 May 1934")
+        self.assertFalse(self.panel.locator(".reveal-note strong").is_visible())
+        before = p.evaluate("log()")
+        self.panel.locator(".reveal-note summary").press("Enter")
+        self.assertIn(result, self.panel.inner_text())
+        self.assertIn(explanation, self.panel.inner_text())
+        self.assertEqual(before, p.evaluate("log()"))
+        p.emulate_media(media="print")
+        self.assertFalse(self.panel.locator(".reveal-note").is_visible())
+        p.emulate_media(media="screen")
+        self.click("Next step")
+        self.assertEqual(p.locator("figure [data-mark]").text_content(), "4 April 1931")
+        with p.expect_download() as result:
+            p.locator("#backup").click()
+        result.value.save_as(self.book)
+        p.goto(self.book.as_uri())
+        self.assertEqual(p.locator("figure [data-mark]").text_content(), "4 April 1931")
+        self.assertFalse(self.panel.locator(".reveal-note strong").is_visible())
+        self.click("Start again")
+        self.assertEqual(p.locator("figure [data-mark]").text_content(), "12 May 1934")
+        self.assertEqual(before, p.evaluate("log()"))
+        self.assert_fits()
+
+    def test_an_unfamiliar_subject_keeps_lesson_text_literal_inside_a_document(self):
+        data = json.loads((ROOT / "examples/archive.json").read_text(encoding="utf-8"))
+        data.update(subject="bookbinding", id="bookbinding-notes")
+        step = data["paths"][0]["lessons"][0]["steps"][0]
+        raw = '</script><img src=x onerror="document.title=1">'
+        step["documents"][0].update(art="ledger", caption=raw, mark="<img", title="أثر", question="Which fold?")
+        self.book.write_text(render(data), encoding="utf-8")
+        p = self.page
+        p.goto(self.book.as_uri())
+        p.locator("#lesson").click()
+        self.assertEqual(p.locator(".source-print [data-mark]").text_content(), "<img")
+        self.assertIn(raw, p.locator(".source-print").inner_text())
+        self.assertEqual(p.locator(".source-print img").count(), 0)
+        self.assertEqual(p.locator("h1").inner_text(), "أثر")
+        self.assert_fits()
+
     def test_code_trace_reveals_one_line_at_a_time_before_experiment(self):
         self.start("python-with-ai")
         program = self.panel.locator(".program")
@@ -85,6 +142,12 @@ class LessonDesign(unittest.TestCase):
         lines = self.steps[1]["lines"]
         for i, (line, _, value) in enumerate(lines):
             self.assertIn(line, program.inner_text())
+            self.assertFalse(self.panel.locator(".trace").is_visible())
+            self.assertFalse(lab.is_visible())
+            note = self.panel.locator("summary", has_text="Trace this line")
+            if i:
+                self.assertTrue(note.evaluate("el => el === document.activeElement"))
+            note.press("Enter")
             self.assertIn(value, self.panel.inner_text())
             self.assert_fits()
             if i + 1 < len(lines):
@@ -98,7 +161,8 @@ class LessonDesign(unittest.TestCase):
         self.assertIn("3030", lab.inner_text())
         self.assertRegex(lab.inner_text(), r"\b60\b")
         before = self.page.evaluate("log()")
-        sliders.first.focus()
+        self.page.keyboard.press("Tab")
+        self.assertTrue(sliders.first.evaluate("el => el === document.activeElement"))
         self.page.keyboard.press("Tab")
         self.assertTrue(sliders.last.evaluate("el => el === document.activeElement"))
         self.page.keyboard.press("ArrowRight")

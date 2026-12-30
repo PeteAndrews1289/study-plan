@@ -2,7 +2,7 @@
 name: study-plan
 license: MIT
 metadata:
-  version: "0.9.0-beta.1"
+  version: "1.0.0-alpha.1"
 description: "Turn a topic, goal or supplied materials into a personal study plan with timed lessons, interactive diagrams, practice and independent checks. Use for self-study in any field, mixed-subject board or exam prep, finding or refreshing reliable study resources, creating or resuming a workbook, correcting a learner profile, carrying selected preferences between courses and reviewing lesson work. Skip simple fact questions and classroom administration."
 ---
 
@@ -53,6 +53,7 @@ For interdisciplinary goals, identify each strand separately and test the learne
 - If the starting point is uncertain, identify the decision most likely to change the first exercise. Prepare a brief attempt before teaching it, a guided example for difficulty or a skip, a focused retry after help or uncertainty, and a new application for unaided success. A practical self-check alone supports guided work or practice. Ask one further question only if it changes that choice. Offer optional confidence before feedback. Skipping or being new earns no score.
 - Offer optional confidence before feedback on later checks too. Compare each prediction with the first attempt and earlier work on that objective. Follow the [teaching moves](references/tutoring.md#compare-predictions-with-later-work) for the next opening. Explain why the practice changed. Keep missing ratings neutral and self-checks distinct from observed work.
 - Explain the choice and check the same objective on a fresh case. If the learner already demonstrated the decision or there is too little time for a separate check, use the first practice attempt instead. Preserve the final task. Never convert a single check into a general proficiency claim.
+- [Ask for a prediction before revealing the result](references/workbook.md#let-the-learner-predict-before-reading) when seeing the explanation would spoil the exercise. For a learner interpreting a record, pair the observation with a question on a document. Keep all needed evidence in accessible text and follow with a new task.
 - When a learner struggles with a relationship, [try and evaluate a visual](references/adaptive-visuals.md) if it makes the obstacle easier to inspect. Hide the example before checking independent transfer. Compare delayed recall separately.
 - If an objective comes up repeatedly, [prepare alternative explanations](references/workbook.md#compare-teaching-approaches) and a fresh task for each visit. Compare like tasks using the learner’s first unaided attempts. [Choose the next explanation](references/tutoring.md#choose-an-explanation) separately from the opening. Respect preferences, keep uncertain evidence visible and let the learner change approaches. In chat, keep the same short record.
 

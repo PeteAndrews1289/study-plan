@@ -6,11 +6,11 @@
 
 ## Where we are
 
-**v0.7.1 keeps unfinished writing out of reviews and improves keyboard navigation.** [Try the lessons](https://peteandrews1289.github.io/study-plan/) or [upgrade a copy of your workbook](docs/setup.md#backups-updates-and-removal). The [changelog](CHANGELOG.md) lists the contents of the cumulative release.
+**v0.7.2 introduces illustrated field guides and optional explanations.** [Try the lessons](https://peteandrews1289.github.io/study-plan/) or [upgrade a copy of your workbook](docs/setup.md#backups-updates-and-removal). The [changelog](CHANGELOG.md) lists the contents of the cumulative release.
 
 **v0.9 preview.** [Recover a workbook](docs/workbook-recovery.md) or [measure a long course](docs/workbook-limits.md) on a copy. Device tests and independent installs are pending.
 
-**v0.8 preview.** [rehearse the comparison](docs/learning-study.md) with fictional records. The full milestone depends on actual observations and a week-later check.
+**v0.8 preview.** [Rehearse the comparison](docs/learning-study.md) with fictional records. The full milestone depends on actual observations and a week-later check.
 
 | Milestone | Learner outcome | What would demonstrate it |
 | --- | --- | --- |

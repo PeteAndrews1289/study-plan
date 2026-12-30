@@ -598,29 +598,60 @@ body[data-study=story] .work-lines li:last-child{font-style:italic;color:var(--g
 /* The editor shows only authored code that is available at this point. */
 body[data-study=code] .panel h1,body[data-study=interview] .panel h1{font-family:system-ui,sans-serif;font-weight:710;letter-spacing:-.039em}
 body[data-study=code] .panel .choice{font:600 16px/1.55 Consolas,monospace}
-.program{display:block;margin:16px 0;padding:16px 0;background:#16253b;color:#f4f7ff;border-radius:6px;font-size:0}
-.program>span{display:block;position:relative;padding:3px 16px 3px 3.7em;min-height:1.6em;font-size:1rem;line-height:1.55}
-.program>span::before{content:attr(data-line);position:absolute;left:0;text-align:right;border-right:1px solid #3c4c65;color:#a3b3cb;width:2em;padding-right:.75em;font-variant-numeric:tabular-nums}
-.program .active-line{background:#283e60;box-shadow:inset 3px 0 #ffc987}
-.program .string{color:#b1eaca}
-.program .number{color:#ffd394}
+/* The gutter and alternating bands are part of the paper. Copying the listing keeps the literal source. */
+.listing{margin:16px 0;border-block:1.5px solid var(--ink);background:#fbfbf4;color:#172f4d}
+.listing figcaption,.phrasebook .phrase-tab{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:7px 0;font:600 .8rem/1.4 var(--folio);letter-spacing:.065em;text-transform:uppercase}
+.listing figcaption{color:var(--ink);background:var(--page);border-bottom:1px solid var(--line)}
+.listing figcaption span+span{color:var(--green);font-weight:500;letter-spacing:.025em}
+.program{margin:0;padding:6px 0;background:none;color:inherit;border-radius:0;font-size:0}
+.program>span{display:inline-block;vertical-align:top;width:100%;position:relative;padding:3px 10px 3px calc(var(--digits)*1ch + 2.6em);min-height:calc(1.55em + 6px);font-size:1rem;line-height:1.55;tab-size:4}
+.program>span:nth-child(even){background:#e5f0ec}
+.program>span::before{content:attr(data-line);content:attr(data-line) / "";position:absolute;inset:0 auto 0 0;padding:3px .6em 0 0;width:calc(var(--digits)*1ch + .9em);text-align:right;color:#52637c;border-right:1px solid #a8c0bd;font-variant-numeric:tabular-nums}
+.program>span.active-line{background:#ffe9ae;font-weight:650}
+.program .active-line::before{border-color:#b89650;color:#754306}
+.program [aria-current]::after{content:"";position:absolute;left:.18em;top:calc(.55em + 3px);border-block:.24em solid transparent;border-left:.36em solid currentColor}
+.program .string{color:#056254}
+.program .number{color:#994223}
 body[data-study=code] .trace strong{font:600 1.0625rem/1.4 Consolas,monospace}
-.type-lab{margin-top:22px;padding:18px 0;border-block:1px solid var(--line);break-inside:avoid}
-.type-lab label{display:grid;grid-template-columns:6ch 1fr 3ch;align-items:center;gap:15px;margin:4px 0;font-variant-numeric:tabular-nums}
-.type-lab input{min-width:0;margin:0;height:40px;padding:0;accent-color:var(--green)}
-.type-lab label span{text-align:right}
-.type-lab output>span{display:grid;grid-template-columns:8ch 1fr;gap:10px;align-items:baseline;margin-top:5px}
-.type-lab code{font-weight:650;color:var(--ink);background:var(--pale)}
-/* Rehearsal leaves the translation visible while the phrase is covered. */
-.phrasebook{border-block:1px solid var(--line);padding:18px 0 12px;text-align:center}
-.phrasebook .engraving{display:block;width:min(214px,60%);margin:-4px auto 8px;color:var(--green)}
-.phrasebook .utterance{font:italic 400 clamp(34px,4vw,51px)/1.16 Georgia,serif;letter-spacing:-.028em;color:var(--green);text-wrap:balance}
-.phrasebook .prompt-cue{font-size:24px;line-height:1.65}
-.phrasebook .translation{margin-top:7px;font-size:18px}
-.phrasebook .plain{margin:4px 0 8px;min-height:44px}
-.phrasebook .phrase-note{border-top:1px solid var(--line);padding-top:14px;color:var(--muted);text-align:left}
-.phrasebook details{text-align:left}
-.phrasebook details strong,.phrasebook details span{display:block}
+.type-lab{margin-top:22px;padding:16px 0 0;border-top:1px solid var(--ink);break-inside:avoid;container-type:inline-size}
+.type-lab h3{font:400 25px/1.16 Georgia,serif;letter-spacing:-.03em}
+.type-lab p{font-size:15px;color:var(--muted);margin:6px 0 8px}
+.lab-controls{display:grid;gap:0 24px;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr))}
+.type-lab label{display:grid;grid-template-columns:6ch minmax(0,1fr) 3ch;align-items:center;gap:10px;margin:0;font-variant-numeric:tabular-nums}
+.type-lab input{min-width:0;margin:0;height:44px;padding:0;accent-color:var(--green)}
+.type-lab label span{text-align:right;font:600 16px var(--folio)}
+.type-lab output{display:block;margin-top:6px;border-bottom:1px solid var(--line)}
+.type-lab output>span{display:grid;grid-template-columns:4.25rem 10ch minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
+.type-lab code{font-size:1rem;color:var(--ink);background:none;border-radius:0;padding:0}
+.type-lab .answer{font-weight:700;color:var(--green);text-align:right}
+.type-lab .expansion{color:var(--muted)}
+@container (max-width:570px){
+  .type-lab output>span{grid-template-columns:4.25rem minmax(0,1fr) auto;gap:2px 8px}
+  .type-lab .expansion{grid-column:1/-1;grid-row:2;font-size:.9375rem;text-align:right;overflow-wrap:anywhere}
+}
+/* The cue stays in view while the learner covers the phrase and all earlier examples. */
+.phrasebook{border-top:3px double var(--green);border-bottom:1px solid var(--line);container-type:inline-size;overflow-wrap:anywhere}
+.phrasebook .phrase-tab{color:var(--green);border-bottom:1px solid var(--line)}
+.phrase-entry{display:flex;align-items:center;justify-content:center;gap:24px;margin:18px 0}
+.phrase-words{flex:1;min-width:0}
+.countertop{flex:0 0 33%;display:grid;place-items:center;padding:16px 0;background-color:#f6ecce;background-image:repeating-linear-gradient(90deg,#af382920 0 10px,transparent 10px 20px),repeating-linear-gradient(#af382920 0 10px,transparent 10px 20px)}
+.phrasebook .engraving{display:block;width:100%;color:var(--green)}
+.phrasebook .utterance,.phrasebook .prompt-cue{font:italic 400 clamp(32px,7.5cqw,46px)/1.12 Georgia,serif;letter-spacing:-.028em;color:var(--green);text-wrap:pretty}
+.phrasebook .prompt-cue{font-size:26px}
+.phrasebook .translation{margin-top:6px;font-size:18px}
+.phrasebook .plain{display:block;margin:2px 0 -10px;min-height:44px}
+.phrasebook .phrase-note{border-top:1px solid var(--line);padding:12px max(0px,100% - 64ch) 12px 0;color:var(--ink)}
+.phrasebook details{margin:0;border-top:1px dotted var(--rule)}
+.phrasebook details summary{display:list-item;line-height:38px}
+.phrasebook details p{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));gap:3px 12px;margin:0;padding:9px 0;border-top:1px dotted var(--line)}
+.phrasebook details strong{font:italic 20px/1.3 Georgia,serif;color:var(--green)}
+@container (max-width:500px){
+  .phrase-entry{display:block;margin:0 0 12px;text-align:center}
+  .phrasebook .engraving{width:174px}
+  .countertop{padding:4px 0;margin:0 0 14px}
+  .phrase-words:only-child{padding-top:14px}
+  .phrasebook .plain{margin:2px auto -4px}
+}
 body[data-study=language] .panel input:not([type]),body[data-study=language] .panel textarea{font:400 21px/1.4 Georgia,serif}
 body[data-study=art] .lesson .work-lines li{font-family:Georgia,serif;font-size:19px}
 body[data-study=art] .lesson .panel h1{letter-spacing:-.035em}
@@ -641,15 +672,12 @@ body[data-study=art] .lesson .panel h1{letter-spacing:-.035em}
  .lesson .panel>.label{font:550 14px/1.4 system-ui,sans-serif;text-transform:none;letter-spacing:0;margin-bottom:6px}
  .lesson .panel>.lead{font-size:16px;margin:10px 0 14px}
  .lesson .panel>.actions{margin-top:16px}
- .program>span{font-size:.9375rem;padding-right:10px;padding-left:3.3em}
- .program>span::before{width:1.7em}
- .program{margin:14px 0;padding:12px 0}
- .phrasebook{padding:12px 0}
- .phrasebook .engraving{max-width:174px}
+ .program>span{font-size:.9375rem;padding-right:8px;padding-left:calc(var(--digits)*1ch + 2.05em)}
+ .program>span::before{padding-right:.45em}
 }
 @media print{
- .program,.program .string,.program .number{background:white;color:black}
- .program .active-line{background:none;box-shadow:none}
+ .listing,.program,.program>span:nth-child(n),.program .string,.program .number{background:white;color:black}
+ .type-lab{display:none}
 }
 .rim-study{margin:16px 0;color:#453c33;background:#f7f2e8;border-block:1px solid #d8cebd;break-inside:avoid}
 .rim-study svg{display:block;width:100%;max-width:350px;margin:auto}
@@ -675,9 +703,9 @@ body[data-study] summary{padding:3px 0}
 body[data-study] :is(.label,small,.minute){font-weight:600;letter-spacing:.07em}
 body[data-study] h1{font-family:var(--display);letter-spacing:-.043em;overflow-wrap:anywhere}
 body:is([data-study=code],[data-study=interview]) :is(h1,.hero-start h2,.summary h2){font-weight:640;line-height:1.1}
-body[data-study] .bookplate{display:block;width:100%;max-height:175px;color:var(--green);background:var(--quiet);margin:0 0 22px}
-.plate-wash{fill:color-mix(in srgb,var(--green) 22%,var(--page));stroke:none}
-.plate-paper{fill:var(--page)}
+body[data-study] .bookplate{display:block;width:100%;max-height:175px;color:#1a3936;background:radial-gradient(#17393214 .75px,transparent .9px) 0 0/4px 4px var(--quiet);margin:0 0 22px}
+.plate-wash{stroke:none}
+.plate-paper{fill:#fff1ce}
 body[data-study] .hero{padding-top:6px;gap:28px clamp(30px,6vw,88px);grid-template-columns:minmax(0,1.16fr) minmax(0,1fr)}
 .hero .cover-copy{align-self:start;min-width:0}
 body[data-study] .hero h1{font-size:clamp(42px,5vw,68px)}
@@ -864,6 +892,92 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
   body[data-study] header{justify-content:flex-start}
   body[data-study] nav{gap:5px}
 }
+/* A document lesson keeps its objects beside the evidence, with a shared step index. */
+.lesson .reveal-note,.lesson .prior-records{margin:14px 0 0;border-top:1px solid var(--line)}
+.lesson .reveal-note summary,.lesson .prior-records summary{color:var(--green);font-weight:600;cursor:pointer;padding:11px 0;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+.lesson .reveal-note[open]{padding-bottom:10px}
+.lesson .reveal-note .trace{margin:0}
+.lesson .reveal-note>p,.lesson .prior-records>p{margin:5px 0 12px;max-width:57ch}
+.lesson .reading-desk blockquote{margin:18px 0 16px;font:normal clamp(20px,1.65vw,26px)/1.43 Georgia,serif;letter-spacing:-.012em}
+.lesson .reading-desk>p{max-width:46ch;margin:16px 0}
+.lesson .source-print{margin:0;min-width:0;align-self:start}
+.lesson .source-print svg{display:block;width:100%;height:auto}
+.lesson .source-print:is([data-paper=envelope],[data-paper=notebook]) svg{
+  background:radial-gradient(#38514d31 .6px,transparent .7px) 0 0/3px 3px,#f3efdc}
+.lesson.folio .rail .minute{font:400 14px/1.45 system-ui,sans-serif;text-transform:none}
+.lesson.folio.with-document .panel>.label{color:var(--mark,var(--green))}
+.lesson.folio .start-note{border:0;border-radius:0;background:none;font-size:15px;padding:7px 0;margin:5px 0 14px;border-block:1px solid var(--line)}
+.lesson.folio .start-note>summary{cursor:pointer;color:var(--green);font-weight:600;min-height:32px}
+.lesson.folio .start-note>p{margin-block:4px}
+.lesson.folio .start-note>details{margin:6px 0 0}
+.lesson .source-print figcaption{overflow-wrap:anywhere;display:flex;gap:14px;align-items:baseline;margin-top:10px;font:italic 16px/1.45 Georgia,serif}
+.source-print figcaption span{flex:none;color:var(--mark,#973921);font:600 13px/1.45 Consolas,monospace;text-transform:uppercase;letter-spacing:.05em}
+@media screen{
+  .lesson.folio{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(22px,4vw,56px)}
+  .lesson.folio.with-document{grid-template-columns:minmax(0,1.07fr) minmax(0,1fr);column-gap:clamp(32px,5vw,76px)}
+  .lesson.folio .rail{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:0;grid-column:1/-1;min-width:0}
+  .lesson.folio .rail h3{font:600 16px/1.5 system-ui,sans-serif;margin:0;order:0}
+  .lesson.folio .rail .label{order:1;margin:0;font-weight:500;letter-spacing:.01em;text-transform:none}
+  .lesson.folio .rail :is(.progress,.break,.plain,.sub:not(.checktime)){display:none}
+  .lesson.folio .rail .study-note{order:2;margin:0 0 0 auto;font-size:14px}
+  .lesson.folio .rail .study-note[open]{width:100%;flex-basis:100%}
+  .lesson.folio .rail .study-note summary{padding:4px 0}
+  .lesson.folio .stepmenu{display:flex;flex-wrap:wrap;order:4;width:100%;gap:8px 22px;margin:0}
+  .lesson.folio .rail .stepmenu button{flex:1 1 128px;min-width:0;padding:9px 0;align-items:baseline;gap:9px;border-top:2px solid var(--line);box-shadow:none;line-height:1.45}
+  .lesson.folio .rail button[aria-current]{border-color:var(--mark,var(--green));color:var(--ink)}
+  .lesson.folio .rail button[aria-current] span:first-of-type{text-decoration:none}
+  .lesson.folio .rail i{font:italic 17px/1.5 Georgia,serif;width:auto}
+  .lesson.folio .rail button:nth-child(-n+9) i::before{content:"0"}
+  .lesson.folio .rail i,.lesson.folio .rail button[aria-current] i{color:var(--mark,var(--green))}
+  .lesson.folio .panel{padding-top:0;width:100%;justify-self:center}
+  .lesson.folio.with-document .panel h1{font:normal clamp(42px,4.3vw,68px)/1.04 Georgia,serif!important;letter-spacing:-.044em;margin:10px 0 14px}
+  .lesson.folio.with-document .panel>.lead{font-size:16px;line-height:1.45;margin:8px 0 10px}
+  .lesson.folio .panel>.actions{margin-top:14px}
+  .lesson.folio .panel>.actions:has(.btn){padding-top:12px;border-top:1px solid var(--line)}
+  .lesson.folio .panel .btn{border-radius:2px}
+  body[data-study=reading]{--page:#fbf8ed;--ink:#142f39;--green:#164a58;--mark:#a33221;--line:#b6beb2;--pale:#edece2;--muted:#45585d}
+}
+@media screen and (max-width:850px){
+  .lesson.folio.with-document{grid-template-columns:minmax(0,1fr)}
+  .lesson.folio{row-gap:18px}
+  .lesson.folio .rail{gap:4px 10px}
+  .lesson.folio .rail .study-note{flex:0 0 auto}
+  .lesson.folio .rail .study-note summary{min-height:32px}
+  .lesson.folio .stepmenu{gap:2px 10px}
+  .lesson.folio .rail .stepmenu button{flex-basis:24%;font-size:14px;gap:4px;padding:6px 0;min-height:36px}
+  .lesson.folio .rail .stepmenu :is(i,.minute){display:none}
+  .lesson.folio.with-document .panel h1{font-size:clamp(32px,7vw,45px)!important}
+  .lesson.folio .source-print{width:100%;justify-self:center;max-width:440px}
+  .lesson .source-print figcaption{font-size:15px;gap:8px;margin:6px 0 2px}
+  .lesson.folio .reading-desk blockquote{margin:12px 0}
+}
+@media screen and (max-width:850px){
+  .lesson.folio .rail:has(.stepmenu button:nth-child(4)) .stepmenu{display:none}
+  .lesson.folio .rail:has(.stepmenu button:nth-child(4)) .progress{display:flex;order:5;margin-top:4px}
+  .lesson.folio .rail:has(.stepmenu button:nth-child(4)) .checktime{margin:0}
+  .lesson.folio .rail .study-note{margin:0}
+  .lesson.folio .start-note{padding:4px 0;margin:4px 0 8px}
+  .lesson.folio .start-note summary{padding:6px 0}
+}
+@media screen and (max-width:379px), screen and (max-height:720px) and (max-width:850px){
+  .lesson.folio .source-print{max-width:360px;display:flex;gap:10px;align-items:center;justify-content:center}
+  .lesson.folio .source-print svg{width:55%;flex:none}
+  .lesson.folio .source-print figcaption{display:block;margin:0;min-width:0;font-size:14px}
+  .lesson.folio .source-print figcaption span{display:block;margin-bottom:4px}
+  .lesson.folio .rail h3{display:none}
+  .lesson.folio .rail .study-note{margin-left:auto}
+  .lesson.folio .rail .study-note[open]{margin:0}
+  .lesson.folio{row-gap:10px}
+  .lesson.folio.with-document .panel h1{margin:6px 0}
+  .lesson.folio .reading-desk>p,.lesson.folio .reading-desk blockquote{margin:9px 0}
+  .lesson.folio .reveal-note,.lesson.folio .prior-records{margin:8px 0 0}
+  .lesson.folio .panel>.actions:has(.btn){margin-top:4px;padding-top:9px}
+}
+@media print{
+  .lesson .source-print{width:47%;break-inside:avoid}
+  body[data-study] .lesson :is(.reveal-note,.prior-records){display:none}
+}
+
 @media print{
   @page{margin:15mm}
   body[data-study]{--page:white;--ink:#171717;--green:#222;--line:#999;--muted:#444;--pale:#eee;background:white;font-size:11pt}
@@ -897,7 +1011,7 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
 </head>
 <body>
 <header>
-<div class="brand"><svg aria-hidden="true" viewBox="0 0 34 30" width="32" height="30" fill="#086855"><rect x="0" y="17" width="8" height="13" rx="2"/><rect x="12" y="9" width="8" height="21" rx="2"/><rect x="24" y="0" width="8" height="30" rx="2"/></svg>Study Plan</div>
+<div class="brand"><svg width="32" height="30" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" viewBox="0 0 35 31" fill="currentColor"><path fill-rule="evenodd" d="M1 7H9V30H1ZM2.5 10.1H7.5V11.9H2.5ZM11 1H19V30H11ZM12.5 5.1H17.5V6.9H12.5ZM12.5 23.1H17.5V24.9H12.5ZM21 7L28 5 35 28 28 30ZM24 12L28.6 10.7 29.1 12.4 24.5 13.7ZM27.3 23.4L32 22.1 32.5 23.8 27.8 25.1Z"/></svg>Study Plan</div>
 <nav aria-label="Workbook"><button id="brief"><b>01</b>Brief</button><button id="plan"><b>02</b>Plan</button><button id="lesson"><b>03</b>Learn</button><button id="history"><b>04</b>Progress</button></nav>
 </header>
 <p role="status" id="saveAlert" hidden></p>
@@ -916,124 +1030,154 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
       <pattern id="plate-hatch" patternUnits="userSpaceOnUse" width="4" height="4">
         <path d="M-1 1 1-1M0 4 4 0M3 5 5 3" stroke-width=".85"/>
       </pattern>
+      <pattern id="plate-dots" patternUnits="userSpaceOnUse" width="5" height="5">
+        <path d="M1 1h.1M3.5 3.5h.1" stroke="#512e1a" stroke-width="1.2" opacity=".63"/>
+      </pattern>
       <pattern id="plate-keys" patternUnits="userSpaceOnUse" width="9" height="6">
-        <path d="M1 1h6v3H1Z" stroke-width=".85"/>
+        <path d="M1 1h6v3H1Z" fill="#fce8ac" stroke-width=".85"/>
       </pattern>
     </defs>
     <!-- Portable terminal with a folded instruction sheet. -->
-    <g data-plate="code">
-      <path class="plate-wash" d="M105 40h224v81H105z"/>
+    <g data-plate="code" color="#1a3457">
+      <path class="plate-wash" fill="#87adbd" d="M105 40h224v81H105z"/>
+      <path d="M105 40h224v81H105z" fill="url(#plate-dots)" opacity=".6" stroke="none"/>
       <path d="M48 124h350M85 130h60m108 3h104" stroke-width="1"/>
       <path d="M240 124h118l23-19h-87z" fill="url(#plate-hatch)" stroke="none"/>
       <path class="plate-paper" d="m279 120 10-46 43-33 40 9-23 56Z"/>
+      <path d="m279 120 10-46 43-33-16 54Z" fill="#f5c468" stroke="none"/>
       <path d="m332 41-16 54-37 25m38-28 32 11M337 50l24 6m-26-1 18 4m-20 1 24 6m-25 0 18 4m-20 3 23 6m-25-1 19 5m-39-12 14-11m-18 21 17-13m-20 20 15-12" stroke-width="1.1"/>
-      <path class="plate-paper" d="m150 25 14-9h102l15 10v72l-17 18H150Z"/>
-      <path d="M254 25v91l26-18V27Z" fill="url(#plate-hatch)"/>
+      <path fill="#e8ca86" d="m150 25 14-9h102l15 10v72l-17 18H150Z"/>
+      <path d="M254 25v91l26-18V27Z" fill="#bf8650"/>
+      <path d="M254 25v91l26-18V27Z" fill="url(#plate-hatch)" stroke="none"/>
       <rect class="plate-paper" x="146" y="24" width="111" height="92" rx="5"/>
       <path d="M146 98h111m-65 10h47m-2-3h-25m52-67v31m4-33v30m4-31v29m4-30v28"/>
-      <rect x="153" y="31" width="96" height="60" rx="6"/>
-      <rect x="159" y="36" width="84" height="50" rx="8" fill="currentColor"/>
-      <path d="m171 49 9 7-9 7m14 0h12" stroke="var(--page)" stroke-width="3"/>
-      <path d="M163 77h74" stroke="var(--page)" stroke-width=".9" opacity=".6"/>
-      <path d="M136 112h117l-11 18H117Z" class="plate-paper"/>
+      <rect x="153" y="31" width="96" height="60" fill="#b89360" rx="6"/>
+      <rect x="159" y="36" width="84" height="50" rx="8" fill="#133b3e"/>
+      <path d="M165 50v-6q0-3 4-3h28m4 0h5" stroke="#88a99c" stroke-width="1.1"/>
+      <path d="M152 104h9v4h-9z" fill="#d75527" stroke-width="1"/>
+      <path d="m171 49 9 7-9 7m14 0h12" stroke="#baf3ac" stroke-width="3"/>
+      <path d="M163 77h74" stroke="#baf3ac" stroke-width=".9" opacity=".6"/>
+      <path d="M136 112h117l-11 18H117Z" fill="#cdb482"/>
       <path d="M138 115h107l-7 11H125Z" fill="url(#plate-keys)" stroke="none"/>
-      <path d="M117 130v5h125l11-18v-5m-11 18v5"/>
+      <path fill="#b0865a" d="M117 130v5h125l11-18v-5l-11 18ZM242 130v5"/>
       <path d="M147 91C90 84 96 119 68 110S52 69 79 73h15"/>
-      <path d="M95 68h12v10H95zm12 3h9m-9 4h9"/>
+      <path fill="#dc6237" d="M95 68h12v10H95zm12 3h9m-9 4h9"/>
     </g>
     <!-- A still life with a pencil and a cast shadow. -->
-    <g data-plate="art">
-      <circle cx="183" cy="79" r="63" class="plate-wash"/>
+    <g data-plate="art" color="#452f28">
+      <circle cx="183" cy="79" r="63" class="plate-wash" fill="#81afaa"/>
+      <circle cx="183" cy="79" r="63" fill="url(#plate-dots)" stroke="none" opacity=".65"/>
       <path d="M43 121h357m-310 8h186M97 21h202m-95-10v129m-56-125v115m112-115v115" stroke-width=".8" opacity=".6"/>
       <ellipse cx="243" cy="118" rx="99" ry="13" fill="url(#plate-hatch)" stroke="none"/>
-      <path class="plate-paper" d="M257 53c49-31 66 37-4 50l1-11c52-12 42-55 2-22Z"/>
+      <path fill="#db814f" d="M257 53c49-31 66 37-4 50l1-11c52-12 42-55 2-22Z"/>
       <path d="M264 56c41-24 47 25-2 40" stroke-width=".95"/>
-      <path class="plate-paper" d="M149 35q2 49 11 80c4 15 85 14 89-1q11-39 11-79Z"/>
+      <path fill="#eea365" d="M149 35q2 49 11 80c4 15 85 14 89-1q11-39 11-79Z"/>
+      <path d="M154 82c1 18 99 21 102 0l-3 15c-3 19-97 20-97 2Z" fill="#fff1ce" stroke="none"/>
+      <path d="M223 44q4 60-12 81 36-2 38-11 8-32 11-79Z" fill="#ac5025" opacity=".7" stroke="none"/>
+      <path d="M160 51q1 19 4 29m3 23 1 6" stroke="#fff1ce" stroke-width="2"/>
       <path d="M223 44q4 60-12 81c23-2 37-6 38-11q8-32 11-79Z" fill="url(#plate-hatch)" stroke="none"/>
       <path d="M156 99c5 18 94 17 97-2m-99-15c1 18 99 21 102 0M166 56l5 35" stroke-width="1"/>
       <ellipse class="plate-paper" cx="204.5" cy="35" rx="55.5" ry="14"/>
+      <ellipse cx="204.5" cy="35" rx="50" ry="10.5" fill="#b75930" stroke="none"/>
       <ellipse cx="204.5" cy="35" rx="50" ry="10.5" fill="url(#plate-hatch)" stroke-width=".9"/>
       <path class="plate-paper" d="m279 105 81-76 8 9-82 75-19 6Z"/>
+      <path d="m279 105 81-76 8 9-82 75Z" fill="#ffc742"/>
+      <path d="m353 36 7-7 8 9-7 6Z" fill="#d05940"/>
+      <path d="M268 118 275 113l1 3Z" fill="currentColor"/>
       <path d="m278 105 8 8m-4-4 77-71m-7-1 9 8m-93 73 7-5 1 3Z"/>
       <path d="m66 100 18-40m-11 49 19-43m-8 37 18-38m-14 54 21-47m-10 41 19-41m-10 47 16-36" opacity=".65" stroke-width="1.3"/>
     </g>
     <!-- Voice and reply, cut in opposite directions. -->
-    <g data-plate="language">
-      <path class="plate-wash" d="M86 51 266 7l85 94-133 44Z"/>
+    <g data-plate="language" color="#642d24">
+      <path class="plate-wash" fill="#eab454" d="M86 51 266 7l85 94-133 44Z"/>
+      <path d="M86 51 266 7l85 94-133 44Z" fill="url(#plate-dots)" stroke="none"/>
+      <path d="M126 35h121v76h-82l-28 25 5-25h-16c-15 0-23-13-23-37s9-39 23-39Z" fill="url(#plate-hatch)" stroke-width="1"/>
       <path class="plate-paper" d="M120 30h121v76h-82l-28 25 5-25h-16c-15 0-23-13-23-37s9-39 23-39Z"/>
-      <path d="M113 96c-7-9-7-42-1-53m6-5h78M146 79q-8-28 19-31l2 6q-14 5-11 13h12v19h-20Zm32 0q-8-28 19-31l2 6q-14 5-11 13h12v19h-20Z" fill="currentColor"/>
+      <path d="M113 96c-7-9-7-42-1-53m6-5h78M146 79q-8-28 19-31l2 6q-14 5-11 13h12v19h-20Zm32 0q-8-28 19-31l2 6q-14 5-11 13h12v19h-20Z" fill="#c94d2d" stroke="#a53918"/>
       <path d="M224 49h88q38 0 38 35t-36 36h-7l4 19-27-19h-60Z" fill="url(#plate-hatch)"/>
-      <path d="M219 43h91q34 0 34 35t-34 35h-11l5 20-28-20h-57Z" fill="currentColor"/>
-      <path d="M296 72q8 25-19 29l-2-6q14-5 11-13h-12V64h20Zm-30 0q8 25-19 29l-2-6q14-5 11-13h-12V64h20Z" stroke="none" fill="var(--page)"/>
-      <path d="m65 28 17 11M52 56l23 3m-17 25 16-4m284 22 19 12m-14-31 25 3m-34-25 17-5"/>
+      <path d="M219 43h91q34 0 34 35t-34 35h-11l5 20-28-20h-57Z" fill="#205e5b" stroke="#0f3836"/>
+      <path d="M226 49h69m26 58q20-7 17-35" stroke="#8bb8a6" stroke-width="1.5"/>
+      <path d="M296 72q8 25-19 29l-2-6q14-5 11-13h-12V64h20Zm-30 0q8 25-19 29l-2-6q14-5 11-13h-12V64h20Z" stroke="none" fill="#fff1ce"/>
+      <path stroke="#aa4727" stroke-width="2.5" d="m65 28 17 11M52 56l23 3m-17 25 16-4m284 22 19 12m-14-31 25 3m-34-25 17-5"/>
     </g>
     <!-- A compass and a ruled triangle, after a geometry primer. -->
-    <g data-plate="math">
-      <circle cx="247" cy="78" r="59" class="plate-wash"/>
+    <g data-plate="math" color="#123b43">
+      <circle cx="247" cy="78" r="59" class="plate-wash" fill="#82b8b2"/>
+      <path d="m247 78-56-18a59 59 0 0 1 56-41Z" fill="#fff1ce" stroke-width="1"/>
+      <circle cx="247" cy="78" r="59" stroke="none" fill="url(#plate-dots)" opacity=".55"/>
       <circle cx="247" cy="78" r="59"/>
       <path d="M181 78h143m-77-69v135M86 15v121h284M94 108Q202-31 356 93M72 63h309m-202-53v131" stroke-width=".8" stroke-dasharray="3 4"/>
-      <path d="M92 37v87h153Zm20 32v36h63Z" class="plate-paper" fill-rule="evenodd"/>
+      <path d="M92 37v87h153Zm20 32v36h63Z" fill="#f1bb5a" fill-rule="evenodd"/>
+      <path d="M97 54v57h88M101 58v42" stroke="#ffe89a" stroke-width="2"/>
       <path d="M92 37 245 124h-15L92 45Z" fill="url(#plate-hatch)"/>
       <path d="M100 123v-7m8 7v-4m8 4v-4m8 4v-7m8 7v-4m8 4v-4m8 4v-7m8 7v-4m8 4v-4m8 4v-7m8 7v-4m8 4v-4m8 4v-7m8 7v-4m8 4v-4"/>
-      <path class="plate-paper" d="M287 31h16l42 100-11-7-39-76-39 76-11 7Z"/>
-      <circle cx="295" cy="32" r="12" class="plate-paper"/>
+      <path fill="#db6b42" d="M287 31h16l42 100-11-7-39-76-39 76-11 7Z"/>
+      <path d="m249 125 36-82m16-6 33 79" stroke="#f9d29a" stroke-width="1.5"/>
+      <circle cx="295" cy="32" r="12" fill="#ffd686"/>
       <circle cx="295" cy="32" r="4" fill="currentColor"/>
       <path d="M271 74h46m-58 23 11 5m52-2 11-5m-43-75v-8h10v8"/>
     </g>
     <!-- Ribbon microphone on its desk stand. -->
-    <g data-plate="interview">
-      <circle cx="219" cy="74" r="59" class="plate-wash"/>
+    <g data-plate="interview" color="#1b3246">
+      <circle cx="219" cy="74" r="59" class="plate-wash" fill="#ea994f"/>
+      <circle cx="219" cy="74" r="59" stroke="none" fill="url(#plate-dots)"/>
+      <circle cx="219" cy="74" r="52" stroke="#ffe1a4" stroke-width="1"/>
       <ellipse cx="244" cy="130" rx="78" ry="9" stroke="none" fill="url(#plate-hatch)"/>
-      <path class="plate-paper" d="M213 96h14v24l28 5v6h-70v-6l28-5Z"/>
+      <path fill="#80ada9" d="M213 96h14v24l28 5v6h-70v-6l28-5Z"/>
       <path d="M186 126h67m-32-25v20m-36-59v9a35 35 0 0 0 70 0v-9" stroke-width="3"/>
       <rect x="193" y="14" width="54" height="79" rx="25" class="plate-paper"/>
+      <path d="M221 14q26 0 26 25v29q0 25-26 25Z" fill="#9cc2bc" stroke="none"/>
+      <path d="M222 19v67" stroke="#fff1ce" stroke-width="2"/>
+      <path d="M206 34v41m25-41v41" stroke-width="18" stroke="#508785" opacity=".29"/>
       <path d="M207 19v8m7-11v11m6-12v12m6-11v11m7-7v7M198 34h16m12 0h16m-46 8h18m12 0h18m-48 8h18m12 0h18m-48 8h18m12 0h18m-48 8h18m12 0h18m-46 8h16m12 0h16" stroke-width="3"/>
-      <path d="M70 58h20l8-11 7 26 9-43 8 57 10-43 7 25 6-11h14m122 0h15l8-17 7 32 8-44 8 56 9-42 6 23 6-8h20"/>
+      <path stroke="#a73f25" stroke-width="2.4" d="M70 58h20l8-11 7 26 9-43 8 57 10-43 7 25 6-11h14m122 0h15l8-17 7 32 8-44 8 56 9-42 6 23 6-8h20"/>
     </g>
     <!-- Letterpress nib writing a single stroke. -->
-    <g data-plate="story">
-      <path class="plate-wash" d="M115 19h152v115H115Z"/>
-      <path d="M60 41h182m-167 24h157M64 90h129M84 115h289" stroke-width=".8"/>
-      <path d="M59 122q54-38 65-41c14-3-45 60-10 37s60-61 28-15c-24 34 22-15 20 0-3 22 23-18 18-4-7 23 8 1 14 10 4 5-10 11-2 14s26-16 48-9" stroke-width="2.25"/>
-      <path d="m239 114 75-83 37 30-101 67Z" class="plate-paper"/>
+    <g data-plate="story" color="#402741">
+      <path class="plate-wash" fill="#f4ca88" d="M115 19h152v115H115Z"/>
+      <path d="M115 19h152v115H115Z" fill="url(#plate-dots)" stroke="none" opacity=".47"/>
+      <path d="M132 11v132m4-132v132" stroke="#b84629" stroke-width=".85"/>
+      <path stroke="#25637b" d="M60 41h182m-167 24h157M64 90h129M84 115h289" stroke-width=".8"/>
+      <path stroke="#153a5d" d="M59 122q54-38 65-41c14-3-45 60-10 37s60-61 28-15c-24 34 22-15 20 0-3 22 23-18 18-4-7 23 8 1 14 10 4 5-10 11-2 14s26-16 48-9" stroke-width="2.25"/>
+      <path d="m239 114 75-83 37 30-101 67Z" fill="#d59042"/>
       <path d="m240 114 37-57 26 22-53 49Z" fill="url(#plate-hatch)"/>
-      <path d="M239 114q9-24 16-48l22-9 26 22-10 20Z" class="plate-paper"/>
+      <path d="M239 114q9-24 16-48l22-9 26 22-10 20Z" fill="#ffda82"/>
+      <path d="m239 114 43-32 11 9v8Z" fill="#d59042" stroke="none"/>
+      <path d="m248 102 10-33m20-9 20 17" stroke="#fff1ce" stroke-width="2.5"/>
       <path d="M239 114 273 85m-12-20 32 26" stroke-width="1.2"/>
       <circle cx="273" cy="85" r="3.5" fill="currentColor"/>
-      <path d="m277 57 48-43h53l-75 65Z" fill="currentColor"/>
-      <path d="m287 54 21 18m-16-23 21 18m-13-20 31-27" stroke="var(--page)" stroke-width="2"/>
+      <path d="m277 57 48-43h53l-75 65Z" fill="#a33529"/>
+      <path d="m293 70 65-55h17l-72 63Z" fill="url(#plate-hatch)" stroke="none"/>
+      <path d="m287 54 21 18m-16-23 21 18m-13-20 31-27" stroke="#ffdc91" stroke-width="2"/>
     </g>
     <!-- A fruit stall's saucer and its folded paper tag. -->
-    <g data-plate="produce">
+    <g data-plate="produce" color="#153b37">
       <defs>
-        <pattern id="plate-cloth" patternUnits="userSpaceOnUse" width="21" height="21">
+        <pattern id="plate-cloth" stroke="#386b89" patternUnits="userSpaceOnUse" width="21" height="21">
           <path d="M4 0v21M0 4h21" stroke-width="8" stroke-opacity=".16"/>
           <path d="M11 0v21M0 11h21" stroke-width="1" stroke-opacity=".38"/>
         </pattern>
-        <pattern id="plate-fuzz" patternUnits="userSpaceOnUse" width="5" height="5">
-          <path d="M1 1h.1M3.5 3.5h.1" stroke-width="1.3"/>
-        </pattern>
         <g id="plate-peach">
-          <path class="plate-paper" d="M0-27C-28-42-49 2-18 24L-4 32Q-1 34 3 32C46 19 39-42 0-27Z"/>
-          <path class="plate-wash" d="M4-25C37-35 45 18 0 32Q-19 24-25 11C5 24 13-9 4-25Z"/>
-          <path d="M10-25C38-26 41 20 0 32L-17 23C10 27 24 0 10-25Z" fill="url(#plate-fuzz)" stroke="none"/>
+          <path fill="#ffca6b" d="M0-27C-28-42-49 2-18 24L-4 32Q-1 34 3 32C46 19 39-42 0-27Z"/>
+          <path class="plate-wash" fill="#e4773e" d="M4-25C37-35 45 18 0 32Q-19 24-25 11C5 24 13-9 4-25Z"/>
+          <path d="M10-25C38-26 41 20 0 32L-17 23C10 27 24 0 10-25Z" fill="url(#plate-dots)" stroke="none"/>
           <path d="M-1 31Q23 18 29-1Q27 21-1 31Z" fill="url(#plate-hatch)" stroke="none"/>
           <path d="M-7-26Q-2-22 5-24M2-23Q13-10 7 7M0-25Q-4-32 0-40"/>
-          <path d="M-23 2Q-25-15-10-22M-19-4Q-17-11-13-13M18-22Q25-18 26-10M-5 28l3 2" stroke-width="1.1"/>
+          <path stroke="#fff3c0" d="M-23 2Q-25-15-10-22M-19-4Q-17-11-13-13M18-22Q25-18 26-10M-5 28l3 2" stroke-width="1.1"/>
         </g>
         <g id="plate-leaf">
-          <path d="M0 0Q-24-25-53-7Q-31 8 0 0Z" fill="currentColor"/>
-          <path d="M-44-7Q-24-8-3-1M-19-5l-8-6m-2 5-6 4" stroke="var(--page)" stroke-width="1.2"/>
+          <path d="M0 0Q-24-25-53-7Q-31 8 0 0Z" fill="#226253"/>
+          <path d="M-44-7Q-24-8-3-1M-19-5l-8-6m-2 5-6 4" stroke="#ffe99e" stroke-width="1.2"/>
         </g>
       </defs>
       <path d="M37 119H405m-326 6h40m215 3h42" stroke-width="1"/>
       <path d="M54 103 111 28l287 30-67 85Z" fill="url(#plate-cloth)" stroke-width=".9" stroke-opacity=".6"/>
       <ellipse cx="225" cy="106" rx="145" ry="29" fill="url(#plate-hatch)" stroke="none"/>
-      <path class="plate-paper" d="M61 84q10 50 142 50T345 84Z"/>
+      <path fill="#6b9eaa" d="M61 84q10 50 142 50T345 84Z"/>
       <path d="M73 102q34 21 123 22t144-24M141 125q61 10 107 2" stroke-width="1"/>
       <ellipse class="plate-paper" cx="203" cy="84" rx="142" ry="42"/>
       <ellipse cx="203" cy="84" rx="135" ry="37" stroke-width="1.1"/>
-      <ellipse cx="203" cy="83" rx="118" ry="31" class="plate-wash"/>
+      <ellipse cx="203" cy="83" rx="118" ry="31" class="plate-wash" fill="#98b6b4"/>
       <ellipse cx="221" cy="91" rx="107" ry="22" fill="url(#plate-hatch)" stroke="none"/>
       <use href="#plate-peach" transform="translate(170 53) rotate(-18)"/>
       <use href="#plate-leaf" transform="translate(159 21) rotate(-10)"/>
@@ -1046,22 +1190,22 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
       <path d="M313 89q-25-4-36-24t22-10q19 7 2 17t9 19" stroke-width="1.2"/>
       <g transform="translate(285 78) rotate(10)">
         <path d="m6 26 16-18h81v43H22Z" fill="url(#plate-hatch)" stroke="none"/>
-        <path class="plate-paper" d="M0 22 18 0h79v44H18Z"/>
-        <circle cx="15" cy="22" r="4"/>
+        <path fill="#ffdfa0" d="M0 22 18 0h79v44H18Z"/>
+        <circle fill="#b45334" cx="15" cy="22" r="4"/>
         <path d="M15 22q-13-1-26-18m39 9h56m-56 6h31m-31 12h43" stroke-width="1.2"/>
         <path d="M90 0v44" stroke-dasharray="2 3" stroke-width="1"/>
       </g>
     </g>
     <!-- The envelope, cancellation mark and a silver print of a ferry landing. -->
-    <g data-plate="postcard">
+    <g data-plate="postcard" color="#17394a">
       <path d="M35 120h364m-291 8h106m127-80h53m-38 6h30" stroke-width="1"/>
       <g transform="translate(68 43) rotate(-10)">
         <path d="M5 6h185v100H5Z" fill="url(#plate-hatch)" stroke="none"/>
-        <path d="M0 0h185v100H0Z" class="plate-paper"/>
+        <path d="M0 0h185v100H0Z" fill="#f2cd88"/>
         <path d="M9 12h33m-33 4h43M28 47h105m-105 15h90m-90 15h91" stroke-width=".8" opacity=".6"/>
         <path d="M30 44q9-16 15-13t-9 7q-8 9-1 4t18-10q3 0-8 12 19-12 13-5t6 1q9-7 3 1t10-2m-46 17q25-10 14-2t6 0q8-6 4 0t12-1m5 1h18M37 71l15-3m-9 6q21-9 12-4t13 0l11-1" stroke-width="1.4"/>
         <g transform="translate(127 10)">
-          <path d="M0 0h43v36H0Z" stroke-width="3" stroke-dasharray="1.5 3.2"/>
+          <path fill="#c8512c" d="M0 0h43v36H0Z" stroke-width="3" stroke-dasharray="1.5 3.2"/>
           <path d="M4 4h35v28H4Z" fill="url(#plate-hatch)"/>
           <ellipse class="plate-paper" cx="21" cy="18" rx="10" ry="12"/>
           <path d="m13 22 9-14v10h-9m9-7 7 8h-7m-9 2h16l-3 4h-9Z" fill="currentColor"/>
@@ -1073,15 +1217,16 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
       <g transform="translate(193 16) rotate(6)">
         <path d="M6 6h168v106H6Z" fill="url(#plate-hatch)" stroke="none"/>
         <path d="M0 0h168v106H0Z" class="plate-paper"/>
-        <path d="M8 8h152v83H8Z" class="plate-wash"/>
-        <circle cx="122" cy="32" r="13" class="plate-paper" stroke="none"/>
+        <path d="M8 8h152v83H8Z" fill="#9dc7c8"/>
+        <circle cx="122" cy="32" r="13" fill="#e65d2a" stroke="none"/>
+        <path d="M8 42q19-3 30 4l8-2q18-1 39 9l24-6 12 1q18-8 39-10v53H8Z" fill="#527d70" stroke="none"/>
         <path d="M8 42q19-3 30 4l8-2q18-1 39 9l24-6 12 1q18-8 39-10v53H8Z" fill="url(#plate-hatch)" stroke-width=".9"/>
-        <path d="M8 56h152v35H8Z" class="plate-paper" stroke-width="1"/>
-        <path d="M97 66h20m-8 5h44m-30-6h28m-124 6h40m20 5h8m7 2h38m-30 5h13m5 0h19m-89 2h43m-65-5h23m-44 0h9m4 5h13M23 27h23m-16-4h25m29 6h13" stroke-width="1"/>
+        <path d="M8 56h152v35H8Z" fill="#72aabe" stroke-width="1"/>
+        <path stroke="#fff1ce" d="M97 66h20m-8 5h44m-30-6h28m-124 6h40m20 5h8m7 2h38m-30 5h13m5 0h19m-89 2h43m-65-5h23m-44 0h9m4 5h13M23 27h23m-16-4h25m29 6h13" stroke-width="1"/>
         <path d="m12 41 11-8 11 8v13H12Zm30 1 8-5 10 5v12H42Z" class="plate-paper"/>
         <path d="M9 41h28l-14-9Zm29 1h25l-13-6ZM21 46h4v8h-4Zm22-2h5v10h-5z" fill="currentColor"/>
         <path d="M65 50 68 28h9l3 22Z" class="plate-paper"/>
-        <path d="M67 35h11l1 6H66Zm-2-12 8-6 7 6Zm-1 5h17" fill="currentColor"/>
+        <path d="M67 35h11l1 6H66Zm-2-12 8-6 7 6Zm-1 5h17" fill="#c4472d"/>
         <path d="M68 28v-5h9v5M73 17v-4M8 53h80v3H8Z"/>
         <path d="M79 57h23v-6h23v6h5v5H79Z" class="plate-paper"/>
         <path d="M69 62h68l-9 6H79ZM87 57V45h6v12m5 4V36m6 14h20m-39 10h16m7-5h4m4 0h4" fill="currentColor"/>
@@ -1090,17 +1235,21 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
         <path d="M40 60V48m-2 3h4M11 60V48m-2 3h4" stroke-width="2"/>
         <path d="M8 8h152v83H8Z" stroke-width="1.4"/>
       </g>
-      <path d="M208 18v-2a8 8 0 0 1 16 0v28a5 5 0 0 1-10 0V24a2 2 0 0 1 4 0v17" stroke-width="2.4"/>
+      <path stroke="#a94221" d="M208 18v-2a8 8 0 0 1 16 0v28a5 5 0 0 1-10 0V24a2 2 0 0 1 4 0v17" stroke-width="2.4"/>
     </g>
     <!-- The same open volume covers every subject without a specialist plate. -->
-    <g data-plate="reading">
-      <circle class="plate-wash" cx="218" cy="75" r="62"/>
+    <g data-plate="reading" color="#193935">
+      <circle class="plate-wash" fill="#f4ba61" cx="218" cy="75" r="62"/>
+      <circle cx="218" cy="75" r="62" fill="url(#plate-dots)" stroke="none"/>
       <ellipse cx="222" cy="123" rx="155" ry="13" fill="url(#plate-hatch)" stroke="none"/>
-      <path d="M83 111 128 45l92 12 92-12 45 66-130 18h-14Z" fill="currentColor"/>
-      <path class="plate-paper" d="M92 104q68-6 128 19 60-25 128-19l-36-64q-50-9-92 21-42-30-92-21Z"/>
+      <path d="M83 111 128 45l92 12 92-12 45 66-130 18h-14Z" fill="#2e6959"/>
+      <path fill="#d5a866" d="M92 104q68-6 128 19 60-25 128-19l-36-64q-50-9-92 21-42-30-92-21Z"/>
       <path class="plate-paper" d="M103 94q61-8 117 27 56-35 117-27l-35-66q-39-5-82 33-43-38-82-33Z"/>
+      <path d="M220 61v60q-56-35-117-27l35-66q39-5 82 33Z" fill="url(#plate-dots)" opacity=".66" stroke="none"/>
+      <path d="M220 61v59l-7-6V55Z" fill="#a46435" opacity=".42" stroke="none"/>
       <path d="M220 61v60m-7-56q-36-29-72-28m69 35q-32-26-73-27m70 34q-31-23-74-25m63 24q-24-13-66-15m72 29q-33-18-75-20m74 27q-35-17-78-19m103-14q34-29 72-30m-70 35q33-26 74-26m-72 34q30-24 77-26m-71 31q31-23 75-22m-70 31q33-19 74-22m-63 24q30-15 66-15" stroke-width="1.1"/>
-      <path d="M265 35q9-13 22-14l35 68-10-1-7 7Z" fill="currentColor"/>
+      <path d="M265 35q9-13 22-14l35 68-10-1-7 7Z" fill="#b34329"/>
+      <path d="m271 35 35 53m-21-61 30 57" stroke="#f7bd67" stroke-width="1.2"/>
     </g>
   </svg>
 </template>
@@ -1128,6 +1277,7 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
     </g>
   </svg>
 </template>
+
 <script id="progress" type="application/json">null</script>
 <script id="data" type="application/json">{"id":"ang-cyber-board","title":"Air National Guard cyber board","subject":"interview","request":"Practice explaining the Guard’s mission, making decisions as an Airman and briefing a cyber concern to a nontechnical leader.","facts":["Illustrative course","6 self-paced modules","20 min each"],"limit":120,"question":"Can you explain the risk and give a useful next step before you know the cause?","rhythm":"Take one module at a time in any available study window. The example totals two hours. Pause between activities as needed. These speaking targets are practice aids. Use your actual announcement and schedule to tailor the course.","lessonNote":"Use only the fictional cases. Try each answer before checking it. Write the words you actually used. Delivery is self-assessed unless a listener gives you feedback.","context":["The two military modules and two defensive cyber modules lead to two combined rehearsals. The split is a teaching choice, with no claim about board weights or procedure.","When available, use the public vacancy notice, Air Force Specialty Code (AFSC), grade, selection criteria and study windows to replace these assumptions.","A timer and paper are enough. A partner can ask the follow-up questions. You can type your answer if speaking is inaccessible."],"sourceNote":"Illustrative practice only. The Air Force publications describe professional responsibilities and Guard missions. NIST provides optional technical background. These sources do not establish an individual board’s questions, format, timing or scoring. Verify any current local requirements separately. If a PDF is unavailable, use the worked examples here and look up the title and section with the issuer. Sources checked 29 Dec 2026.","sources":[{"id":"guard","title":"AFH 1 · Airman","issuer":"Department of the Air Force","section":"15 Feb 2025 edition reviewed · section 5D, paragraphs 5.10–5.11, pp. 98–100","url":"https://static.e-publishing.af.mil/production/1/af_a1/publication/afh1/afh1.pdf#page=99","scope":"Background on the Total Force and the Air National Guard’s state and federal roles. Look for “Dual Federal and State Mission” if the handbook is updated."},{"id":"standards","title":"AFI 1-1 · Air Force Standards","issuer":"Department of the Air Force","section":"18 Aug 2023, Change 1 dated 24 Aug 2025 · paragraphs 1.3.4–1.3.7, 1.4.2.3 and 1.4.4.1","url":"https://static.e-publishing.af.mil/production/1/af_cc/publication/afi1-1/afi1-1.pdf#page=5","scope":"Core values, communication and decision making for uniformed Airmen, including Guard members. The teaching exercises are original."},{"id":"security","title":"FIPS 199 · Security objectives","issuer":"NIST","section":"Feb 2004 · Security Objectives, printed p. 2","url":"https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.199.pdf#page=6","scope":"Vocabulary for describing disclosure, improper modification and loss of timely access."},{"id":"csf","title":"Cybersecurity Framework 2.0","issuer":"NIST","section":"26 Feb 2024 · section 2, pp. 3–5","url":"https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf#page=8","scope":"General risk management outcomes. Unit policy governs actual procedures."},{"id":"response","title":"SP 800-61 Rev. 3 · Incident response","issuer":"NIST","section":"Apr 2025 · DE.AE-08, RS.MA-02 to 04, RS.CO-02 to 03","url":"https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf#page=34","scope":"Practice recognizing uncertainty, prioritizing reports and communicating through authorized channels."}],"paths":[{"name":"Brief a decision under uncertainty","detail":"You’re preparing for an Air National Guard cyber board. Start with what Airmen do and why it matters. Then explain a fictional service problem to two audiences and handle a follow-up that changes the facts.","goal":"Give a clear recommendation, explain the mission impact in ordinary language, apply an Air Force value and update the answer when evidence changes.","omit":"No wing, specialty, grade or board format is assumed. Confirm the announcement, current references and expectations through authorized channels. Keep personal data, unit details, incidents and restricted material out of this workbook.","groups":[{"label":"01","title":"Airman and Guard knowledge","sessions":[["M1",20,20,"Why does the Guard have two roles?","Explain a state role, a federal role and the connection to dependable information.","Can you explain why an event alone does not identify the authority involved?"],["M2",20,20,"Put the values to work","Use the Air Force core values to respond to pressure for an unsupported status update.","Can you correct an error respectfully and take ownership of the follow-up?"]]},{"label":"02","title":"Defensive cyber fundamentals","sessions":[["M3",20,20,"What exactly is at risk?","Distinguish disclosure, unauthorized changes and loss of access using fictional examples.","Can you connect each security objective to a different consequence?"],["M4",20,20,"From a report to a decision","Use NIST terminology to distinguish a reported problem from a declared incident.","Can you recommend a prompt handoff without claiming a cause?"]]},{"label":"03","title":"Combined oral practice","sessions":[["M5",20,20,"One case, two audiences","Practice an accurate handoff and a short recommendation for a nontechnical leader.","Can you adjust detail without changing the facts or your level of certainty?"],["M6",20,20,"Rehearse a mixed board","Give a short mission explanation and a recommendation, then respond to an unexpected correction.","Can you update your judgment without losing the listener or overstating your authority?"]]}],"lessons":[{"readings":["guard"],"steps":[{"kind":"practice","label":"Rehearse","minutes":3,"title":"Take an opening question","prompt":"A new teammate asks, “If the Air National Guard helps communities after storms, why does it also train with the rest of the Air Force?” Give a 45-second answer without notes. Jot down your first sentence before using the checklist.","criteria":["I described the community role.","I explained a federal responsibility.","I gave an example of what connects them."],"hint":"Think about support to a state and readiness for national needs.","skill":"Guard mission"},{"kind":"trace","label":"Walkthrough","minutes":6,"title":"Two responsibilities, one team","prompt":"Use the three examples below. If the handbook opens, compare them with “One Team” and “Dual Federal and State Mission” in AFH 1, section 5D. After each step, restate the example in your own words.","lines":[["A state needs help after severe weather.","The Guard can support civil authorities with community needs such as emergency relief under state authority. A team might depend on reliable information about open assistance centers.","State example"],["The nation needs trained people ready to mobilize.","The Air National Guard also contributes forces for federal needs. The Regular Air Force, Air Force Reserve and Air National Guard work together as components of the Air Force.","Federal readiness"],["Can a storm settle the question of authority?","Federal assistance can also support disaster response. The event alone leaves the authority and assigned role unclear. Check the authorized tasking before claiming what a team may do.","A limit on inference"]]},{"kind":"choice","label":"Decide","minutes":3,"title":"Challenge a confident claim","prompt":"A candidate says, “An operation close to home has to be a state mission.” Which response best uses the handbook?","choices":["The distance from home determines who is in charge.","Any use of a computer makes the mission federal.","Local effects can occur under different authorities. I would verify the tasking."],"correct":2,"feedback":["Location alone cannot tell you how the team was tasked.","A technical task can support different missions.","Exactly. Identify the authority from verified information and explain what remains uncertain."],"skill":"Guard mission"},{"kind":"practice","label":"Rehearse","minutes":5,"title":"Connect cyber work to service","prompt":"A practice exercise uses a public list of community centers. People need to know which centers are open. Give a 60-second answer to “How could dependable information help in either role?” Replace one technical expression with a consequence that a family could understand. Repeat once without notes.","criteria":["I included distinct state and federal examples.","I named a practical consequence of unreliable information.","I avoided inventing a particular wing’s duties or authority."],"hint":"Consider a visitor traveling to a closed site because an old listing looked current.","skill":"Mission impact"},{"kind":"reflect","label":"Debrief","minutes":3,"title":"Keep your actual words","prompt":"Write your first sentence from the opening question. Then give your revised answer in two or three sentences. Name a fact you would verify locally.","rubric":"A useful answer distinguishes service to a state from readiness for federal needs, connects them to a concrete example and avoids guessing the chain of authority from the type of emergency."}]},{"readings":["standards"],"steps":[{"kind":"trace","label":"Walkthrough","minutes":5,"title":"Translate a value into a decision","prompt":"Use the three values below. Compare them with AFI 1-1, paragraphs 1.3.4–1.3.7, if available. A fictional training checklist shows four of five checks complete. Someone asks you to call the whole exercise finished to keep the schedule moving.","lines":[["Integrity First","Report the four completed checks accurately. A fifth check is still outstanding. Leaders need the actual status to make a sound decision.","Make the gap visible"],["Service Before Self","Consider the team that will rely on the result. Volunteer to help arrange the last check, staying within your role.","Help the people affected"],["Excellence In All We Do","Suggest a clear owner and evidence of completion for each future check. See whether the next handoff improves.","Improve the process"]]},{"kind":"choice","label":"Decide","minutes":3,"title":"What would you say first?","prompt":"You discover your own summary omitted that outstanding check. Which response demonstrates accountability?","choices":["I’ll correct my previous update, explain what is outstanding and say when I can confirm it.","I’ll quietly change my draft and hope no one relied on the first version.","I’ll blame the person who sent the checklist before asking what happened."],"correct":0,"feedback":["You owned the update and gave the audience a way to act.","A changed draft leaves earlier recipients with the wrong impression.","You can correct the record without assigning blame."],"skill":"Air Force values"},{"kind":"practice","label":"Rehearse","minutes":6,"title":"Handle a peer’s objection","prompt":"A peer says, “Everyone knows it will pass. Why slow us down?” Answer privately in 30 seconds. Next give a supervisor a 30-second status update. Ask a listener what decision is still pending, or write it from memory. Repeat the less effective response.","criteria":["I acknowledged the time pressure without overstating the facts.","I distinguished my role from the supervisor’s decision.","I described a concrete improvement and who should follow up."],"hint":"Tell the peer why the missing evidence matters. Give the supervisor the most useful fact first.","skill":"Professional communication"},{"kind":"reflect","label":"Debrief","minutes":3,"title":"Show the tradeoff","prompt":"Write the words you used to correct the summary and explain how two values changed your actions.","rubric":"Show an honest correction and a practical action to help the team or improve future checks. Naming a value alone leaves the decision unexplained."}],"openingMinutes":3,"review":"Without notes, give one state and one federal example. Check which of your claims about a specific organization would need separate confirmation.","advance":"Explain to a civilian in two sentences why the same disaster could involve support under different authorities."},{"readings":["security"],"steps":[{"kind":"trace","label":"Walkthrough","minutes":5,"title":"Compare three versions of one problem","prompt":"Use the Security Objectives section of FIPS 199, p. 2. Imagine a fictional community event registration service. Describe what differs between the examples.","lines":[["A private contact list reaches someone outside the authorized team.","Confidentiality concerns who may see the information. The problem is disclosure, even when the entries are accurate.","Who could see it?"],["Someone changes registration times without permission.","Integrity concerns protection against improper changes. A readable list can still mislead staff.","Can people trust the entries?"],["Staff cannot retrieve the correct list when check-in begins.","Availability concerns timely and reliable access. The entries may remain accurate while people cannot use them.","Can people use it when needed?"]]},{"kind":"answer","label":"Recall","minutes":3,"title":"Separate trust from access","prompt":"The schedule opens normally, but an unauthorized edit moved the start time. Which single security objective is directly affected? Type one word.","answers":["integrity","Integrity","INTEGRITY"],"hint":"Focus on the change to the content.","success":"Integrity concerns improper modification. A working page alone tells you little about its accuracy.","retry":"Identify the fact that changed. No disclosure or outage is established.","skill":"Security objectives"},{"kind":"practice","label":"Rehearse","minutes":6,"title":"Explain two consequences","prompt":"New case. A fictional check-in page is unavailable for ten minutes. Separately, an unauthorized person received the contact list. Give a 45-second brief naming the two affected objectives and one consequence of each. Now explain it again without using any security terms. Did you imply an unproven link?","criteria":["I named both distinct problems accurately.","I gave a consequence a nontechnical listener could understand.","I avoided claiming the issues shared a cause without evidence."],"hint":"Ask who saw something and who could not use something. The timing alone does not connect the events.","skill":"Security objectives"},{"kind":"reflect","label":"Debrief","minutes":3,"title":"Defend your classification","prompt":"Write your nontechnical brief. Add one sentence explaining what additional evidence would make you concerned about integrity.","rubric":"The outage disrupts timely use. The unauthorized recipient creates a disclosure concern. An improper content change would add an integrity issue. A report of an outage alone cannot establish the cause."}],"openingMinutes":3,"review":"Give a precise one-sentence status update for a task that is partly complete. Name the value behind your choice.","advance":"Tell a leader what you would do if your previous update overstated progress and a decision has already been made."},{"readings":["csf","response"],"steps":[{"kind":"trace","label":"Walkthrough","minutes":6,"title":"Organize the work","prompt":"Review NIST CSF 2.0, section 2. Its six functions group related outcomes and can operate together. Consider a fictional scheduling page that intermittently fails.","lines":[["Govern and Identify","Govern covers who owns risk decisions and the expectations they set. Identify includes understanding what depends on the page and which risks matter.","Responsibilities and dependencies"],["Protect and Detect","Protect includes safeguards such as limiting access. Detect includes finding and analyzing signs of trouble. A user report gives a reason to investigate.","Safeguards and observations"],["Respond and Recover","Respond covers managing a detected incident and communicating appropriately. Recover includes restoring affected capabilities. Use the organization’s defined criteria and approved procedures.","Coordinated action"],["A report arrives before the cause is known.","NIST SP 800-61r3, DE.AE-08 and RS.MA-02, distinguish declaration criteria from triage. Promptly route the report to authorized personnel. Do not wait for attribution or claim a breach.","Evidence before attribution"]]},{"kind":"choice","label":"Decide","minutes":3,"title":"Which statement fits the evidence?","prompt":"Two users report that a practice page is slow. The cause and scope are unknown. Which update is most useful?","choices":["A hostile actor has disrupted the whole service.","Two people reported delays. I would pass the report through the approved channel and clarify the impact.","I’ll wait for a confirmed cause before telling anyone."],"correct":1,"feedback":["The reports establish neither a cause nor a service-wide issue.","You separated what was reported from what still needs review.","Uncertainty about the cause need not delay an appropriate report."],"skill":"Incident communication"},{"kind":"practice","label":"Rehearse","minutes":5,"title":"Prioritize a follow-up","prompt":"A fictional practice page now prevents several people from finishing registration. Speak for 45 seconds. What changed, why does it matter and which role should review the issue? A listener asks, “So is this definitely an attack?” Answer in a single sentence. Check RS.CO-02 and RS.CO-03 for the communication principle.","criteria":["I made the new impact clear without guessing the service-wide scope.","I identified an authorized handoff and a way to obtain a status update.","I kept cause and incident declaration separate from the reported impact."],"hint":"Use the roles and procedures established by the organization. Avoid fabricating a contact name, deadline or reporting rule.","skill":"Incident communication"},{"kind":"reflect","label":"Debrief","minutes":3,"title":"Respond without a guess","prompt":"Write your answer to the follow-up and identify the NIST function that covers analyzing signs of a possible problem.","rubric":"Detect includes analyzing potential adverse events. A responsible update distinguishes an observed effect from its cause and gives an authorized next step. NIST guidance provides vocabulary. Actual reporting rules come from the organization."}],"openingMinutes":3,"review":"Use a word each to name the objectives affected by a private list being disclosed, a time being altered without permission and a service being unavailable. Check each answer against the underlying fact.","advance":"Give one example where a service is available but the information cannot be trusted. Add one fact that would introduce a second security concern."},{"readings":["standards","security","response"],"flex":{"steps":[2],"activity":"Give a recommendation, then revise it for two listeners when the organizer confirms the facts.","tradeoff":"You skip the separate calendar example that models how to change your wording for each listener."},"steps":[{"kind":"practice","label":"Rehearse","minutes":5,"title":"Make your first call","prompt":"A fictional training event has two published starting times. A colleague says, “The page must have been tampered with.” A visitor is about to leave home. Give a 45-second recommendation to the event lead without looking at the sources. Write down your opening words. Use the checklist afterward.","criteria":["I explained what the visitor risks doing.","I named the conflict without treating the cause as known.","I recommended a decision the lead can take while the information is checked."],"hint":"Think about who can verify the authoritative time and what the visitor needs in the meantime.","skill":"Mission impact"},{"kind":"trace","label":"Walkthrough","minutes":4,"title":"Listen for a change of audience","prompt":"Compare these responses to a different problem. A practice calendar has stopped loading for two staff members. Review AFI 1-1, paragraph 1.4.2.3.","lines":[["For an authorized support role","“Two staff members report they cannot open the calendar. The wider impact is unknown. Please review through the approved process and confirm who will provide the next update.”","Reported symptom and scope"],["For the event leader","“Two staff members cannot check the schedule. I recommend using the approved alternate source until support confirms the calendar is available.”","Effect and recommendation"],["For the colleague who guessed the cause","“What did you observe directly? Let’s distinguish that from what might explain it.”","Active listening"]]},{"kind":"practice","label":"Rehearse","minutes":5,"title":"Change the facts","prompt":"Return to the conflicting start times. The event organizer confirms one version came from a previous session. Give a 30-second leader update, then a 30-second handoff to the person authorized to maintain the page. Name an Air Force value supporting a correction. Which claim from your first answer can you now retire?","criteria":["I updated my explanation using the new evidence.","I kept both versions consistent and used a different level of detail for each listener.","I made a specific request without assuming authority to change the page."],"hint":"The organizer established that one listing was old. Consider whether you have evidence of any unauthorized change.","skill":"Professional communication"},{"kind":"reflect","label":"Debrief","minutes":3,"title":"Compare your wording","prompt":"Enter your original opening, then the revised handoff. Name one detail you kept in both versions and one detail you tailored to the recipient.","rubric":"A strong update separates a stale entry from deliberate interference, points the owner to a correction, and gives the leader a way to prevent confusion. Connect your decision to a value such as integrity."}],"openingMinutes":3,"review":"Name the two facts you would want in a report of slow registration. State what would remain uncertain even if both were confirmed.","advance":"Give a 20-second answer explaining why a report can be urgent before anyone knows the cause."},{"readings":["guard","standards","security","response"],"steps":[{"kind":"practice","label":"Rehearse","minutes":5,"title":"Round one · why the Guard?","prompt":"Put the readings away. Explain the Guard’s state and federal roles to someone who has never served. The follow-up is “How can cyber work make a difference to both?” Take 60 seconds for the first answer and 30 seconds for the second. Write your strongest sentence and one assumption you avoided. Check your work only after both attempts.","criteria":["I gave distinct examples of the two roles.","I explained a consequence for people who depend on reliable information.","I did not claim knowledge of a specific wing’s responsibilities."],"hint":"If stuck, use one community need and one national readiness need. Mark this as supported practice.","skill":"Guard mission"},{"kind":"practice","label":"Rehearse","minutes":6,"title":"Round two · make a recommendation","prompt":"A fictional community preparedness exercise uses an online check-in service. Three participants say their confirmation vanished. A teammate wants to tell everyone that personal data was stolen. Give the exercise leader a 60-second answer. Then answer “Why should I trust your recommendation?” in 30 seconds. Write both answers before inspecting the criteria.","criteria":["I named the reported impact and avoided claiming a data disclosure.","I recommended appropriate verification through authorized roles and a useful interim decision.","I linked an Air Force value to my actual recommendation."],"hint":"Separate the participant experience, the impact on the exercise and the claim about data. Mark any help you use.","skill":"Incident communication"},{"kind":"practice","label":"Rehearse","minutes":3,"title":"Round three · change one fact","prompt":"The exercise organizer confirms all three registrations are intact. The confirmation messages were delayed. Give an updated 30-second brief. A teammate asks whether that proves no other problem exists. Answer in one sentence. Ask a listener what action they would take, or write it yourself.","criteria":["I corrected the earlier impression and explained what changed.","I kept my conclusion limited to the three verified registrations.","I gave a next step suitable for the exercise leader."],"hint":"An update can resolve one question and leave another open. Limit your assurance to what was checked.","skill":"Evidence under follow-up"},{"kind":"reflect","label":"Debrief","minutes":3,"title":"Decide what to revisit","prompt":"Write your recommendation and revised answer as spoken. Identify the least convincing part of your rehearsal, any help you used and one detail about the actual selection process that still needs verification.","rubric":"A useful brief distinguishes a delay from a confirmed disclosure, explains the effect on participants, recommends an authorized next step and changes with the evidence. Assess military knowledge, technical reasoning and delivery separately. A rehearsal cannot establish selection readiness or an official score."}],"openingMinutes":3,"review":"Take the answer you found harder last time. Replace one vague phrase with an action, an owner and what you will check. Repeat without notes.","advance":"Give a 30-second example of an honest correction that changes a recommendation. Identify one thing the listener still cannot conclude."}]}]}</script>
 <script id="visuals" type="application/json">[]</script>
@@ -1239,8 +1389,10 @@ function routeSummary(parent,i){
     last.hint?'You got the answer with a hint.':
     ['guessing','unsure'].includes(last.confidence)?'You got it right and flagged some uncertainty.':
     d.attempts.length===2?'You answered both checks on your own.':'You answered the check on your own.';
-  const box=add(parent,'div','feedback start-note');
-  add(box,'strong','',titles[d.route]);
+  const compact=parent.closest('.folio')&&!held&&last.result!=='incorrect'&&!course.claims;
+  const box=add(parent,compact?'details':'div','feedback start-note');
+  if(compact)add(box,'summary','',titles[d.route]+' · Why this exercise?');
+  else add(box,'strong','',titles[d.route]);
   add(box,'p','',held?reason:reason+' '+(d.route==='guided'?config.guidedReason:config[d.route].reason));
   const spare=config.probes.reduce((total,t)=>total+t.minutes,0)-checkMinutes(i);
   if(spare)add(box,'p','sub','Up to '+duration(spare)+' free for practice or an early finish.');
@@ -3955,11 +4107,21 @@ function lessonStyle(subject){
 
 function lessonCode(parent,source,active=false){
   if(course.subject!=='code')return add(parent,'pre','',source);
-  const pre=add(parent,'pre','program');
   const lines=source.split('\n');
+  // A revealed statement can span multiple lines. Earlier callers mark only the last one.
+  const count=active===true?1:Math.min(lines.length,Math.max(0,Number(active)));
+  const start=lines.length-count;
+  const sheet=add(parent,'figure','listing');
+  const title=add(sheet,'figcaption');
+  add(title,'span','','Source code');
+  const range=count>1?'Follow lines '+(start+1)+'–'+lines.length:'Follow line '+lines.length;
+  add(title,'span','',count?range:lines.length+(lines.length===1?' line':' lines'));
+  const pre=add(sheet,'pre','program');
+  pre.style.setProperty('--digits',Math.max(2,String(lines.length).length));
   lines.forEach((text,i)=>{
-    const line=add(pre,'span',active&&i===lines.length-1?'active-line':'');
+    const line=add(pre,'span',i>=start?'active-line':'');
     line.dataset.line=i+1;
+    if(i===start)line.setAttribute('aria-current','step');
     // Keep every character, including whitespace. Colour only unambiguous literals.
     for(const part of text.split(/("[^"\n]*"|'[^'\n]*'|\b\d+(?:\.\d+)?\b)/g)){
       if(/^["']/.test(part))add(line,'span','string',part);
@@ -3973,9 +4135,11 @@ function lessonCode(parent,source,active=false){
 
 function typeExperiment(parent){
   const lab=add(parent,'section','type-lab');
-  add(lab,'h3','','Try the same values two ways');
+  add(lab,'h3','','What the quotes change');
+  add(lab,'p','','Move either slider to compare repeating text and multiplying a number.');
+  const controls=add(lab,'div','lab-controls');
   function control(name,initial,max){
-    const label=add(lab,'label','',name);
+    const label=add(controls,'label','',name);
     const slider=add(label,'input');
     slider.type='range';slider.min='1';slider.max=max;slider.value=initial;
     slider.setAttribute('aria-label',name);
@@ -3986,13 +4150,17 @@ function typeExperiment(parent){
   }
   const amount=control('Value',30,99),count=control('Copies',2,5);
   const output=add(lab,'output');
+  output.setAttribute('aria-label','Repeating text and multiplying a number');
+  output.setAttribute('aria-atomic','true');
   function update(){
     output.replaceChildren();
     const a=amount.value,n=count.valueAsNumber;
     for(const [name,input,result] of [['Text','"'+a+'"','"'+a.repeat(n)+'"'],['Number',a,amount.valueAsNumber*n]]){
       const row=add(output,'span');
       add(row,'span','',name);
-      add(row,'code','',input+' * '+n+' → '+result);
+      add(row,'code','',input+' * '+n);
+      add(row,'code','expansion','= '+Array(n).fill(input).join(' + '));
+      add(row,'code','answer','= '+result);
     }
   }
   update();
@@ -4001,12 +4169,23 @@ function typeExperiment(parent){
 function phraseBook(parent,task,shown){
   const book=add(parent,'div','phrasebook');
   const [phrase,explain,cue]=shown.at(-1);
-  if(task.figure==='coffee')book.append(byId('cafe-engraving').content.cloneNode(true));
-  const line=add(book,'p','utterance',phrase);
+  const coffee=task.figure==='coffee';
+  const tab=add(book,'div','phrase-tab');
+  add(tab,'span','',coffee?'At the counter':'Phrasebook');
+  add(tab,'span','','Phrase '+shown.length+' of '+task.lines.length);
+  const entry=add(book,'div','phrase-entry');
+  if(coffee){
+    const cloth=add(entry,'div','countertop');
+    cloth.append(byId('cafe-engraving').content.cloneNode(true));
+  }
+  const words=add(entry,'div','phrase-words');
+  const line=add(words,'p','utterance',phrase);
   line.dir='auto';
-  const translation=add(book,'p','translation',cue);
+  const blank=add(words,'p','prompt-cue','Say it from memory');
+  blank.hidden=true;
+  const translation=add(words,'p','translation',cue);
   translation.dir='auto';
-  const flip=button(book,'Hide phrase',()=>{
+  const flip=button(words,'Hide phrase',()=>{
     const hidden=!line.hidden;
     line.hidden=explanation.hidden=hidden;
     if(review)review.hidden=hidden;
@@ -4015,9 +4194,6 @@ function phraseBook(parent,task,shown){
     flip.setAttribute('aria-expanded',String(!hidden));
   },'plain');
   flip.setAttribute('aria-expanded','true');
-  const blank=make('p','utterance prompt-cue','Say it from memory');
-  blank.hidden=true;
-  book.insertBefore(blank,line);
   const explanation=add(book,'p','phrase-note',explain);
   let review;
   if(shown.length>1){
@@ -4030,9 +4206,57 @@ function phraseBook(parent,task,shown){
   }
 }
 
+function showDocument(parent,task,shown){
+  const doc=task.documents[shown.length-1];
+  const [observation,explanation,takeaway]=shown.at(-1);
+  const panel=parent.closest('article');
+  const desk=panel.closest('.lesson');
+  desk.classList.add('with-document');
+  desk.querySelector('figure.source-print')?.remove();
+  const figure=make('figure','source-print');
+  const art=byId('document-'+doc.art);
+  if(art)figure.append(art.content.cloneNode(true));
+  const caption=add(figure,'figcaption');
+  caption.id='record-caption';
+  add(caption,'span','','Fig. '+shown.length);
+  add(caption,'em','',doc.caption).dir='auto';
+  panel.before(figure);
+  figure.dataset.paper=doc.art;
+  const mark=figure.querySelector('[data-mark]');
+  if(mark&&doc.mark){
+    mark.textContent=doc.mark;
+    // When the active typeface is wide, omit the duplicate instead of clipping it.
+    const max={envelope:76,notebook:172,ledger:244,ticket:286,specimen:262};
+    if(mark.getComputedTextLength()>max[doc.art])mark.textContent='';
+  }
+  panel.querySelector('h1').textContent=doc.title;
+  panel.querySelector('h1').setAttribute('aria-describedby',caption.id);
+  const label=panel.querySelector('.label');
+  label.textContent='Record '+shown.length+' of '+task.documents.length+'   /   '+duration(task.minutes)+' total';
+  const record=add(parent,'div','reading-desk');
+  record.setAttribute('aria-live','polite');
+  add(record,'blockquote','',observation).dir='auto';
+  add(record,'p','',doc.question).dir='auto';
+  const note=details(record,'Read the note');
+  note.className='reveal-note';
+  add(note,'strong','',takeaway).dir='auto';
+  add(note,'p','',explanation).dir='auto';
+  if(shown.length>1){
+    const older=details(parent,'Earlier records');
+    older.className='prior-records';
+    for(const [line,reason,result] of shown.slice(0,-1)){
+      add(older,'p','',line).dir='auto';
+      const note=details(older,'Read the note');
+      add(note,'strong','',result).dir='auto';
+      add(note,'p','',reason).dir='auto';
+    }
+  }
+}
+
 function showTrace(parent,task,count){
   const shown=task.lines.slice(0,count);
   const [,explain,value]=shown.at(-1);
+  if(task.documents)return showDocument(parent,task,shown);
   if(task.visual){
     const guide=add(parent,'div','trace instrument-step');
     guide.setAttribute('aria-live','polite');
@@ -4044,15 +4268,19 @@ function showTrace(parent,task,count){
     return;
   }
   const style=lessonStyle(course.subject);
-  if(task.figure==='coffee'||(style==='language'&&!task.figure))return phraseBook(parent,task,shown);
+  if(task.figure==='coffee'||(style==='language'&&!task.figure&&!task.reveal))return phraseBook(parent,task,shown);
   if(task.figure==='mug-rim')drawEllipseStudy(parent,count);
-  if(style==='code')lessonCode(parent,shown.map(row=>row[0]).join('\n'),true);
+  if(style==='code')lessonCode(parent,shown.map(row=>row[0]).join('\n'),shown.at(-1)[0].split('\n').length);
   else if(['art','interview','math','story'].includes(style)){
     const steps=add(parent,'ol','work-lines');
     for(const [item] of shown)add(steps,'li','',item);
   }else{
     const list=add(parent,'ol');
     for(const [item] of shown)add(list,'li','',item);
+  }
+  if(task.reveal==='on-request'){
+    parent=details(parent,style==='code'?'Trace this line':'See the explanation');
+    parent.className='reveal-note';
   }
   const trace=add(parent,'div','trace');
   trace.setAttribute('aria-live','polite');
@@ -4497,6 +4725,10 @@ function focusTitle(){
   const title=view.querySelector('h1');
   if(title){title.tabIndex=-1;title.focus({preventScroll:true})}
   window.scrollTo(0,0);
+  if(title){
+    const bounds=title.getBoundingClientRect();
+    if(bounds.bottom>innerHeight-44)title.scrollIntoView({block:'center'});
+  }
 }
 function userField(parent,target,key,title,placeholder,lines=2){
   const label=add(parent,'label','',title);
@@ -5133,6 +5365,7 @@ function lesson(index=log()[current].step){
   screen('lesson');
   if(unit.mock&&!state.mock?.reviewed&&index>=(current?1:0))return mockSession(unit,state);
   const box=add(view,'div','lesson');
+  if(steps.some(step=>step.documents))box.classList.add('folio');
   rail(box,steps,state);
   const panel=add(box,'article','panel');
   const task=steps[index], result=state.attempts[index];
@@ -5298,6 +5531,13 @@ function lesson(index=log()[current].step){
       }else proceed();
       if(result.lines>1)button(actions,'Start again',()=>{result.lines=1;save();reveal(true)},'plain');
       if(restoreFocus){
+        if(task.documents){focusTitle();return}
+        const note=body.querySelector('.reveal-note>summary');
+        if(note){
+          note.focus({preventScroll:true});
+          note.scrollIntoView({block:'center'});
+          return;
+        }
         actions.firstElementChild.focus({preventScroll:true});
         actions.scrollIntoView({block:'nearest'});
       }

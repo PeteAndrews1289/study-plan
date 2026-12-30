@@ -8,7 +8,7 @@ import stat
 import sys
 import tempfile
 
-VERSION = "0.9.0-beta.1"
+VERSION = "1.0.0-alpha.1"
 ROOT = Path(__file__).resolve().parent
 SKILL = Path(".agents/skills/study-plan")
 EXAMPLES = ("python-with-ai", "drawing", "spanish", "ang-cyber-board", "market", "storytelling", "pluto", "ratios",
@@ -39,6 +39,7 @@ FILES = (
     "assets/restructuring.js",
     "assets/calendar.js",
     "assets/lesson-design.js",
+    "assets/documents.html",
     "assets/visual-engine.js",
     "assets/visual-engine.css",
     "assets/explorers.js",

@@ -8,6 +8,14 @@ Brief puts the next task, its duration and the start or resume control together.
 
 Use the course's existing [lesson presentation](../.agents/skills/study-plan/references/workbook.md#lesson-presentation) setting. The code and interview layouts have sans-serif headings. The art, language, math, story and general reading layouts use a book face. Each has a small, original cover illustration. An unfamiliar subject gets an open book. The artwork carries no instructions, question content, personal information or assessment evidence. On narrow screens with several starting choices, those choices take precedence over the illustration.
 
+## Show the work before the answer
+
+In [the museum](../examples/archive.html), examine the postmark, decide what it dates, then open the note. A new record leads to the assessed caption. [Market arithmetic](../examples/market.html) and [Pluto](../examples/pluto.html) use the same [document format](../.agents/skills/study-plan/references/workbook.md#let-the-learner-predict-before-reading). The pictures use five original local illustrations. The scene is a cue. Every number needed for an answer also appears in readable text.
+
+In the Python lesson the active line appears on a paper listing. The result waits behind **Trace this line**. In a language lesson a learner can hide a phrase while keeping the cue visible. Both controls leave the learner’s record alone. Check that copying a program preserves line breaks, and that opening a hint on an assessed task still records help.
+
+On narrow screens a document and its label move above the question. Each new record moves keyboard focus to the heading. The next Tab reaches the explanation when no other resource comes first. Check connected and offline copies. A practice draft, an earlier comparison and any submitted answer should keep their separate roles.
+
 ## Print and access
 
 Use **Plan → Print full plan** to include every group. The schedule omits the check column because it can contain answers. Printing a lesson leaves room for a fresh response. The print layout suppresses typed answers, profile controls, the feedback panel and the private Progress view. Review the preview before sharing. Custom course titles, prompts and schedules can still include personal details.
