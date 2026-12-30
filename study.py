@@ -14,6 +14,17 @@ SKILL = Path(".agents/skills/study-plan")
 EXAMPLES = ("python-with-ai", "drawing", "spanish", "ang-cyber-board", "market", "storytelling", "pluto", "ratios",
             "mock-exam", "mock-interview", "archive")
 
+VISUAL_COURSES = ("atlas", "compare", "relations", "fieldbook", "rehearsal")
+STARTERS = EXAMPLES + VISUAL_COURSES
+
+
+def example_source(name):
+    if name not in STARTERS:
+        raise ValueError("Use a course ID from study.py list")
+    folder = "examples/visuals/" if name in VISUAL_COURSES else "examples/"
+    return checked(ROOT, folder + name + ".json")
+
+
 # Install only public skill files. Never copy a whole checkout or study history.
 FILES = (
     "LICENSE",
@@ -168,7 +179,7 @@ def start(args):
         course = None
     else:
         book = checked(ROOT, ".private/" + args.example + ".private.html")
-        course = checked(ROOT, "examples/" + args.example + ".json")
+        course = example_source(args.example)
     for prefix in (".", ".review."):
         checked(book.parent, prefix + book.name + ".lock")
     scripts = ROOT / SKILL / "scripts"
@@ -210,7 +221,7 @@ def main():
     cmd.add_argument("--no-open", action="store_true", help="Print the local link without opening a browser")
     cmd.add_argument("--idle-minutes", type=float, default=180, help="Stop after this many idle minutes (default 180)")
     demo = commands.add_parser("start", parents=[cmd], help="Create or resume a local example workbook")
-    demo.add_argument("example", choices=EXAMPLES)
+    demo.add_argument("example", choices=STARTERS)
     resume = commands.add_parser("resume", parents=[cmd], help="Continue an existing private workbook in place")
     resume.add_argument("book", type=Path, help="Existing .private.html file to update when you save")
     args = parser.parse_args()
@@ -228,8 +239,8 @@ def main():
             from review_exchange import exchange
             exchange(args.book, args.request, args.response)
         elif args.action == "list":
-            for name in EXAMPLES:
-                source = checked(ROOT, "examples/" + name + ".json")
+            for name in STARTERS:
+                source = example_source(name)
                 course = json.loads(source.read_text(encoding="utf-8"))
                 print(f"{name:<18} {course['title']} ({course['limit']} min)")
         else:

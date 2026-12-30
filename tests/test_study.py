@@ -24,7 +24,9 @@ class StudyCommands(unittest.TestCase):
         self.project.mkdir()
         shutil.copytree(ROOT / SKILL, self.repo / SKILL, ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copy2(ROOT / "study.py", self.repo)
-        (self.repo / "examples").mkdir()
+        (self.repo / "examples/visuals").mkdir(parents=True)
+        for source in (ROOT / "examples/visuals").glob("*.json"):
+            shutil.copy2(source, self.repo / "examples/visuals")
         for name in ("drawing", "ang-cyber-board", "python-with-ai", "spanish", "market", "storytelling", "pluto", "ratios",
                      "mock-exam", "mock-interview", "archive"):
             shutil.copy2(ROOT / "examples" / (name + ".json"), self.repo / "examples")
@@ -140,6 +142,19 @@ class StudyCommands(unittest.TestCase):
         backup.write_text("partial", encoding="utf-8")
         self.cli("resume", relative, *idle, ok=False)
         self.assertEqual(backup.read_text(encoding="utf-8"), "partial")
+
+    def test_start_accepts_all_visual_workbooks_and_preserves_source(self):
+        listing = self.cli("list")
+        for name in ("atlas", "compare", "relations", "fieldbook", "rehearsal"):
+            with self.subTest(name=name):
+                source = self.repo / "examples/visuals" / (name + ".json")
+                original = source.read_bytes()
+                self.assertIn(name, listing)
+                self.cli("start", name, "--no-open", "--idle-minutes", ".001")
+                book = self.repo / ".private" / (name + ".private.html")
+                self.assertIn(json.loads(original)["title"], book.read_text(encoding="utf-8"))
+                self.assertEqual(source.read_bytes(), original)
+        self.cli("start", "visuals/atlas", "--no-open", "--idle-minutes", ".001", ok=False)
 
     def test_start_accepts_only_bundled_ids(self):
         self.cli("start", "../drawing", "--no-open", "--idle-minutes", ".001", ok=False)
