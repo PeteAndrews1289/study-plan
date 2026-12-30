@@ -69,6 +69,35 @@ class ProfileBrowserTest(unittest.TestCase):
         self.page.locator(".profile-edit select").select_option(approach)
         self.click("Save correction")
 
+    def test_compare_the_warm_up_before_saving_a_correction(self):
+        self.open_case(reviewed=True)
+        p = self.page
+        p.set_viewport_size({"width": 320, "height": 720})
+        self.click("Edit my details")
+        self.assertTrue(p.locator("aside .profile textarea").first.evaluate("el => el === document.activeElement"))
+        self.assertLess(p.locator(".profile-next").bounding_box()["y"], p.locator("aside").bounding_box()["y"])
+        self.click("Correct")
+        p.locator(".profile-edit textarea").fill("Give me an example with prices.")
+        preview = p.locator(".correction-preview")
+        p.select_option(".profile-edit select", "compare")
+        proposed = preview.locator(".prompt").inner_text()
+        self.assertIn("Compare your original", proposed)
+        self.assertIn("lesson 2", preview.inner_text().lower())
+        p.select_option(".profile-edit select", "demonstrate")
+        self.assertNotEqual(proposed, preview.locator(".prompt").inner_text())
+        self.click("Cancel")
+        self.assertTrue(preview.is_hidden())
+        self.assertEqual(self.profile_export()["observations"][0]["status"], "tentative")
+        self.assertIn(self.draft["next"]["review"], p.inner_text(".profile-next"))
+        self.correct("Give me an example with prices.")
+        self.assertIn(proposed, p.inner_text(".profile-next"))
+        self.assertTrue(p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+        p.emulate_media(media="print")
+        self.assertTrue(p.locator(".profile-layout").is_hidden())
+        p.emulate_media(media="screen")
+        self.click("Start lesson 2")
+        self.assertIn(proposed, p.inner_text(".panel .lead"))
+
     def profile_export(self):
         self.page.locator(".profile-controls summary").click()
         with self.page.expect_download() as download:

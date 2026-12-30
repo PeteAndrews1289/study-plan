@@ -283,7 +283,7 @@ body[data-study] .report .tutorCard :focus-visible{outline-color:var(--green)}
 .profile-brief,.profile-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .profile-brief{border-block:1px solid var(--line);margin:24px 0;padding:16px 0}
 .profile-brief .sub,.profile-note p,.profile-next p,.profile-controls p{margin-top:6px}
-.profile-layout{display:grid;grid-template-columns:minmax(270px, .84fr) minmax(0,1.36fr);gap:clamp(18px,4vw,45px);align-items:start;margin:24px 0}
+.profile-layout{display:grid;grid-template-columns:minmax(0,1.36fr) minmax(270px, .84fr);gap:clamp(18px,4vw,45px);align-items:start;margin:24px 0}
 .profile-layout aside,.profile-note,.profile-next{min-width:0;border:1px solid var(--line);background:var(--white);border-radius:14px;padding:clamp(16px,2vw,24px);overflow-wrap:anywhere}
 .profile-next{background:var(--pale);margin-bottom:22px}
 .profile-layout h2{font-size:32px;letter-spacing:-.035em;margin:0 0 12px}
@@ -292,11 +292,35 @@ body[data-study] .report .tutorCard :focus-visible{outline-color:var(--green)}
 .profile-layout .profile summary{font:400 26px/1.2 Georgia,serif;letter-spacing:-.035em}
 .profile-layout .actions{gap:12px;margin-top:14px}
 .profile-layout .btn{padding:9px 15px;font-size:15px}
-.profile-layout .profile-tag{color:#735116;padding:4px 10px;border-radius:15px;background:#fcf0d2;font-size:14px;font-weight:650}
-.profile-layout .corrected,.profile-layout .confirmed{background:var(--pale);color:var(--green)}
-.profile-idea{border-left:3px solid #ce942c;background:#f9f5e8;padding:12px 16px;margin:16px 0}
-.profile-idea.confirmed,.profile-idea.corrected{border-color:var(--green)}
-.profile-idea strong{font-size:14px}
+.profile-layout .profile-tag{font:600 13px/1.45 system-ui,sans-serif;color:var(--mark);border-bottom:1px dotted currentColor}
+.profile-layout .profile-tag:is(.confirmed,.corrected){color:var(--green);border-bottom-style:solid}
+.profile-heading .label{overflow-wrap:anywhere}
+.profile-nav{margin-top:8px}
+.profile-nav .profile-row{gap:20px}
+.profile-nav button,.profile-layout .actions button{min-height:44px}
+.profile-nav+.profile-layout{margin-top:10px}
+.profile-layout>section{min-width:0}
+.profile-layout summary{padding:7px 0}
+.profile-layout .profile summary{padding-top:0}
+.profile-layout textarea{width:100%;padding:9px 11px;resize:vertical}
+.profile-layout .profile label{font-size:14px}
+.profile-layout aside,.profile-layout .profile-edit{scroll-margin-block:20px}
+.profile-layout .profile-next h3{font:400 clamp(23px,2.4vw,31px)/1.16 var(--display);letter-spacing:-.03em}
+.profile-layout .profile-next p{max-width:64ch}
+.profile-layout .profile-next .sub{line-height:1.46}
+.profile-layout .profile-note .label{margin:0}
+.profile-note h3{margin:8px 0 0}
+.profile-note details{margin-top:8px}
+.profile-layout .profile-next .actions{margin-top:12px}
+.profile-layout .profile-edit .actions{margin-top:10px}
+.profile-layout .profile-edit select{margin-bottom:8px}
+.profile-edit .correction-preview{padding:9px 14px 12px;border-block:1px solid var(--line);background:var(--quiet)}
+.correction-preview .label{margin:0}
+.correction-preview .prompt{font:400 18px/1.4 var(--display)}
+.profile-idea{border-left:2px solid var(--mark);padding:1px 0 3px 16px;margin:10px 0 16px}
+.profile-idea:is(.confirmed,.corrected){border-color:var(--green)}
+.profile-idea strong{font-size:14px;color:var(--muted)}
+.profile-idea p.output{padding:0;margin:4px 0 0;background:none;font:400 20px/1.36 var(--display);color:var(--ink)}
 .profile-edit,.profile-controls{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .profile-layout select{font:inherit;font-weight:450;width:100%;border:1px solid #98b7a9;color:var(--ink);padding:10px;background:white;border-radius:8px;margin:6px 0 14px}
 .profile-layout .output{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -1497,16 +1521,16 @@ function userField(parent,target,key,title,placeholder,lines=2){
   input.oninput=()=>{target[key]=input.value;save()};
 }
 function learnerProfile(parent,full=false){
-  const prefs=details(parent,full?'What you told me':'Personalize my lessons');
+  const prefs=details(parent,full?'Your details':'Personalize my lessons');
   if(full)prefs.open=true;
   prefs.className='profile';
-  add(prefs,'p','sub','Optional. Use examples that matter to you. You can correct these details as you learn. Keep private or confidential information out.');
+  add(prefs,'p','sub','Optional. Your next review can use these details. Leave private information out.');
   const data=sessionState().profile??={};
   userField(prefs,data,'goal','What do you want to do independently?',path.detail);
   userField(prefs,data,'project','Which project or situation should we use?',path.name);
   userField(prefs,data,'experience','What can you already do?','Tell me what feels familiar and where you get stuck.');
   userField(prefs,data,'preferences','What helps you learn?','Examples, feedback, pace, tools or access needs');
-  add(prefs,'p','sub','These details guide the next tutor review. Your current lesson will stay intact.');
+  if(!full)add(prefs,'p','sub','Your current lesson will stay intact.');
   if(full)preferenceFields(prefs);
   if(!full&&page==='brief')openProfileButton(add(prefs,'div','actions'));
 }

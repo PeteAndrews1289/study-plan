@@ -88,6 +88,9 @@ function pendingDecision(i){
   return decisions().slice().reverse().find(d=>d.targetLesson===i+1&&
     lessonChecks(d.lesson-1)[d.check-1]?.eligible);
 }
+function practicePrompt(task,approach){
+  return task.title+' · '+approaches[approach][1];
+}
 function adjustedOpening(i){
   const d=log()[i]?log()[i].profileOpening:pendingDecision(i);
   if(!d)return null;
@@ -95,12 +98,14 @@ function adjustedOpening(i){
   if(!item?.eligible)return null;
   const task=item.task;
   const dismissed=d.status==='dismissed';
-  const [title,move]=dismissed?['Try a fresh check','Try this task again without a cue. Explain your first decision and what you would check.']:
-    approaches[d.approach||'trace'];
+  const method=d.approach||'trace';
+  const title=dismissed?'Try a fresh check':approaches[method][0];
+  const prompt=dismissed?task.title+' · Try this task again without a cue. Explain your first decision and what you would check.':
+    practicePrompt(task,method);
   return {kind:'opening',target:task.objectiveId,label:'Practice',title,minutes:path.lessons[i].openingMinutes,
     reason:dismissed?'You dismissed a suggestion. This check leaves the cause open.':
       'You corrected the suggestion for lesson '+d.lesson+'. This check uses the practice you chose.',
-    prompt:task.title+' · '+move,example:task,personalized:true};
+    prompt,example:task,personalized:true};
 }
 function correctionTarget(coach){
   const c=coach?.correction;
@@ -185,7 +190,9 @@ function evidenceCard(parent,item){
   add(card,'h3','',task.title);
   const goal=course.objectives?.find(o=>o.id===task.objectiveId);
   if(goal)add(card,'p','sub',goal.area+' · '+goal.label);
-  const proof=details(card,'What happened');
+  const observed=task.kind==='practice'?'Self-check':a.shown?'Solution viewed':
+    a.hint?'Hint used':a.tries.length>1?'Retried':a.ok?'First try correct':'First try missed';
+  const proof=details(card,observed+' · See your work');
   const route=log()[lesson-1].diagnostic?.route;
   if(route)add(proof,'p','sub','Starting route · '+({guided:'Guided example',practice:'Focused practice',challenge:'New challenge'}[route]||route));
   add(proof,'p','',task.prompt);
@@ -231,8 +238,18 @@ function evidenceCard(parent,item){
   for(const [key,value] of Object.entries(approaches))add(method,'option','',value[0]).value=key;
   method.value=obs.approach||(task.kind==='practice'?'demonstrate':'trace');
   const target=log().findIndex(r=>!r);
-  add(edit,'p','sub',target<0?'All sessions have started. Only your profile will change.':
-    'This adjusts the '+path.lessons[target].openingMinutes+' min opening of lesson '+(target+1)+'. A full tutor review can use your explanation. Started lessons stay intact.');
+  if(target<0){
+    add(edit,'p','sub','All sessions have started. Only your profile will change.');
+  }else{
+    const preview=add(edit,'div','correction-preview');
+    add(preview,'div','label','Preview   /   Lesson '+(target+1)+' · '+duration(path.lessons[target].openingMinutes));
+    const prompt=add(preview,'p','prompt');
+    prompt.setAttribute('role','status');
+    const show=()=>{prompt.textContent=practicePrompt(task,method.value)};
+    method.onchange=show;
+    show();
+    add(edit,'p','sub','Your choice changes the warm-up when you save. If you request a review, the tutor can use your note. Started lessons stay intact.');
+  }
   const actions=add(edit,'div','actions');
   button(actions,'Save correction',()=>{
     if(!input.value.trim()){input.setCustomValidity('Tell the tutor what to change.');input.reportValidity();return}
@@ -242,16 +259,27 @@ function evidenceCard(parent,item){
 }
 function profilePage(message='',key='',previous=''){
   screen('history');page='profile';save();
-  const head=add(view,'div','profile-row');
-  add(head,'div','label','Progress   /   '+path.name);
-  button(head,'← Back to progress',historyPage,'plain');
-  add(view,'h1','','Your learner profile');
-  add(view,'p','sub','Only for this path. Changes guide practice and leave your grades and attempts intact.');
+  const heading=add(view,'div','record-heading profile-heading');
+  const name=add(heading,'div');
+  add(name,'div','label','Progress   /   '+path.name);
+  add(name,'h1','','Your learner profile');
+  showBookplate(heading);
+  const head=add(view,'div','profile-row profile-nav');
+  add(head,'p','sub','Changes guide this path. Your past answers and scores stay the same.');
+  const links=add(head,'div','profile-row');
+  button(links,'Edit my details',()=>{
+    const fields=side.querySelector('details.profile');
+    fields.open=true;
+    fields.querySelector('textarea').focus({preventScroll:true});
+    fields.scrollIntoView({block:'start'});
+  },'plain');
+  button(links,'Back to progress',historyPage,'plain');
   if(message){
     const note=add(view,'p','feedback',message);
     note.setAttribute('role','status');
   }
   const grid=add(view,'div','profile-layout');
+  const main=add(grid,'section');
   const side=add(grid,'aside');
   learnerProfile(side,true);
   const memory=add(side,'div','profile-controls');
@@ -278,7 +306,6 @@ function profilePage(message='',key='',previous=''){
     sessionState().personalization={version:1,clearedThrough:countDone(),decisions:[]};
     profilePage('Profile reset. New observations will begin with your next completed lesson.');
   },'plain');
-  const main=add(grid,'section');
   const i=log().findIndex(r=>!r);
   if(i>0&&(i===nextIndex()||pendingDecision(i))){
     const task=stepsFor(i)[0];
@@ -295,7 +322,7 @@ function profilePage(message='',key='',previous=''){
   }else if(i>0){
     add(main,'p','sub','Your current lesson is underway. Finish it to see the next opening. Corrections can still guide lesson '+(i+1)+'.');
   }
-  add(main,'h2','','What might help');
+  add(main,'h2','','Notes on your work');
   const rows=profileRows().reverse();
   if(!rows.length)add(main,'p','sub','No active observations. Finish a check to get a practice suggestion.');
   if(rows.length>1){
