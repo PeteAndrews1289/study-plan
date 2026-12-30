@@ -161,6 +161,20 @@ class ExchangeTest(unittest.TestCase):
         self.assertEqual(self.book.read_bytes(), latest)
         self.assertEqual(self.request.read_bytes(), exported)
 
+    def test_reply_does_not_follow_identical_answers_into_a_different_export(self):
+        self.progress["copy"] = "private-first-export"
+        self.book.write_text(_render(self.course, self.progress), encoding="utf-8")
+        self.exchange()
+        self.assertNotIn("private-first-export", self.request.read_text(encoding="utf-8"))
+        packet = json.loads(self.request.read_text(encoding="utf-8"))
+        self.reply.write_text(json.dumps(dict(self.data, requestId=packet["requestId"])), encoding="utf-8")
+        self.progress["copy"] = "different-export"
+        self.book.write_text(_render(self.course, self.progress), encoding="utf-8")
+        before = self.book.read_bytes()
+        result = self.exchange(apply=True, success=False)
+        self.assertIn("changed", result.stderr)
+        self.assertEqual(self.book.read_bytes(), before)
+
     def test_reply_for_another_book_with_the_same_schema_is_rejected(self):
         self.exchange()
         packet = json.loads(self.request.read_text(encoding="utf-8"))

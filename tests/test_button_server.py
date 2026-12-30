@@ -12,7 +12,7 @@ from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/study-plan/scripts"))
-from tutor_server import WorkbookServer, initialize, main, save
+from tutor_server import WorkbookServer, _render, initialize, main, save
 from revise_workbook import read_saved
 
 
@@ -160,6 +160,66 @@ class ReviewButtonTest(unittest.TestCase):
         self.assertEqual(self.book.read_bytes(), latest)
         self.assertEqual(202, self.call(dict(self.request, revision=2))[0])
         self.assertEqual("ready", self.wait_for_review()["state"])
+
+    def test_replaced_export_is_never_sent_by_the_old_review_button(self):
+        course, state = read_saved(self.book.read_text(encoding="utf-8"))
+        state["copy"] = "first-export"
+        self.book.write_text(_render(course, state), encoding="utf-8")
+        current = self.open_server(self.stub)
+        self.assertEqual((200, dict(version=1, revision=1)), self.call(path="status", server=current))
+        state["copy"] = "second-export"
+        state["paths"][0]["log"][0]["notes"] = "A different reflection."
+        self.book.write_text(_render(course, state), encoding="utf-8")
+        before = self.book.read_bytes()
+        for path, data in (("", None), ("status", None), ("review", self.request)):
+            code, body = self.call(data, path=path, server=current)
+            self.assertEqual(code, 409)
+            self.assertNotIn("second-export", str(body))
+            self.assertNotIn("A different reflection.", str(body))
+        self.stub.assert_not_called()
+        self.assertEqual(before, self.book.read_bytes())
+
+    def test_same_course_without_copy_id_rejects_a_divergent_revision(self):
+        course, state = read_saved(self.book.read_text(encoding="utf-8"))
+        self.assertNotIn("copy", state)
+        # Remember a normal, acknowledged save before the two copies diverge.
+        state.update(revision=2)
+        update = dict(version=1, revision=1, progress=state)
+        self.assertEqual(200, self.call(update, path="save")[0])
+        state["paths"][0]["log"][0]["notes"] = "A different reflection."
+        self.book.write_text(_render(course, state), encoding="utf-8")
+        original = self.book.read_bytes()
+        self.assertEqual(409, self.call(dict(self.request, revision=2))[0])
+        self.assertEqual(409, self.call(path="status")[0])
+        update.update(revision=2, progress=dict(state, revision=3))
+        self.assertEqual(409, self.call(update, path="save")[0])
+        self.stub.assert_not_called()
+        self.assertEqual(original, self.book.read_bytes())
+
+    def test_inflight_review_cannot_update_an_identical_replacement(self):
+        gate = self.paused_stub()
+        self.assertEqual(202, self.call(self.request)[0])
+        course, state = read_saved(self.book.read_text(encoding="utf-8"))
+        state["copy"] = "new-export"
+        self.book.write_text(_render(course, state), encoding="utf-8")
+        before = self.book.read_bytes()
+        gate.set()
+        self.assertEqual("failed", self.wait_for_review()["state"])
+        self.assertEqual(before, self.book.read_bytes())
+
+    def test_different_course_without_copy_id_requires_new_launcher(self):
+        course, state = read_saved(self.book.read_text(encoding="utf-8"))
+        state["id"] = course["id"] = "another-drawing"
+        self.book.write_text(_render(course, state), encoding="utf-8")
+        before = self.book.read_bytes()
+        self.assertEqual(409, self.call(path="status")[0])
+        self.assertEqual(409, self.call(self.request)[0])
+        update = dict(version=1, revision=1, progress=dict(state, revision=2))
+        self.assertEqual(409, self.call(update, path="save")[0])
+        self.stub.assert_not_called()
+        self.assertEqual(before, self.book.read_bytes())
+        new = self.open_server(self.stub)
+        self.assertEqual(200, self.call(update, path="save", server=new)[0])
 
     def test_failure_messages_and_invalid_output_can_retry(self):
         before = self.book.read_bytes()

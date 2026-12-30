@@ -1725,6 +1725,11 @@ async function checkUpdate(){
   const revision=snapshot.revision;
   try{
     const response=await fetch('status',{cache:'no-store'});
+    if(response.status===409){
+      conflict('The workbook file was replaced. Save a copy to keep this tab, then restart the local launcher.');
+      paintReview();
+      return;
+    }
     if(!response.ok)throw new Error('offline');
     const latest=await response.json();
     if(pending||writing||snapshot.revision!==revision)return;

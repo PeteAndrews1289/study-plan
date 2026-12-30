@@ -4,6 +4,7 @@
 
 [Download the project](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.2/study-plan-v0.7.2.zip) · [Standalone skill](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.2/study-plan-skill-v0.7.2.zip) · [Upgrade instructions](docs/setup.md#backups-updates-and-removal)
 
+- **Update the launcher before using connected reviews.** Earlier versions could send a replacement file’s work to the selected tutor if someone changed the file under an open tab and both exports shared a revision. The local launcher now checks the course and export before sending, saving or applying a reply. Generate a fresh manual request for an exported copy after upgrading.
 - Examine a postmark, a receipt or a specimen before opening the interpretation. [Course authors and tutors](.agents/skills/study-plan/references/workbook.md#let-the-learner-predict-before-reading) can apply these formats to new subjects using plain data.
 - Trace Python on a paper listing and uncover one result at a time. Rehearse a phrase at the café counter. [Browse by task and time](https://peteandrews1289.github.io/study-plan/) or use the launcher to open any of the 16 complete examples.
 - Keep each price with its question for screen readers. Bring the next line into keyboard reach and preserve comparison labels in high contrast.

@@ -78,6 +78,8 @@ For other topics, ask an assistant with local file and Python access to **create
 
 To continue a downloaded or custom workbook in place, keep a separate backup. From the project folder run `python study.py resume "path/to/course.private.html"` using the actual filename. Choose `--codex` or `--reviewer` only for a trusted tutor. The launcher accepts an existing private workbook, validates its contents and uses the installed renderer. See [switching tutors](assistant-handoff.md) and [transferring copies safely](device-transfer.md).
 
+**Stop the launcher before replacing its file.** If a replacement warning appears, [save the open tab separately](privacy.md#before-you-ask-for-a-review) and restart with the intended copy. For exported workbooks, create a new request after upgrading. A reply belongs to the export that created the request.
+
 **Before sharing a request created by an earlier version**, check it for drafts. If you started another lesson before asking for feedback, the unfinished work may be included. Install the update, stop any previous launcher and generate a fresh request. New reviews omit unfinished lesson entries. Backups still include work in progress. Updating cannot remove files you already shared.
 
 ## Review with another model

@@ -191,8 +191,11 @@ class TutorServerTest(unittest.TestCase):
             change["lesson"]["review"] = "Look closely at the outer edge."
             atomic_write(self.book, revise(page, change))
         self.assertEqual(409, self.post(dict(self.progress, revision=2), revision=1)[0])
-        self.assertEqual((200, dict(version=2, revision=0)), self.request(route="status"))
-        _, updated = self.request()
+        # revise() creates a separate export. The previous link must not follow it.
+        self.assertEqual(409, self.request(route="status")[0])
+        self.assertEqual(409, self.request()[0])
+        initialize(self.book)
+        updated = self.book.read_text(encoding="utf-8")
         self.assertIn(change["lesson"]["review"], updated)
         self.assertEqual(progress["memo"], read_saved(updated)[1]["memo"])
 
