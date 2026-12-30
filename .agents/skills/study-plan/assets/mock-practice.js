@@ -61,9 +61,8 @@ function submitMock(unit,entry,now){
       a.ok=matchesAnswer(task,String(value));
     }
   }
-  // A connected workbook suppresses writes during initial rendering. Persist
-  // a timeout detected on that first render as soon as hydration is complete.
-  if(linked&&hydrating)queueMicrotask(save);
+  // Persist a timeout on first render once initial writes are enabled.
+  if(hydrating)queueMicrotask(save);
   else save();
 }
 let mockTimer;

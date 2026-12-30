@@ -161,6 +161,16 @@ nav{gap:4px}nav button{padding:9px 13px}
 #saveStatus::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0}
 #saveStatus.unsaved{font-weight:700;color:#8e3914}
 #saveStatus.unsaved::before{background:#bf5f25}
+#copyChoice{width:min(1100px,91%);margin:18px auto 0;border-left:3px solid var(--green);padding:12px 18px;background:var(--pale)}
+#copyChoice .actions,#saveAlert .actions{margin-top:10px;flex-wrap:wrap}
+#copyChoice .plain,#saveAlert .plain{font-size:15px}
+#copyChoice p,#copyReceipt{font-size:14px;overflow-wrap:anywhere}
+#copyChoice .copySummary{margin:9px 0;border-bottom:1px solid var(--line);padding-bottom:9px}
+#copyChoice .copySummary strong{display:inline-block;margin-right:8px}
+#copyChoice time{display:inline-block;font-variant-numeric:tabular-nums}
+#copyReceipt{color:var(--green);margin-top:10px}
+#copyReceipt .plain{display:block;margin-top:6px}
+@media print{#copyChoice{display:none}}
 .checklist label{display:flex;align-items:flex-start;gap:12px;font-weight:500;cursor:pointer;padding:10px 12px;border-radius:6px;background:#f1f5ed;margin-top:8px}
 .checklist input{accent-color:var(--green);margin:2px 0;width:19px;height:19px;flex-shrink:0}
 .meter{height:9px;background:#cfdfd4;border-radius:9px;overflow:hidden;margin:9px 0}
@@ -914,11 +924,13 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
 <nav aria-label="Workbook"><button id="brief"><b>01</b>Brief</button><button id="plan"><b>02</b>Plan</button><button id="lesson"><b>03</b>Learn</button><button id="history"><b>04</b>Progress</button></nav>
 </header>
 <p role="status" id="saveAlert" hidden></p>
+<section id="copyChoice" aria-label="Two versions of your progress" hidden></section>
 <p id="liveStatus" hidden>Local tutor &nbsp; · &nbsp; <span class="sync-status"></span></p>
 <main id="view"></main>
 <footer>
 <div id="savebar"><span id="saveStatus" role="status"></span><button id="backup" class="plain">Save a copy with progress</button></div>
-<p id="localInfo">Works offline. A saved copy includes your answers and notes. Keep it private. Use a new copy when switching browsers or devices.</p>
+<p id="localInfo">This browser saves changes separately from the file. To switch devices, save a private copy and open it on the other device. It includes your answers and notes. Copies do not sync.</p>
+<p id="copyReceipt" role="status" hidden></p>
 </footer>
 <noscript>This interactive workbook needs JavaScript enabled in your browser.</noscript>
 <template id="cover-plate">
@@ -1291,47 +1303,128 @@ if(linked){
     if(pending||writing||!canStore){event.preventDefault();event.returnValue=''}
   });
 }
-if(!linked)try{
-  const existing=localStorage.getItem(storageKey);
-  if(existing){
-    const data=JSON.parse(existing);
-    if(!compatible(data))throw new Error('incompatible');
-    snapshot=data;
+// A downloaded file is immutable. Reopening it in the same browser may
+// reveal later work in local storage. Never combine two histories by date.
+let storedText=null,localDraft=false;
+function describeCopy(panel,label,state){
+  const entries=state.paths[state.active].log;
+  const done=entries.filter(entry=>entry?.finished).length;
+  const active=entries.findIndex(entry=>entry&&!entry.finished);
+  const row=add(panel,'p','copySummary');
+  add(row,'strong','',label);
+  const updated=new Date(state.updated);
+  if(state.updated&&Number.isFinite(updated.getTime())){
+    const stamp=updated.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
+    add(row,'time','',stamp).dateTime=updated.toISOString();
   }
-  localStorage.setItem(storageKey,JSON.stringify(snapshot));
-  saveStatus.textContent='Autosave on · this browser';
-}catch(err){
+  add(row,'br');
+  add(row,'span','',done+' of '+entries.length+' lessons complete'+(active>=0?' · lesson '+(active+1)+' started':''));
+}
+function offerCopies(file,browser){
+  const panel=byId('copyChoice');
+  panel.hidden=false;
+  add(panel,'strong','','This browser and the file have different progress.');
+  describeCopy(panel,'Current browser',browser);
+  describeCopy(panel,'Original file',file);
+  add(panel,'p','','Restoring downloads the original as a separate copy. Open it to continue from there.');
+  const actions=add(panel,'div','actions');
+  const receipt=add(panel,'p');
+  receipt.setAttribute('role','status');
+  button(actions,'Keep browser progress',()=>{
+    panel.hidden=true;
+    focusTitle();
+  },'btn alt');
+  button(actions,'Restore file separately',()=>{
+    const name=downloadCopy(file,'restored');
+    receipt.textContent='Open '+name+' from your downloads to continue separately.';
+  },'plain');
+}
+function anotherTab(){
   canStore=false;
-  warning('Browser storage is unavailable or incompatible. You can keep working. Save a copy with progress before closing this tab.');
+  localDraft=true;
+  byId('copyChoice').hidden=true;
+  warning('Browser progress changed in another tab or was removed. Save this tab as a separate copy before reloading.');
+  const actions=add(byId('saveAlert'),'span','actions');
+  button(actions,'Save this tab separately',backup,'btn alt');
+  button(actions,'Reload browser progress',()=>location.reload(),'plain');
+}
+if(!linked){
+  try{
+    storedText=localStorage.getItem(storageKey);
+    if(storedText!==null){
+      const data=JSON.parse(storedText);
+      if(!compatible(data))throw new Error('incompatible');
+      if(seed===snapshot&&(data.active!==seed.active||JSON.stringify(data.paths)!==JSON.stringify(seed.paths))){
+        offerCopies(seed,data);
+      }
+      snapshot=data;
+    }else{
+      storedText=JSON.stringify(snapshot);
+      localStorage.setItem(storageKey,storedText);
+    }
+    saveStatus.textContent='Autosave on · this browser';
+  }catch(err){
+    canStore=false;
+    warning('Browser storage is unavailable or incompatible. You can keep working. Save a copy with progress before closing this tab.');
+  }
+  window.addEventListener('storage',event=>{
+    if(!canStore||(event.key!==null&&event.key!==storageKey))return;
+    try{if(localStorage.getItem(storageKey)!==storedText)anotherTab()}
+    catch{canStore=false;warning('Browser storage stopped working. Save a private copy before leaving.')}
+  });
+  window.addEventListener('beforeunload',event=>{
+    if(localDraft){event.preventDefault();event.returnValue=''}
+  });
 }
 const sessionState=()=>snapshot.paths[snapshot.active];
 course.paths=sourcePaths.map((p,i)=>effectivePath(p,snapshot.paths[i].scope?.deferred));
 let path=course.paths[snapshot.active], page=snapshot.page, current=0;
 function save(){
   snapshot.page=page;
+  // Opening or reloading a copy must not invalidate an active tab's saves.
+  if(hydrating)return;
   snapshot.updated=new Date().toISOString();
+  byId('copyReceipt').hidden=true;
   if(linked){queueWrite();return}
+  localDraft=true;
   if(!canStore)return;
   try{
-    const existing=JSON.parse(localStorage.getItem(storageKey)||'null');
-    if(existing?.revision!==snapshot.revision){
-      canStore=false;
-      warning('This workbook changed in another tab. Save a copy here to keep both versions, or reload for the other tab’s progress.');
-      return;
-    }
-    snapshot.revision++;
-    localStorage.setItem(storageKey,JSON.stringify(snapshot));
+    // Two offline writers can reach the same revision with different answers.
+    if(localStorage.getItem(storageKey)!==storedText)return anotherTab();
+    const revision=(snapshot.revision??0)+1;
+    const next=JSON.stringify({...snapshot,revision});
+    localStorage.setItem(storageKey,next);
+    storedText=next;
+    snapshot.revision=revision;
+    localDraft=false;
     saveStatus.textContent='Saved in this browser · '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
   }catch(err){
     canStore=false;
     warning('Your browser could not save the latest changes. Save a copy with progress before closing.');
   }
 }
-function backup(){
+function downloadCopy(state,label){
   const clone=original.cloneNode(true);
-  const payload={...snapshot,copy:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),revision:0};
+  const payload={...state,copy:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),revision:0};
   clone.querySelector('#progress').textContent=JSON.stringify(payload).replace(/</g,'\\u003c');
-  download(course.id+'.private.html','<!doctype html>\n'+clone.outerHTML);
+  const name=course.id+'-'+label+'-'+payload.copy+'.private.html';
+  download(name,'<!doctype html>\n'+clone.outerHTML);
+  return name;
+}
+function backup(){
+  const name=downloadCopy(snapshot,'backup');
+  const receipt=byId('copyReceipt');
+  receipt.hidden=false;
+  receipt.textContent='Check your downloads for '+name+' before closing. Keep the old file until you have opened the new one.';
+  // A browser can block or cancel the download after we request it.
+  if(localDraft){
+    const verified=button(receipt,'I have my copy',()=>{
+      localDraft=false;
+      verified.remove();
+      byId('backup').focus();
+    },'plain');
+    verified.focus();
+  }
 }
 byId('backup').onclick=backup;
 const log=()=>sessionState().log;
@@ -4377,9 +4470,8 @@ function submitMock(unit,entry,now){
       a.ok=matchesAnswer(task,String(value));
     }
   }
-  // A connected workbook suppresses writes during initial rendering. Persist
-  // a timeout detected on that first render as soon as hydration is complete.
-  if(linked&&hydrating)queueMicrotask(save);
+  // Persist a timeout on first render once initial writes are enabled.
+  if(hydrating)queueMicrotask(save);
   else save();
 }
 let mockTimer;

@@ -1,0 +1,167 @@
+"""Offline handoffs between isolated Chromium profiles and competing tabs."""
+import os
+from pathlib import Path
+import tempfile
+import unittest
+
+from playwright.sync_api import sync_playwright
+
+from test_upgrade import legacy
+from revise_workbook import read_saved
+from tutor_server import _render
+
+
+class TransferTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.play = sync_playwright().start()
+        cls.browser = cls.play.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.play.stop()
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.folder = Path(temp.name)
+        self.original = self.folder / "original.private.html"
+        self.data = legacy()
+        self.original.write_text(_render(self.data["course"], self.data["progress"]), encoding="utf-8")
+        self.errors = []
+        self.first = self.device()
+        self.second = self.device()
+
+    def device(self):
+        context = self.browser.new_context(offline=True, viewport={"width": 375, "height": 812})
+        self.addCleanup(context.close)
+        context.set_default_timeout(5000)
+        context.on("page", lambda page: page.on("pageerror", lambda e: self.errors.append(str(e))))
+        context.on("request", lambda req: self.errors.append(req.url)
+                   if req.url.startswith(("http:", "https:")) else None)
+        return context.new_page()
+
+    def tearDown(self):
+        self.assertEqual(self.errors, [])
+
+    def open(self, page, path, answer):
+        page.goto(path.as_uri())
+        self.assertEqual(page.locator(".panel textarea").input_value(), answer)
+        self.assertFalse(page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+
+    def download(self, page, button="Save a copy with progress"):
+        with page.expect_download() as result:
+            page.get_by_role("button", name=button, exact=True).first.click()
+        name = result.value.suggested_filename
+        self.assertTrue(name.endswith(".private.html"))
+        path = self.folder / name
+        self.assertFalse(path.exists())
+        result.value.save_as(path)
+        course, progress = read_saved(path.read_text(encoding="utf-8"))
+        self.assertEqual(course, self.data["course"])
+        self.assertEqual(progress["revision"], 0)
+        self.assertNotEqual(progress["copy"], self.data["progress"]["copy"])
+        self.assertEqual(progress["paths"][0]["log"][0], self.data["progress"]["paths"][0]["log"][0])
+        return path
+
+    def test_two_offline_devices_diverge_and_restore_each_copy(self):
+        a, b = self.first, self.second
+        self.open(a, self.original, "My first step was")
+        draft = "Compare 4 → 8 </script> <b>boxes</b>"
+        a.locator(".panel textarea").fill(draft)
+        handoff = self.download(a)
+        self.open(b, handoff, draft)
+        self.assertTrue(b.locator("#copyChoice").is_hidden())
+        b.locator(".panel textarea").fill("Second device")
+        self.open(a, handoff, draft)
+        a.locator(".panel textarea").fill("First device")
+        self.open(a, handoff, "First device")
+        self.assertTrue(a.locator("#copyChoice").is_visible())
+        self.assertEqual(a.locator("#copyChoice .copySummary strong").all_text_contents(),
+                         ["Current browser", "Original file"])
+        restored = self.download(a, "Restore file separately")
+        a.get_by_role("button", name="Keep browser progress").click()
+        self.assertTrue(a.locator("#copyChoice").is_hidden())
+        self.assertEqual(a.locator(".panel textarea").input_value(), "First device")
+        self.open(a, restored, draft)
+        self.assertTrue(a.locator("#copyChoice").is_hidden())
+        self.open(a, handoff, "First device")
+        self.open(b, handoff, "Second device")
+        self.open(a, self.download(b), "Second device")
+        self.open(a, handoff, "First device")
+
+    def test_stale_tab_can_save_its_own_work_without_overwriting_the_winner(self):
+        a = self.first
+        b = a.context.new_page()
+        self.open(a, self.original, "My first step was")
+        self.open(b, self.original, "My first step was")
+        self.assertTrue(a.locator("#saveAlert").is_hidden())
+        a.locator(".panel textarea").fill("Original tab")
+        b.locator("#saveAlert").wait_for()
+        b.locator(".panel textarea").fill("Competing tab")
+        other = self.download(b, "Save this tab separately")
+        b.get_by_role("button", name="I have my copy").click()
+        b.get_by_role("button", name="Reload browser progress").click()
+        b.locator("#saveAlert").wait_for(state="hidden")
+        self.assertEqual(b.locator(".panel textarea").input_value(), "Original tab")
+        self.open(self.second, other, "Competing tab")
+
+    def test_changed_browser_content_with_same_revision_is_protected(self):
+        page = self.first
+        self.open(page, self.original, "My first step was")
+        # Same-tab storage writes trigger no storage event. Only the save guard can detect this.
+        saved = page.evaluate("""() => {
+          const key=localStorage.key(0);
+          const state=JSON.parse(localStorage.getItem(key));
+          state.paths[0].log[1].attempts[0].warmup.response="Other browser work";
+          localStorage.setItem(key,JSON.stringify(state));
+          return localStorage.getItem(key);
+        }""")
+        page.locator(".panel textarea").fill("My draft")
+        self.assertIn("another tab", page.inner_text("#saveAlert"))
+        self.assertEqual(page.evaluate("localStorage.getItem(localStorage.key(0))"), saved)
+        self.open(self.second, self.download(page), "My draft")
+
+    def test_storage_failure_during_save_keeps_a_portable_draft(self):
+        page = self.first
+        self.open(page, self.original, "My first step was")
+        before = page.evaluate("localStorage.getItem(localStorage.key(0))")
+        page.evaluate("""() => {
+          Storage.prototype.setItem=()=>{throw new DOMException('Full','QuotaExceededError')};
+        }""")
+        page.locator(".panel textarea").fill("Unsaved new answer")
+        self.assertIn("could not save", page.inner_text("#saveAlert"))
+        self.assertEqual(page.evaluate("localStorage.getItem(localStorage.key(0))"), before)
+        self.open(self.second, self.download(page), "Unsaved new answer")
+        guarded = "!window.dispatchEvent(new Event('beforeunload', {cancelable:true}))"
+        self.assertTrue(page.evaluate(guarded))
+        page.get_by_role("button", name="I have my copy").click()
+        self.assertFalse(page.evaluate(guarded))
+        page.locator(".panel textarea").fill("Further change")
+        self.assertTrue(page.evaluate(guarded))
+
+    def test_storage_blocked_on_open_falls_back_to_file(self):
+        page = self.first
+        page.add_init_script("""Object.defineProperty(window, 'localStorage', {
+          get() { throw new DOMException('Blocked','SecurityError') }
+        })""")
+        self.open(page, self.original, "My first step was")
+        self.assertIn("storage is unavailable", page.inner_text("#saveAlert"))
+        page.locator(".panel textarea").fill("Working without storage")
+        self.open(self.second, self.download(page), "Working without storage")
+
+    def test_malformed_browser_record_stays_untouched(self):
+        page = self.first
+        self.open(page, self.original, "My first step was")
+        page.evaluate("localStorage.setItem(localStorage.key(0), 'corrupt')")
+        page.reload()
+        self.assertIn("incompatible", page.inner_text("#saveAlert"))
+        self.assertEqual(page.locator(".panel textarea").input_value(), "My first step was")
+        page.locator(".panel textarea").fill("Recovered from file")
+        self.assertEqual(page.evaluate("localStorage.getItem(localStorage.key(0))"), "corrupt")
+        self.open(self.second, self.download(page), "Recovered from file")
+
+
+if __name__ == "__main__":
+    unittest.main()
