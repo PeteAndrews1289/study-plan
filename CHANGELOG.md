@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0-alpha.4 · From reading to independent practice
+
+- Read a topic in sections, see a worked decision and get help with a missing foundation. Authors can [link each check to its teaching](.agents/skills/study-plan/references/workbook.md#link-practice-to-teaching) and ask for reasoning before the learner sees the choices.
+- [Audit questions and answers](.agents/skills/study-plan/references/question-review.md) on each route. Check what makes a plausible mistake tempting and which change in the evidence would change the answer. A private worksheet keeps the review separate from the workbook.
+- Give feedback on the actual attempt. Distinguish assisted practice, independent decisions, open work and a later attempt in a different setting. Pace estimates can adapt after completed practice.
+- Try the [defensive cybersecurity and AI engineering labs](docs/labs/README.md) offline or with `study.py start`. Both include a written deliverable, a revision and a five-minute return four days later. The standalone skill includes both teaching guides.
+- Retry brief Windows file locks during a save without submitting a second attempt. [Back up existing work](docs/setup.md#backups-updates-and-removal) before upgrading. A format upgrade preserves the course content. Ask a tutor to revise upcoming lessons separately.
+
+[Human learning and device checks](docs/release-readiness.md) remain open. This is a prerelease.
+
 ## 1.0.0-alpha.3 · A course of your own
 
 [Authoring guide](docs/make-a-course.md) · [How to test the preview](docs/release-testing.md#rehearse-the-packaged-workbook) · [Open decisions](docs/release-readiness.md)
