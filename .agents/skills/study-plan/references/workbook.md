@@ -8,6 +8,8 @@ For ongoing AI feedback see [local tutor](local-tutor.md). A local launcher can 
 
 ## Create the workbook
 
+For a small, complete example open [the two-lesson starter](starter.json). If needed, copy it to a private working folder, replace its fictional material and update the course ID. Use one matching lesson for each scheduled session. The first lesson has no opening. In subsequent lessons both opening alternatives share the same `openingMinutes`. To preview an edited course, use a fresh destination. Reopening an existing connected workbook preserves the old course and the learner’s work.
+
 1. Clarify only the missing constraints in chat. Calculate the usable minutes and design a final demonstration. Include only context needed for study. Use one path unless the user actually needs alternative courses.
 2. Prepare UTF-8 JSON in the working area. Write a complete lesson for each scheduled session. For long courses, assemble and check the groups in manageable batches, then render them together. Each session after the first starts with either targeted review or an application. Both alternatives use the same time. Preserve an independent attempt. Count setup, breaks and feedback inside the schedule.
 3. For connected study use the [local launcher](local-tutor.md) with the course JSON. For offline study, from the skill directory run `python scripts/build_workbook.py course.json workbook.html` with the correct input and a new output path. This uses [the local template](../assets/workbook.html). A new build starts a separate browser history. Reopen the same file to continue. To branch from the current draft, use **Save a copy with progress**. Reserve `--public-example` for reproducible, fictional repository examples. The renderer checks session counts, activity durations, individual windows and total cap. Check actual dates and recurring weekly limits separately.
@@ -66,7 +68,7 @@ Every step has `kind`, `label`, positive integer `minutes`, `title`, `prompt` an
 
 ## Lesson presentation
 
-For a cover drawing, optionally set `illustration` on the course. Choose `produce` for a plate of fruit or `postcard` for a photograph and letter. You can also use `art`, `code`, `language`, `math`, `interview`, `story` or `reading`. Any drawing works with any subject and leaves the lesson layout and scoring unchanged. Omit the field to keep the subject’s default. Only these built-in names are accepted.
+For a cover drawing, optionally set `illustration` on the course. Choose `produce` for a plate of fruit or `postcard` for a photograph and letter. You can also use `art`, `code`, `language`, `math`, `interview`, `story` or `reading`. Any drawing works with any subject and leaves the lesson layout and scoring unchanged. Omit the field to keep the subject’s default. For an original image, [draw a cover](#draw-a-cover) with a small set of paper inks.
 
 Choose a `subject` for the type of practice. The same learner can study a subject in different ways. A history course centered on oral defenses can use `interview`. A course about historical sources can use the default reading layout. An unfamiliar or missing subject keeps the reading layout. All layouts use the same timing, grading and saved progress.
 
@@ -89,9 +91,45 @@ Older traces can use one optional `figure` instead. Choose it only when the figu
 
 To record a prediction, use a separate check or a diagnostic probe before revealing the model. An informal prediction in the trace prompt is fine for ungraded exploration. For legacy figures, supply only the listed names. The workbook saves the revealed step. Slider positions and phrase visibility are temporary and supply no assessment evidence. Existing tutor responses can use plain trace rows without new fields.
 
+### Draw a cover
+
+When the subject needs its own picture, draw one recognizable object. A weaver might use a shuttle, for example. Choose the teaching task first. A cover is decorative. Keep instructions, answers, personal details and claims out of it. Omit the drawing if it could give away an assessment.
+
+This example draws a folded paper glider. Use the object below as the value of `illustration`. The [starter](starter.json) keeps its larger drawing at the very end so you can replace or remove it as a unit.
+
+```json
+{
+  "version": 1,
+  "layers": [
+    ["paper", "M 90 96 L 352 23 L 274 132 L 208 98 L 160 132 L 158 106 Z"],
+    ["gold", "M 90 96 L 352 23 L 158 106 Z"],
+    ["sea", "M 158 106 L 352 23 L 184 86 L 160 132 Z"],
+    ["hatch", "M 160 132 L 184 86 L 208 98 Z", "ink", 1],
+    ["none", "M 184 86 L 274 132"]
+  ]
+}
+```
+
+- The canvas is 440 wide and 154 high. Start at the top left. Use whole-number x and y pairs, including the control points. Center the image and leave room around it.
+- Draw in order from back to front. Each layer is `[fill, path]` with optional stroke and width in positions three and four. The default stroke is `ink` with width 1.7. Choose widths from 0.5 through 4.
+- Colors are `ink`, `paper`, `wheat`, `gold`, `coral`, `rose`, `moss`, `sea`, `fog`, `lake` and `night`. Use `none` for an empty fill or stroke. Fills also accept `hatch` or `dots`.
+- Start a path with `M x y`. Use `L x y` for a line, `Q cx cy x y` for a curve with one control point, `C x1 y1 x2 y2 x y` for two, and `Z` to close. Write each command explicitly. Separate tokens with single spaces. Begin a new shape with `M` after closing one.
+- Keep within 80 layers and 400 commands total. Supply no markup, text elements, URLs or code. For a diagram that explains the lesson, use a [visual](visuals.md) with a text alternative.
+
+Check the finished drawing at phone size and at full width. A learner who cannot see the cover should still be able to complete every task.
+
+### Reveal the result in a picture
+
+Use this when the learner loses track of what changed between steps. In the [paper theatre](starter.json), the learner predicts which puppets are on stage. The first explanation shows one puppet. The second shows both. In the last one, Fox has left and the light falls on Cat.
+
+1. Give the changing layers a fifth value, a part name such as `"fox"`. Use up to 32 lowercase letters, digits and single hyphens. Several layers can use the same name. Leave the background unnamed so it always shows.
+2. Set `"coverParts": ["fox", "cat"]` inside `illustration` to keep the spotlight off on the cover. When a trace uses `revealParts`, the drawing needs `coverParts`. Use an empty list for the background alone. For a cover without step reveals, the default shows all layers. Keep the solution off the cover.
+3. On a plain `trace` set `"reveal": "on-request"` and `"revealParts": [["fox"], ["fox", "cat"], ["cat", "light"]]`. List the visible parts once per line, in order, without duplicates. For an assembly lesson the three lists might instead be `["base"]`, `["base", "wheel"]` and `["base", "wheel", "cap"]`.
+4. Describe the same result in each line of text. If you remove the drawing, the explanations still work. If you replace it, update or remove `revealParts` too. Give the learner a different problem to solve without the picture. Revealing a step earns no credit.
+
 ## Let the learner predict before reading
 
-Use a `trace` for ungraded exploration. If the learner needs to predict an outcome, set `"reveal": "on-request"` on a plain trace. Each new line starts with its explanation and result closed. In a code lesson this keeps the output hidden until the learner has had a chance to trace the expression. Keep the solution out of the action, prompt and any example the learner can already see. Omit this option when an explanation is needed to begin.
+Use a `trace` for ungraded exploration. If the learner needs to predict an outcome, set `"reveal": "on-request"` on a plain trace. Each new line starts with its explanation and result closed. In a code lesson this keeps the output hidden until the learner has had a chance to trace the expression. Show enough information for a prediction offline. Keep the solution out of the action, prompt and any example the learner can already see. Omit this option when an explanation is needed to begin.
 
 If a record helps the learner interpret evidence, use `documents` instead. Think of an entry in a field notebook, a till receipt or the label on an exhibit. Each row presents an observation and a question. The learner can open the interpretation, go on or revisit an earlier record. The document also works in an assistant’s proposed next lesson.
 

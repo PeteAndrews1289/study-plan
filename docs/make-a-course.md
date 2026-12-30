@@ -1,0 +1,60 @@
+# Make a course on your own subject
+
+[Editable example](../.agents/skills/study-plan/references/starter.json) · [Full course format](../.agents/skills/study-plan/references/workbook.md) · [Review options](setup.md#choose-a-setup)
+
+## Start with what you want to do
+
+Give an assistant the [skill folder](../.agents/skills/study-plan) and a realistic task. For example, a first-time facilitator could ask this.
+
+> I have two four-minute breaks before my first meeting. I tend to write down a suggestion as though we agreed to it. Help me tell the difference. Give me a fresh meeting excerpt at the end and have me write the decision in my own words.
+
+A useful first question might be “If someone says ‘Friday could work’ and nobody replies, what would you put in the minutes?” A learner who records a decision needs practice distinguishing a suggestion from agreement. Someone who spots the gap could try extracting several decisions from a longer exchange. A local convention should be supplied or checked before scoring it.
+
+If the assistant can create files and run Python, it can handle the following steps for you. If it can only chat, ask for the first exercise in chat or give it the starter and request a complete edited JSON file. The model needs access to the relevant instructions and any source material. The workbook works offline once built.
+
+## Make a working copy
+
+Use the [full project ZIP](setup.md), extract it, and run these commands beside `study.py`. A browser and Python 3.8 or later are enough. The starter is a short fictional puppet show with one skill, two four-minute lessons and a different second opening after a retry.
+
+```sh
+python study.py new
+```
+
+This writes `course.private.json`. Edit this copy or ask your assistant to do it. For a shorter prompt, omit `illustration` at the end of the JSON, including the comma before that key. Leave the installed starter alone. Keep private work off public sites and out of commits. The filename helps the repository ignore the file. Anyone with the file can read it.
+
+| Change | Check |
+| --- | --- |
+| Course ID | Use a new ID for a new topic. Keep the ID for the same course. |
+| Goal, request and facts | What can the learner do without help by the end? |
+| Sessions and lessons | Keep one lesson per schedule row in the same order. Each minute counts once. |
+| Optional cover | Replace or remove the final `illustration` object. [Draw a cover](../.agents/skills/study-plan/references/workbook.md#draw-a-cover) or use the default. Remove `revealParts` from the trace when you change the scene. |
+| First demonstration | Show a short case. Give the learner time to predict before showing the explanation. |
+| First check | Give each choice a useful reason. The first option is index zero. |
+| Next opening | Offer one smaller case after difficulty and one harder application after success. Both use the same reserved minute. |
+| Final task | Change what matters. Verify the key. For a performance, use `practice` with observable criteria instead of one fixed wording. |
+
+The first starter session spends one minute on the example, two on the choice and one on reflection. The second reserves one for the opening, two for the new task and one for reflection. For a one-session course remove the second row and its lesson together. Revise the goal, schedule and limit too.
+
+## Build and try it
+
+```sh
+python study.py build
+```
+
+Open `course.private.html` in a browser. Answer the first question incorrectly, try again, reflect and check the next opening. Reopen to check the draft. To compare an unaided run with the same draft, build a second copy.
+
+```sh
+python study.py build course.private.json --output second.private.html
+```
+
+Each build creates an independent workbook and refuses to replace an existing file. Editing the JSON leaves existing workbooks unchanged. To continue the same course in a local session use `python study.py resume course.private.html`. If you already answered questions offline, **save a copy with progress** first and resume the downloaded filename. A browser save alone does not update the original file. For work in progress, [review the existing workbook](assistant-handoff.md) instead of rebuilding it.
+
+[Try a second subject](../examples/press.html). In the fictional print shop, predict the next position of the ink mark. The [source file](../examples/press.json) uses the same picture controls as the theatre. Notice how the new card changes both the direction and the distances.
+
+## Check the lesson before sharing
+
+The builder checks the structure, time and saved source records. A valid file can still teach the wrong thing. Solve the last task twice, once correctly and once using the learner's likely mistake. If the two answers match, revise the task. Check that feedback and hints leave that question for the learner.
+
+For facts, current requirements or an official rubric, [verify the applicable sources](../.agents/skills/study-plan/references/source-guide.md). Check the records without generating HTML using `python .agents/skills/study-plan/scripts/source_check.py course.private.json --strict`. This checks local data only. A disputed claim can stay available for discussion without a current score.
+
+With only the standalone skill, copy `references/starter.json` to a private working folder. From the skill folder, substitute your actual paths in `python scripts/build_workbook.py path/to/course.private.json path/to/course.private.html`. Use a fresh filename. Both builders keep new workbooks separate. To keep a draft when changing devices, download a copy with progress. The convenience commands in `study.py` come with the full project.

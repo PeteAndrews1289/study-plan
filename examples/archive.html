@@ -972,6 +972,9 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
   body[data-study] header{padding:10px 0 4px;gap:0}
   body[data-study] .panel h1{font-size:clamp(30px,7vw,40px)}
 }
+@media screen and (max-height:620px) and (max-width:480px){
+  body[data-study] .hero-start .bookplate{max-height:58px;margin-bottom:7px}
+}
 @media(max-width:470px){
   body[data-study] header{justify-content:flex-start}
   body[data-study] nav{gap:5px}
@@ -4789,6 +4792,7 @@ function showTrace(parent,task,count){
   if(task.reveal==='on-request'){
     parent=details(parent,style==='code'?'Trace this line':'See the explanation');
     parent.className='reveal-note';
+    if(task.revealParts&&course.illustration?.version===1)showBookplate(parent,task.revealParts[count-1]);
   }
   const trace=add(parent,'div','trace');
   trace.setAttribute('aria-live','polite');
@@ -5529,12 +5533,32 @@ function tutorPanel(parent,i){
     add(right,'p','',review.verify);
   }
 }
-function showBookplate(parent){
-  // The plate is decorative. It never reads a future question or a learner's answers.
+function drawCover(svg,art,parts){
+  const palette={ink:'#183b3d',paper:'#fff9e9',wheat:'#f6db98',gold:'#e9ad40',coral:'#cc4c2f',
+    rose:'#f09878',moss:'#3e7772',sea:'#84b8b0',fog:'#c6dad0',lake:'#366288',night:'#243955',
+    none:'none',hatch:'url(#plate-hatch)',dots:'url(#plate-dots)'};
+  const group=document.createElementNS(svg.namespaceURI,'g');
+  group.dataset.plate='custom';
+  for(const [fill,d,stroke='ink',width=1.7,part] of art.layers){
+    if(part&&parts&&!parts.includes(part))continue;
+    const path=document.createElementNS(svg.namespaceURI,'path');
+    if(part)path.dataset.part=part;
+    path.setAttribute('fill',palette[fill]);
+    path.setAttribute('stroke',palette[stroke]);
+    path.setAttribute('stroke-width',width);
+    path.setAttribute('d',d);
+    group.append(path);
+  }
+  svg.append(group);
+}
+function showBookplate(parent,parts){
+  // Only authored artwork. Never read a future question or a learner’s answers.
   const plate=byId('cover-plate').content.cloneNode(true);
   const drawings=[...plate.querySelectorAll('[data-plate]')];
-  const selected=drawings.find(item=>item.dataset.plate===course.illustration)||
+  const custom=course.illustration?.version===1;
+  const selected=custom?null:drawings.find(item=>item.dataset.plate===course.illustration)||
     drawings.find(item=>item.dataset.plate===document.body.dataset.study);
+  if(custom)drawCover(plate.querySelector('svg'),course.illustration,parts??course.illustration.coverParts);
   for(const drawing of drawings)if(drawing!==selected)drawing.remove();
   parent.append(plate);
 }

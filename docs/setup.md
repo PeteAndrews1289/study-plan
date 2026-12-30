@@ -2,6 +2,8 @@
 
 [Download Study Plan v0.7.4](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.4/study-plan-v0.7.4.zip) and extract the entire folder, including the hidden `.agents` directory. Run the commands below beside [study.py](../study.py). [Back up your work before updating](#backups-updates-and-removal).
 
+[Make a course on your own topic](make-a-course.md) with an assistant or edit the starter in the full download.
+
 ## Choose a setup
 
 | I want to… | What I need | How to begin |
@@ -72,7 +74,7 @@ python study.py start python-with-ai --codex
 
 The browser opens a local address. Keep the terminal open while you work. Use `--no-open` to print the link instead. You can stop the launcher with Ctrl+C after the workbook says it has saved, or let it stop after three idle hours. The address changes each time. The file stays at `.private/python-with-ai.private.html` inside this download. The same command opens your existing file.
 
-The `start` command accepts all 16 workbook IDs shown by `list`. Try `python study.py start atlas` for the map puzzles or `python study.py start compare` for the film exercise. A new download has its own private directory. To keep your work after an update, resume the saved file.
+The `start` command accepts all 17 workbook IDs shown by `list`. Try `python study.py start press` for a five-minute print exercise. Try `python study.py start atlas` for the map puzzles or `python study.py start compare` for the film exercise. A new download has its own private directory. To keep your work after an update, resume the saved file.
 
 For other topics, ask an assistant with local file and Python access to **create a connected workbook** using [the workbook format](../.agents/skills/study-plan/references/workbook.md). Give your goal, experience, study windows and required sources. Skill discovery and tool access vary by host. A chat-only model can teach from a prompt and review evidence you share. You handle the local files and commands.
 

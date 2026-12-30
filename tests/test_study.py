@@ -28,7 +28,7 @@ class StudyCommands(unittest.TestCase):
         for source in (ROOT / "examples/visuals").glob("*.json"):
             shutil.copy2(source, self.repo / "examples/visuals")
         for name in ("drawing", "ang-cyber-board", "python-with-ai", "spanish", "market", "storytelling", "pluto", "ratios",
-                     "mock-exam", "mock-interview", "archive"):
+                     "mock-exam", "mock-interview", "archive", "press"):
             shutil.copy2(ROOT / "examples" / (name + ".json"), self.repo / "examples")
 
     def cli(self, *args, ok=True):
@@ -37,6 +37,78 @@ class StudyCommands(unittest.TestCase):
                                 cwd=self.work, env=env, text=True, capture_output=True, timeout=20)
         self.assertEqual(result.returncode, 0 if ok else 2, result.stderr)
         return result.stdout if ok else result.stderr
+
+    def test_edit_and_rebuild_private_course_without_overwriting_earlier_work(self):
+        source = self.work / "course.private.json"
+        first = self.work / "course.private.html"
+        self.assertIn("starter", self.cli("new"))
+        self.assertEqual(source.read_bytes(), (self.repo / SKILL / "references/starter.json").read_bytes())
+        self.cli("build")
+        page = first.read_bytes()
+        course = json.loads(source.read_bytes())
+        course["title"] = "Private course title"
+        source.write_text(json.dumps(course), encoding="utf-8-sig")
+        self.assertIn("new output", self.cli("new", ok=False))
+        self.assertIn("new output", self.cli("build", ok=False))
+        second = self.work / "Rehearsal 2.private.html"
+        result = self.cli("build", source, "--output", second)
+        self.assertIn("Self-contained", result)
+        self.assertNotIn(course["title"], result)
+        self.assertIn(course["title"], second.read_text(encoding="utf-8"))
+        self.assertNotIn(course["title"].encode(), page)
+        self.assertEqual(first.read_bytes(), page)
+        self.assertFalse((self.home / SKILL).exists())
+
+    def test_both_builders_reject_duplicate_choices_and_untypable_answers(self):
+        self.cli("new")
+        source = self.work / "course.private.json"
+        original = source.read_bytes()
+        standalone = self.repo / SKILL / "scripts/build_workbook.py"
+        for which, error in (("choice", "distinct choices"), ("answer", "single line")):
+            course = json.loads(original)
+            first, second = course["paths"][0]["lessons"]
+            if which == "choice":
+                first["steps"][1]["choices"][0] = "Finch"
+            else:
+                second["steps"][0]["answers"] = ["Cat\r\nDog"]
+            source.write_text(json.dumps(course), encoding="utf-8")
+            for script in (self.repo / "study.py", standalone):
+                with self.subTest(command=script.name, problem=which):
+                    output = self.work / f"{which}-{script.stem}.private.html"
+                    args = [source, output] if script == standalone else ["build", source, "--output", output]
+                    result = subprocess.run([sys.executable, "-B", script, *args], cwd=self.work,
+                                            text=True, capture_output=True, timeout=20)
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    self.assertIn(error, result.stderr)
+                    self.assertFalse(output.exists())
+
+    def test_keep_distinct_case_and_allow_keys_that_match_single_line_input(self):
+        self.cli("new")
+        source = self.work / "course.private.json"
+        course = json.loads(source.read_bytes())
+        first, second = course["paths"][0]["lessons"]
+        first["steps"][1]["choices"][0] = "finch"
+        second["steps"][0].update(answers=["\nOx\r", "2 +\n 1"], spacing="expression")
+        source.write_text(json.dumps(course), encoding="utf-8")
+        self.cli("build")
+
+    def test_default_names_and_course_limits(self):
+        self.cli("new", "unprotected.json", ok=False)
+        self.assertFalse((self.work / "unprotected.json").exists())
+        self.cli("new", "Creative class.private.json")
+        self.cli("build", "Creative class.private.json", "--output", "ready.html", ok=False)
+        self.assertFalse((self.work / "ready.html").exists())
+        self.cli("build", "Creative class.private.json")
+        self.assertTrue((self.work / "Creative class.private.html").is_file())
+        source = self.work / "bad.json"
+        course = json.loads((self.work / "Creative class.private.json").read_bytes())
+        course["limit"] = 2
+        source.write_text(json.dumps(course), encoding="utf-8")
+        self.cli("build", source, ok=False)
+        self.assertFalse((self.work / "bad.private.html").exists())
+        source.write_text("{", encoding="utf-8")
+        self.cli("build", source, ok=False)
+        self.assertFalse((self.work / "bad.private.html").exists())
 
     def test_clean_user_install_from_another_directory_copies_only_the_skill(self):
         source = self.repo / SKILL
@@ -106,7 +178,7 @@ class StudyCommands(unittest.TestCase):
         self.assertNotIn(str(self.work), report)
         listing = self.cli("list")
         for name in ("drawing", "ang-cyber-board", "python-with-ai", "spanish", "market", "storytelling", "pluto", "ratios",
-                     "mock-exam", "mock-interview", "archive"):
+                     "mock-exam", "mock-interview", "archive", "press"):
             self.assertIn(name, listing)
         self.assertFalse((self.home / ".agents").exists())
         self.assertFalse((self.repo / ".private").exists())

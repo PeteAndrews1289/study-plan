@@ -179,6 +179,7 @@ function showTrace(parent,task,count){
   if(task.reveal==='on-request'){
     parent=details(parent,style==='code'?'Trace this line':'See the explanation');
     parent.className='reveal-note';
+    if(task.revealParts&&course.illustration?.version===1)showBookplate(parent,task.revealParts[count-1]);
   }
   const trace=add(parent,'div','trace');
   trace.setAttribute('aria-live','polite');

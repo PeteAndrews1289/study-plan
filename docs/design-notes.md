@@ -8,6 +8,10 @@ Brief puts the next task, its duration and the start or resume control together.
 
 Use the course's existing [lesson presentation](../.agents/skills/study-plan/references/workbook.md#lesson-presentation) setting. The code and interview layouts have sans-serif headings. The art, language, math, story and general reading layouts use a book face. Each has a small, original cover illustration. An unfamiliar subject gets an open book. The artwork carries no instructions, question content, personal information or assessment evidence. On narrow screens with several starting choices, those choices take precedence over the illustration.
 
+## Give an unfamiliar subject a cover
+
+A [paper theatre](../.agents/skills/study-plan/references/starter.json), [film projector](../examples/visuals/compare.json) and [telescope](../examples/pluto.json) use the same [drawing instructions](../.agents/skills/study-plan/references/workbook.md#draw-a-cover). The author supplies lines, curves and ink names. The workbook has no subject rule for these pictures. The cover disappears in print and shrinks on short phones so the start button has room. The theatre [uses the drawing again](../.agents/skills/study-plan/references/workbook.md#reveal-the-result-in-a-picture) when the learner opens each explanation. The text still gives the whole result and the next problem uses a new cast.
+
 ## Show the work before the answer
 
 In [the museum](../examples/archive.html), examine the postmark, decide what it dates, then open the note. A new record leads to the assessed caption. [Market arithmetic](../examples/market.html) and [Pluto](../examples/pluto.html) use the same [document format](../.agents/skills/study-plan/references/workbook.md#let-the-learner-predict-before-reading). The pictures use five original local illustrations. The scene is a cue. Every number needed for an answer also appears in readable text.
