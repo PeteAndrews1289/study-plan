@@ -4,6 +4,8 @@ Two learners pick the same museum guide bot. One compares the number of correct 
 
 The alpha.5 evaluation runs on fictional work in the full project. It supports any assistant that can respond to the workbook’s JSON requests. A person or a separate assistant judges the teaching. A correct file format alone earns no teaching credit. To measure what people actually learn, use the [separate equal-time study](learning-study.md).
 
+In the [live Codex and Claude trial](live-reasoning-trial.md), both tutors sometimes asked learners to solve a new problem after they had already explained enough. See the first attempts and the separate eight-case check of the revised instructions.
+
 ## Try the review desk
 
 From the project root, run this once with Python 3.8 or later.
