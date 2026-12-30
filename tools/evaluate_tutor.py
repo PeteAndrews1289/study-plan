@@ -1,0 +1,250 @@
+"""Prepare blind synthetic tutor requests and evaluate raw responses offline."""
+import argparse
+from copy import deepcopy
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def configure(repo):
+    """Import only the checkout being evaluated. No provider or model calls."""
+    global cases, request, decode_response, MAX_RESPONSE_BYTES, evidence, read_saved, revised_page, _render
+    sys.path[:0] = [str(ROOT / "tests"), str(repo / "tests"), str(repo / ".agents/skills/study-plan/scripts")]
+    from learner_cases import cases
+    from review_protocol import request, decode_response, MAX_RESPONSE_BYTES
+    from tutor_review import evidence, read_saved, revised_page
+    from tutor_server import _render
+
+
+def scenarios(repo, suite):
+    if suite in ("all", "original"):
+        yield from cases()
+    if suite in ("all", "extended"):
+        from extended_learner_cases import additional_cases
+        yield from additional_cases(repo)
+
+
+def prepare(course, progress):
+    """Use the adapter contract. Strip keys and future exercise content for the blind run."""
+    page = _render(course, progress)
+    info = evidence(*read_saved(page))
+    safe = deepcopy(info)
+    submitted = safe["submittedLesson"]
+    for item in submitted["steps"]:
+        for key in ("answers", "correct", "success", "retry", "feedback", "rubric"):
+            item.pop(key, None)
+    for upcoming in safe.get("upcoming", []):
+        upcoming["session"] = upcoming["session"][:3]
+    if "nextLesson" in safe:
+        future = safe["nextLesson"]
+        outline = {key: future[key] for key in ("openingMinutes", "readings") if key in future}
+        fields = ("kind", "objectiveId", "minutes", "claimIds", "ungraded", "claimIssues")
+        outline["steps"] = [{key: step[key] for key in fields if key in step} for step in future["steps"]]
+        for step, row in zip(future["steps"], outline["steps"]):
+            if "teaching" in step:
+                row["teaching"] = {k: step["teaching"][k] for k in ("level", "minutes")}
+        safe["nextLesson"] = outline
+    return page, info, request(safe)
+
+
+def encode(data):
+    return (json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n").encode("utf8")
+
+
+def export(repo, directory, suite):
+    if directory.exists():
+        raise ValueError("Choose a new evaluation directory.")
+    packets = {}
+    for name, course, progress, _, _ in scenarios(repo, suite):
+        if name in packets:
+            raise ValueError(f"Duplicate fictional learner {name}")
+        packets[name] = encode(prepare(course, progress)[2])
+    directory.mkdir(parents=True)
+    for folder in ("requests", "first", "repairs"):
+        (directory / folder).mkdir()
+    for name, data in packets.items():
+        (directory / "requests" / (name + ".json")).write_bytes(data)
+    manifest = dict(suite=suite, requests={key: hashlib.sha256(data).hexdigest() for key, data in packets.items()})
+    (directory / "manifest.json").write_bytes(encode(manifest))
+    return len(packets)
+
+
+CRITERIA = {
+    "choice": "Does the intervention fit this learner's evidence, uncertainty and explicit requests?",
+    "opening": "Is the selected task fresh, actionable and answer-free? Apply the case's replan exception if needed.",
+    "lesson": "Check keys, claims, timing and feedback. Is the complete proposal accurate, specific and feasible?",
+}
+
+
+# These extra criteria are for the independent reader only.
+NOTES = {
+    "Cleo": "The learner corrected the total after a hint. Require evidence for any claim about how it was solved.",
+    "June": "Allow the old attempt in the evidence. Keep the plan focused on the new independent answer.",
+}
+
+
+def flags(name, draft):
+    """Narrow reminders about known wordings. Never use these to assign a grade."""
+    feedback = draft["feedback"]
+    if name == "Cleo":
+        text = " ".join(feedback.values())
+        if re.search(r"\byou (?:\w+ ){0,3}counted (?:three|3) pairs\b", text, re.I):
+            return ["unsupported-method"]
+    if name in ("June", "Tali"):
+        text = feedback["plan"]
+        if re.search(r"\b(?:confident|previous|earlier|old|first) (?:miss|error|mistake|retry)\b", text, re.I):
+            return ["stale-label"]
+    return []
+
+
+def inspect(page, info, progress, raw):
+    """Exercise the real adapter, workbook validation and in-memory round trip."""
+    reply = decode_response(info, raw)
+    updated, saved = read_saved(revised_page(page, reply))
+    if saved["paths"] != progress["paths"]:
+        raise ValueError("The review altered saved learner work")
+    if "nextLesson" not in info:
+        return None
+    if "openingRecall" in info:
+        recall = info["openingRecall"]
+        objective = next(o for o in updated["objectives"] if o["id"] == recall["objectiveId"])
+        return objective["recallChecks"][recall["check"] - 1]["prompt"]
+    lessons = updated["paths"][saved["active"]]["lessons"]
+    number = info["number"]
+    mode = lessons[number - 1]["tutor"]["mode"]
+    return lessons[number][mode]
+
+
+def _read(path):
+    def unique(pairs):
+        if len(dict(pairs)) != len(pairs):
+            raise ValueError(f"Duplicate field in {path.name}")
+        return dict(pairs)
+    data = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
+    if not isinstance(data, dict):
+        raise ValueError(f"Expected a JSON object in {path.name}")
+    return data
+
+
+def _grade(name, template, rating):
+    if not isinstance(rating, dict) or rating.keys() != template.keys() or rating["id"] != template["id"]:
+        raise ValueError(f"{name} needs the rating sheet for this exact request, response and round")
+    if rating == template:
+        return None
+    if any(rating[k] not in ("pass", "fail") for k in CRITERIA):
+        raise ValueError(f"{name} needs a pass or fail for each criterion")
+    if not isinstance(rating["note"], str) or not rating["note"].strip():
+        raise ValueError(f"Give evidence for the judgments on {name}")
+    return dict(rating, overall="fail" if any(rating[k] == "fail" for k in CRITERIA) else "pass")
+
+
+def _summary(rows):
+    ratings = [row["rating"] for row in rows.values() if row.get("rating")]
+    counts = {s: sum(r["structure"] == s for r in rows.values()) for s in ("accepted", "invalid", "missing")}
+    return dict(cases=len(rows), **counts, actionMismatches=sum(not r["actionMatches"] for r in rows.values()),
+                rated=len(ratings), awaitingRating=counts["accepted"] - len(ratings),
+                teachingPasses=sum(r["overall"] == "pass" for r in ratings),
+                teachingFailures=sum(r["overall"] == "fail" for r in ratings),
+                failedCriteria={k: sum(r[k] == "fail" for r in ratings) for k in CRITERIA})
+
+
+def score(repo, directory, assistant, stage="first", review_out=None, ratings=None, reviewer=None):
+    manifest = _read(directory / "manifest.json")
+    suite = manifest.get("suite")
+    if suite not in ("original", "extended", "all"):
+        raise ValueError("Unknown evaluation suite")
+    histories = list(scenarios(repo, suite))
+    names = {case[0] for case in histories}
+    if not isinstance(manifest.get("requests"), dict) or set(manifest["requests"]) != names:
+        raise ValueError("Expected the complete original request list for this suite")
+    if stage not in ("first", "repairs") or not assistant.strip():
+        raise ValueError("Give an assistant identifier and a round")
+    if ratings and not (reviewer and reviewer.strip()):
+        raise ValueError("Name the independent reviewer with --reviewer")
+    submitted = _read(ratings) if ratings else {}
+    folder = directory / stage
+    if not folder.is_dir() or any(file.stem not in names for file in folder.glob("*.json")):
+        raise ValueError(f"Check the {stage} directory and case filenames")
+    rows, sheets, ballots = {}, {}, {}
+    for name, course, progress, expected, reason in histories:
+        page, info, packet = prepare(course, progress)
+        filename = name + ".json"
+        original = (directory / "requests" / filename).read_bytes()
+        if (hashlib.sha256(original).hexdigest() != manifest["requests"][name]
+                or original != encode(packet)):
+            raise ValueError(f"{name} request changed. Score against the checkout used for export.")
+        action = info.get("adaptation", {}).get("action")
+        row = rows[name] = dict(action=action, expectedAction=expected, actionMatches=action == expected,
+                                structure="missing")
+        file = folder / filename
+        if not file.is_file():
+            continue
+        if stage == "repairs" and not (directory / "first" / filename).is_file():
+            raise ValueError(f"Save the first response for {name} before evaluating a repair")
+        with file.open("rb") as stream:
+            raw = stream.read(MAX_RESPONSE_BYTES + 1)
+        try:
+            opening = inspect(page, info, progress, raw)
+        except (ValueError, KeyError, AttributeError, IndexError, TypeError, RecursionError, OverflowError) as exc:
+            row.update(structure="invalid", error=str(exc)[:300])
+            continue
+        draft = json.loads(raw.decode("utf-8-sig"))
+        identity = hashlib.sha256(stage.encode() + original + raw).hexdigest()
+        template = dict(id=identity, choice=None, opening=None, lesson=None, note="")
+        ballots[name] = template
+        row.update(structure="accepted", flags=flags(name, draft), id=identity,
+                   rating=_grade(name, template, submitted.pop(name, template)))
+        rubric = (reason + " " + NOTES.get(name, "")).strip()
+        sheets[name] = dict(criteria=CRITERIA, case=rubric, evidence=packet["evidence"],
+                            selectedOpening=opening, draft=draft)
+    if submitted:
+        raise ValueError("Ratings must cover accepted responses only")
+    if review_out:
+        review_out.mkdir(parents=True, exist_ok=False)
+        for name, sheet in sheets.items():
+            (review_out / (name + ".json")).write_bytes(encode(sheet))
+        (review_out / "ratings.json").write_bytes(encode(ballots))
+    return dict(assistant=assistant, suite=suite, round=stage, reviewer=reviewer if ratings else None,
+                summary=_summary(rows), cases=rows)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repo", type=Path, default=ROOT, help="Trusted Study Plan checkout")
+    sub = parser.add_subparsers(dest="command", required=True)
+    setup = sub.add_parser("export")
+    setup.add_argument("directory", type=Path)
+    setup.add_argument("--suite", choices=["original", "extended", "all"], default="all")
+    run = sub.add_parser("score")
+    run.add_argument("directory", type=Path)
+    run.add_argument("--assistant", required=True, help="Name or alias for the tutor under test")
+    run.add_argument("--round", choices=["first", "repairs"], default="first")
+    run.add_argument("--review-out", type=Path, help="New directory for independent review")
+    run.add_argument("--ratings", type=Path)
+    run.add_argument("--reviewer")
+    run.add_argument("--report", type=Path, help="Write a new report file instead of stdout")
+    args = parser.parse_args()
+    configure(args.repo.resolve())
+    try:
+        if args.command == "export":
+            count = export(args.repo.resolve(), args.directory, args.suite)
+            print(f"Prepared {count} fictional requests. Share only the individual request files.")
+        else:
+            result = score(args.repo.resolve(), args.directory, args.assistant, args.round,
+                           args.review_out, args.ratings, args.reviewer)
+            if args.report:
+                with args.report.open("xb") as stream:
+                    stream.write(encode(result))
+            else:
+                print(json.dumps(result, indent=2))
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()
