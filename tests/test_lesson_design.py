@@ -51,6 +51,10 @@ class LessonFigures(unittest.TestCase):
         # Omit the entire optional drawing in a text-only copy.
         art = course.pop("illustration")
         validate(course)
+        course["illustration"] = dict(art)
+        del course["illustration"]["coverParts"]
+        with self.assertRaisesRegex(ValueError, "coverParts"):
+            validate(course)
         course["illustration"] = art
         for value in ([["fox"]], [["fox"], ["cat"], ["camel"]], [[], [], ["cat", "cat"]],
                       "cat", [["cat"], [], [["fox"]]]):

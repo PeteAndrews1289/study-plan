@@ -684,10 +684,12 @@ def validate(course, *, visuals=None):
             ids.add(path_id)
             validate_path(path, course["limit"], objectives, visuals)
             if parts is not None:
-                frames = (frame for unit in path["lessons"] for _, tasks in activity_groups(unit)
-                          for task in tasks for frame in task.get("revealParts", []))
-                require(all(parts.issuperset(frame) for frame in frames),
-                        "Use known illustration part names in revealParts")
+                scenes = (task["revealParts"] for unit in path["lessons"] for _, tasks in activity_groups(unit)
+                          for task in tasks if "revealParts" in task)
+                for frames in scenes:
+                    require("coverParts" in course["illustration"], "Set illustration coverParts so the cover shows only the starting scene")
+                    require(all(parts.issuperset(frame) for frame in frames),
+                            "Use known illustration part names in revealParts")
         except ValueError as exc:
             raise ValueError(f"Path {index + 1} — {exc}") from exc
     validate_sources(course)
