@@ -893,7 +893,7 @@ function compatibleCheck(unit,entry){
   if(!d||!Array.isArray(d.attempts)||d.attempts.length>config.probes.length)return false;
   const valid=d.attempts.every((a,j)=>{
     const task=config.probes[j];
-    if(!a||typeof a.input!=='string'||typeof a.hint!=='boolean'||(a.hint&&!task.hint)||
+    if(!a||Object.hasOwn(a,'lessonFeedback')||typeof a.input!=='string'||typeof a.hint!=='boolean'||(a.hint&&!task.hint)||
         ![null,'guessing','unsure','confident'].includes(a.confidence))return false;
     if(j&&(!d.attempts[0].result||nextRoute(config,d.attempts.slice(0,j))))return false;
     if(task.kind==='choice'&&a.input!==''&&!task.choices.some((_,n)=>String(n)===a.input))return false;
@@ -986,7 +986,9 @@ function compatible(x){
           return compatibleCheck(p.lessons[j],entry)&&(j===0||s.log[j-1]?.finished)&&Number.isInteger(entry.step)&&entry.step>=0&&
             entry.step<count&&entry.unlocked>=entry.step&&entry.unlocked<count&&
             Array.isArray(entry.attempts)&&entry.attempts.length===count&&
-            entry.attempts.every(a=>a&&Array.isArray(a.tries)&&Array.isArray(a.criteria)&&
+            entry.attempts.every((a,k)=>a&&Array.isArray(a.tries)&&Array.isArray(a.criteria)&&
+              (!Object.hasOwn(a,'lessonFeedback')||(!p.lessons[j].mock&&(!entry.diagnostic||entry.diagnostic.route)&&
+                k>=(j?1:0)&&k<=entry.unlocked&&validLessonFeedback(a.lessonFeedback)))&&
               (!Object.hasOwn(a,'activeSeconds')||(Number.isInteger(a.activeSeconds)&&a.activeSeconds>=3&&a.activeSeconds<=3600))&&
               (!Object.hasOwn(a,'coach')||validCoachState(a))&&
               (!Object.hasOwn(a,'reasoning')||(typeof a.reasoning==='string'&&a.reasoning.length<=1800))&&
@@ -1616,12 +1618,15 @@ function paintReview(){
   const provider=reviewStatus.provider;
   const name=provider==='Codex'?'Codex':provider?'the local adapter “'+provider+'”':'your configured reviewer';
   const memory=memoryItems().length?'selected course memory, ':'';
+  const shared=log().reduce((n,row)=>n+(row?.finished?row.attempts.filter(a=>a.lessonFeedback?.share).length:0),0);
   detail.textContent='Send saved course evidence, profile, '+memory+'corrections, answers and notes to '+name+' for feedback'+
     (detail.dataset.adapting==='true'?' and a tailored next lesson if time allows.':'. Started lessons stay intact.')+
+    (shared?' Includes feedback on '+shared+(shared===1?' step.':' steps.'):'')+
     (provider==='Codex'?' This uses your Codex allowance.':' The reviewer may send data to a model service and incur charges.');
   note.textContent=active?'Your tutor is reviewing the saved work. You can leave this tab open. The new review will appear here automatically.':
     (state==='ready'?'':reviewStatus.message);
   document.querySelectorAll('.tutorCard select,.report .profile textarea').forEach(x=>{x.disabled=active});
+  document.querySelectorAll('.lesson-feedback fieldset').forEach(x=>{x.disabled=active});
   if(!canStore)note.textContent='Reconnect your workbook before requesting a review.';
 }
 async function refreshTutor(){
@@ -2280,8 +2285,12 @@ function lesson(index=log()[current].step){
   const start=checkMinutes(current)+steps.slice(0,index).reduce((a,x)=>a+x.minutes,0);
   add(panel,'div','label','Step '+(index+1)+' of '+steps.length+'   /   Budget · '+start+'–'+(start+task.minutes)+' min');
   studyPace.begin(panel,task,result,index,state);
-  if(task.teaching&&!result.teaching?.done&&!result.ungraded&&!sourceIssue(task))
-    return explainBeforeCheck(panel,task,result,index);
+  const canComment=!unit.mock&&index>=(current?1:0);
+  if(task.teaching&&!result.teaching?.done&&!result.ungraded&&!sourceIssue(task)){
+    explainBeforeCheck(panel,task,result,index);
+    if(canComment)feedbackOnStep(panel,result);
+    return;
+  }
   const h=add(panel,'h1','',task.title);
   h.style.fontSize='clamp(30px,3.4vw,46px)';
   if(!index)routeSummary(panel,current);
@@ -2325,6 +2334,7 @@ function lesson(index=log()[current].step){
   const follow=coach?add(panel,'div','coach-follow'):null;
   const actions=add(panel,'div','actions');
   const below=add(panel,'div','actions');
+  if(canComment)feedbackOnStep(panel,result);
   if(index>0&&!state.mock)button(below,'← Previous step',()=>lesson(index-1),'plain');
   function say(text,warm=false,cue=''){
     message.hidden=false;
@@ -2810,6 +2820,7 @@ function finish(i){
     const finalResult=last?result:verdict(path.lessons.length-1);
     add(track,'p','sub',finalResult.advance?'Compare your final work with your original goal. What can you now do on your own?':'Save your progress to revisit the parts that still need practice. Finishing a course does not prove mastery.');
   }
+  feedbackForReview(track,i);
   const reviewActions=offer?tutorPanel(track,i):null;
   const actions=reviewActions||add(track,'div','actions');
   const skip=reviewActions&&upcoming===next&&!log()[next];

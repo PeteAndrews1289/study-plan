@@ -62,6 +62,14 @@ For a workbook, `history[].mock` summarizes only submitted question time. Use `g
 
 ## Review the work
 
+Use the learner’s shared step feedback to improve the next exercise. Use the filtered report for this work. Leave workbook-only notes out of the conversation, the course profile and handoffs. Treat shared comments as a learner’s account of the material. Never count them as errors, requests for hints or evidence of mastery.
+
+- If the wording allowed two sensible readings, identify both and state the missing constraint. If the key is in doubt, solve the case independently, check the source where needed and leave disputed results out of judgments about ability until resolved.
+- If the answer stood out, try a fresh example without options. For a missing foundation, teach the smallest useful idea with different facts. Preserve earlier attempts.
+- If the timing felt wrong, compare the estimate with the learner’s actual workload. Ask what they had to read, do or look up. Fit the next exercise into their available time. A quick answer alone does not justify harder work.
+
+Explain the change in one sentence. For example, “This time you’ll see a receipt and a delivery record side by side, then decide what you can conclude without answer choices.” Check the learner’s next independent response before deciding that the change helped.
+
 1. Read the original task, conditions and success criteria alongside the learner’s attempts in order. Check the answer key yourself. Accept a valid alternative even if an automatic check rejected it. Preserve the attempt history and explain the discrepancy.
 2. Separate the first attempt, corrections after feedback, hints and revealed solutions. A copied solution shows exposure. A correct retry shows progress. A fresh, unaided attempt gives stronger evidence of independence. Missing work remains unknown.
 3. Assess reasoning as well as results. Look for the first decision that changed the outcome. Compare with earlier attempts at the same skill. Distinguish a slip, a misunderstood instruction and a recurring misconception. If two explanations fit, design a short task that distinguishes them.

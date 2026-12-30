@@ -85,7 +85,7 @@ class DemoTests(unittest.TestCase):
         source = self.examples / "market.json"
         initial = source.read_text(encoding="utf-8")
         for key in ("tutor", "progress", "memory", "deferredActivity", "schedule", "scheduledDate",
-                    "startedAt", "submittedAt"):
+                    "startedAt", "submittedAt", "lessonFeedback"):
             course = json.loads(initial)
             course["paths"][0]["lessons"][0][key] = {"notes": "fictional"}
             source.write_text(json.dumps(course), encoding="utf-8")

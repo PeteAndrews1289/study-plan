@@ -1,4 +1,98 @@
 // All explanations and comparisons are authored with the course. The page never grades prose.
+// A learner's comment describes a step, never the correctness of an attempt.
+// This function is also used while restoring a saved workbook at startup.
+function feedbackIssues(){
+  return {
+    unclear:'The wording was unclear',missing:'I needed more explanation',
+    giveaway:'The answer was too obvious',disputed:'I question the answer or feedback',
+    'pace-fast':'I needed more time','pace-slow':'I finished much sooner'
+  };
+}
+function validLessonFeedback(value){
+  return !!value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===3&&
+    typeof value.issue==='string'&&Object.hasOwn(feedbackIssues(),value.issue)&&
+    typeof value.note==='string'&&value.note.length<=400&&!/[\uD800-\uDFFF]/u.test(value.note)&&
+    typeof value.share==='boolean';
+}
+function feedbackOnStep(parent,attempt,location=''){
+  const issues=feedbackIssues();
+  const box=details(parent,'');
+  box.className='lesson-feedback coach-private';
+  const summary=box.querySelector('summary');
+  function title(){
+    const saved=attempt.lessonFeedback;
+    summary.textContent=location?'Feedback · '+location:'Feedback on this step';
+    if(saved)add(summary,'span','',issues[saved.issue]+' · '+(saved.share?'Include in review':'Workbook only'));
+  }
+  title();
+  // Build the editor only on request. It must never take focus from an answer.
+  box.ontoggle=()=>{
+    if(!box.open||box.querySelector('fieldset'))return;
+    const fields=add(box,'fieldset');
+    fields.disabled=reviewSending||reviewStatus.state==='running';
+    const question=add(fields,'label','','What needs work?');
+    const issue=add(question,'select');
+    const placeholder=add(issue,'option','','Choose a reason');
+    placeholder.value='';
+    placeholder.disabled=true;
+    for(const [key,text] of Object.entries(issues))add(issue,'option','',text).value=key;
+    issue.value=attempt.lessonFeedback?.issue||'';
+    const editor=add(fields,'div');
+    editor.hidden=!issue.value;
+    const note=add(add(editor,'label','','Note for this step'),'textarea');
+    note.placeholder='Optional · Which detail would you change?';
+    note.maxLength=400;
+    note.rows=2;
+    note.value=attempt.lessonFeedback?.note||'';
+    const consent=add(editor,'label','feedback-consent');
+    const share=add(consent,'input');
+    share.type='checkbox';
+    share.checked=attempt.lessonFeedback?.share||false;
+    add(consent,'span','','Include in tutor review');
+    add(editor,'p','sub','The workbook and its backups keep this note. Check the box to include it in future reviews until you turn sharing off. Leave out sensitive details.');
+    const remove=button(editor,'Remove feedback',()=>{
+      delete attempt.lessonFeedback;
+      save();
+      fields.remove();
+      title();
+      if(location){
+        const group=box.parentElement;
+        const next=box.nextElementSibling||box.previousElementSibling;
+        box.remove();
+        if(next)next.querySelector('summary').focus();
+        else{
+          group.textContent='Step feedback removed.';
+          group.tabIndex=-1;
+          group.focus();
+        }
+      }else{
+        box.open=false;
+        summary.focus();
+      }
+      paintReview();
+    },'plain');
+    remove.classList.add('remove-feedback');
+    function record(){
+      if(fields.disabled||!issue.value)return;
+      editor.hidden=false;
+      attempt.lessonFeedback={issue:issue.value,note:note.value,share:share.checked};
+      title();
+      save();
+      if(location)paintReview();
+    }
+    issue.onchange=share.onchange=note.oninput=record;
+  };
+}
+function feedbackForReview(panel,i){
+  const state=log()[i];
+  if(!state.attempts.some(a=>a.lessonFeedback))return;
+  const list=add(panel,'div','feedback-list coach-private');
+  const steps=stepsFor(i);
+  state.attempts.forEach((a,j)=>{
+    if(a.lessonFeedback)feedbackOnStep(list,a,'Step '+(j+1)+' · '+steps[j].title);
+  });
+}
+
 function readingSections(parent,sections){
   for(const part of sections){
     add(parent,'h3','',part.title).dir='auto';

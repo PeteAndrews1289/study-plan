@@ -61,6 +61,18 @@ def validate_coach_attempt(task, attempt):
                 "Try the exercise before the transfer case")
 
 
+def validate_lesson_feedback(value):
+    """Keep optional course feedback distinct from responses and assessment evidence."""
+    require(isinstance(value, dict) and set(value) == {"issue", "note", "share"}
+            and value["issue"] in ("unclear", "missing", "giveaway", "disputed", "pace-fast", "pace-slow")
+            and type(value["share"]) is bool, "Invalid lesson feedback")
+    # Match the browser's maxlength, including characters represented by two UTF-16 units.
+    note = value["note"]
+    require(isinstance(note, str) and len(note) <= 400
+            and not any("\ud800" <= c <= "\udfff" for c in note)
+            and len(note.encode("utf-16-le")) <= 800, "Invalid lesson feedback note")
+
+
 def read_saved(page):
     course = read_json_element(page, "data")
     validate(course)
@@ -100,6 +112,11 @@ def read_saved(page):
                 require(quick or "skipped" not in attempt, "Only a quick check can be skipped")
                 require(isinstance(attempt["tries"], list) and isinstance(attempt["criteria"], list),
                         "Unexpected attempt data")
+                if "lessonFeedback" in attempt:
+                    require(int(i != 0) <= index <= entry["unlocked"] and "mock" not in unit
+                            and ("diagnostic" not in entry or entry["diagnostic"]["route"]),
+                            "Lesson feedback requires an unlocked authored step")
+                    validate_lesson_feedback(attempt["lessonFeedback"])
                 if "warmup" in attempt:
                     note = attempt["warmup"]
                     require(i > 0 and index == 0 and isinstance(note, dict)
@@ -307,6 +324,28 @@ def check_evidence(task, attempt, issues):
     return item
 
 
+def shared_lesson_feedback(steps, record, opening, issues):
+    """Use displayed step numbers. Share only opted-in comments and visible context."""
+    notes = []
+    for index, task in enumerate(steps, opening):
+        attempt = record["attempts"][index]
+        flag = attempt.get("lessonFeedback")
+        if not flag or flag.get("share") is not True:
+            continue
+        item = dict(stepNumber=index + 1, issue=flag["issue"], note=flag["note"])
+        withheld = source_evidence(task, issues, attempt).get("ungraded")
+        if "teaching" in task and not withheld and not attempt.get("teaching", {}).get("done"):
+            # Before the fresh check, only the step label is public in the lesson rail.
+            item["title"] = task["label"]
+        else:
+            item.update(title=task["title"], prompt=task["prompt"])
+            revealed = not task.get("coach", {}).get("commitFirst") or attempt.get("coach", {}).get("options")
+            if task["kind"] == "choice" and not withheld and revealed:
+                item["choices"] = task["choices"]
+        notes.append(item)
+    return notes
+
+
 def public_objectives(course):
     """Keep unattempted checks and answer keys out of review and research packets."""
     return [{k: v for k, v in goal.items() if k not in ("quickCheck", "recallChecks")}
@@ -361,6 +400,10 @@ def report(course, progress, now=None):
                       reflection=record["notes"], self_rating=record["self"])
         if "mock" in unit:
             lesson["mock"] = mock_summary(unit, record, evidence)
+        else:
+            comments = shared_lesson_feedback(steps, record, int(i != 0), issues)
+            if comments:
+                lesson["lessonFeedback"] = comments
         if "scheduledDate" in record:
             lesson["scheduledDate"] = record["scheduledDate"]
         if record.get("mapOpening", {}).get("quickCheck"):

@@ -4,7 +4,7 @@ import os
 import unittest
 
 ENGINES = ("chromium", "firefox", "webkit")
-MODULES = ("browser_course_request", "browser_author", "browser_themes",
+MODULES = ("browser_course_request", "browser_author", "browser_themes", "browser_lesson_feedback",
            "browser_lesson_tools", "browser_transfer", "browser_fieldbook_links",
            "browser_recovery", "browser_embedded_recovery", "browser_upgrade", "browser_save_status")
 

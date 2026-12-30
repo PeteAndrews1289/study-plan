@@ -28,6 +28,10 @@ The launcher listens on `127.0.0.1` with a new private link each time. Treat the
 
 ## Before you ask for a review
 
+**Feedback on this step** is optional. The workbook stores the reason, note and sharing choice with the step. It keeps them out of print and profile exports. **Include in tutor review** starts off for each step. Turning it on includes the reason, note, step number and task context in the review evidence for this course path. It does not contact a reviewer by itself. Use the lesson results to check sharing before requesting a review.
+
+Uncheck that box to stop sharing on future reviews. **Reset profile** turns sharing off for all step feedback on the current path. **Remove feedback** clears the entry from the working copy. All three actions leave previous copies, exports and submitted reviews intact. Anyone who opens the full saved workbook can still see the notes it contains.
+
 Stop the launcher before moving, replacing or restoring its workbook. An older launcher could send the wrong work to the selected reviewer if a different export replaced the open file. The updated launcher checks the course and export and rejects different content at a revision it already knows. Files duplicated outside the workbook can share an ID. The launcher cannot distinguish every external edit from a legitimate update. Keep one working copy.
 
 If the page reports a replacement, save a separate copy of the tab you can still see. Stop the launcher, inspect both files offline and resume only the one you intend to use. Generate a fresh request for that copy. An update cannot recall a review already sent.

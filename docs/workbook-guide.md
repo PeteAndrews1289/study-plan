@@ -30,6 +30,12 @@ Open **Brief** to start or resume your next lesson. Its time is the full session
 
 Each example works offline. Short answers use prepared checks. For a spoken response or a sketch, you compare your work with visible criteria. The workbook records hints and retries, then chooses a prepared opening for the next session.
 
+### Flag an issue while you study
+
+Open **Feedback on this step** below a reading, question or reflection. Pick what needs work. You can add a short note such as “Both answers work if the deadline means the start time.” The workbook saves the reason as soon as you select it. Your score, confidence and access to later steps stay the same. Time spent typing in the feedback form is excluded from the active exercise estimate.
+
+Feedback stays in the workbook by default. Choose **Include in tutor review** for any comment you want your reviewer to consider. At the end of the lesson you can edit, remove or stop sharing each comment. [Check what a review includes](privacy.md#before-you-ask-for-a-review). Starting diagnostics, automatic warm-ups and mock assessments skip this control.
+
 ### Try a graph, timeline or scenario
 
 Open [the interactive preview](../examples/visuals/explore.html) from the extracted project. Each case uses fictional data. Choose **Open workbook** to [practice a new case](../examples/visuals/relations.html) and save progress. Each path takes eight minutes, including a separate question and reflection.

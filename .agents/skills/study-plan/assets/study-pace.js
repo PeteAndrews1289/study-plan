@@ -19,11 +19,16 @@ const studyPace=(()=>{
       if(gap<0||gap>90000)active.valid=false;
       else active.elapsed+=gap;
     }
-    active.since=pause||document.hidden||!document.hasFocus()?null:now;
+    active.since=pause||document.hidden||!document.hasFocus()||
+      document.activeElement?.closest('.lesson-feedback')?null:now;
   }
   for(const event of ['pointerdown','keydown','input','wheel','touchmove'])
     document.addEventListener(event,()=>tick(),{passive:true,capture:true});
   document.addEventListener('visibilitychange',()=>tick());
+  // Writing a note about a confusing question is not time spent solving it.
+  for(const event of ['focusin','focusout'])document.addEventListener(event,e=>{
+    if(e.target.closest('.lesson-feedback'))tick();
+  });
   for(const event of ['blur','pagehide'])window.addEventListener(event,()=>tick(true));
   for(const event of ['focus','pageshow'])window.addEventListener(event,()=>tick());
   function leave(){

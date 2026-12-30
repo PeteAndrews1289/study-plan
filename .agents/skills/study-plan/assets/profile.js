@@ -298,11 +298,14 @@ function profilePage(message='',key='',previous=''){
     update();download(course.id+'-profile.private.json',preview.textContent);
   },'btn alt');
   button(manage,'Reset profile',()=>{
-    if(!window.confirm('Clear your stated details, imported memory, teaching preferences, comparison results, corrections and observations for this path? Previous work, lesson text, historical feedback and earlier backups will remain.'))return;
+    if(!window.confirm('Clear your stated details, imported memory, teaching preferences, comparison results, corrections and observations for this path? Step feedback will stay in the workbook with sharing off. Previous work, lesson text, historical feedback and earlier backups will remain.'))return;
     delete sessionState().memory;
     sessionState().profile={};
     delete sessionState().teachingPreferences;
-    for(const row of log())for(const attempt of row?.attempts||[])if(attempt.teaching)delete attempt.teaching.feedback;
+    for(const row of log())for(const attempt of row?.attempts||[]){
+      if(attempt.teaching)delete attempt.teaching.feedback;
+      if(attempt.lessonFeedback)attempt.lessonFeedback.share=false;
+    }
     sessionState().personalization={version:1,clearedThrough:countDone(),decisions:[]};
     profilePage('Profile reset. New observations will begin with your next completed lesson.');
   },'plain');
