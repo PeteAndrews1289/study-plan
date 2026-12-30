@@ -28,7 +28,7 @@ Give the participant their private number and withdrawal instructions. Do not re
 
 ## Run both assignments
 
-Use the order in the private session file. The [offline session timer](learning-study.md#time-a-session-offline) also prints a blank observation sheet. For each assignment, start the clock before setup. Present the agreed goal and the same instruction. Allow the learner to study until the teaching allowance ends. Include model delays, setup, hints, reading, practice and feedback. Record the first attempt time, hints and observed retries.
+Use the order in the private session file. The [offline session timer](learning-study.md#time-a-session-offline) also prints a blank observation sheet. For each assignment, start the clock before setup. Present the agreed goal and the same instruction. Keep the timer visible. A reminder appears during the final 15 seconds of each part. Start the check or finish timing before zero. Record the actual time even if you go over. Include model delays, setup, hints, reading, practice and feedback. Record the first attempt time, hints and observed retries.
 
 At the boundary, put away the lesson and assistant. Hand the learner only the unseen task for that goal. Say “Please try this by yourself. You can leave it blank. Tell me if you use any help.” Record the actual teaching seconds, total session seconds and any assistance. Never replace an incorrect answer with a blank. Do not reveal the solution.
 

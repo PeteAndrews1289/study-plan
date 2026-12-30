@@ -40,7 +40,7 @@ main{padding:clamp(24px,5vw,52px) 0 36px;display:grid;grid-template-columns:minm
 #ruler::after{content:"";position:absolute;top:-6px;left:var(--position,0%);width:4px;height:24px;background:var(--rust);transform:translateX(-50%)}
 .ends{font-weight:400;font-size:14px;flex-wrap:wrap;gap:6px}
 #status,.warn{font-weight:600;color:var(--rust)}
-#status:empty{display:none}
+#status{min-height:1.55em}
 .controls{justify-content:flex-start;flex-wrap:wrap;gap:5px 24px;margin-top:20px}
 #advance{padding:13px 22px}
 .sheet{border-top:2px solid var(--ink);padding-top:15px}
@@ -247,8 +247,12 @@ function tick(){
   const over=elapsed>limit;
   display(Math.ceil(Math.abs(limit-elapsed)/1000),over?'Over by':'Remaining',
     duration(counts[phase])+' elapsed',over,elapsed/limit);
-  text('status',clockError?'The device clock moved backward. Check your times independently.':
-    elapsed>=limit?(phase==='teach'?'Teaching time is up. Begin the check.':'Time is up. Finish the check.'):'');
+  // Keep one live message throughout the last 15 seconds, even if the tab wakes late.
+  let notice='';
+  if(clockError)notice='The device clock moved backward. Check your times independently.';
+  else if(elapsed>=limit)notice=phase==='teach'?'Teaching time is up. Begin the check.':'Time is up. Finish the check.';
+  else if(limit-elapsed<=15000)notice=phase==='teach'?'Final 15 seconds of teaching.':'Final 15 seconds of the check.';
+  text('status',notice);
   text('seconds',counts.teach+counts.check+counts.week);
   text('teachingSeconds',counts.teach);
 }
@@ -271,8 +275,8 @@ function begin(next){
   for(const id of ['teachingSeconds','firstAttemptSeconds','hintCount'])byId(id).parentElement.hidden=week();
   text('stage',week()?'Follow-up':'First session  /  '+(next==='teach'?'1':'2')+' of 2');
   text('title',phase==='teach'?'Teaching & practice':names[phase]);
-  text('guide',phase==='teach'?'Include all setup and instruction. Start the check when teaching ends.':
-    'Present the fresh task without notes, answers or tutor help. Keep the actual time if the check runs over.');
+  text('guide',phase==='teach'?'Include setup and instruction. Start the check when teaching ends, before zero.':
+    'Give a fresh task without notes, answers or tutor help. Finish before zero. Record any overrun.');
   text('advance',phase==='teach'?'Start independent check':'Finish timing');
   text('explanation',phase==='teach'?'Mark the first submitted practice attempt once. Count only practice hints.':
     'Note any help on the check separately. Preserve wrong answers for scoring.');

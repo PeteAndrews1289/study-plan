@@ -98,6 +98,31 @@ class StudyTimerTests(unittest.TestCase):
         self.assertIn("Teaching · 121 s · 1 s over", p.inner_text("#timing-notes"))
         self.assertEqual(self.values(), dict(seconds=123, teachingSeconds=121, firstAttemptSeconds=None, hints=0))
 
+    def test_last_fifteen_seconds_give_one_cue_without_moving_the_button_or_extending_time(self):
+        p = self.page
+        p.click("#advance")
+        status = p.locator("#status")
+        self.assertEqual(status.get_attribute("role"), "status")
+        button = p.locator("#advance")
+        for start, limit, activity in ((0, 900, "teaching"), (899, 300, "check")):
+            self.elapsed(start + limit - 15.001)
+            self.assertEqual(status.text_content(), "")
+            top = button.bounding_box()["y"]
+            self.elapsed(start + limit - 15)
+            self.assertEqual(p.inner_text("#time"), "00:15")
+            self.assertIn("Final 15 seconds", status.inner_text())
+            self.assertIn(activity, status.inner_text())
+            self.assertEqual(button.bounding_box()["y"], top)
+            self.assertTrue(button.evaluate("b => b === document.activeElement"))
+            # Retain the live text node so later ticks do not repeat the cue.
+            cue = status.evaluate_handle("s => s.firstChild")
+            self.elapsed(start + limit - 1)
+            self.assertTrue(status.evaluate("(s, cue) => s.firstChild === cue", cue))
+            p.keyboard.press("Enter")
+            self.assertEqual(status.text_content(), "")
+        self.assertEqual(self.values()["seconds"], 1198)
+        self.assertEqual(self.values()["teachingSeconds"], 899)
+
     def test_separate_week_check(self):
         p = self.page
         p.check("input[value=week]")
@@ -107,7 +132,11 @@ class StudyTimerTests(unittest.TestCase):
         p.click("#advance")
         self.assertEqual(p.inner_text("#time"), "04:00")
         self.assertTrue(p.is_hidden("#marks"))
+        self.elapsed(234)  # Return from a background tab during the final 15 seconds.
+        self.assertIn("Final 15 seconds", p.inner_text("#status"))
+        self.assertEqual(p.inner_text("#time"), "00:06")
         self.elapsed(240)
+        self.assertIn("Time is up", p.inner_text("#status"))
         p.click("#advance")
         self.assertNotIn("over", p.inner_text("#timing-notes"))
         self.assertEqual(self.values(), {"seconds": 240})
@@ -156,6 +185,8 @@ class StudyTimerTests(unittest.TestCase):
         self.elapsed(31)
         self.assertIn("clock moved backward", p.inner_text("#status"))
         self.assertEqual(self.values()["seconds"], 41)
+        self.elapsed(889)
+        self.assertIn("clock moved backward", p.inner_text("#status"))
         p.click("#end")
         self.assertIn("Verify", p.inner_text("#status"))
 
