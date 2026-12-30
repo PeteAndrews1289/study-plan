@@ -1660,24 +1660,35 @@ function queueWrite(){
   clearTimeout(saveTimer);
   saveTimer=setTimeout(writeProgress,100);
 }
+async function syncReceipt(path,options={}){
+  // A local write may have succeeded even if the reply stops halfway through.
+  // Bound both the wait for headers and the body. Never replay an uncertain POST.
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),15000);
+  try{
+    const response=await fetch(path,{...options,cache:'no-store',signal:controller.signal});
+    if(!response.ok&&response.status!==409)throw new Error('Local session unavailable');
+    return {status:response.status,data:response.ok?await response.json():null};
+  }finally{clearTimeout(timer)}
+}
 async function writeProgress(){
   if(!canStore||!pending||writing)return;
   writing=true;pending=false;
   const revision=snapshot.revision;
   const payload=JSON.stringify({version:edition,revision,progress:{...snapshot,revision:revision+1}});
   try{
-    const response=await fetch('save',{method:'POST',headers:{'Content-Type':'application/json'},body:payload,cache:'no-store'});
+    const response=await syncReceipt('save',{method:'POST',headers:{'Content-Type':'application/json'},body:payload});
+    if(!canStore)return;
     if(response.status===409){
       conflict('The workbook changed while you were editing. Save a copy to keep these changes, then reload the updated workbook.');
       return;
     }
-    if(!response.ok)throw new Error('save failed');
-    const result=await response.json();
+    const result=response.data;
     if(result.version!==edition||result.revision!==revision+1)throw new Error('save mismatch');
     snapshot.revision=result.revision;
     if(!pending)indicate('Saved to your private workbook');
   }catch(err){
-    conflict('The local study session stopped saving. Save a copy before closing this page, then reopen the local tutor.');
+    if(canStore)conflict('This tab stopped saving because the launcher could not confirm your last edit. Save a copy with progress before closing. Check both files before you resume.');
   }finally{
     writing=false;
     if(pending&&canStore)writeProgress();
@@ -1689,20 +1700,20 @@ async function checkUpdate(){
   checkRunning=true;
   const revision=snapshot.revision;
   try{
-    const response=await fetch('status',{cache:'no-store'});
+    const response=await syncReceipt('status');
+    if(!canStore)return;
     if(response.status===409){
       conflict('The workbook file was replaced. Save a copy to keep this tab, then restart the local launcher.');
       paintReview();
       return;
     }
-    if(!response.ok)throw new Error('offline');
-    const latest=await response.json();
+    const latest=response.data;
     if(pending||writing||snapshot.revision!==revision)return;
     if(latest.version!==edition||latest.revision!==revision){
       location.reload();
     }else indicate('Saved to your private workbook');
   }catch(err){
-    if(!pending&&!writing)indicate('Session unavailable · reopen the local tutor');
+    if(canStore&&!pending&&!writing&&snapshot.revision===revision)indicate('Session unavailable · reopen the local tutor');
   }finally{checkRunning=false}
 }
 if(linked){

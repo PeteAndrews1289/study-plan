@@ -15,6 +15,8 @@ If **Autosave paused** appears, choose **Save this tab separately** beside the w
 
 Browser autosave belongs to that browser and copy. It does not update the downloaded file. Sending the same file again, reopening the public demo or signing into another browser will not transfer later answers. There is no automatic sync or merging. If you use the local tutor, let it finish saving before exporting. Opening the download by itself resumes offline practice.
 
+In a connected session, the launcher may write an edit before its reply reaches your tab. If the tab gets no complete reply within 15 seconds of active use, it stops sending edits and disables reviews. Save a separate copy. Compare the last answer in each file before choosing which to resume. A slow status check can recover on its own.
+
 ## When two copies differ
 
 - **The browser and the file have different progress.** The workbook shows a summary of each and resumes the browser version. Choose **Keep browser progress** to continue. To recover the original snapshot, choose **Restore file separately** and open the new download. Both histories stay available. The displayed dates are clues only, since device clocks can differ.
