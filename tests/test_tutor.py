@@ -63,6 +63,15 @@ class TutorReviewTest(unittest.TestCase):
         summary = ["Round the rim", "Sketch a teacup", "Are both ends smooth?"]
         return dict(self.response(), next=dict(lesson=lesson, summary=summary))
 
+    def test_tutor_cannot_install_identical_choices_with_different_credit(self):
+        reply = self.revision()
+        first = reply["next"]["lesson"]["steps"][0]
+        first["choices"][0] = first["choices"][1]
+        before = self.book.read_bytes()
+        with self.assertRaisesRegex(ValueError, "distinct choices"):
+            apply(self.book, reply)
+        self.assertEqual(self.book.read_bytes(), before)
+
     def test_report_separates_practice_evidence_and_learner_requests(self):
         report = evidence(*self.read())
         self.assertEqual(report["profile"], self.state["profile"])

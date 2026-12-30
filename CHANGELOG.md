@@ -6,6 +6,7 @@
 
 - [Compare four fictional learners](https://peteandrews1289.github.io/study-plan/#tutor) who reached the same answer. Switch between their original one-minute warm-ups and see an assumption the reviewer caught.
 - Give each new private build a separate browser history. Older workbooks with the same ID and version could show another file’s notes and credit in the same browser. [Check older work before reviewing or sharing](docs/privacy.md#where-a-lesson-goes).
+- Reject duplicate choice labels and answers that require a line break when building a course or replacing a lesson. Older saved work remains readable.
 - Follow a tutor’s suggestion to the matching observation in your learner profile. Preview how a different approach would change the warm-up before saving. A written correction stays available for the next requested review.
 - Keep the title and question of a graded prerequisite check out of early previews, including comparisons between profile changes. This protects the first attempt in the ordinary interface. Questions and keys are still present in the offline file.
 - Preserve a draft response when a source needs rechecking. Affected warm-ups go on hold when reopened or used after the date changes. Earlier feedback is available as history.

@@ -58,9 +58,9 @@ Every step has `kind`, `label`, positive integer `minutes`, `title`, `prompt` an
 
 | Step | Required content |
 |---|---|
-| `choice` | Arrays `choices` and `feedback`, plus zero-based `correct` index. Address each likely misconception. |
+| `choice` | Arrays `choices` and `feedback`, plus zero-based `correct` index. Give each choice a distinct label. Address each likely misconception. |
 | `trace` | Array `lines` of triples containing a line or action, its explanation and a result. |
-| `answer` | Array `answers` of acceptable strings, plus `hint`, `success`, `retry`. Optional `field` and `errors` pairs of wrong input and specific feedback. Matching trims edges and respects case. Optional `"spacing":"expression"` ignores spaces around parentheses and plus signs for simple expressions without quoted strings. |
+| `answer` | Array `answers` of acceptable single-line strings, plus `hint`, `success`, `retry`. Optional `field` and `errors` pairs of wrong input and specific feedback. Matching trims edges and respects case. Optional `"spacing":"expression"` ignores spaces around parentheses and plus signs for simple expressions without quoted strings. |
 | `practice` | `criteria` array of visible, self-checkable results and a `hint`. Leave room to perform the task and compare. |
 | `reflect` | `rubric` is a string describing a specific explanation or performance. The learner writes their account, self-assesses it and can log minutes. |
 

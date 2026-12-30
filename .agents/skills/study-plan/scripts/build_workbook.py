@@ -723,7 +723,9 @@ def embed_progress(base, progress):
 
 def render_new(course):
     """Start each private build with its own history, even if the course ID is reused."""
+    from diagnostics import validate_answer_fields
     page = render(course)
+    validate_answer_fields(course)
     state = dict(format=2, id=course["id"], version=course.get("version", 1),
                  active=0, page="brief", revision=0, copy=uuid.uuid4().hex,
                  paths=[dict(week=0, log=[None] * len(p["lessons"])) for p in course["paths"]])
@@ -739,7 +741,12 @@ def main():
     args = parser.parse_args()
     try:
         course = json.loads(args.course.read_text(encoding="utf-8-sig"))
-        page = render(course) if args.public_example else render_new(course)[0]
+        if args.public_example:
+            from diagnostics import validate_answer_fields
+            page = render(course)
+            validate_answer_fields(course)
+        else:
+            page, _ = render_new(course)
         require(args.output.suffix.lower() == ".html", "Use an .html output path")
         with args.output.open("x", encoding="utf-8", newline="\n") as handle:
             handle.write(page)

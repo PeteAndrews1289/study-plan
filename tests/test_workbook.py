@@ -199,6 +199,20 @@ class WorkbookTests(unittest.TestCase):
         self.assertNotIn("<", encoded)
         self.assertEqual(json.loads(encoded), self.course)
 
+    def test_new_build_catches_invalid_answer_fields_but_keeps_older_books_readable(self):
+        from build_workbook import render_new
+        from revise_workbook import read_saved
+        choice = self.steps["choice"]
+        choice["choices"][0] = choice["choices"][1] + "  "
+        with self.assertRaisesRegex(ValueError, "distinct choices"):
+            render_new(self.course)
+        from test_upgrade import legacy, export
+        data = legacy()
+        data["course"]["paths"][0]["lessons"][-1]["steps"][0]["answers"] = ["first\nsecond"]
+        self.assertEqual(read_saved(export(data))[0], data["course"])
+        with self.assertRaisesRegex(ValueError, "single line"):
+            render_new(data["course"])
+
     def test_only_an_explicit_public_build_shares_the_reproducible_example(self):
         from revise_workbook import read_saved
         from tutor_server import initialize

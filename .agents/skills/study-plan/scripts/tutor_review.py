@@ -11,7 +11,7 @@ from pathlib import Path
 
 from build_workbook import activity_groups, require, required_checks, strings, render
 from confidence import recommend
-from diagnostics import resolved_steps
+from diagnostics import resolved_steps, validate_lesson_answers
 from learner_profile import inactive_corrections, withdrawn_reviews
 from revise_workbook import (guard_replacement, independent_checks, read_saved, read_json_element,
                              reject_source_edits, replace_unit, report, source_evidence, task_for_review)
@@ -458,6 +458,8 @@ def revised_page(page, response, *, expected=None):
     data = json.dumps(progress, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
     updated = render(course).replace(marker + "null</script>", marker + data + "</script>", 1)
     read_saved(updated)
+    if change:
+        validate_lesson_answers(replacement, number + 1)
     return updated
 
 
