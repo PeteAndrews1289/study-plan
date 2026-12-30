@@ -14,7 +14,7 @@ Use the course's existing [lesson presentation](../.agents/skills/study-plan/ref
 
 ## Give an unfamiliar subject a cover
 
-A [paper theatre](../.agents/skills/study-plan/references/starter.json), [film projector](../examples/visuals/compare.json) and [telescope](../examples/pluto.json) use the same [drawing instructions](../.agents/skills/study-plan/references/workbook.md#draw-a-cover). The author supplies lines, curves and ink names. The workbook has no subject rule for these pictures. The cover disappears in print and shrinks on short phones so the start button has room. The theatre [uses the drawing again](../.agents/skills/study-plan/references/workbook.md#reveal-the-result-in-a-picture) when the learner opens each explanation. The text still gives the whole result and the next problem uses a new cast.
+A [paper theatre](../.agents/skills/study-plan/references/starter.json), [film projector](../examples/visuals/compare.json) and [telescope](../examples/pluto.json) use the same [drawing instructions](../.agents/skills/study-plan/references/workbook.md#draw-a-cover). The author supplies lines, curves and ink names. The workbook has no subject rule for these pictures. The cover disappears in print. On short phones the start button comes before the picture. The theatre [uses the drawing again](../.agents/skills/study-plan/references/workbook.md#reveal-the-result-in-a-picture) when the learner opens each explanation. The text still gives the whole result and the next problem uses a new cast.
 
 ## Show the work before the answer
 

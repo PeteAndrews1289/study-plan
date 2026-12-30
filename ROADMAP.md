@@ -8,7 +8,7 @@
 
 **v0.7.5 lets you [prepare a course request](https://peteandrews1289.github.io/study-plan/plan.html) or [edit a working example](docs/make-a-course.md).** [Try the lessons](https://peteandrews1289.github.io/study-plan/) or [upgrade a copy of your workbook](docs/setup.md#backups-updates-and-removal). The [changelog](CHANGELOG.md) lists the contents of the cumulative release.
 
-The [combined release rehearsal](https://github.com/PeteAndrews1289/study-plan/releases/tag/v1.0.0-alpha.2) includes the earlier [learning pilot](https://github.com/PeteAndrews1289/study-plan/releases/tag/v0.8.0-beta.1) and [recovery tools](https://github.com/PeteAndrews1289/study-plan/releases/tag/v0.9.0-beta.1). The preview includes illustrated lessons. The public course request form arrived afterward. Independent installation, device and accessibility checks and a study with people returning a week later remain open.
+The [combined preview](https://github.com/PeteAndrews1289/study-plan/releases/tag/v1.0.0-alpha.1) includes the earlier [learning pilot](https://github.com/PeteAndrews1289/study-plan/releases/tag/v0.8.0-beta.1) and [recovery tools](https://github.com/PeteAndrews1289/study-plan/releases/tag/v0.9.0-beta.1). The [release checklist](https://github.com/PeteAndrews1289/study-plan/blob/preview/v1.0-field-test/docs/release-readiness.md) tracks what still needs testing. Independent installation, device and accessibility checks and a study with people returning a week later remain open.
 
 | Milestone | Learner outcome | What would demonstrate it |
 | --- | --- | --- |

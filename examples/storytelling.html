@@ -972,8 +972,14 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
   body[data-study] header{padding:10px 0 4px;gap:0}
   body[data-study] .panel h1{font-size:clamp(30px,7vw,40px)}
 }
-@media screen and (max-height:620px) and (max-width:480px){
-  body[data-study] .hero-start .bookplate{max-height:58px;margin-bottom:7px}
+@media screen and (max-height:640px) and (max-width:480px){
+  body[data-study] .hero{gap:15px}
+  body[data-study] .cover-copy>.lead{margin-top:8px;line-height:1.42}
+  body[data-study] .hero .stats{margin-top:7px;line-height:1.38}
+  body[data-study] .hero-start{display:flex;flex-direction:column}
+  body[data-study] .hero-start .bookplate{order:1;margin:16px 0 0;max-height:94px}
+  body[data-study] .hero-start ol{order:2;margin-top:14px}
+  body[data-study] .hero-start .actions{margin-top:10px}
 }
 @media(max-width:470px){
   body[data-study] header{justify-content:flex-start}
