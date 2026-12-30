@@ -271,6 +271,11 @@ section,p,h3,summary,label,.trace strong,.feedback{overflow-wrap:anywhere}
 .teach-recommend,.teaching-progress,.teach-result{padding:clamp(16px,2.4vw,28px);border-radius:14px;margin:22px 0;overflow-wrap:anywhere}
 .teach-recommend,.teach-result{background:var(--pale)}
 .teach-recommend h2,.teaching-progress h2{font-size:clamp(28px,3vw,35px);margin:0 0 8px}
+.visual-findings{border-left:3px solid var(--green);padding:4px 0 4px 16px;margin:18px 0 12px}
+.visual-findings p.sub{margin-top:8px}
+.teach-visual>details{margin:12px 0}
+.teach-visual>details p{white-space:pre-wrap}
+.teach-recommend p:not(.sub){margin-top:12px}
 .teach-heading{font-weight:700;margin-top:24px;color:var(--green)}
 .teach-example{line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;background:#faf2da;border-left:3px solid #dfb04a;padding:16px 20px;margin:16px 0}
 pre.teach-example{background:var(--ink);border:0;white-space:pre;overflow:auto;font-size:clamp(13px,3vw,17px);padding:16px}
@@ -1631,7 +1636,7 @@ const methodNames={
 const trialLabels={
   independent:'Correct on the first try',miss:'First try missed',supported:'Help before an answer',
   uncertain:'Marked unsure or guessing',reported:'Self-reported practice',repeated:'Familiar question',
-  skipped:'Skipped the explanation',mixed:'Used multiple explanations',ungraded:'Ungraded'
+  fallback:'Only the text was available',skipped:'Skipped the explanation',mixed:'Used multiple explanations',ungraded:'Ungraded'
 };
 function teachingTasks(){
   const tasks=[];
@@ -1651,6 +1656,7 @@ function trialOutcome(task,a,seen,repeated){
   if(a.ungraded||sourceIssue(task))return 'ungraded';
   if(!seen.length)return 'skipped';
   if(seen.length>1)return 'mixed';
+  if(a.teaching?.textOnly)return 'fallback';
   if(repeated)return 'repeated';
   const first=firstOutcome(task,a);
   if(!first||first==='supported'||first==='reported')return first||'supported';
@@ -1660,42 +1666,125 @@ function teachingContext(task){
   return {objectiveId:task.objectiveId,level:task.teaching.level,kind:task.kind,
     minutes:task.minutes,teachingMinutes:task.teaching.minutes};
 }
-function teachingHistory(){
-  const events=[],questions=new Set();
+function visualOption(task){
+  return task.teaching?.options.find(option=>option.method==='visual'&&option.visual);
+}
+function visualFormat(task){
+  const option=visualOption(task);
+  return option?(option.visual.type||'diagram'):null;
+}
+function matchesFormat(task,event){
+  return event.outcome!=='fallback'&&(event.method!=='visual'||(event.visualFormat||null)===visualFormat(task));
+}
+function linkTeachingDelays(events){
+  if(!recallGoals.size)return;
+  const eligible=events.filter(e=>['independent','miss'].includes(e.outcome));
+  for(const {objectiveId,checks} of retentionReport().items){
+    for(const check of checks){
+      const {fromLesson,lesson,gapDays,outcome}=check;
+      if(!gapDays||!['independent','miss'].includes(outcome))continue;
+      const event=eligible.find(e=>e.lesson===fromLesson&&e.objectiveId===objectiveId);
+      if(!event||resolvedSteps(fromLesson-1).filter(s=>s.objectiveId===objectiveId).length!==1)continue;
+      const opening=log()[lesson-1].attempts[0];
+      if(!['guessing','unsure'].includes(opening.confidence))event.delayed={lesson,gapDays,outcome};
+    }
+  }
+}
+function visualTrial(format,events,stats){
+  const other=stats.filter(s=>s.method!=='visual').sort((a,b)=>b.attempts-a.attempts)[0];
+  function summary(row){
+    const later=events.filter(e=>e.method===row.method&&e.delayed);
+    return {...row,delayed:{independent:later.filter(e=>e.delayed.outcome==='independent').length,attempts:later.length}};
+  }
+  const visual=summary(stats.find(s=>s.method==='visual')),alternative=summary(other);
+  const a=visual.attempts,b=alternative.attempts;
+  let pattern='early';
+  if(Math.min(a,b)>=2){
+    const diff=4*(visual.independent*b-alternative.independent*a);
+    pattern=diff>=a*b?'ahead':diff<=-a*b?'behind':'similar';
+  }
+  const trial={format,pattern,visual,alternative};
+  let previous=null;
+  for(const event of events){
+    if(!['independent','miss'].includes(event.outcome)){previous=null;continue}
+    if(event.method==='visual'&&previous?.method===other.method&&previous.lesson&&event.lesson){
+      trial.lastPair={beforeLesson:previous.lesson,before:previous.outcome,afterLesson:event.lesson,after:event.outcome};
+    }
+    previous=event;
+  }
+  return trial;
+}
+function chooseVisual(trial,method,reason,recent,last,stats,exposures){
+  if(['preference','memory','change','helpful'].includes(reason))return {method,reason};
+  const difficulty=result=>['miss','supported','uncertain'].includes(result);
+  if(last?.delayed?.outcome==='miss')recent='miss';
+  if(last?.method==='visual'&&(difficulty(recent)||difficulty(last.outcome))){
+    const other=stats.filter(r=>r.method!=='visual').sort((a,b)=>a.attempts-b.attempts||
+      exposures.get(a.method)-exposures.get(b.method))[0];
+    return {method:other.method,reason:'visual-rethink'};
+  }
+  if(method==='visual'&&trial.pattern==='behind')return {method:trial.alternative.method,reason:'visual-behind'};
+  if(['promising','switch'].includes(reason))return {method,reason};
+  if(difficulty(recent||last?.outcome)&&trial.pattern!=='behind')return {method:'visual',reason:'visual-gap'};
+  if(reason==='start')return {method:trial.alternative.method,reason:'baseline'};
+  return {method,reason:method==='visual'?'visual-test':reason};
+}
+function teachingEvidence(){
+  const events=[],questions=new Set(),recent=new Map();
   const reset=sessionState().personalization?.clearedThrough||0;
   log().forEach((entry,i)=>{
     if(!entry?.finished)return;
     entry.diagnostic?.attempts.forEach((a,j)=>{
       questions.add(trialSignature(path.lessons[i].diagnostic.probes[j]));
     });
+    if(entry.recallOpening)questions.add(trialSignature(recallTask(entry.recallOpening)));
     if(entry.mapOpening?.quickCheck)questions.add(trialSignature(mapGoals.get(entry.mapOpening.objectiveId).quickCheck));
     let check=0;
     resolvedSteps(i).forEach((task,j)=>{
       if(!['choice','answer','practice'].includes(task.kind))return;
       ++check;
       const signature=trialSignature(task);
+      const a=entry.attempts[j+(i?1:0)];
+      if(task.objectiveId&&i>=reset){
+        recent.delete(task.objectiveId);
+        if(!task.teaching&&!a.ungraded&&!sourceIssue(task)&&!path.lessons[i].mock&&
+           !questions.has(signature)&&task.kind!=='practice')
+          recent.set(task.objectiveId,trialOutcome(task,a,['plain'],false));
+      }
       if(task.teaching&&i>=reset){
-        const a=entry.attempts[j+(i?1:0)],seen=a.teaching?.seen||[];
+        const seen=a.teaching?.seen||[];
         const outcome=trialOutcome(task,a,seen,questions.has(signature));
         const event={lesson:i+1,check,...teachingContext(task),method:seen[0]||null,outcome};
+        if(outcome!=='ungraded'&&!a.teaching?.textOnly&&seen.length===1&&seen[0]==='visual'&&visualFormat(task))
+          event.visualFormat=visualFormat(task);
         if(a.teaching?.feedback&&outcome!=='ungraded')event.feedback=a.teaching.feedback;
         events.push(event);
       }
       questions.add(signature);
     });
   });
-  return events;
+  if(teachingTasks().some(visualOption))linkTeachingDelays(events);
+  return {events,recent};
 }
+function teachingHistory(){return teachingEvidence().events}
 function comparable(task,event){
   return Object.entries(teachingContext(task)).every(([key,value])=>event[key]===value);
 }
-function recommendTeaching(task,stepNumber,history=teachingHistory()){
+function recommendTeaching(task,stepNumber,history,recent=null){
   const {objectiveId,kind,teaching}=task;
+  if(!history){
+    const evidence=teachingEvidence();
+    history=evidence.events;
+    recent=evidence.recent.get(objectiveId);
+  }
   const counts=new Map(teaching.options.map(({method})=>[method,{method,independent:0,attempts:0}]));
   const exposures=new Map([...counts.keys()].map(method=>[method,0]));
+  const matching=[];
   let last=null,scored=null;
   for(const event of history){
     if(event.outcome==='ungraded'||!counts.has(event.method)||!comparable(task,event))continue;
+    if(!matchesFormat(task,event))continue;
+    matching.push(event);
     if(event.outcome!=='mixed')exposures.set(event.method,exposures.get(event.method)+1);
     last=event;
     if(event.outcome==='independent'||event.outcome==='miss'){
@@ -1706,7 +1795,14 @@ function recommendTeaching(task,stepNumber,history=teachingHistory()){
     }
   }
   const stats=[...counts.values()];
-  const plan=(method,reason)=>({objectiveId,level:teaching.level,kind,stepNumber,method,reason,stats});
+  function plan(method,reason){
+    const result={objectiveId,level:teaching.level,kind,stepNumber,method,reason,stats};
+    if(visualOption(task)){
+      result.visualTrial=visualTrial(visualFormat(task),matching,stats);
+      Object.assign(result,chooseVisual(result.visualTrial,method,reason,recent,last,stats,exposures));
+    }
+    return result;
+  }
   const pref=sessionState().teachingPreferences?.[objectiveId];
   if(counts.has(pref))return plan(pref,'preference');
   if(!last){
@@ -1737,6 +1833,11 @@ function nextTeaching(){
 function teachingReason(plan){
   const score=plan.stats.find(row=>row.method===plan.method);
   const why={
+    baseline:'Start with this explanation. Your answer to a new question gives us a starting point for comparison.',
+    'visual-test':'Try the visual on a comparable task. A new question will help us see how well the idea carries over.',
+    'visual-gap':'A recent check on this skill was difficult or uncertain. Try seeing the relationship before solving a new case.',
+    'visual-behind':'You’ve solved more of the comparable tasks on your first try with this approach than with the visual. Let’s try a new example.',
+    'visual-rethink':'A check after the visual was difficult or uncertain. Let’s try another explanation and check again.',
     preference:'You chose this approach in your learner profile.',
     memory:'You brought this preference from another course. Let’s try it here and see how it goes.',
     start:'This is a starting point. We’ll compare how you do on fresh tasks.',
@@ -1748,8 +1849,59 @@ function teachingReason(plan){
   };
   return why[plan.reason];
 }
+const visualNames={diagram:'Interactive diagram',graph:'Interactive graph',timeline:'Interactive timeline',scenario:'Cause & effect'};
+function teachingLabel(method,format){
+  return method==='visual'&&format?visualNames[format]:methodNames[method];
+}
+function scopeKey(task){
+  return JSON.stringify({...teachingContext(task),format:visualFormat(task)});
+}
+function trialSummary(parent,trial){
+  const {pattern,visual,alternative,lastPair,format}=trial;
+  const title=visualNames[format],other=methodNames[alternative.method];
+  const note=add(parent,'div','visual-findings');
+  const message={
+    early:'We need at least two comparable first attempts with each approach to see a pattern.',
+    ahead:'So far, more of your first attempts were correct after the visual.',
+    behind:'So far, more of your first attempts were correct after the other explanation.',
+    similar:'There is no clear difference between the two approaches so far.'
+  };
+  add(note,'strong','',message[pattern]);
+  const count=stat=>stat.attempts?stat.independent+' of '+stat.attempts:'no checks yet';
+  add(note,'p','sub','Correct on the first try · '+title+' '+count(visual)+'. '+other+' '+count(alternative)+'.');
+  if(lastPair){
+    const label=outcome=>outcome==='independent'?'correct':'missed';
+    add(note,'p','sub','First attempts on different tasks · '+other+' in lesson '+lastPair.beforeLesson+
+      ' ('+label(lastPair.before)+'), then '+title.toLowerCase()+' in lesson '+lastPair.afterLesson+' ('+label(lastPair.after)+').');
+  }
+  if(visual.delayed.attempts||alternative.delayed.attempts){
+    add(note,'p','sub','Fresh recall after at least a day · '+title+' '+count(visual.delayed)+
+      '. '+other+' '+count(alternative.delayed)+'. Timing and other practice can affect recall.');
+  }else add(note,'p','sub','No eligible delayed checks yet. A correct answer today doesn’t tell us what will stick.');
+}
+function openingNeed(task){
+  // Use an already answered warm-up to guide today's choice. It becomes
+  // historical evidence only when the whole session is complete.
+  const entry=log()[current],key=task.objectiveId;
+  if(entry.recallOpening?.objectiveId===key){
+    return retentionOutcome(recallTask(entry.recallOpening),entry.attempts[0]);
+  }
+  if(entry.mapOpening?.quickCheck&&entry.mapOpening.objectiveId===key){
+    return retentionOutcome(mapGoals.get(key).quickCheck,entry.attempts[0]);
+  }
+  let status;
+  entry.diagnostic?.attempts.forEach((a,j)=>{
+    const probe=path.lessons[current].diagnostic.probes[j];
+    if(probe.objectiveId===key)status=retentionOutcome(probe,a,true);
+  });
+  return status;
+}
 function explainBeforeCheck(panel,task,a,index){
-  const plan=recommendTeaching(task,index+1-(current?1:0));
+  const step=index+1-(current?1:0);
+  const need=visualOption(task)&&openingNeed(task);
+  const plan=['miss','supported','uncertain'].includes(need)?
+    recommendTeaching(task,step,teachingHistory(),need):recommendTeaching(task,step);
+  const format=visualFormat(task);
   const {minutes,options}=task.teaching,seen=a.teaching?.seen||[];
   const chosen=options.find(o=>o.method===seen[seen.length-1]);
   const goal=mapGoals.get(task.objectiveId);
@@ -1757,17 +1909,28 @@ function explainBeforeCheck(panel,task,a,index){
   add(panel,'p','sub',minutes+' min for an explanation · '+(task.minutes-minutes)+' min to try a fresh task');
   const actions=add(panel,'div','actions teach-actions');
   function show(method){
-    a.teaching={seen:[...seen,method],done:false};
+    a.teaching={...a.teaching,seen:[...seen,method],done:false};
     lesson(index);
   }
   function proceed(){
-    a.teaching={seen,done:true};
+    a.teaching={...a.teaching,seen,done:true};
     lesson(index);
   }
   if(chosen){
-    add(panel,'div','teach-heading',methodNames[chosen.method]);
+    add(panel,'div','teach-heading',teachingLabel(chosen.method,format));
     add(panel,'p','lead',chosen.explanation);
-    add(panel,chosen.method==='visual'?'pre':'div','teach-example',chosen.example);
+    if(chosen.visual){
+      const host=add(panel,'div','teach-visual');
+      if(typeof renderVisual==='function')renderVisual(host,chosen.visual,1,1);
+      const available=!!host.querySelector('.visual-study,.explorer');
+      if(!available&&!a.teaching.textOnly){
+        a.teaching.textOnly=true;
+        save();
+      }
+      const text=details(host,'Read the example in words');
+      add(text,'p','',chosen.example);
+      if(!available)text.open=true;
+    }else add(panel,chosen.method==='visual'?'pre':'div','teach-example',chosen.example);
     if(seen.length>1)add(panel,'p','sub','You used more than one explanation. Your answer will still count toward the skill, but this trial stays out of the comparison.');
     button(actions,'Try it on my own  →',proceed);
     const others=options.filter(o=>!seen.includes(o.method));
@@ -1775,17 +1938,18 @@ function explainBeforeCheck(panel,task,a,index){
       const extra=details(panel,'Need another explanation?');
       add(extra,'p','sub','Use the same time allowance. Trying a second approach leaves this task out of the comparison.');
       const list=add(extra,'div','actions');
-      for(const item of others)button(list,methodNames[item.method],()=>show(item.method),'btn alt');
+      for(const item of others)button(list,teachingLabel(item.method,format),()=>show(item.method),'btn alt');
     }
   }else{
     const box=add(panel,'div','teach-recommend');
     add(box,'div','label','Suggested approach');
-    add(box,'h2','',methodNames[plan.method]);
+    add(box,'h2','',teachingLabel(plan.method,format));
     add(box,'p','sub',teachingReason(plan));
+    if(format&&plan.method==='visual')add(box,'p','',visualOption(task).purpose);
     button(add(box,'div','actions'),'Show me  →',()=>show(plan.method));
     add(panel,'p','sub','Or pick another way to practice this skill.');
     for(const {method} of options)if(method!==plan.method)
-      button(actions,methodNames[method],()=>show(method),'btn alt');
+      button(actions,teachingLabel(method,format),()=>show(method),'btn alt');
     button(actions,'Skip the explanation',proceed,'plain');
   }
   panel.append(actions);
@@ -1822,7 +1986,7 @@ function teachingPreview(parent){
   const plan=nextTeaching();
   if(!plan)return;
   const note=add(parent,'div','teach-preview');
-  add(note,'strong','','Suggested approach · '+methodNames[plan.method]);
+  add(note,'strong','','Suggested approach · '+teachingLabel(plan.method,plan.visualTrial?.format));
   add(note,'p','sub',teachingReason(plan));
 }
 function teachingResult(parent,i){
@@ -1832,9 +1996,16 @@ function teachingResult(parent,i){
   const index=resolvedSteps(i).findIndex(s=>s.teaching)+(i?1:0);
   const record=log()[i].attempts[index].teaching;
   const box=add(parent,'section','teach-result');
-  const title=event.outcome==='mixed'?'Multiple approaches':methodNames[event.method]||'No explanation';
+  const title=event.outcome==='mixed'?'Multiple approaches':teachingLabel(event.method,event.visualFormat)||'No explanation';
   add(box,'strong','',title+' · '+trialLabels[event.outcome]);
   if(!['miss','independent'].includes(event.outcome))add(box,'p','sub','This result stays out of the first-try comparison.');
+  if(event.visualFormat&&event.kind!=='practice'){
+    const task=resolvedSteps(i).find(s=>s.teaching);
+    const trial=recommendTeaching(task,1,teachingHistory()).visualTrial;
+    const comparison=details(box,'Compare with other explanations');
+    trialSummary(comparison,trial);
+    add(comparison,'p','sub','This is an observation about your practice. It cannot establish what caused a change.');
+  }
   if(record?.seen.length===1&&event.outcome!=='ungraded'){
     add(box,'p','sub','How did the explanation work for you? This is optional and leaves your score unchanged.');
     const buttons=add(box,'div','actions');
@@ -1869,7 +2040,7 @@ function teachingProgress(parent){
   const events=teachingHistory(),next=nextTeaching();
   const scopes=new Map();
   for(const task of tasks){
-    const key=JSON.stringify(teachingContext(task));
+    const key=scopeKey(task);
     if(!scopes.has(key))scopes.set(key,{task,methods:new Set()});
     for(const {method} of task.teaching.options)scopes.get(key).methods.add(method);
   }
@@ -1883,17 +2054,18 @@ function teachingProgress(parent){
     for(const [key,{task}] of scopes){
       const ctx=teachingContext(task);
       const format={answer:'Short answer',choice:'Choice',practice:'Performance'}[ctx.kind];
-      add(pick,'option','',[mapGoals.get(ctx.objectiveId).label,ctx.level,format,
-        ctx.teachingMinutes+' + '+(ctx.minutes-ctx.teachingMinutes)+' min'].join(' · ')).value=key;
+      add(pick,'option','',[mapGoals.get(ctx.objectiveId).label,ctx.level,format,visualNames[visualFormat(task)],
+        ctx.teachingMinutes+' + '+(ctx.minutes-ctx.teachingMinutes)+' min'].filter(Boolean).join(' · ')).value=key;
     }
-    if(next)pick.value=JSON.stringify(teachingContext(path.lessons[nextIndex()].steps[next.stepNumber-1]));
+    if(next)pick.value=scopeKey(path.lessons[nextIndex()].steps[next.stepNumber-1]);
   }
   const body=add(section,'div');
   function draw(){
     body.replaceChildren();
     const {task,methods}=pick?scopes.get(pick.value):scopes.values().next().value;
-    const trials=events.filter(e=>comparable(task,e));
-    const planned=next&&comparable(task,teachingContext(path.lessons[nextIndex()].steps[next.stepNumber-1]));
+    const format=visualFormat(task);
+    const trials=events.filter(e=>comparable(task,e)&&(matchesFormat(task,e)||['mixed','fallback','ungraded'].includes(e.outcome)));
+    const planned=next&&scopeKey(task)===scopeKey(path.lessons[nextIndex()].steps[next.stepNumber-1]);
     if(!pick)add(body,'h3','',mapGoals.get(task.objectiveId).label);
     if(planned)teachingPreview(body);
     if(task.kind==='practice')add(body,'p','sub','Use your feedback to choose the next rehearsal. Self-checks stay separate from independent results.');
@@ -1903,12 +2075,15 @@ function teachingProgress(parent){
         const scored=trials.filter(e=>e.method===method&&['independent','miss'].includes(e.outcome));
         const success=scored.filter(e=>e.outcome==='independent').length;
         const line=add(body,'div','teach-stat');
-        add(line,'strong','',methodNames[method]);
+        add(line,'strong','',teachingLabel(method,format));
         const track=add(line,'div','teach-track');
         track.setAttribute('aria-hidden','true');
         if(scored.length)add(track,'span').style.width=(100*success/scored.length)+'%';
         add(line,'span','',scored.length?success+' of '+scored.length:'No trials yet');
       }
+    }
+    if(format&&task.kind!=='practice'&&trials.length){
+      trialSummary(body,recommendTeaching(task,1,events).visualTrial);
     }
     if(trials.length){
       const detailsBox=details(body,'Inspect '+trials.length+(trials.length===1?' attempt':' attempts'));
@@ -1916,7 +2091,7 @@ function teachingProgress(parent){
         const item=add(detailsBox,'div','record-item');
         const i=row.lesson-1,steps=resolvedSteps(i),j=steps.findIndex(s=>s.teaching);
         const task=steps[j],attempt=log()[i].attempts[j+(i?1:0)];
-        const label=attempt.teaching?.seen.map(key=>methodNames[key]).join(' + ')||'No explanation';
+        const label=attempt.teaching?.seen.map(key=>teachingLabel(key,visualFormat(task))).join(' + ')||'No explanation';
         add(item,'strong','','Lesson '+row.lesson+' · '+label);
         if(row.outcome!=='ungraded'){
           add(item,'p','',task.title);
@@ -1925,6 +2100,8 @@ function teachingProgress(parent){
             add(item,'p','sub','First answer · '+response);
           }
         }
+        if(row.delayed)add(item,'p','sub','Fresh recall in lesson '+row.delayed.lesson+' after '+
+          retentionDays(row.delayed.gapDays)+' · '+trialLabels[row.delayed.outcome]);
         const reaction={helpful:'Marked helpful',change:'Requested a change'}[row.feedback];
         add(item,'p','sub',[trialLabels[row.outcome],reaction].filter(Boolean).join(' · '));
       }
@@ -4088,7 +4265,7 @@ function printGroup(parent,g){
       const recall=plannedRecall(idx);
       if(recall)add(description,'span','map-plan','Spaced review · '+mapGoals.get(recall.objectiveId).label+' · within the opening');
       const teaching=nextTeaching();
-      if(teaching)add(description,'span','map-plan','Suggested · '+methodNames[teaching.method]);
+      if(teaching)add(description,'span','map-plan','Suggested · '+teachingLabel(teaching.method,teaching.visualTrial?.format));
     }
     const check=add(item,'p','check');
     add(check,'b','','Check');

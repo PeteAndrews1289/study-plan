@@ -271,6 +271,11 @@ section,p,h3,summary,label,.trace strong,.feedback{overflow-wrap:anywhere}
 .teach-recommend,.teaching-progress,.teach-result{padding:clamp(16px,2.4vw,28px);border-radius:14px;margin:22px 0;overflow-wrap:anywhere}
 .teach-recommend,.teach-result{background:var(--pale)}
 .teach-recommend h2,.teaching-progress h2{font-size:clamp(28px,3vw,35px);margin:0 0 8px}
+.visual-findings{border-left:3px solid var(--green);padding:4px 0 4px 16px;margin:18px 0 12px}
+.visual-findings p.sub{margin-top:8px}
+.teach-visual>details{margin:12px 0}
+.teach-visual>details p{white-space:pre-wrap}
+.teach-recommend p:not(.sub){margin-top:12px}
 .teach-heading{font-weight:700;margin-top:24px;color:var(--green)}
 .teach-example{line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;background:#faf2da;border-left:3px solid #dfb04a;padding:16px 20px;margin:16px 0}
 pre.teach-example{background:var(--ink);border:0;white-space:pre;overflow:auto;font-size:clamp(13px,3vw,17px);padding:16px}
@@ -1416,7 +1421,7 @@ function printGroup(parent,g){
       const recall=plannedRecall(idx);
       if(recall)add(description,'span','map-plan','Spaced review · '+mapGoals.get(recall.objectiveId).label+' · within the opening');
       const teaching=nextTeaching();
-      if(teaching)add(description,'span','map-plan','Suggested · '+methodNames[teaching.method]);
+      if(teaching)add(description,'span','map-plan','Suggested · '+teachingLabel(teaching.method,teaching.visualTrial?.format));
     }
     const check=add(item,'p','check');
     add(check,'b','','Check');

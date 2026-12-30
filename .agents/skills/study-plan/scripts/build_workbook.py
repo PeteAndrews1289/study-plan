@@ -56,7 +56,19 @@ CHECKS = ("choice", "answer", "practice")
 TEACHING_METHODS = ("worked", "visual", "analogy", "experiment", "contrast")
 
 
-def validate_teaching_options(step):
+def teaching_strings(value):
+    """Look for a copied transfer question inside nested labels or scenarios."""
+    if isinstance(value, str):
+        yield " ".join(value.casefold().split())
+    elif isinstance(value, list):
+        for item in value:
+            yield from teaching_strings(item)
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from teaching_strings(item)
+
+
+def validate_teaching_options(step, visuals=None):
     """An explanation and its separate transfer task share one scheduled step."""
     spec = step["teaching"]
     require(step["kind"] in CHECKS and step.get("objectiveId") and not step.get("claimIds"),
@@ -73,14 +85,21 @@ def validate_teaching_options(step):
     for option in options:
         strings(option, "method title explanation example")
         method = option["method"]
-        require(set(option) == {"method", "title", "explanation", "example"}
-                and method in TEACHING_METHODS and method not in used,
+        allowed = {"method", "title", "explanation", "example"}
+        if "visual" in option:
+            require(method == "visual", "Only the visual teaching option may contain a visual")
+            allowed.update(("purpose", "visual"))
+            strings(option, "purpose")
+            require(len(option["purpose"]) <= 240, "Describe the visual's teaching purpose in 240 characters")
+            # The whole explanation precedes a single hidden check. No trace rows.
+            (visuals if visuals is not None else VisualBook()).include(option["visual"], 1)
+        require(set(option) == allowed and method in TEACHING_METHODS and method not in used,
                 "Use distinct known teaching methods and only their display fields")
         used.add(method)
         content = tuple(" ".join(option[k].casefold().split()) for k in ("explanation", "example"))
-        title = " ".join(option["title"].casefold().split())
         exposed = any(question == value or (" " in question and question in value)
-                      for value in (title, *content))
+                      for key, field in option.items() if key != "method"
+                      for value in teaching_strings(field))
         require(content not in examples and not exposed,
                 "Use different explanations and keep the transfer question separate")
         examples.add(content)
@@ -96,7 +115,7 @@ def validate_step(step, objectives=frozenset(), visuals=None):
     else:
         require("objectiveId" not in step, "Only checks with course objectives may use objectiveId")
     if "teaching" in step:
-        validate_teaching_options(step)
+        validate_teaching_options(step, visuals)
     if "visual" in step:
         require(kind == "trace" and "figure" not in step,
                 "Use visual only on a trace without a legacy figure")
