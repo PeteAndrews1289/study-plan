@@ -9,6 +9,7 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
+SUITES = ("original", "extended", "all", "transfer")
 
 
 def configure(repo):
@@ -27,6 +28,10 @@ def scenarios(repo, suite):
     if suite in ("all", "extended"):
         from extended_learner_cases import additional_cases
         yield from additional_cases(repo)
+    # Keep the historical "all" cohort reproducible. The holdout is opt-in.
+    if suite == "transfer":
+        from transfer_learner_cases import transfer_cases
+        yield from transfer_cases()
 
 
 def prepare(course, progress):
@@ -156,7 +161,7 @@ def _summary(rows):
 def score(repo, directory, assistant, stage="first", review_out=None, ratings=None, reviewer=None):
     manifest = _read(directory / "manifest.json")
     suite = manifest.get("suite")
-    if suite not in ("original", "extended", "all"):
+    if suite not in SUITES:
         raise ValueError("Unknown evaluation suite")
     histories = list(scenarios(repo, suite))
     names = {case[0] for case in histories}
@@ -219,7 +224,8 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     setup = sub.add_parser("export")
     setup.add_argument("directory", type=Path)
-    setup.add_argument("--suite", choices=["original", "extended", "all"], default="all")
+    setup.add_argument("--suite", choices=SUITES, default="all",
+                       help="all keeps the original and extended cohorts. Select transfer separately.")
     run = sub.add_parser("score")
     run.add_argument("directory", type=Path)
     run.add_argument("--assistant", required=True, help="Name or alias for the tutor under test")
