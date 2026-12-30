@@ -67,6 +67,8 @@ jobs:
             python -B tools/package_release.py "$RUNNER_TEMP/release"
           fi
           (cd "$RUNNER_TEMP/release" && sha256sum -c SHA256SUMS)
+      - name: Resume a draft offline and rehearse a manual review from the two ZIPs
+        run: python -B tools/rehearse_release.py "$RUNNER_TEMP/release"
 
   export:
     name: Export fictional workbook on Windows

@@ -68,6 +68,7 @@
 ## v1.0 · Release what we can support
 
 - [x] Track the [release decision and evidence](docs/release-readiness.md) separately from software checks. Flag missing records before preparing the stable tag.
+- [x] [Install the packaged application](docs/release-testing.md#rehearse-the-packaged-workbook) in a disposable home and project. Exercise offline drafts and a simulated manual review in Chromium.
 - [ ] Rehearse the published install and recovery instructions against the release candidate. Resolve outstanding data loss, privacy, assessment and access blockers.
 - [ ] Publish matching packages, demos, migration notes, tested capabilities and pilot findings with permission. Keep unsupported modes clearly labeled.
 

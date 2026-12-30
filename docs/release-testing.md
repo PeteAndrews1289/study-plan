@@ -40,3 +40,13 @@ python -B tools/package_release.py ../candidate --verify
 The optional `--tag` checks the intended version against the launcher. It does not create a tag. The [packager](../tools/package_release.py) produces a repository ZIP, a standalone skill ZIP and `SHA256SUMS`. It checks each tracked file against the committed snapshot, tests the two archives in a fresh folder, installs twice, compares the installed files to the standalone skill, rebuilds the example workbooks and stages the public gallery. It never publishes or accesses a learner's real installation.
 
 Verify downloaded copies against the same clean commit with `--verify`. The check compares the exact file set, contents, revision and checksums, then repeats the clean install and rebuild. The checksums detect accidental changes. Inspect the release source and provenance separately. Record the tested revision, supported environments and any remaining limitations in release notes.
+
+## Rehearse the packaged workbook
+
+Start in a clean checkout of the exact commit used to build the release. Follow the [Chromium setup](../CONTRIBUTING.md) or set `CHROMIUM_PATH` to a local Chromium executable with Playwright installed. Put both ZIPs and `SHA256SUMS` in a folder outside the checkout.
+
+```sh
+python -B tools/rehearse_release.py ../candidate
+```
+
+The command verifies copies against the commit before running them. It installs the skill twice in a temporary home and project, completes a fictional drawing lesson in Chromium, edits a backup offline and resumes that draft through the launcher. It also applies a simulated tutor reply to the original and checks the revised lesson. No model or account is required. Record [physical device transfers](device-transfer.md) and real learner feedback separately.
