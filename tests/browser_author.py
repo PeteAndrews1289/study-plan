@@ -74,6 +74,7 @@ class AuthorBrowserTests(unittest.TestCase):
             self.click("Check my answer")
             self.assertFalse(page.get_by_role("button", name="Continue").is_visible())
             page.reload()
+            self.assertTrue(page.locator("#copyChoice").is_hidden())
         self.click("Finch")
         self.click("Check my answer")
         self.reflect("Hare had left. Doe and Finch were still together.")

@@ -230,16 +230,13 @@ def author(args):
     original = saved_bytes(source)
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(ROOT / SKILL / "scripts"))
+    from build_workbook import render_new
     from source_check import audit
-    from tutor_server import INVALID, _render, read_saved
+    from tutor_server import INVALID, read_saved
     try:
         course = json.loads(original.decode("utf-8-sig"))
         report = audit(course)
-        # Give even two builds of the same course separate browser histories.
-        state = dict(format=2, id=course["id"], version=course.get("version", 1),
-                     active=0, page="brief", revision=0, copy=uuid.uuid4().hex,
-                     paths=[dict(week=0, log=[None] * len(p["lessons"])) for p in course["paths"]])
-        page = _render(course, state)
+        page, state = render_new(course)
         if read_saved(page) != (course, state):
             raise ValueError("The workbook did not preserve the input course")
         payload = page.encode("utf-8")

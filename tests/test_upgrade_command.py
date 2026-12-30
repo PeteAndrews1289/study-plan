@@ -52,6 +52,16 @@ class UpgradeCommandTests(unittest.TestCase):
                 if os.name != "nt":
                     self.assertEqual(destination.stat().st_mode & 0o077, 0)
 
+    def test_new_answer_rules_do_not_block_recovery_of_an_old_workbook(self):
+        data = legacy()
+        data["course"]["paths"][0]["lessons"][-1]["steps"][0]["answers"] = ["two\nlines"]
+        self.book.write_bytes(export(data).encode("utf-8"))
+        with redirect_stdout(io.StringIO()):
+            study.upgrade(self.book, self.copy)
+        course, progress = read_saved(self.copy.read_text(encoding="utf-8"))
+        self.assertEqual(course, data["course"])
+        self.assertEqual(progress["paths"], data["progress"]["paths"])
+
     def test_unusable_inputs_leave_no_output(self):
         data = legacy()
         malformed = [b"broken", (ROOT / "examples/drawing.html").read_bytes()]

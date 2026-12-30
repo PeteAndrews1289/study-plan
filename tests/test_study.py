@@ -59,6 +59,39 @@ class StudyCommands(unittest.TestCase):
         self.assertEqual(first.read_bytes(), page)
         self.assertFalse((self.home / SKILL).exists())
 
+    def test_both_builders_reject_duplicate_choices_and_untypable_answers(self):
+        self.cli("new")
+        source = self.work / "course.private.json"
+        original = source.read_bytes()
+        standalone = self.repo / SKILL / "scripts/build_workbook.py"
+        for which, error in (("choice", "distinct choices"), ("answer", "single line")):
+            course = json.loads(original)
+            first, second = course["paths"][0]["lessons"]
+            if which == "choice":
+                first["steps"][1]["choices"][0] = "Finch"
+            else:
+                second["steps"][0]["answers"] = ["Cat\r\nDog"]
+            source.write_text(json.dumps(course), encoding="utf-8")
+            for script in (self.repo / "study.py", standalone):
+                with self.subTest(command=script.name, problem=which):
+                    output = self.work / f"{which}-{script.stem}.private.html"
+                    args = [source, output] if script == standalone else ["build", source, "--output", output]
+                    result = subprocess.run([sys.executable, "-B", script, *args], cwd=self.work,
+                                            text=True, capture_output=True, timeout=20)
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    self.assertIn(error, result.stderr)
+                    self.assertFalse(output.exists())
+
+    def test_keep_distinct_case_and_allow_keys_that_match_single_line_input(self):
+        self.cli("new")
+        source = self.work / "course.private.json"
+        course = json.loads(source.read_bytes())
+        first, second = course["paths"][0]["lessons"]
+        first["steps"][1]["choices"][0] = "finch"
+        second["steps"][0].update(answers=["\nOx\r", "2 +\n 1"], spacing="expression")
+        source.write_text(json.dumps(course), encoding="utf-8")
+        self.cli("build")
+
     def test_default_names_and_course_limits(self):
         self.cli("new", "unprotected.json", ok=False)
         self.assertFalse((self.work / "unprotected.json").exists())

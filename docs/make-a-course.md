@@ -24,6 +24,7 @@ This writes `course.private.json`. Edit this copy or ask your assistant to do it
 
 | Change | Check |
 | --- | --- |
+| Course ID | Use a new ID for a new topic. Keep the ID for the same course. |
 | Goal, request and facts | What can the learner do without help by the end? |
 | Sessions and lessons | Keep one lesson per schedule row in the same order. Each minute counts once. |
 | First demonstration | Show a short case. Give the learner time to predict before showing the explanation. |
@@ -53,4 +54,4 @@ The builder checks the structure, time and saved source records. A valid file ca
 
 For facts, current requirements or an official rubric, [verify the applicable sources](../.agents/skills/study-plan/references/source-guide.md). Check the records without generating HTML using `python .agents/skills/study-plan/scripts/source_check.py course.private.json --strict`. This checks local data only. A disputed claim can stay available for discussion without a current score.
 
-With only the standalone skill, copy `references/starter.json` to a private working folder. From the skill folder, substitute your actual paths in `python scripts/build_workbook.py path/to/course.private.json path/to/course.private.html`. Use a fresh filename and test in a clean browser profile. The convenience commands in `study.py` come with the full project.
+With only the standalone skill, copy `references/starter.json` to a private working folder. From the skill folder, substitute your actual paths in `python scripts/build_workbook.py path/to/course.private.json path/to/course.private.html`. Use a fresh filename. Both builders keep new workbooks separate. To keep a draft when changing devices, download a copy with progress. The convenience commands in `study.py` come with the full project.
