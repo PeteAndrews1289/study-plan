@@ -113,9 +113,17 @@ def render(report) -> str:
     summary = report["summary"]
     counts = summary["outcomes"]
     cases, pairs = report["cases"], report["pairs"]
+    kind, selection = "planned", ""
+    if "selection" in report:
+        kind = "selected"
+        full = _text(report["selection"]["fullPlanned"])
+        names = ", ".join(map(_text, report["selection"]["ids"]))
+        selection = (f'<p><strong>Targeted subset</strong> · {_text(counts["planned"])} of {full} '
+                     f'cases in the full suite · {names}</p>')
     parts = [HEAD, f"""<header><strong>Tutor scorecard</strong>
 <span>Study Plan · {_text(report['suite'])} · Round {_text(report['round'])}</span></header>
-<main><h1><span class="pass">{_text(counts['pass'])} of {_text(counts['planned'])}</span> planned cases passed</h1>
+<main><h1><span class="pass">{_text(counts['pass'])} of {_text(counts['planned'])}</span> {kind} cases passed</h1>
+{selection}
 <p class="hint">Fictional cases only. These results cannot establish what real learners learned.</p>
 <dl><div><dt>Assistant</dt><dd>{_text(report['assistant'])}</dd></div>
 <div><dt>Reviewer</dt><dd>{_text(report['reviewer'] or 'No reviewer yet')}</dd></div></dl>

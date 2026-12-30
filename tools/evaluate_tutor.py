@@ -85,19 +85,41 @@ def _packets(repo, suite, cases=None):
     return packets
 
 
-def export(repo, directory, suite, case_file=None):
+def _selected(suite, packets, only):
+    """Keep suite order and bind targeted reviews to the full cohort and selected IDs."""
+    if suite == "reasoning":
+        raise ValueError("--only is for lessons. Use complete pairs for --suite reasoning.")
+    if not isinstance(only, list) or not only or any(not isinstance(k, str) or not k.strip() for k in only):
+        raise ValueError("--only requires a nonempty list of lesson IDs")
+    names = set(only)
+    if len(names) != len(only):
+        raise ValueError("Duplicate --only lesson ID")
+    unknown = names.difference(packets)
+    if unknown:
+        raise ValueError(f"Unknown --only lesson ID for {suite}: {', '.join(sorted(unknown))}")
+    selected = {k: raw for k, raw in packets.items() if k in names}
+    selection = dict(ids=list(selected), fullPlanned=len(packets))
+    cohort = {k: review.digest(raw) for k, raw in packets.items()}
+    return selected, selection, review.digest(encode([suite, selection, cohort]))
+
+
+def export(repo, directory, suite, case_file=None, *, only=None):
     if directory.exists():
         raise ValueError("Choose a new evaluation directory.")
     if suite not in SUITES or (case_file and suite != "reasoning"):
         raise ValueError("Custom pairs require --suite reasoning")
     cases = _cases(case_file or PAIRS) if suite == "reasoning" else None
     packets = _packets(repo, suite, cases)
+    if only is not None:
+        packets, selection, selection_digest = _selected(suite, packets, only)
     directory.mkdir(parents=True)
     for folder in ("requests", "first", "repairs"):
         (directory / folder).mkdir()
     for name, data in packets.items():
         (directory / "requests" / (name + ".json")).write_bytes(data)
     manifest = dict(suite=suite, requests={key: review.digest(data) for key, data in packets.items()})
+    if only is not None:
+        manifest.update(selection=selection, selectionDigest=selection_digest)
     if cases:
         manifest.update(custom=bool(case_file), casesDigest=review.digest(encode(cases)))
         (directory / "cases.private.json").write_bytes(encode(cases))
@@ -204,13 +226,21 @@ def verified(repo, directory, manifest):
                 or (not manifest["custom"] and cases != _cases(PAIRS))):
             raise ValueError("The saved cases or grading guidance changed. Export a fresh run.")
     packets = _packets(repo, suite, cases)
+    if "selection" in manifest or "selectionDigest" in manifest:
+        saved = manifest.get("selection")
+        if not isinstance(saved, dict) or type(saved.get("fullPlanned")) is not int:
+            raise ValueError("Invalid lesson selection. Export a fresh run.")
+        packets, expected, digest = _selected(suite, packets, saved.get("ids"))
+        if saved != expected or digest != manifest.get("selectionDigest"):
+            raise ValueError("The selected lessons or full cohort changed. Export a fresh run.")
     folder = directory / "requests"
-    if (not isinstance(manifest.get("requests"), dict) or set(packets) != set(manifest["requests"])
+    if (not folder.is_dir() or folder.is_symlink()
+            or not isinstance(manifest.get("requests"), dict) or set(packets) != set(manifest["requests"])
             or {p.name for p in folder.iterdir()} != {name + ".json" for name in packets}):
         raise ValueError("Expected the complete original request list for this suite")
     for name, data in packets.items():
         original = folder / (name + ".json")
-        if (original.is_symlink() or original.read_bytes() != data
+        if (not original.is_file() or original.is_symlink() or original.read_bytes() != data
                 or review.digest(data) != manifest["requests"][name]):
             raise ValueError(f"{name} request changed. Use the checkout used for export.")
     return packets, cases
@@ -276,6 +306,8 @@ def detailed_score(repo, directory, manifest, assistant, stage, review_out, rati
         with path.open("rb") as stream:
             raw = stream.read(MAX_RESPONSE_BYTES + 1)
         binding = [suite, name, review.digest(packet), review.digest(raw), manifest.get("casesDigest")]
+        if "selection" in manifest:
+            binding.append(manifest["selectionDigest"])
         if stage == "repairs":
             first = directory / "first" / path.name
             if not first.is_file() or first.is_symlink():
@@ -310,9 +342,12 @@ def detailed_score(repo, directory, manifest, assistant, stage, review_out, rati
     summary = review.summarize(rows, comparisons)
     if not data:
         summary["actionMismatches"] = sum(not row["actionMatches"] for row in rows.values())
-    return dict(assistant=assistant, suite=suite, round=stage, reviewer=reviewer if ratings else None,
-                rubric="teaching", summary=summary, cases=rows, pairs=comparisons,
-                scope="Fictional teaching decisions only. No learner outcomes measured.")
+    report = dict(assistant=assistant, suite=suite, round=stage, reviewer=reviewer if ratings else None,
+                  rubric="teaching", summary=summary, cases=rows, pairs=comparisons,
+                  scope="Fictional teaching decisions only. No learner outcomes measured.")
+    if "selection" in manifest:
+        report["selection"] = manifest["selection"]
+    return report
 
 def score(repo, directory, assistant, stage="first", review_out=None, ratings=None, reviewer=None, rubric=None):
     if rubric not in (None, "teaching"):
@@ -329,6 +364,8 @@ def score(repo, directory, assistant, stage="first", review_out=None, ratings=No
         raise ValueError("Use a different, independent reviewer")
     if suite == "reasoning" or rubric == "teaching":
         return detailed_score(repo, directory, manifest, assistant, stage, review_out, ratings, reviewer)
+    if "selection" in manifest or "selectionDigest" in manifest:
+        raise ValueError("Score targeted lesson subsets with --rubric teaching")
     histories = list(scenarios(repo, suite))
     names = {case[0] for case in histories}
     if not isinstance(manifest.get("requests"), dict) or set(manifest["requests"]) != names:
@@ -426,6 +463,8 @@ def main():
     setup.add_argument("--suite", choices=SUITES, default="all",
                        help="all keeps the historical 20. Select transfer, lesson-check or reasoning separately.")
     setup.add_argument("--cases", type=Path, help="Fictional pairs in a local JSON file for --suite reasoning")
+    setup.add_argument("--only", metavar="ID", action="append",
+                       help="Export a targeted lesson subset. Repeat for each ID and score with --rubric teaching.")
     batch = sub.add_parser("collect", help="Run a trusted Python adapter once per request. Calls may cost money.")
     batch.add_argument("directory", type=Path)
     batch.add_argument("--adapter", required=True, type=Path, help="Trusted local Python script that receives JSON on stdin")
@@ -445,7 +484,9 @@ def main():
         if args.command == "demo":
             print("Open the practice review at", demo(args.repo.resolve(), args.directory))
         elif args.command == "export":
-            count = export(args.repo.resolve(), args.directory, args.suite, args.cases)
+            count = export(args.repo.resolve(), args.directory, args.suite, args.cases, only=args.only)
+            if args.only:
+                print("Targeted lesson subset. Score with --rubric teaching.")
             print(f"Prepared {count} fictional requests. Share only the individual request files.")
         elif args.command == "collect":
             from tutor_batch import collect
