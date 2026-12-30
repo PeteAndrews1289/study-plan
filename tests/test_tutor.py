@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/study-plan/scripts"))
 from tutor_review import apply, evidence, read_book
 from tutor_server import initialize, save
+from revise_workbook import read_saved
 
 
 class TutorReviewTest(unittest.TestCase):
@@ -29,6 +30,7 @@ class TutorReviewTest(unittest.TestCase):
         first["attempts"][0].update(tries=[0, 1], ok=True, selection=1)
         first["attempts"][2].update(criteria=[True, True, False], ok=True, hint=True)
         self.progress = dict(id=self.course["id"], version=1, revision=0, format=2,
+                             copy=read_saved(self.book.read_text(encoding="utf-8"))[1]["copy"],
                              active=0, current=0, page="result", paths=[self.state])
         self.save()
 
@@ -60,6 +62,15 @@ class TutorReviewTest(unittest.TestCase):
         lesson["steps"][2]["prompt"] = "Draw the cup from above. Compare both ends of the rim."
         summary = ["Round the rim", "Sketch a teacup", "Are both ends smooth?"]
         return dict(self.response(), next=dict(lesson=lesson, summary=summary))
+
+    def test_tutor_cannot_install_identical_choices_with_different_credit(self):
+        reply = self.revision()
+        first = reply["next"]["lesson"]["steps"][0]
+        first["choices"][0] = first["choices"][1]
+        before = self.book.read_bytes()
+        with self.assertRaisesRegex(ValueError, "distinct choices"):
+            apply(self.book, reply)
+        self.assertEqual(self.book.read_bytes(), before)
 
     def test_report_separates_practice_evidence_and_learner_requests(self):
         report = evidence(*self.read())

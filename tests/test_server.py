@@ -37,6 +37,7 @@ class TutorServerTest(unittest.TestCase):
         self.addCleanup(server.shutdown)
         self.meta = dict(version=1, revision=0)
         self.progress = dict(format=2, id="drawing-from-life", version=1, active=0, revision=1,
+                             copy=read_saved(self.book.read_text(encoding="utf-8"))[1]["copy"],
                              paths=[dict(week=0, log=[None, None, None])])
 
     def request(self, method="GET", route="", body=None, headers=None):

@@ -14,6 +14,10 @@ For the least sharing, open a trusted workbook from the extracted download in a 
 | Use `python study.py resume` | The launcher updates the selected workbook in place. | The same local connection. Keep a separate backup before starting. |
 | Ask for a course or help in chat | Your assistant may keep the conversation, uploads and files it creates. | The assistant receives what you give it or let it access. Its research tools may send queries to other services. |
 
+New workbooks created by the builder or launcher have independent browser histories, even when two courses use the same ID. Renaming or duplicating an HTML file keeps its history ID. Use **Save a copy with progress** for an independent file.
+
+Older files without a copy ID and reproducible public examples use the course ID and version. In a shared browser storage area, two such files can show the same answers. If unexpected work appears, stop before submitting, reviewing or sharing. Keep the original files. Check each one in a separate clean browser profile and verify which file and answers belong together. A new version cannot separate work already mixed.
+
 The hosted demo and downloaded file have separate histories. Others using the same browser profile may see earlier progress. Pages on the same web origin share a storage area. Opening an external source or a link to another site contacts its host. The workbook checks recorded source dates locally.
 
 The launcher listens on `127.0.0.1` with a new private link each time. Treat the link like a key. It can appear in terminal output, browser history or screenshots. Wait for **Saved to your private workbook**, then stop the launcher with Ctrl+C. The default idle limit is three hours. A review already underway may still finish.

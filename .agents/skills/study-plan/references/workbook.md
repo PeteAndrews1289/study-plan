@@ -12,7 +12,7 @@ For a small, complete example open [the two-lesson starter](starter.json). If ne
 
 1. Clarify only the missing constraints in chat. Calculate the usable minutes and design a final demonstration. Include only context needed for study. Use one path unless the user actually needs alternative courses.
 2. Prepare UTF-8 JSON in the working area. Write a complete lesson for each scheduled session. For long courses, assemble and check the groups in manageable batches, then render them together. Each session after the first starts with either targeted review or an application. Both alternatives use the same time. Preserve an independent attempt. Count setup, breaks and feedback inside the schedule.
-3. For connected study use the [local launcher](local-tutor.md) with the course JSON. For offline study, from the skill directory run `python scripts/build_workbook.py course.json workbook.html` with the correct input and a new output path. This uses [the local template](../assets/workbook.html). The renderer checks session counts, activity durations, individual windows and total cap. Check actual dates and recurring weekly limits separately.
+3. For connected study use the [local launcher](local-tutor.md) with the course JSON. For offline study, from the skill directory run `python scripts/build_workbook.py course.json workbook.html` with the correct input and a new output path. This uses [the local template](../assets/workbook.html). A new build starts a separate browser history. Reopen the same file to continue. To branch from the current draft, use **Save a copy with progress**. Reserve `--public-example` for reproducible, fictional repository examples. The renderer checks session counts, activity durations, individual windows and total cap. Check actual dates and recurring weekly limits separately.
 4. Verify the course in a fresh browser context if available. Exercise a wrong answer, a hint or self-check, a refresh, and the transition between lessons. For a single session, verify the final review instead. Leave public examples clean. Link to the live local address for connected study. For offline study link to the HTML file, which needs only a browser.
 
 ## Choose evidence that suits the goal
@@ -60,9 +60,9 @@ Every step has `kind`, `label`, positive integer `minutes`, `title`, `prompt` an
 
 | Step | Required content |
 |---|---|
-| `choice` | Arrays `choices` and `feedback`, plus zero-based `correct` index. Address each likely misconception. |
+| `choice` | Arrays `choices` and `feedback`, plus zero-based `correct` index. Give each choice a distinct label. Address each likely misconception. |
 | `trace` | Array `lines` of triples containing a line or action, its explanation and a result. |
-| `answer` | Array `answers` of acceptable strings, plus `hint`, `success`, `retry`. Optional `field` and `errors` pairs of wrong input and specific feedback. Matching trims edges and respects case. Optional `"spacing":"expression"` ignores spaces around parentheses and plus signs for simple expressions without quoted strings. |
+| `answer` | Array `answers` of acceptable single-line strings, plus `hint`, `success`, `retry`. Optional `field` and `errors` pairs of wrong input and specific feedback. Matching trims edges and respects case. Optional `"spacing":"expression"` ignores spaces around parentheses and plus signs for simple expressions without quoted strings. |
 | `practice` | `criteria` array of visible, self-checkable results and a `hint`. Leave room to perform the task and compare. |
 | `reflect` | `rubric` is a string describing a specific explanation or performance. The learner writes their account, self-assesses it and can log minutes. |
 

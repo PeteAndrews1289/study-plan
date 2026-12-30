@@ -10,7 +10,7 @@ from pathlib import Path
 from build_workbook import CHECKS, array, render, require, required_checks, validate
 from confidence import add_event
 from course_memory import validate_memory
-from diagnostics import matches_answer, resolved_steps, validate_diagnostic
+from diagnostics import matches_answer, resolved_steps, validate_diagnostic, validate_lesson_answers
 from knowledge_map import knowledge_map, validate_map_opening
 from learner_profile import opening_correction, profile_view, validate_profile
 from mock_practice import mark_unanswered, mock_summary, validate_mock_record
@@ -530,6 +530,7 @@ def revise(page, change):
     payload = json.dumps(progress, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
     updated = base.replace(marker + "null</script>", marker + payload + "</script>", 1)
     read_saved(updated)
+    validate_lesson_answers(replacement, number)
     return updated
 
 

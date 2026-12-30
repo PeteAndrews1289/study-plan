@@ -79,7 +79,7 @@ To preview a change, choose a new output filename. The renderer refuses to overw
 python .agents/skills/study-plan/scripts/build_workbook.py examples/drawing.json preview.html
 ```
 
-After checking the preview, replace the matching generated example HTML with the clean result. For a template change, repeat for each JSON course. Leave `rate-changes.html` alone unless its standalone lesson changes. Do not use **Save a copy with progress** to build a public example. The tests compare each checked-in workbook to the renderer output.
+The preview has its own private history. For the checked-in example, run the command again with a fresh output path and `--public-example`, then replace the matching generated example HTML with that clean result. This flag omits the private copy ID so examples are reproducible. Public examples need distinct course IDs and a version bump when a question or key changes. For a template change, repeat for each JSON course. Leave `rate-changes.html` alone unless its standalone lesson changes. Do not use **Save a copy with progress** to build a public example. The tests compare each checked-in workbook to the renderer output.
 
 If you add a file the installed skill needs, update the explicit file list in `study.py` and test a clean install. Keep the license in the skill and generated workbook.
 

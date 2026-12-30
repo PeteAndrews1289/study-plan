@@ -5,9 +5,13 @@ from datetime import date
 import json
 from pathlib import Path
 import re
+import uuid
 from urllib.parse import urlsplit
 
 from visual_engine import VisualBook
+
+
+MARKER = '<script id="progress" type="application/json">'
 
 
 def require(test, message):
@@ -711,13 +715,38 @@ def render(course):
                   lambda match: payloads[match[0]].replace("<", "\\u003c"), page)
 
 
+def embed_progress(base, progress):
+    require(MARKER + "null</script>" in base, "Missing progress placeholder")
+    data = json.dumps(progress, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
+    return base.replace(MARKER + "null</script>", MARKER + data + "</script>", 1)
+
+
+def render_new(course):
+    """Start each private build with its own history, even if the course ID is reused."""
+    from diagnostics import validate_answer_fields
+    page = render(course)
+    validate_answer_fields(course)
+    state = dict(format=2, id=course["id"], version=course.get("version", 1),
+                 active=0, page="brief", revision=0, copy=uuid.uuid4().hex,
+                 paths=[dict(week=0, log=[None] * len(p["lessons"])) for p in course["paths"]])
+    return embed_progress(page, state), state
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("course", type=Path, help="Lesson JSON")
     parser.add_argument("output", type=Path, help="New HTML file")
+    parser.add_argument("--public-example", action="store_true",
+                        help="Build a reproducible public example with shared progress by course ID and version")
     args = parser.parse_args()
     try:
-        page = render(json.loads(args.course.read_text(encoding="utf-8-sig")))
+        course = json.loads(args.course.read_text(encoding="utf-8-sig"))
+        if args.public_example:
+            from diagnostics import validate_answer_fields
+            page = render(course)
+            validate_answer_fields(course)
+        else:
+            page, _ = render_new(course)
         require(args.output.suffix.lower() == ".html", "Use an .html output path")
         with args.output.open("x", encoding="utf-8", newline="\n") as handle:
             handle.write(page)

@@ -15,14 +15,13 @@ import threading
 import time
 import webbrowser
 
-from build_workbook import render, require
+from build_workbook import MARKER, embed_progress, render, render_new, require
 from follow_up import preserve_follow_up
 from revise_workbook import read_json_element, read_saved
 
 
 INVALID = (ValueError, KeyError, TypeError, AttributeError, IndexError, RecursionError)
 MAX_BODY = 8 * 1024 * 1024
-MARKER = '<script id="progress" type="application/json">'
 
 
 @contextmanager
@@ -57,10 +56,7 @@ def atomic_write(path, text):
 
 
 def _render(course, progress):
-    base = render(course)
-    require(MARKER + "null</script>" in base, "Missing progress placeholder")
-    data = json.dumps(progress, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
-    return base.replace(MARKER + "null</script>", MARKER + data + "</script>", 1)
+    return embed_progress(render(course), progress)
 
 
 def _read(path):
@@ -85,7 +81,7 @@ def initialize(path, course_file=None):
     with book_lock(path):
         if not path.exists():
             course = json.loads(Path(course_file).read_text(encoding="utf-8-sig"))
-            atomic_write(path, render(course))
+            atomic_write(path, render_new(course)[0])
         else:
             course, progress, _ = _read(path)
             _render(course, progress)

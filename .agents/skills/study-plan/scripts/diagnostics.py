@@ -2,7 +2,7 @@
 
 import re
 
-from build_workbook import require
+from build_workbook import activity_groups, require
 
 
 def diagnostic_route(lesson, attempts):
@@ -51,6 +51,44 @@ def matches_answer(task, value):
         return False
     answer = _normalize(value, task)
     return any(_normalize(key, task) == answer for key in task["answers"])
+
+
+def _check_answer_field(task, location):
+    if task["kind"] == "choice":
+        # Choices preserve indentation and case, including in code examples.
+        choices = task["choices"]
+        require(len({value.rstrip(SPACE) for value in choices}) == len(choices),
+                f"{location} needs distinct choices. Check the labels and correct index.")
+    elif task["kind"] == "answer":
+        for key in task["answers"]:
+            # The input strips CR and LF. Match the workbook's treatment of
+            # surrounding space and optional expression spacing first.
+            value = _normalize(key, task)
+            require(value and "\n" not in value and "\r" not in value,
+                    f"{location} needs a single line per answer. Use practice for multiline work.")
+
+
+def validate_lesson_answers(lesson, number):
+    for group, tasks in activity_groups(lesson):
+        for pos, task in enumerate(tasks, 1):
+            _check_answer_field(task, f"Lesson {number}, {group} {pos}")
+
+
+def validate_answer_fields(course):
+    """Check a structurally valid new course without blocking older saved work."""
+    for pi, path in enumerate(course["paths"], 1):
+        for li, lesson in enumerate(path["lessons"], 1):
+            try:
+                validate_lesson_answers(lesson, li)
+            except ValueError as exc:
+                raise ValueError(f"Path {pi} — {exc}") from exc
+        if "followUp" in path:
+            _check_answer_field(path["followUp"]["task"], f"Path {pi} follow-up")
+    for oi, goal in enumerate(course.get("objectives", []), 1):
+        if "quickCheck" in goal:
+            _check_answer_field(goal["quickCheck"], f"Objective {oi} quick check")
+        for pos, task in enumerate(goal.get("recallChecks", []), 1):
+            _check_answer_field(task, f"Objective {oi} recall check {pos}")
 
 
 def _validate_attempt(task, attempt):

@@ -1,5 +1,8 @@
 """Offline handoffs between isolated Chromium profiles and competing tabs."""
+import json
 import os
+import subprocess
+import sys
 from pathlib import Path
 import tempfile
 import unittest
@@ -91,6 +94,41 @@ class TransferTests(unittest.TestCase):
         self.open(a, self.download(b), "Second device")
         self.open(a, handoff, "First device")
 
+    def test_distinct_builds_cannot_borrow_an_answer_or_draft_from_a_course_with_the_same_id(self):
+        root = Path(__file__).resolve().parents[1]
+        script = root / ".agents/skills/study-plan/scripts/build_workbook.py"
+        course = json.loads((root / "examples/drawing.json").read_text(encoding="utf-8"))
+
+        def build(name):
+            source = self.folder / (name + ".json")
+            source.write_text(json.dumps(course), encoding="utf-8")
+            output = self.folder / (name + ".private.html")
+            subprocess.run([sys.executable, "-B", str(script), str(source), str(output)], check=True)
+            return output
+
+        one = build("mug")
+        course["title"] = "Look at another object"
+        change = course["paths"][0]["lessons"][0]["steps"][0]
+        change["prompt"] = "How does the oval change when you look straight down?"
+        change["correct"] = 0
+        two = build("bowl")
+        page = self.first
+        page.goto(one.as_uri())
+        page.locator("#lesson").click()
+        page.locator(".choice").nth(1).click()
+        for label in ("Continue", "Next step", "Next step", "Continue"):
+            page.get_by_role("button", name=label).first.click()
+        page.locator(".panel textarea").first.fill("My mug draft.")
+        page.reload()
+        self.assertTrue(page.locator("#copyChoice").is_hidden())
+        self.assertEqual(page.locator(".panel textarea").first.input_value(), "My mug draft.")
+        page.goto(two.as_uri())
+        self.assertTrue(page.locator(".hero h1").is_visible(), "New course opened with an old answer")
+        page.locator("#lesson").click()
+        self.assertIn(change["prompt"], page.inner_text(".panel"))
+        self.assertFalse(page.locator(".panel textarea").count())
+        self.open(page, one, "My mug draft.")
+
     def test_stale_tab_can_save_its_own_work_without_overwriting_the_winner(self):
         a = self.first
         b = a.context.new_page()
@@ -168,15 +206,16 @@ class TransferTests(unittest.TestCase):
         result.value.save_as(target)
         receipt = page.locator("#saveAlert + #copyReceipt")
         self.assertIn(target.name, receipt.inner_text())
-        page.emulate_media(media="print")
-        self.assertTrue(page.locator("#saveAlert").is_hidden())
-        self.assertTrue(receipt.is_hidden())
-        page.emulate_media(media="screen")
         check = receipt.get_by_role("button", name="I have my copy")
         self.assertTrue(check.evaluate("el=>el===document.activeElement"))
         self.assertFalse(page.evaluate("document.documentElement.scrollWidth>innerWidth"))
         check.press("Enter")
         self.assertTrue(action.evaluate("el=>el===document.activeElement"))
+        # Print styles hide the focused control. Test them after the keyboard sequence.
+        page.emulate_media(media="print")
+        self.assertTrue(page.locator("#saveAlert").is_hidden())
+        self.assertTrue(receipt.is_hidden())
+        page.emulate_media(media="screen")
         self.open(self.second, target, "A temporary answer")
         page.locator(".panel textarea").fill("More work")
         self.assertFalse(receipt.is_visible())

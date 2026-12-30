@@ -199,6 +199,39 @@ class WorkbookTests(unittest.TestCase):
         self.assertNotIn("<", encoded)
         self.assertEqual(json.loads(encoded), self.course)
 
+    def test_new_build_catches_invalid_answer_fields_but_keeps_older_books_readable(self):
+        from build_workbook import render_new
+        from revise_workbook import read_saved
+        choice = self.steps["choice"]
+        choice["choices"][0] = choice["choices"][1] + "  "
+        with self.assertRaisesRegex(ValueError, "distinct choices"):
+            render_new(self.course)
+        from test_upgrade import legacy, export
+        data = legacy()
+        data["course"]["paths"][0]["lessons"][-1]["steps"][0]["answers"] = ["first\nsecond"]
+        self.assertEqual(read_saved(export(data))[0], data["course"])
+        with self.assertRaisesRegex(ValueError, "single line"):
+            render_new(data["course"])
+
+    def test_only_an_explicit_public_build_shares_the_reproducible_example(self):
+        from revise_workbook import read_saved
+        from tutor_server import initialize
+        script = ROOT / ".agents/skills/study-plan/scripts/build_workbook.py"
+        with tempfile.TemporaryDirectory() as folder:
+            private = Path(folder) / "study.private.html"
+            linked = Path(folder) / "other.private.html"
+            public = Path(folder) / "example.html"
+            args = [sys.executable, "-B", str(script), str(DRAWING)]
+            subprocess.run(args + [str(private)], check=True)
+            subprocess.run(args + [str(public), "--public-example"], check=True)
+            initialize(linked, DRAWING)
+            first = read_saved(private.read_text(encoding="utf-8"))
+            second = read_saved(linked.read_text(encoding="utf-8"))
+            self.assertEqual(first[0], second[0])
+            self.assertTrue(first[1]["copy"] and second[1]["copy"])
+            self.assertNotEqual(first[1]["copy"], second[1]["copy"])
+            self.assertEqual(public.read_bytes(), DRAWING.with_suffix(".html").read_bytes())
+
     def test_cli_does_not_replace_existing_workbook(self):
         script = ROOT / ".agents/skills/study-plan/scripts/build_workbook.py"
         with tempfile.TemporaryDirectory() as folder:
