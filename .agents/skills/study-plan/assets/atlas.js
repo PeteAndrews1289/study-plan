@@ -48,11 +48,11 @@ function renderAtlas(parent,spec,plan,positions){
     return {b,label};
   });
   add(surface,'span','atlas-credit','Natural Earth');
-  const minus=button(toolbar,'−',()=>zoom(.5));
-  const plus=button(toolbar,'+',()=>zoom(2));
+  const minus=button(toolbar,'−',()=>zoom(.5),'atlas-tool');
+  const plus=button(toolbar,'+',()=>zoom(2),'atlas-tool');
   minus.setAttribute('aria-label','Zoom out');
   plus.setAttribute('aria-label','Zoom in');
-  const fit=button(toolbar,'Fit',()=>{Object.assign(state,{zoom:1,cx:400,cy:240});draw()});
+  const fit=button(toolbar,'Fit',()=>{Object.assign(state,{zoom:1,cx:400,cy:240});draw()},'atlas-tool');
   fit.setAttribute('aria-label','Fit all places');
   const info=add(figure,'div','atlas-info');
   info.setAttribute('role','status');

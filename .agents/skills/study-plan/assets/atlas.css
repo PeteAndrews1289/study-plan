@@ -29,7 +29,8 @@
 .atlas-mask{position:absolute;inset:0 0 auto;pointer-events:none;background:#f4f3ed}
 .atlas-mask+.atlas-mask{inset:auto 0 0}
 .atlas-zoom{display:flex;background:#fffef9;border:1px solid #96afa6;border-radius:4px}
-.atlas-zoom button{height:37px;min-width:39px;padding:0 8px;font:600 20px/1 system-ui,sans-serif;color:var(--atlas-ink)}
+.atlas-zoom .atlas-tool{height:44px;min-width:44px;padding:0 10px;font:600 20px/1 system-ui,sans-serif;color:var(--atlas-ink);background:#fffef9}
+.atlas-zoom .atlas-tool:focus-visible{outline:3px solid var(--focus);outline-offset:1px;z-index:1}
 .atlas-zoom button+button{border-left:1px solid var(--erule)}
 .atlas-zoom button:last-child{font-size:14px}
 .atlas-zoom button:hover:not(:disabled){background:var(--etint)}
@@ -61,7 +62,7 @@
   .atlas-name{font-size:12px}
   .atlas-grid{font-size:10px}
   .atlas .visual-heading strong{flex-basis:100%}
-  .atlas-zoom button{min-width:32px;height:33px}
+  .atlas-zoom .atlas-tool{padding:0 8px}
   .atlas-pin span{width:21px;height:21px;font-size:12px}
   .atlas-north{top:6px;right:9px}
   .atlas-info p{font-size:15px}

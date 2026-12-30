@@ -72,6 +72,12 @@ class InteractiveVisuals(unittest.TestCase):
         self.assertIn("391 km from Paris", self.panel.locator(".atlas-summary").inner_text())
         self.panel.get_by_role("combobox", name="Distance from").select_option(label="Barcelona")
         self.assertIn("532 km from Barcelona", self.panel.locator(".atlas-summary").inner_text())
+        zoom = self.panel.get_by_role("button", name="Zoom in")
+        self.assertTrue(zoom.evaluate("""b => {
+          const style = getComputedStyle(b);
+          return b.offsetWidth >= 40 && b.offsetHeight >= 40 &&
+            style.color === 'rgb(24, 56, 56)' && style.backgroundColor === 'rgb(255, 254, 249)';
+        }"""))
         self.click("Zoom in")
         svg = self.panel.locator(".atlas-surface svg")
         view = svg.get_attribute("viewBox")
