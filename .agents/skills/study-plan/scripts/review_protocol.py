@@ -7,6 +7,8 @@ checks lesson semantics and the evidence revision before applying any result.
 import json
 from pathlib import Path
 
+from visual_engine import VisualBook
+
 
 SKILL = Path(__file__).resolve().parents[1]
 PROTOCOL = "study-plan.review.v1"
@@ -23,6 +25,21 @@ def array(item):
 
 def enum(*values):
     return dict(type="string", enum=list(values))
+
+
+def _visual_schema():
+    """Strict providers need every field, including the workbook's optional defaults."""
+    string = {"type": "string"}
+    integer = {"type": "integer"}
+    return obj(
+        version=dict(type="integer", enum=[1]), title=string, description=string,
+        controls=array(obj(name=string, label=string, unit=string, min=integer, max=integer,
+                           step=integer, value=integer)),
+        values=array(obj(name=string, expr=string)),
+        layers=array(obj(shape=enum("line", "rect", "circle", "ellipse", "polygon", "polyline", "text"),
+                         coords=array(string), color=string, fill=string, width=integer,
+                         count=string, when=string, text=string)),
+        readouts=array(obj(label=string, expr=string, unit=string, digits=integer)))
 
 
 def schema(adapt, objectives=(), claims=(), adaptation=None, required_mode=None, opening_correction=None,
@@ -64,6 +81,7 @@ def schema(adapt, objectives=(), claims=(), adaptation=None, required_mode=None,
             step("practice", criteria=array(string), hint=string),
             step("choice", choices=array(string), correct=integer, feedback=array(string)),
             step("trace", lines=array(array(string))),
+            step("trace", lines=array(array(string)), visual=_visual_schema()),
             step("answer", answers=array(string), hint=string, success=string, retry=string),
             step("reflect", rubric=string),
         ]
@@ -315,7 +333,23 @@ Each new step needs a meaningful short skill and label. Include any short code d
 Practice uses observable self-check criteria. Each choice needs >=2 choices, a zero-based correct
 index and one feedback string per choice. Trace lines are arrays of exactly three strings
 (action, explanation, result). Each answer needs accepted strings for an unambiguous short answer.
-For free responses use practice plus a specific reflection rubric. No empty fields or placeholders.
+For free responses use practice plus a specific reflection rubric. Avoid placeholders.
+
+Add a visual only to a new ungraded trace when varying a quantity clarifies a relationship.
+Ask the learner to predict, adjust and explain. Make trace lines useful on their own. Keep a
+fresh assessment separate. Omit visual if words suffice, time is tight or the model is uncertain.
+Visual version 1 uses 1-12 lines, 1-2 integer sliders (±10000, positive step, aligned max and
+value, ≤256 settings combined), 0-16 ordered values ([] if none) and 1-3 readouts (digits 0-3).
+Use unique names [a-z][a-z0-9_]{0,11}. Write expr, each coordinate, count and when as strings
+≤120 characters using numbers, controls, earlier values, stage (line from 1), + - * / %, (),
+< <= == != > >=, sin cos tan (degrees), sqrt abs floor ceil min max. No code, links or markup.
+Fit 1-32 layers inside 320 by 180, origin top left, y down. Use endpoint pairs for line, x y w h
+for rect, center x y and radius for circle or two radii for ellipse, x y pairs for polygon or
+polyline, x y for text. Use ink muted paper blue teal amber rose violet. Default to fill "none",
+width 2, count "1" (0-64 copies, i from 0 in coords and when), when "1" (zero hides). Keep
+1-128 shapes visible at every setting. Character limits are title 96, description 360, label 48,
+unit 12, text 32. Supply every field. Use "" only for unused units and text on non-text layers.
+
 Do not refer to downloaded samples or inaccessible artifacts. Keep all steps usable in this workbook.
 All minute values must be positive integers. Check that openingMinutes plus all step minutes equals
 exactly """ + str(info["availableNextMinutes"]) + " minutes. Count the opening just once."
@@ -401,6 +435,12 @@ def decode_response(info, raw, *, request_id=None):
             raise ValueError("The response does not match this file request")
         if not _matches(draft, _response_schema(info)):
             raise ValueError("The response does not match the requested review schema")
+        # Providers can enforce the shape, but only the workbook can check all slider states.
+        if "next" in draft:
+            visuals = VisualBook()
+            for step in draft["next"]["steps"]:
+                if "visual" in step:
+                    visuals.include(step["visual"], len(step["lines"]))
         return normalize(info, draft)
     except (UnicodeError, json.JSONDecodeError, RecursionError):
         raise ValueError("The review must contain one complete UTF-8 JSON response") from None
