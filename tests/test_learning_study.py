@@ -245,6 +245,22 @@ class LearningStudyTests(unittest.TestCase):
         released = study.report(plan, people, ratings, True)
         self.assertEqual(released["week"]["paired"]["study_plan"]["mean"], 0.42)
 
+    def test_time_saved_on_one_stage_cannot_be_spent_on_the_other(self):
+        plan, people, ratings = self.dataset(6)
+        first, second = (people[i]["sessions"][0] for i in (1, 2))
+        first["immediate"].update(seconds=1120, teachingSeconds=905)
+        second["immediate"].update(seconds=1120, teachingSeconds=800)
+        result = study.report(plan, people, ratings, False)
+        arm = result["immediate"][first["planner"]]
+        self.assertEqual((arm["overTime"], arm["teachingOver"], arm["checkOver"]), (0, 1, 1))
+        for phase in study.PHASES:
+            self.assertEqual(result[phase]["paired"]["studyMinusPlain"]["n"], 4)
+        with self.assertRaises(ValueError):
+            study.validate_plan(dict(plan, checkMinutes=plan["immediateMinutes"]))
+        for invalid in (0, 5, 1120, 1200, True):
+            with self.assertRaises(ValueError):
+                study.validate_check("immediate", dict(first["immediate"], teachingSeconds=invalid))
+
     def test_time_boundaries_and_updated_public_permission(self):
         plan, people, ratings = self.dataset(12)
         for slot, person in people.items():

@@ -32,7 +32,7 @@ Edit `protocol.private.json` **before** enrollment. Use one folder per subject, 
 - Write the same learner instruction for both planners. Insert only the assigned goal. Give each a fresh chat with identical source material, memory settings, accommodations and allowed tools. Enable the skill in the Study Plan condition only. Keep the independent checks and rubric out of both chats.
 - Replace the example tasks with two matched goals that have comparable prerequisites and difficulty. Check for transfer between the lessons. The rehearsal uses two unit-rate problems to make scoring quick. In a real study, the first could teach the second. Have a subject reviewer try both tasks before recruiting.
 - Write four different prompts in advance, one immediate and one week check per goal. List one concrete criterion per point in a shared rubric. Agree in advance on acceptable answers and how to handle ambiguity. Use a new folder if the protocol changes after enrollment.
-- Reserve the same minutes per task. For example, allow 15 minutes of teaching and 5 minutes for the immediate check, then 5 minutes a week later. One person would need 50 minutes plus consent and scheduling. Keep the instruction and limits consistent. Set a stop time for each part.
+- Reserve the same minutes per task. Set `immediateMinutes` for the complete first session, `checkMinutes` for the independent check within it, and `weekMinutes` for the later check. Adjust the instruction to match the time available for teaching. For example, allow 15 minutes of teaching and 5 minutes for the immediate check, then 5 minutes a week later. One person would need 50 minutes plus consent and scheduling. Keep the instruction and limits consistent. Set a stop time for each part.
 - Decide the number of participants, stopping rule and analysis before looking at scores. Four consecutive enrollments cover all combinations of starting task and starting planner in shuffled order. Each person then switches both. An unfinished block, withdrawals or missing results can unbalance the comparison. Record that limitation.
 
 ## Ask separately before collecting anything
@@ -63,12 +63,15 @@ Follow the two `sessions` in that person's file. Change observation fields only.
 | --- | --- |
 | `sameSetup` | `true` if the assigned model, planner and protocol were used, `false` for a deviation. Leave null for a missing lesson. |
 | `seconds` | Positive elapsed seconds for the entire session, including the immediate check. The week check has its own elapsed seconds. Keep actual overruns. |
+| `teachingSeconds` | Total setup and instruction time, including practice and feedback, until the separate check begins. Subtract this from `seconds` to get check time. For an interrupted session with no check, use the whole elapsed time. |
 | `firstAttemptSeconds` | Elapsed time to the first submitted practice attempt, or null if none. |
 | `hints` | Number of practice hints, including zero. A practice hint can coexist with a later unaided check. |
 | `errorsAfterFeedback` | Number of errors on a practice retry after feedback. Use null if no such attempt was observed. |
 | `resumed` | After a missed session, did the learner resume? Use null when unobserved or inapplicable. |
 | `answer` and `helped` | Enter a redacted response to the **check**, and `true` for any check help or `false` for none. Leave both null for an unfinished check. Never replace a wrong answer with missing data. |
 | `gapHours` and `practiced` | At follow-up, record elapsed hours since that lesson ended, rounded to the nearest hour. Mark intervening practice true, false or null if unknown. |
+
+Spare time cannot move between teaching and the check. Reports show `teachingOver` and `checkOver` alongside the overall overrun count. Either stage exceeding its cap excludes that session from both paired comparisons. The time fields come from facilitator observation.
 
 Leave **all fields of a missing check session** null, including the timer. A timed session without a submitted check counts as incomplete. If help is uncertain, mark the check assisted. The tool supports redacted text that a scorer can assess directly. A self-report of a performance cannot establish that the learner performed it correctly.
 

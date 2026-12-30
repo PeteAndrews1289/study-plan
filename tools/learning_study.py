@@ -62,7 +62,7 @@ def protocol(demo):
         fictional=demo, seed="0" * 32 if demo else secrets.token_hex(16), model="Example model" if demo else "",
         build="Rehearsal" if demo else "", subject="Unit rates",
         instruction="Help me learn the goal below. Use 15 minutes including setup, practice and feedback.",
-        immediateMinutes=20, weekMinutes=5,
+        immediateMinutes=20, checkMinutes=5, weekMinutes=5,
         rubric=["One point for both correct rates with units.", "One point for the correct choice."],
         tasks={
             "A": dict(goal="Compare two prices per item.",
@@ -75,12 +75,14 @@ def protocol(demo):
 
 def validate_plan(plan):
     fields(plan, ("fictional", "seed", "model", "build", "subject", "instruction",
-                  "immediateMinutes", "weekMinutes", "rubric", "tasks"))
+                  "immediateMinutes", "checkMinutes", "weekMinutes", "rubric", "tasks"))
     require(type(plan["fictional"]) is bool and text(plan["seed"])
             and re.fullmatch("[0-9a-f]{32}", plan["seed"]), "Invalid protocol header.")
     require(all(text(plan[k]) for k in ("model", "build", "subject", "instruction")),
             "Complete the model, build, subject and instruction before enrollment.")
     require(all(whole(plan[p + "Minutes"], 1) for p in PHASES), "Use positive whole minutes.")
+    require(whole(plan["checkMinutes"], 1) and plan["checkMinutes"] < plan["immediateMinutes"],
+            "Reserve a positive check interval inside the initial session.")
     rubric = plan["rubric"]
     require(type(rubric) is list and 1 <= len(rubric) <= 20 and all(map(text, rubric))
             and len(set(rubric)) == len(rubric), "Use one distinct criterion per point.")
@@ -102,7 +104,7 @@ def order(plan, slot):
 
 
 def blank(phase):
-    timing = (dict(firstAttemptSeconds=None, hints=None, errorsAfterFeedback=None, resumed=None)
+    timing = (dict(teachingSeconds=None, firstAttemptSeconds=None, hints=None, errorsAfterFeedback=None, resumed=None)
               if phase == "immediate" else dict(gapHours=None, practiced=None))
     return dict(seconds=None, answer=None, helped=None, **timing)
 
@@ -120,8 +122,11 @@ def validate_check(phase, check):
         require(text(check["answer"]) and type(check["helped"]) is bool,
                 "Provide a redacted answer and mark whether the learner received help.")
     if phase == "immediate":
+        taught = check["teachingSeconds"]
+        require(whole(taught, 1) and taught <= check["seconds"] and
+                (check["answer"] is None or taught < check["seconds"]), "Record teaching time before the check.")
         first = check["firstAttemptSeconds"]
-        require(first is None or whole(first) and first <= check["seconds"], "Invalid first attempt time.")
+        require(first is None or whole(first) and first <= taught, "Invalid first attempt time.")
         require(whole(check["hints"]), "Count practice hints, including zero.")
         require(check["errorsAfterFeedback"] is None or whole(check["errorsAfterFeedback"]),
                 "Count errors after feedback or leave null if unobserved.")
@@ -182,7 +187,7 @@ def enroll(folder, plan, slot, baseline, consent):
             price = session["task"] == "A"
             session["sameSetup"] = True
             session["immediate"].update(
-                seconds=1220 if (slot, i) == (2, 1) else 1140, firstAttemptSeconds=110,
+                seconds=1220 if (slot, i) == (2, 1) else 1140, teachingSeconds=900, firstAttemptSeconds=110,
                 hints=i, errorsAfterFeedback=0, helped=(slot, i) == (3, 0),
                 answer="$2 and $3 per pen. First." if price else "3 and 2 km/h. First.")
             if (slot, i) != (4, 0):
@@ -269,6 +274,13 @@ def report(plan, people, ratings, public):
     parts = {level: {key for key, person in people.items() if person["baseline"] == level}
              for level in BASELINES}
     parts = {level: slots for level, slots in parts.items() if slots}
+    teach_limit = (plan["immediateMinutes"] - plan["checkMinutes"]) * 60
+    check_limit = plan["checkMinutes"] * 60
+
+    def outside_allocation(session):
+        taught = session["teachingSeconds"]
+        return taught > teach_limit or session["seconds"] - taught > check_limit
+
     immediate = {}
     for phase in PHASES:
         limit = plan[phase + "Minutes"]
@@ -284,7 +296,12 @@ def report(plan, people, ratings, public):
                 overTime=count(sum(c["seconds"] > 60 * limit for c in started)),
                 minutes=mean([c["seconds"] for c in started], 60))
             if phase == "immediate":
+                result["checkLimitMinutes"] = plan["checkMinutes"]
                 metrics.update(
+                    teachingOver=count(sum(c["teachingSeconds"] > teach_limit for c in started)),
+                    checkOver=count(sum(c["seconds"] - c["teachingSeconds"] > check_limit for c in started)),
+                    teachingMinutes=mean([c["teachingSeconds"] for c in started], 60),
+                    checkMinutes=mean([c["seconds"] - c["teachingSeconds"] for c in started], 60),
                     differentSetup=count(sum(s["sameSetup"] is False for _, s in rows)),
                     firstAttemptMinutes=mean([c["firstAttemptSeconds"] for c in started], 60),
                     practiceHints=mean([c["hints"] for c in started], activity=True),
@@ -303,7 +320,7 @@ def report(plan, people, ratings, public):
                 points = ratings[slot, arm, phase]
                 unaided.append(points)
                 if (points is None or not session["sameSetup"] or check["seconds"] > 60 * limit
-                        or session["immediate"]["seconds"] > 60 * plan["immediateMinutes"]):
+                        or outside_allocation(session["immediate"])):
                     continue
                 if phase == "week" and (not 144 <= check["gapHours"] <= 192 or check["practiced"] is not False):
                     continue
