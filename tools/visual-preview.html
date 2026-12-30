@@ -181,6 +181,7 @@ function button(parent,text,handler,cls=''){
 const samples=JSON.parse(get('samples').textContent);
 const formats={graph:'Graph',timeline:'Timeline',scenario:'Cause & effect'};
 const nav=document.querySelector('nav');
+const workbook=document.querySelector('header a[href="__WORKBOOK__"]');
 if(samples.length===3)nav.classList.add('trio');
 const num=n=>String(n+1).padStart(2,'0');
 let active=0,step=0;
@@ -191,6 +192,7 @@ const tabs=samples.map(([name,task],i)=>{
 });
 function update(){
   tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(active===i)));
+  workbook.hash='path='+(active+1);
   const [name,task]=samples[active];
   const [action,explain,value]=task.lines[step];
   get('plate').textContent=(task.visual.type?name:'Experiment '+num(active))+' · '+task.minutes+' min to explore';

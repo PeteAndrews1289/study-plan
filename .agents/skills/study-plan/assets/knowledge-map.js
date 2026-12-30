@@ -29,13 +29,29 @@ function mapAttempt(task,a,probe=false){
     help!=='none'?'supported':['guessing','unsure'].includes(a.confidence)?'uncertain':'independent';
   return {status,help};
 }
+function possibleTasks(unit){
+  const d=unit.diagnostic;
+  return [...unit.steps,...(d?.probes||[]),...(d?.practice?.steps||[]),...(d?.challenge?.steps||[])];
+}
+// The map spans the course. Plan and Progress describe the selected path,
+// including all diagnostic routes and prerequisites of its scheduled skills.
+function objectiveScope(){
+  const scheduled=new Set();
+  for(const unit of path.lessons)for(const task of possibleTasks(unit)){
+    if(task.objectiveId)scheduled.add(task.objectiveId);
+  }
+  if(path.followUp?.task.objectiveId)scheduled.add(path.followUp.task.objectiveId);
+  const needed=new Set(scheduled);
+  for(const id of needed)for(const key of mapGoals.get(id)?.prerequisites||[])needed.add(key);
+  return {scheduled,needed};
+}
 function knowledgeMap(route=null){
   const byId=new Map([...mapGoals].map(([objectiveId,goal])=>[objectiveId,
     {objectiveId,prerequisites:goal.prerequisites||[],status:'untested'}]));
   const used=new Set(),blocked=new Set();
   path.lessons.forEach((unit,i)=>{
     const d=unit.diagnostic;
-    for(const task of [...unit.steps,...(d?.probes||[]),...(d?.practice?.steps||[]),...(d?.challenge?.steps||[])]){
+    for(const task of possibleTasks(unit)){
       if(task.objectiveId&&sourceIssue(task))blocked.add(task.objectiveId);
     }
     const entry=log()[i];

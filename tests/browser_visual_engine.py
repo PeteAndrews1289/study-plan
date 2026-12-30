@@ -47,7 +47,7 @@ class InteractiveVisuals(unittest.TestCase):
         self.book.write_text(render(self.course), encoding="utf8")
         self.page.goto(self.book.as_uri())
         if index:
-            self.page.get_by_text(self.course["paths"][index]["detail"], exact=True).first.click()
+            self.page.get_by_role("button", name=self.course["paths"][index]["detail"]).click()
         self.page.locator(".hero-start .btn").click()
 
     def click(self, name):

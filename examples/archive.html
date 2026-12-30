@@ -780,7 +780,7 @@ body[data-study] .hero-start h2{font-family:var(--display);font-size:clamp(27px,
 .hero-start ol{margin-top:25px}
 .hero-start li{padding:13px 0}
 body[data-study] .summary h2{font-family:var(--display);font-size:24px;letter-spacing:-.03em}
-body[data-study] .brief-choice .choice{display:grid;grid-template-columns:18px minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border:none;border-bottom:1px solid var(--line);margin:0;background:none;border-radius:0;font-size:16px;font-weight:500}
+body[data-study] .brief-choice .choice{display:grid;grid-template-columns:18px minmax(0,1fr) max-content;gap:12px;align-items:center;padding:12px 0;border:none;border-bottom:1px solid var(--line);margin:0;background:none;border-radius:0;font-size:16px;font-weight:500}
 body[data-study] .brief-choice .choice::before{content:"";width:15px;height:15px;border:1px solid var(--muted);border-radius:50%}
 body[data-study] .brief-choice .choice.selected{color:var(--green);font-weight:650}
 body[data-study] .brief-choice .choice.selected::before{border-color:var(--green);background:var(--green);box-shadow:inset 0 0 0 3px var(--page)}
@@ -855,6 +855,7 @@ body[data-study] .strip button:hover{background:var(--quiet)}
 }
 @media screen and (forced-colors:active){
   body[data-study] .brand svg{fill:currentColor}
+  body[data-study] .brief-choice .choice.selected::before{background:Highlight;border-color:CanvasText;forced-color-adjust:none}
   body[data-study] .meter{outline:1px solid CanvasText}
   .meter span{background:CanvasText;forced-color-adjust:none}
   .day[aria-current] .lesson-number{clip-path:none;text-decoration:underline double}
@@ -953,7 +954,6 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
   body[data-study] .hero .cover-copy h1{font-size:clamp(32px,8.9vw,44px)}
   body[data-study] .cover-copy>.lead{font-size:16px;margin-top:12px}
   body[data-study] .hero-start .bookplate{max-height:100px;margin-bottom:15px}
-  body[data-study] .hero:has(.brief-choice) .bookplate{display:none}
   body[data-study] .hero-start h2{margin-bottom:7px}
   body[data-study] .hero-start .actions{margin-top:15px}
   body[data-study] .hero-start li{padding:11px 0}
@@ -980,6 +980,30 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
   body[data-study] .hero-start .bookplate{order:1;margin:16px 0 0;max-height:94px}
   body[data-study] .hero-start ol{order:2;margin-top:14px}
   body[data-study] .hero-start .actions{margin-top:10px}
+}
+.brief-choice .choice small{font:500 13px/1.4 var(--folio);color:var(--green);letter-spacing:-.02em}
+.path-notice{border-bottom:1px solid var(--line);padding:16px 0}
+.path-notice .actions{margin-top:8px}
+@media print{.path-notice{display:none}}
+@media screen and (max-width:690px){
+  /* On a phone, keep the choice and its start control together. Only
+     introductory copy moves after them. Keyboard order stays the same. */
+  body[data-study] .hero.with-paths{gap:14px}
+  .with-paths .cover-copy{display:contents}
+  body[data-study] .with-paths .brief-choice{margin:0;padding:0;border:0}
+  body[data-study] .with-paths .brief-choice h2{margin:0 0 4px;font-size:16px}
+  body[data-study] .with-paths .brief-choice .choice{min-height:44px;gap:7px;padding:7px 0}
+  body[data-study] .with-paths .cover-copy>.lead{order:1;margin:0}
+  body[data-study] .with-paths .cover-copy>.stats{order:2;margin:0}
+  .with-paths .brief{order:3}
+  body[data-study] .with-paths .hero-start{display:flex;flex-direction:column}
+  body[data-study] .with-paths .hero-start .bookplate{order:2;margin:16px 0 0;max-height:118px}
+  .with-paths .hero-start ol{order:3}
+}
+@media screen and (max-height:700px) and (max-width:480px){
+  .with-paths .hero-start>p{order:1;margin:12px 0 0}
+  .with-paths .hero-start h2{margin:0}
+  .with-paths .hero-start .row.label{margin-bottom:5px}
 }
 @media(max-width:470px){
   body[data-study] header{justify-content:flex-start}
@@ -1858,6 +1882,15 @@ if(!linked&&!unreadable){
     if(localDraft){event.preventDefault();event.returnValue=''}
   });
 }
+// A public experiment can suggest a starting path. A saved workbook always
+// owns its current place, even when someone adds a fragment to the file URL.
+const routeNumber=!linked&&seed===null&&/^#path=[1-9][0-9]*$/.test(location.hash)?
+  Number(location.hash.slice(6)):0;
+const requestedPath=routeNumber>0&&routeNumber<=sourcePaths.length?routeNumber-1:null;
+if(requestedPath!==null&&snapshot.revision===0&&snapshot.page==='brief'&&
+   JSON.stringify(snapshot.paths)===JSON.stringify(fresh().paths)){
+  snapshot.active=requestedPath;
+}
 const sessionState=()=>snapshot.paths[snapshot.active];
 course.paths=sourcePaths.map((p,i)=>effectivePath(p,snapshot.paths[i].scope?.deferred));
 let path=course.paths[snapshot.active], page=snapshot.page, current=0;
@@ -2447,13 +2480,29 @@ function mapAttempt(task,a,probe=false){
     help!=='none'?'supported':['guessing','unsure'].includes(a.confidence)?'uncertain':'independent';
   return {status,help};
 }
+function possibleTasks(unit){
+  const d=unit.diagnostic;
+  return [...unit.steps,...(d?.probes||[]),...(d?.practice?.steps||[]),...(d?.challenge?.steps||[])];
+}
+// The map spans the course. Plan and Progress describe the selected path,
+// including all diagnostic routes and prerequisites of its scheduled skills.
+function objectiveScope(){
+  const scheduled=new Set();
+  for(const unit of path.lessons)for(const task of possibleTasks(unit)){
+    if(task.objectiveId)scheduled.add(task.objectiveId);
+  }
+  if(path.followUp?.task.objectiveId)scheduled.add(path.followUp.task.objectiveId);
+  const needed=new Set(scheduled);
+  for(const id of needed)for(const key of mapGoals.get(id)?.prerequisites||[])needed.add(key);
+  return {scheduled,needed};
+}
 function knowledgeMap(route=null){
   const byId=new Map([...mapGoals].map(([objectiveId,goal])=>[objectiveId,
     {objectiveId,prerequisites:goal.prerequisites||[],status:'untested'}]));
   const used=new Set(),blocked=new Set();
   path.lessons.forEach((unit,i)=>{
     const d=unit.diagnostic;
-    for(const task of [...unit.steps,...(d?.probes||[]),...(d?.practice?.steps||[]),...(d?.challenge?.steps||[])]){
+    for(const task of possibleTasks(unit)){
       if(task.objectiveId&&sourceIssue(task))blocked.add(task.objectiveId);
     }
     const entry=log()[i];
@@ -5266,6 +5315,7 @@ function meter(parent){
 document.title=course.title+' · Study Plan';
 function screen(name,tab=name){
   voicePractice?.leave();
+  if(!hydrating)document.querySelector('.path-notice')?.remove();
   clearInterval(mockTimer);
   document.body.dataset.study=lessonStyle(course.subject);
   view.dataset.page=name;
@@ -5640,6 +5690,7 @@ function brief(){
   startHere.setAttribute('aria-label','Your next step');
   const left=add(hero,'div','brief');
   const multiple=course.paths.length>1;
+  if(multiple)hero.classList.add('with-paths');
   const question=multiple?add(text,'div','brief-choice'):left;
   add(question,'h2','',course.question);
   const project=make('section','summary');
@@ -5650,18 +5701,23 @@ function brief(){
     project.replaceChildren();
     add(project,'div','label','Your project');
     add(project,'h2','',path.name);
+    if(multiple&&path.detail!==sessions(path)[0][4]&&path.detail!==path.goal)add(project,'p','',path.detail);
     add(project,'p','',path.goal);
   }
   if(!multiple){
     add(left,'p','lead',path.detail);
   }else{
     course.paths.forEach((p,i)=>{
-      const b=button(question,p.detail,()=>{
+      const b=button(question,p.name,()=>{
         path=p;snapshot.active=i;current=0;save();
         question.querySelectorAll('.choice').forEach(item=>{item.classList.toggle('selected',item===b);item.setAttribute('aria-pressed',String(item===b))});
         summary();byId('lesson').lastChild.textContent=nextIndex()<0?'Results':'Lesson '+(nextIndex()+1);
         left.querySelector('.profile')?.remove();learnerProfile(left);
       },'choice'+(p===path?' selected':''));
+      const follow=snapshot.paths[i].followUp;
+      const time=duration(sum(sessions(p))+(follow?.declinedAt||follow?.missedAt?0:p.followUp?.task.minutes||0));
+      add(b,'small','',time);
+      b.setAttribute('aria-label',p.name+' · '+time+' · '+p.detail);
       b.setAttribute('aria-pressed',String(p===path));
     });
   }
@@ -5736,10 +5792,9 @@ function plan(){
   add(intro,'p','sub',path.omit);
   if(course.objectives){
     const goals=details(intro,'Learning objectives');
-    const scheduled=new Set(path.lessons.flatMap(unit=>
-      [...unit.steps,...(unit.diagnostic?.probes||[])].map(task=>task.objectiveId)));
+    const {scheduled,needed}=objectiveScope();
     for(const goal of course.objectives){
-      const label=scheduled.has(goal.id)?goal.label:goal.label+(mapLinks.get(goal.id).length?' (prerequisite)':' (outside this plan)');
+      const label=scheduled.has(goal.id)?goal.label:goal.label+(needed.has(goal.id)?' (prerequisite)':' (outside this plan)');
       add(goals,'p','',label+' · '+goal.criterion);
       if(goal.prerequisites?.length)add(goals,'p','sub','Builds on · '+goal.prerequisites.map(k=>mapGoals.get(k).label).join(', '));
     }
@@ -6570,6 +6625,7 @@ function objectiveRecord(parent){
   add(box,'h2','','Knowledge map');
   add(box,'p','sub','Open a skill to see your attempts and which skills depend on it. Completed lessons guide the next opening.');
   const done=countDone(),rows=new Map();
+  const {needed}=objectiveScope();
   const nodes=new Map(knowledgeMap().nodes.map(n=>[n.objectiveId,n]));
   const gap=log()[done]?null:plannedGap(done);
   mapOverview(box,gap,rows);
@@ -6584,7 +6640,8 @@ function objectiveRecord(parent){
     const row=details(box,goal.label);
     rows.set(goal.id,row);
     row.dataset.objective=goal.id;
-    const tag=add(row.querySelector('summary'),'span','status',mapStatus(node,latest));
+    const outside=!needed.has(goal.id)&&!checks.length&&!node.lesson;
+    const tag=add(row.querySelector('summary'),'span','status',outside?'Outside this plan':mapStatus(node,latest));
     if(!latest||latest.number===node.lesson)tag.dataset.state=node.status;
     if(gap?.objectiveId===goal.id)row.dataset.next='true';
     add(row,'p','sub',goal.area+' · '+goal.criterion);
@@ -6772,6 +6829,18 @@ if(unreadable){
   alert.textContent='The saved progress is damaged or uses a different format. Keep this file. Open a separate backup or try the version that created it. Your browser history has not been changed.';
   alert.hidden=false;
 }else{
+if(requestedPath!==null&&requestedPath!==snapshot.active){
+  const note=make('div','path-notice');
+  view.before(note);
+  add(note,'p','','You were working on '+path.name+'. Your work stays with each path.');
+  const actions=add(note,'div','actions');
+  button(actions,'View '+course.paths[requestedPath].name,()=>{
+    note.remove();
+    snapshot.active=requestedPath;path=course.paths[requestedPath];current=0;
+    brief();
+  },'plain');
+  button(actions,'Stay here',()=>{note.remove();focusTitle()},'plain');
+}
 byId('brief').onclick=brief;
 byId('plan').onclick=plan;
 byId('lesson').onclick=openNext;

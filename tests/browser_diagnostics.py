@@ -90,7 +90,7 @@ class OpeningTest(unittest.TestCase):
         self.click("I can explain it")
         info = self.save_copy(review=True)
         self.assertEqual(info["submittedLesson"]["steps"][0]["title"], first)
-        self.assertEqual(self.statuses(), ["On your own", "On your own", "Still to check", "Still to check"])
+        self.assertEqual(self.statuses(), ["On your own", "On your own", "Still to check", "Outside this plan"])
         # Use a local draft, never a model. The tutor can change exercise names.
         reply = dict(number=1, basis=info["basis"], mode="advance",
                      feedback=dict(observed="You compared both.", focus="Explain.", plan="Apply.", verify="Show both."),
@@ -120,7 +120,7 @@ class OpeningTest(unittest.TestCase):
         p.fill(".panel textarea", "The smaller bag costs less in total.")
         self.click("Compare my reasoning")
         self.click("I can explain it")
-        self.assertEqual(self.statuses(), ["On your own", "On your own", "Self-reported", "Still to check"])
+        self.assertEqual(self.statuses(), ["On your own", "On your own", "Self-reported", "Outside this plan"])
         final = self.save_copy()["history"][1]["checks"][-1]
         self.assertIn("45 cents", final["beforeCriteria"])
 
@@ -134,10 +134,33 @@ class OpeningTest(unittest.TestCase):
         p.locator(".probe input").press("Enter")
         self.assertIn("You felt sure", p.inner_text(".start-note"))
         self.assertIn("Check the letter", p.inner_text(".start-note"))
-        self.assertEqual(self.statuses(), ["Check again", "Still to check"])
+        self.assertEqual(self.statuses(), ["Check again", "Outside this plan"])
         self.assertEqual(p.locator(".objectives > details > summary").count(), 2)
         p.locator(".objectives > details > summary").first.click()
         self.assertIn("Objective sources", p.inner_text(".objectives"))
+
+    def test_objective_scope_follows_probes_and_only_their_own_prerequisites(self):
+        course = catalog_course()
+        _, alternate = course["objectives"]
+        def goal(key, *parents):
+            result = dict(id=key, area="Library", label=key, criterion="Check " + key)
+            if parents:
+                result["prerequisites"] = list(parents)
+            return result
+
+        alternate["prerequisites"] = ["code"]
+        course["objectives"].extend([goal("code", "index"), goal("index"),
+                                     goal("other", "unrelated"), goal("unrelated")])
+        unit = course["paths"][0]["lessons"][0]
+        unit["diagnostic"]["probes"][1]["objectiveId"] = alternate["id"]
+        self.copy.write_text(render(course), encoding="utf-8")
+        self.page.goto(self.copy.as_uri())
+        self.assertEqual(self.statuses(), ["Still to check"] * 4 + ["Outside this plan"] * 2)
+        self.page.locator("#plan").click()
+        self.page.locator("summary").filter(has_text="Learning objectives").click()
+        self.assertEqual(self.page.get_by_text("(outside this plan)").count(), 2)
+        self.assertEqual(self.page.get_by_text("(prerequisite)").count(), 2)
+        self.assertTrue(self.page.evaluate("log().every(item => item === null)"))
 
     def test_hint_keeps_correct_answer_distinct_from_unaided(self):
         self.start("market")
@@ -148,7 +171,7 @@ class OpeningTest(unittest.TestCase):
         diag = self.save_copy()["history"][0]["diagnostic"]
         self.assertEqual(diag["route"], "practice")
         self.assertEqual(len(diag["probes"]), 1)
-        self.assertEqual(self.statuses(), ["With help"] + ["Still to check"] * 3)
+        self.assertEqual(self.statuses(), ["With help"] + ["Still to check"] * 2 + ["Outside this plan"])
 
     def test_guess_with_right_answer_still_needs_confirmation(self):
         self.start("market")
@@ -164,12 +187,12 @@ class OpeningTest(unittest.TestCase):
         self.click("Check my answer")
         self.click("Skip this check")
         self.assertEqual(self.save_copy()["history"][0]["diagnostic"]["route"], "guided")
-        self.assertEqual(self.statuses(), ["On your own"] + ["Still to check"] * 3)
+        self.assertEqual(self.statuses(), ["On your own"] + ["Still to check"] * 2 + ["Outside this plan"])
 
     def test_new_learner_and_viewed_solution(self):
         self.start("market")
         self.click("I’m new to this")
-        self.assertEqual(self.statuses(), ["Still to check"] * 4)
+        self.assertEqual(self.statuses(), ["Still to check"] * 3 + ["Outside this plan"])
         self.page.locator("#lesson").click()
         while self.page.get_by_role("button", name="Next step").count():
             self.click("Next step")
@@ -208,7 +231,7 @@ class OpeningTest(unittest.TestCase):
         self.assertEqual(diag["route"], "practice")
         self.assertEqual(diag["probes"][0]["response"], "I went back for my ticket.")
         self.assertEqual(diag["probes"][0]["status"], "reported")
-        self.assertEqual(self.statuses(), ["Self-reported", "Still to check"])
+        self.assertEqual(self.statuses(), ["Self-reported", "Outside this plan"])
 
 
 if __name__ == "__main__":
