@@ -1,0 +1,22 @@
+/* Interactive plates keep the same reading order at every size. */
+.visual-study{margin:20px 0 16px;border-block:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr);container-type:inline-size;break-inside:avoid;overflow-wrap:anywhere}
+.visual-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;padding:6px 0;font:600 16px/1.3 system-ui,sans-serif}
+.visual-heading strong{flex:1 1 150px}
+.visual-reset{padding:10px 0;font:600 14px/1.45 system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;color:var(--green)}
+.visual-plot{display:grid;align-items:center;background-color:#fffdf6;background-image:radial-gradient(#d6ded6 .75px,transparent .85px);background-size:16px 16px;background-position:center;border:1px solid var(--line);min-width:0}
+.visual-plot svg{display:block;width:100%;max-height:360px;margin:auto;stroke-linecap:round;stroke-linejoin:round;font:600 12px/1 system-ui,sans-serif}
+.visual-panel{display:grid;gap:12px;align-content:center;padding:17px 0;font-size:15px;font-variant-numeric:tabular-nums}
+.visual-control,.visual-readouts>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;justify-content:space-between;color:var(--ink);margin:0;font-weight:550;font-size:inherit}
+.visual-control span,.visual-readouts span{flex:1 1 55%}
+.visual-control b{color:var(--green);font-weight:700}
+.visual-control input[type=range]{margin:0;width:100%;height:38px;padding:0;cursor:pointer;accent-color:var(--green);flex:0 0 100%;background:none;border:0}
+.visual-control input[type=range]:focus-visible{outline-offset:0}
+.visual-readouts{display:grid;gap:5px;border-top:1px solid var(--line);padding-top:12px}
+.visual-readouts>div{font-size:14px;color:var(--muted)}
+.visual-readouts strong{color:var(--ink);font-size:18px;line-height:1.2}
+@container (min-width:620px){
+  .visual-heading{grid-column:1/3}
+  .visual-plot{grid-column:1;margin-bottom:18px}
+  .visual-panel{width:clamp(228px,34cqw,300px);padding:0 0 18px 22px;grid-column:2}
+}
+@media print{.visual-reset,.visual-control input[type=range]{display:none}.visual-plot{print-color-adjust:exact}}

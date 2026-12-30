@@ -3,7 +3,7 @@ name: study-plan
 license: MIT
 metadata:
   version: "0.5.0-dev"
-description: "Turn a topic, goal or supplied materials into a personal study plan with timed lessons, practice and independent checks. Use for self-study in any field, mixed-subject board or exam prep, finding or refreshing reliable study resources, creating or resuming a workbook, correcting a learner profile, carrying selected preferences between courses and reviewing lesson work. Skip simple fact questions and classroom administration."
+description: "Turn a topic, goal or supplied materials into a personal study plan with timed lessons, interactive diagrams, practice and independent checks. Use for self-study in any field, mixed-subject board or exam prep, finding or refreshing reliable study resources, creating or resuming a workbook, correcting a learner profile, carrying selected preferences between courses and reviewing lesson work. Skip simple fact questions and classroom administration."
 ---
 
 # Study Plan
@@ -46,7 +46,7 @@ For interdisciplinary goals, identify each strand separately and test the learne
 ## Select objectives and a starting point
 
 - Translate the goal into a few observable actions. For each, name the area, what the learner will do, the conditions, and the evidence that would count. Separate knowing a fact from using it, explaining it or performing it. Reuse the same objective across exercises with different wording. Keep required but untested skills visible.
-- Match the [lesson presentation](references/workbook.md#lesson-presentation) to the practice. Use a phrasebook for rehearsal or a code trace for prediction. Add a built-in figure only when it teaches the current example. Give the learner a chance to try independently before revealing a model.
+- Match the [lesson presentation](references/workbook.md#lesson-presentation) to the practice. Use a phrasebook for rehearsal or a code trace for prediction. When changing a variable reveals a useful relationship, author an [interactive diagram](references/visuals.md) as JSON on an ungraded trace for any subject. Verify the model, keep a text alternative and skip diagrams that do not help. Give the learner a chance to try independently before revealing a model.
 - For new workbooks use `objectives` and connect every check to one `objectiveId` as described in the [workbook guide](references/workbook.md). For mixed tasks check each strand separately. Choose a prepared answer only for an unambiguous result. Use a practical self-check for a performance, interpretation or original work. Distinguish learner reports from work you can observe.
 - Build a [knowledge map](references/workbook.md#map-prerequisites) for any subject. Ask what a learner must already be able to do to succeed at each task. Link those skills using `prerequisites` and give important foundations a fresh, brief `quickCheck` when feasible. Avoid false dependencies based on chapter order or topic similarity. Leave unrelated skills separate.
 - When planning the next lesson, [check the evidence](references/tutoring.md#use-the-knowledge-map). Honor an explicit correction first. Otherwise use a relevant prerequisite check before a confidence-based opening. Preserve the session budget and assess the original goal. In plain chat, use the same decisions with a short written record.

@@ -7,6 +7,8 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
+from visual_engine import VisualBook
+
 
 def require(test, message):
     if not test:
@@ -84,7 +86,7 @@ def validate_teaching_options(step):
         examples.add(content)
 
 
-def validate_step(step, objectives=frozenset()):
+def validate_step(step, objectives=frozenset(), visuals=None):
     strings(step, "kind label title prompt", "skill code revisit")
     require(positive(step.get("minutes")), "Step minutes must be a positive integer")
     kind = step["kind"]
@@ -95,6 +97,9 @@ def validate_step(step, objectives=frozenset()):
         require("objectiveId" not in step, "Only checks with course objectives may use objectiveId")
     if "teaching" in step:
         validate_teaching_options(step)
+    if "visual" in step:
+        require(kind == "trace" and "figure" not in step,
+                "Use visual only on a trace without a legacy figure")
     if "figure" in step:
         require(kind == "trace" and step["figure"] in ("mug-rim", "coffee", "text-times-number"),
                 "Use a supported figure on a trace")
@@ -109,6 +114,8 @@ def validate_step(step, objectives=frozenset()):
                 and 0 <= answer < len(choices), "Check choice count, feedback and correct index")
     elif kind == "trace":
         text_rows(step, "lines", 3)
+        if "visual" in step:
+            (visuals if visuals is not None else VisualBook()).include(step["visual"], len(step["lines"]))
     elif kind == "answer":
         strings(step, "hint success retry", "field")
         array(step, "answers", of_text=True)
@@ -134,11 +141,11 @@ def required_checks(unit):
     return required
 
 
-def validate_steps(container, opening, planned, objectives):
+def validate_steps(container, opening, planned, objectives, visuals=None):
     steps = array(container, "steps")
     for i, step in enumerate(steps, 1):
         try:
-            validate_step(step, objectives)
+            validate_step(step, objectives, visuals)
             require(step["kind"] != "reflect" or i == len(steps),
                     "Only the final step may be a reflection")
         except ValueError as exc:
@@ -190,7 +197,7 @@ def validate_mock(lesson):
                 "List distinct follow-up question numbers in order, starting at 2")
 
 
-def validate_lesson(lesson, number, planned, objectives=frozenset()):
+def validate_lesson(lesson, number, planned, objectives=frozenset(), visuals=None):
     require(isinstance(lesson, dict), "Expected a lesson object")
     if "source" in lesson or "run" in lesson:
         strings(lesson, "source run")
@@ -206,7 +213,7 @@ def validate_lesson(lesson, number, planned, objectives=frozenset()):
         require(positive(opening), "Include positive openingMinutes for the adaptive start")
         strings(lesson, "review advance")
     if "diagnostic" not in lesson or "mock" in lesson:
-        validate_steps(lesson, opening, planned, objectives)
+        validate_steps(lesson, opening, planned, objectives, visuals)
         if "mock" in lesson:
             validate_mock(lesson)
         return
@@ -230,14 +237,14 @@ def validate_lesson(lesson, number, planned, objectives=frozenset()):
 
     # Reserve both checks even when an early decision lets the learner finish sooner.
     budget = sum(probe["minutes"] for probe in probes)
-    coverage = validate_steps(lesson, budget, planned, objectives)
+    coverage = validate_steps(lesson, budget, planned, objectives, visuals)
     for route in ("practice", "challenge"):
         if route == "challenge" and probes[0]["kind"] == "practice" and route not in diagnostic:
             continue
         try:
             variant = diagnostic.get(route)
             strings(variant, "reason")
-            tested = validate_steps(variant, budget, planned, objectives)
+            tested = validate_steps(variant, budget, planned, objectives, visuals)
             require(len(variant["steps"]) == len(lesson["steps"]), "Keep the same step count")
             require(tested == coverage, "Keep the same assessed objectives and evidence types")
         except ValueError as exc:
@@ -275,7 +282,7 @@ def validate_flex(unit, final):
             "Keep every objective, evidence type and prerequisite in order")
 
 
-def validate_path(path, limit, objectives=frozenset()):
+def validate_path(path, limit, objectives=frozenset(), visuals=None):
     strings(path, "name detail goal omit")
     if "maxWindowMinutes" in path:
         require(positive(path["maxWindowMinutes"]) and path["maxWindowMinutes"] <= 1440,
@@ -297,7 +304,7 @@ def validate_path(path, limit, objectives=frozenset()):
     require(len(lessons) == len(slots), f"Expected {len(slots)} lessons, got {len(lessons)}")
     for i, (lesson, minutes) in enumerate(zip(lessons, slots), 1):
         try:
-            validate_lesson(lesson, i, minutes, objectives)
+            validate_lesson(lesson, i, minutes, objectives, visuals)
             if "flex" in lesson:
                 validate_flex(lesson, i == len(lessons))
             if "deferredActivity" in lesson:
@@ -466,7 +473,9 @@ def validate_quick_checks(course):
             seen.add(key)
 
 
-def validate(course):
+def validate(course, *, visuals=None):
+    if visuals is None:
+        visuals = VisualBook()
     strings(course, "title request question rhythm", "subject lessonNote")
     identifier(course.get("id"))
     require(positive(course.get("version", 1)), "Version must be a positive integer")
@@ -488,7 +497,7 @@ def validate(course):
             path_id = identifier(path.get("id", str(index)))
             require(path_id not in ids, f"Duplicate path id {path_id}")
             ids.add(path_id)
-            validate_path(path, course["limit"], objectives)
+            validate_path(path, course["limit"], objectives, visuals)
         except ValueError as exc:
             raise ValueError(f"Path {index + 1} — {exc}") from exc
     validate_sources(course)
@@ -499,7 +508,8 @@ def validate(course):
 
 
 def render(course):
-    validate(course)
+    visuals = VisualBook()
+    validate(course, visuals=visuals)
     template = Path(__file__).resolve().parents[1] / "assets" / "workbook.html"
     data = json.dumps(course, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     # Keep authored strings inside the JSON script element, including literal HTML.
@@ -526,7 +536,16 @@ def render(course):
                              ("/*__MOCK_CODE__*/", "mock-practice.js"),
                              ("/*__MOCK_CSS__*/", "mock-practice.css")):
         page = page.replace(marker, (template.parent / filename).read_text(encoding="utf-8"))
-    return page.replace("__COURSE_DATA__", data.replace("<", "\\u003c"))
+    # Keep plain workbooks small. Insert both data sets in one pass so literal
+    # placeholder strings in labels, examples or formulas cannot change markup.
+    for marker, filename in (("/*__VISUAL_ENGINE__*/", "visual-engine.js"),
+                             ("/*__VISUAL_CSS__*/", "visual-engine.css")):
+        source = (template.parent / filename).read_text(encoding="utf-8") if visuals.plans else ""
+        page = page.replace(marker, source)
+    tables = json.dumps(visuals.plans, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    payloads = {"__COURSE_DATA__": data, "__VISUAL_DATA__": tables}
+    return re.sub("__COURSE_DATA__|__VISUAL_DATA__",
+                  lambda match: payloads[match[0]].replace("<", "\\u003c"), page)
 
 
 def main():

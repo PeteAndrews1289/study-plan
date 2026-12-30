@@ -83,6 +83,15 @@ function phraseBook(parent,task,shown){
 function showTrace(parent,task,count){
   const shown=task.lines.slice(0,count);
   const [,explain,value]=shown.at(-1);
+  if(task.visual){
+    if(typeof renderVisual==='function')renderVisual(parent,task.visual,count,task.lines.length);
+    const guide=add(parent,'div','trace');
+    guide.setAttribute('aria-live','polite');
+    add(guide,'strong','',shown.at(-1)[0]);
+    const note=details(guide,'See the explanation');
+    add(note,'p','',explain+' '+value);
+    return;
+  }
   const style=lessonStyle(course.subject);
   if(task.figure==='coffee'||(style==='language'&&!task.figure))return phraseBook(parent,task,shown);
   if(task.figure==='mug-rim')drawEllipseStudy(parent,count);

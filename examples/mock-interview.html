@@ -651,6 +651,7 @@ body[data-study=art] .lesson .panel h1{letter-spacing:-.035em}
 </template>
 <script id="progress" type="application/json">null</script>
 <script id="data" type="application/json">{"id":"book-swap-interview","subject":"interview","title":"Lead the opening shift","request":"Practice a volunteer coordinator interview. Explain a decision and respond when the interviewer changes the situation.","facts":["Mock interview","1 follow-up","6 minutes"],"limit":6,"question":"Can you make a clear decision when two people need your attention?","rhythm":"Take two minutes per reply, then two minutes to compare your words with the practice criteria.","lessonNote":"Type what you would actually say. You’ll assess your replies against practice criteria after submission.","objectives":[{"id":"assign-roles","label":"Assign responsibility","area":"Coordination","criterion":"Assign each person a clear task and explain the priority behind the decision."},{"id":"revise-decision","label":"Adapt the plan","area":"Communication","criterion":"Explain a revised decision to the person affected and offer a workable next step."}],"paths":[{"name":"A shift at the library","detail":"The panel wants to hear how you would handle the first few minutes of a community book swap.","goal":"Give two short replies that make it clear who will do what and why.","omit":"This is a fictional interview. Use only the details supplied in the scenario.","groups":[{"label":"Today","title":"Volunteer coordinator interview","sessions":[["Now",6,6,"Opening shift","Write your answer and handle one follow-up.","Does each reply give the listener a clear next step?"]]}],"lessons":[{"mock":{"kind":"interview","brief":"The library book swap has just opened. Someone must stay at the welcome desk at all times. Donated books need sorting at a cart across the room.","followUps":[2]},"steps":[{"kind":"practice","objectiveId":"assign-roles","label":"Decide","minutes":2,"title":"The first assignment","prompt":"You and Lee are the only volunteers on duty. Both of you can do either job. How would you divide the work and explain your choice to Lee?","criteria":["I named who stays at the welcome desk.","I assigned the other person to sort books at the cart.","I explained why the desk needs continuous coverage."],"hint":"Picture where each person will stand while visitors arrive."},{"kind":"practice","objectiveId":"revise-decision","label":"Adapt","minutes":2,"title":"A change of plan","prompt":"Lee must leave for the rest of the shift. A donor asks you to walk over to the cart and sort their books now. What do you say directly to the donor?","criteria":["I acknowledged the donor’s request.","I explained that I need to stay at the desk now that I’m alone.","I offered a practical next step that keeps the desk staffed."],"hint":"Offer something you can do from the desk without promising that help will arrive."},{"kind":"reflect","label":"Debrief","minutes":2,"title":"Make the next step clear","prompt":"Rewrite your reply to the donor in two sentences. What can they do immediately?","rubric":"One possible reply is “Thank you for bringing the books. I’m covering the desk alone, so could you leave them on the cart for sorting when we have coverage?” Other replies work if they acknowledge the donor, keep the desk staffed and give a feasible next step."}]}]}]}</script>
+<script id="visuals" type="application/json">[]</script>
 <script>
 'use strict';
 const byId=id=>document.getElementById(id);
@@ -3281,6 +3282,15 @@ function phraseBook(parent,task,shown){
 function showTrace(parent,task,count){
   const shown=task.lines.slice(0,count);
   const [,explain,value]=shown.at(-1);
+  if(task.visual){
+    if(typeof renderVisual==='function')renderVisual(parent,task.visual,count,task.lines.length);
+    const guide=add(parent,'div','trace');
+    guide.setAttribute('aria-live','polite');
+    add(guide,'strong','',shown.at(-1)[0]);
+    const note=details(guide,'See the explanation');
+    add(note,'p','',explain+' '+value);
+    return;
+  }
   const style=lessonStyle(course.subject);
   if(task.figure==='coffee'||(style==='language'&&!task.figure))return phraseBook(parent,task,shown);
   if(task.figure==='mug-rim')drawEllipseStudy(parent,count);

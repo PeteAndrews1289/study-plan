@@ -61,7 +61,7 @@ Every step has `kind`, `label`, positive integer `minutes`, `title`, `prompt` an
 | `trace` | Array `lines` of triples containing a line or action, its explanation and a result. |
 | `answer` | Array `answers` of acceptable strings, plus `hint`, `success`, `retry`. Optional `field` and `errors` pairs of wrong input and specific feedback. Matching trims edges and respects case. Optional `"spacing":"expression"` ignores spaces around parentheses and plus signs for simple expressions without quoted strings. |
 | `practice` | `criteria` array of visible, self-checkable results and a `hint`. Leave room to perform the task and compare. |
-| `reflect` | `rubric` describes a specific explanation or performance. The learner writes their account, self-assesses it and can log minutes. |
+| `reflect` | `rubric` is a string describing a specific explanation or performance. The learner writes their account, self-assesses it and can log minutes. |
 
 ## Lesson presentation
 
@@ -76,13 +76,15 @@ Choose a `subject` for the type of practice. The same learner can study a subjec
 | `interview` | The prompt is set as a spoken question. |
 | `story` | A passage built one line at a time, with the latest line in italics. |
 
-A trace can include one optional `figure`. Choose it only when the visual directly demonstrates the authored content. Keep the text sufficient on its own and count exploration inside the trace’s minutes.
+For any subject, a trace can include one [interactive diagram](visuals.md) in `visual`. Write the relationship as JSON, check all settings and follow it with independent practice. It uses the same offline renderer in initial and revised lessons. Omit it when the model is uncertain or when text serves the learner better.
+
+Older traces can use one optional `figure` instead. Choose it only when the figure directly demonstrates the authored content. Keep the text sufficient on its own and count exploration inside the trace’s minutes.
 
 - `"figure": "coffee"` illustrates a café phrasebook. A different setting can use `language` with no figure.
 - `"figure": "mug-rim"` shows a mug with an adjustable viewing angle. Write exactly three rows for the width, the height and the oval through all four points.
 - `"figure": "text-times-number"` adds two sliders after the final line. It compares repetition of digit strings with multiplication of whole numbers, starting with 30 and 2. Use this for a matching example, such as Python string repetition.
 
-Keep a prediction in a separate step before revealing the model. Figures are built in. Supply only the listed names. The workbook saves the revealed step. Slider positions and phrase visibility are temporary and supply no assessment evidence. Existing tutor responses can use plain trace rows without new fields.
+To record a prediction, use a separate check or a diagnostic probe before revealing the model. An informal prediction in the trace prompt is fine for ungraded exploration. For legacy figures, supply only the listed names. The workbook saves the revealed step. Slider positions and phrase visibility are temporary and supply no assessment evidence. Existing tutor responses can use plain trace rows without new fields.
 
 ## Build a mock session
 
