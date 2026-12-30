@@ -482,6 +482,21 @@ Practice uses observable self-check criteria. Each choice needs >=2 choices, a z
 index and one feedback string per choice. Trace lines are arrays of exactly three strings
 (action, explanation, result). Each answer needs accepted strings for an unambiguous short answer.
 For free responses use practice plus a specific reflection rubric. Avoid placeholders.
+
+Check the lesson privately in delivery order before returning it.
+- Address the learner's explicit question. Teach the distinction they need before testing it.
+  If a mistaken rule seemed to work, explain why and where it breaks. For a diagnostic
+  opening, try their rule and the correct one yourself. Would the outcomes differ?
+  Preserve fixed openings, unaided checks and withheld facts. Never assume a method.
+- Compare each assessed decision with the opening and any worked example. Require a
+  fresh decision or justification that cannot be copied by substituting new values.
+- The learner sees success or option feedback BEFORE reflection. Keep the explanation.
+  Instead of asking for it back, change one condition in the reflection or ask for
+  evidence only the learner can supply. For kept steps assume the solution is visible.
+- Solve every new task. Reject plausible errors and accept valid equivalent answers.
+  For exact matching, state the required spelling, format or vocabulary in the prompt
+  without revealing the answer. Preserve the requested minutes and evidence types.
+
 When a later record tests judgment, use a practice step of at least two minutes with caseUpdate.
 Ask for a first decision and reason in the main prompt. Keep the later record hidden until
 the learner answers or passes. In caseUpdate give a single-line title (100 characters), new

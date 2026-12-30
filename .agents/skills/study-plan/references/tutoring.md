@@ -16,6 +16,16 @@ In `history[].checks[].coach`, `readingOpened` and `prerequisiteOpened` record a
 
 Use optional `activeSeconds` to estimate workload only. Compare several completed tasks of similar kind, `stepMinutes` budget and support, including readings, teaching examples, retries and feedback. Allow for pauses and incomplete timing. Offer shorter estimates in seconds where useful. Respect the learner’s reported minutes and available window. Never infer competence or silently change study time from speed.
 
+## Check the lesson from the learner’s side
+
+Start with the learner’s actual question. If their rule seems to work on one example but fails on another, put the two side by side. Explain why the outcomes differ. For a specific request for help, actually show the missing step in the feedback or worked example. A question alone leaves them to work it out. If the method is unclear, keep that uncertainty visible. Choose an opening where the two plausible approaches give different results. For example, to check whether someone understands scale, compare two drawings that are both larger than the original. Let only one preserve its proportions.
+
+Walk through the lesson in the order the learner sees it. Include the opening, demonstrations, hints, answer feedback and any material you must keep. After a worked example, change what the learner must decide. Ask them to select a method, find the point where a claim fails or decide which missing fact matters. Changing only names and numbers gives the learner rehearsal.
+
+Give useful feedback as soon as the learner attempts a task. When it explains the answer, a later request to repeat that explanation measures recall of the feedback. For independent evidence, ask for the reason before revealing it or give a small change and ask what would follow and why. Keep this within the available time.
+
+Solve the task from its wording alone. Try a second valid answer and a plausible mistake against the key. When several phrasings work, allow them, specify the precise form to enter or use observable criteria for open work. Keep any required assessment format.
+
 ## Test the reasoning
 
 Use a short dialogue when it would help you distinguish two explanations for an answer. A question signals curiosity. It should feel fair to a learner whose reasoning is sound. Stay within the time budget. Skip the exchange when the learner wants direct instruction, lacks the foundation or needs the remaining time for an independent check.

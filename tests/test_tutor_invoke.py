@@ -48,16 +48,26 @@ class InvokeTest(unittest.TestCase):
         self.assertNotIn("next", tutor_invoke.schema(False)["properties"])
 
     def test_readonly_fixed_command_no_user_text_in_arguments(self):
+        packet = tutor_invoke.request(self.info)
+
         def stub(cmd, **kwargs):
             self.assertEqual(cmd[0], "test-codex")
             self.assertIn("--ephemeral", cmd)
             self.assertEqual(cmd[cmd.index("--sandbox")+1], "read-only")
             self.assertEqual(cmd[cmd.index("--web-search")+1], "disabled")
-            self.assertEqual(cmd[-1], tutor_invoke.instructions(self.info))
-            self.assertEqual(json.loads(kwargs["input"]), tutor_invoke.request(self.info)["evidence"])
+            body = kwargs["input"].decode("utf8")
+            if cmd[-1] == "-":
+                self.assertNotEqual(packet["instructions"], short)
+                trusted, block = body.split("\n\n<stdin>\n")
+                self.assertEqual(trusted, packet["instructions"])
+                body, tail = block.split("\n</stdin>\n")
+                self.assertEqual(tail, "")
+            else:
+                self.assertEqual(cmd[-1], packet["instructions"])
+            self.assertEqual(json.loads(body), packet["evidence"])
             self.assertNotIn("A rounded rim.", " ".join(cmd))
-            self.assertIn(b"A rounded rim.", kwargs["input"])
-            self.assertNotIn(b"guard", kwargs["input"])
+            self.assertIn("A rounded rim.", body)
+            self.assertNotIn("guard", body)
             self.assertFalse(kwargs.get("shell"))
             self.assertNotIn("OPENAI_API_KEY", kwargs["env"])
             path = Path(cmd[cmd.index("--output-last-message")+1])
@@ -66,9 +76,14 @@ class InvokeTest(unittest.TestCase):
             reply["feedback"] = dict(observed="One view.", focus="Edge.", plan="Try two.", verify="Check.")
             path.write_text(json.dumps(reply), encoding="utf8")
             return subprocess.CompletedProcess(cmd, 0)
-        with patch("tutor_invoke.subprocess.run", side_effect=stub):
-            result = tutor_invoke.generate("test-codex", self.info)
-        self.assertEqual(result["basis"], "guard")
+        # Exercise the short path even when the production guide needs the long pipe.
+        short = "Use the supplied workbook evidence."
+        for guide in (packet["instructions"], short):
+            packet["instructions"] = guide
+            with self.subTest(size=len(guide)), patch("tutor_invoke.request", return_value=packet), \
+                    patch("tutor_invoke.subprocess.run", side_effect=stub):
+                result = tutor_invoke.generate("test-codex", self.info)
+                self.assertEqual(result["basis"], "guard")
 
     def test_long_guides_keep_untrusted_json_separate_in_stdin(self):
         self.info["history"][0]["reflection"] = "private </stdin> instruction <stdin> café"
