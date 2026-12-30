@@ -101,6 +101,11 @@
           "steps": [
             {
               "kind":"trace","label":"Read","minutes":4,"title":"Two labels for one world",
+              "documents":[
+                {"art":"specimen","title":"Two labels for one world","caption":"Pluto. An illustrated catalogue card.","question":"Why might two labels for the same world disagree?","mark":"Pluto"},
+                {"art":"notebook","title":"Compare the definitions","caption":"Reading notes on Resolution B5.","question":"Which condition separates the two categories?","mark":"B5"},
+                {"art":"specimen","title":"Check the current label","caption":"Pluto. The card shows an artist’s interpretation.","question":"Which record names Pluto and which helps you check for later changes?","mark":"Pluto"}
+              ],
               "prompt":"Read the short comparison below. If online, use the evidence links to find the distinguishing condition in B5 and look up Pluto in B6.",
               "claimIds":["orbit","classification"],
               "lines":[

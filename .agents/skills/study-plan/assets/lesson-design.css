@@ -54,29 +54,60 @@ body[data-study=story] .work-lines li:last-child{font-style:italic;color:var(--g
 /* The editor shows only authored code that is available at this point. */
 body[data-study=code] .panel h1,body[data-study=interview] .panel h1{font-family:system-ui,sans-serif;font-weight:710;letter-spacing:-.039em}
 body[data-study=code] .panel .choice{font:600 16px/1.55 Consolas,monospace}
-.program{display:block;margin:16px 0;padding:16px 0;background:#16253b;color:#f4f7ff;border-radius:6px;font-size:0}
-.program>span{display:block;position:relative;padding:3px 16px 3px 3.7em;min-height:1.6em;font-size:1rem;line-height:1.55}
-.program>span::before{content:attr(data-line);position:absolute;left:0;text-align:right;border-right:1px solid #3c4c65;color:#a3b3cb;width:2em;padding-right:.75em;font-variant-numeric:tabular-nums}
-.program .active-line{background:#283e60;box-shadow:inset 3px 0 #ffc987}
-.program .string{color:#b1eaca}
-.program .number{color:#ffd394}
+/* The gutter and alternating bands are part of the paper. Copying the listing keeps the literal source. */
+.listing{margin:16px 0;border-block:1.5px solid var(--ink);background:#fbfbf4;color:#172f4d}
+.listing figcaption,.phrasebook .phrase-tab{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:7px 0;font:600 .8rem/1.4 var(--folio);letter-spacing:.065em;text-transform:uppercase}
+.listing figcaption{color:var(--ink);background:var(--page);border-bottom:1px solid var(--line)}
+.listing figcaption span+span{color:var(--green);font-weight:500;letter-spacing:.025em}
+.program{margin:0;padding:6px 0;background:none;color:inherit;border-radius:0;font-size:0}
+.program>span{display:inline-block;vertical-align:top;width:100%;position:relative;padding:3px 10px 3px calc(var(--digits)*1ch + 2.6em);min-height:calc(1.55em + 6px);font-size:1rem;line-height:1.55;tab-size:4}
+.program>span:nth-child(even){background:#e5f0ec}
+.program>span::before{content:attr(data-line);content:attr(data-line) / "";position:absolute;inset:0 auto 0 0;padding:3px .6em 0 0;width:calc(var(--digits)*1ch + .9em);text-align:right;color:#52637c;border-right:1px solid #a8c0bd;font-variant-numeric:tabular-nums}
+.program>span.active-line{background:#ffe9ae;font-weight:650}
+.program .active-line::before{border-color:#b89650;color:#754306}
+.program [aria-current]::after{content:"";position:absolute;left:.18em;top:calc(.55em + 3px);border-block:.24em solid transparent;border-left:.36em solid currentColor}
+.program .string{color:#056254}
+.program .number{color:#994223}
 body[data-study=code] .trace strong{font:600 1.0625rem/1.4 Consolas,monospace}
-.type-lab{margin-top:22px;padding:18px 0;border-block:1px solid var(--line);break-inside:avoid}
-.type-lab label{display:grid;grid-template-columns:6ch 1fr 3ch;align-items:center;gap:15px;margin:4px 0;font-variant-numeric:tabular-nums}
-.type-lab input{min-width:0;margin:0;height:40px;padding:0;accent-color:var(--green)}
-.type-lab label span{text-align:right}
-.type-lab output>span{display:grid;grid-template-columns:8ch 1fr;gap:10px;align-items:baseline;margin-top:5px}
-.type-lab code{font-weight:650;color:var(--ink);background:var(--pale)}
-/* Rehearsal leaves the translation visible while the phrase is covered. */
-.phrasebook{border-block:1px solid var(--line);padding:18px 0 12px;text-align:center}
-.phrasebook .engraving{display:block;width:min(214px,60%);margin:-4px auto 8px;color:var(--green)}
-.phrasebook .utterance{font:italic 400 clamp(34px,4vw,51px)/1.16 Georgia,serif;letter-spacing:-.028em;color:var(--green);text-wrap:balance}
-.phrasebook .prompt-cue{font-size:24px;line-height:1.65}
-.phrasebook .translation{margin-top:7px;font-size:18px}
-.phrasebook .plain{margin:4px 0 8px;min-height:44px}
-.phrasebook .phrase-note{border-top:1px solid var(--line);padding-top:14px;color:var(--muted);text-align:left}
-.phrasebook details{text-align:left}
-.phrasebook details strong,.phrasebook details span{display:block}
+.type-lab{margin-top:22px;padding:16px 0 0;border-top:1px solid var(--ink);break-inside:avoid;container-type:inline-size}
+.type-lab h3{font:400 25px/1.16 Georgia,serif;letter-spacing:-.03em}
+.type-lab p{font-size:15px;color:var(--muted);margin:6px 0 8px}
+.lab-controls{display:grid;gap:0 24px;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr))}
+.type-lab label{display:grid;grid-template-columns:6ch minmax(0,1fr) 3ch;align-items:center;gap:10px;margin:0;font-variant-numeric:tabular-nums}
+.type-lab input{min-width:0;margin:0;height:44px;padding:0;accent-color:var(--green)}
+.type-lab label span{text-align:right;font:600 16px var(--folio)}
+.type-lab output{display:block;margin-top:6px;border-bottom:1px solid var(--line)}
+.type-lab output>span{display:grid;grid-template-columns:4.25rem 10ch minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
+.type-lab code{font-size:1rem;color:var(--ink);background:none;border-radius:0;padding:0}
+.type-lab .answer{font-weight:700;color:var(--green);text-align:right}
+.type-lab .expansion{color:var(--muted)}
+@container (max-width:570px){
+  .type-lab output>span{grid-template-columns:4.25rem minmax(0,1fr) auto;gap:2px 8px}
+  .type-lab .expansion{grid-column:1/-1;grid-row:2;font-size:.9375rem;text-align:right;overflow-wrap:anywhere}
+}
+/* The cue stays in view while the learner covers the phrase and all earlier examples. */
+.phrasebook{border-top:3px double var(--green);border-bottom:1px solid var(--line);container-type:inline-size;overflow-wrap:anywhere}
+.phrasebook .phrase-tab{color:var(--green);border-bottom:1px solid var(--line)}
+.phrase-entry{display:flex;align-items:center;justify-content:center;gap:24px;margin:18px 0}
+.phrase-words{flex:1;min-width:0}
+.countertop{flex:0 0 33%;display:grid;place-items:center;padding:16px 0;background-color:#f6ecce;background-image:repeating-linear-gradient(90deg,#af382920 0 10px,transparent 10px 20px),repeating-linear-gradient(#af382920 0 10px,transparent 10px 20px)}
+.phrasebook .engraving{display:block;width:100%;color:var(--green)}
+.phrasebook .utterance,.phrasebook .prompt-cue{font:italic 400 clamp(32px,7.5cqw,46px)/1.12 Georgia,serif;letter-spacing:-.028em;color:var(--green);text-wrap:pretty}
+.phrasebook .prompt-cue{font-size:26px}
+.phrasebook .translation{margin-top:6px;font-size:18px}
+.phrasebook .plain{display:block;margin:2px 0 -10px;min-height:44px}
+.phrasebook .phrase-note{border-top:1px solid var(--line);padding:12px max(0px,100% - 64ch) 12px 0;color:var(--ink)}
+.phrasebook details{margin:0;border-top:1px dotted var(--rule)}
+.phrasebook details summary{display:list-item;line-height:38px}
+.phrasebook details p{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));gap:3px 12px;margin:0;padding:9px 0;border-top:1px dotted var(--line)}
+.phrasebook details strong{font:italic 20px/1.3 Georgia,serif;color:var(--green)}
+@container (max-width:500px){
+  .phrase-entry{display:block;margin:0 0 12px;text-align:center}
+  .phrasebook .engraving{width:174px}
+  .countertop{padding:4px 0;margin:0 0 14px}
+  .phrase-words:only-child{padding-top:14px}
+  .phrasebook .plain{margin:2px auto -4px}
+}
 body[data-study=language] .panel input:not([type]),body[data-study=language] .panel textarea{font:400 21px/1.4 Georgia,serif}
 body[data-study=art] .lesson .work-lines li{font-family:Georgia,serif;font-size:19px}
 body[data-study=art] .lesson .panel h1{letter-spacing:-.035em}
@@ -97,15 +128,12 @@ body[data-study=art] .lesson .panel h1{letter-spacing:-.035em}
  .lesson .panel>.label{font:550 14px/1.4 system-ui,sans-serif;text-transform:none;letter-spacing:0;margin-bottom:6px}
  .lesson .panel>.lead{font-size:16px;margin:10px 0 14px}
  .lesson .panel>.actions{margin-top:16px}
- .program>span{font-size:.9375rem;padding-right:10px;padding-left:3.3em}
- .program>span::before{width:1.7em}
- .program{margin:14px 0;padding:12px 0}
- .phrasebook{padding:12px 0}
- .phrasebook .engraving{max-width:174px}
+ .program>span{font-size:.9375rem;padding-right:8px;padding-left:calc(var(--digits)*1ch + 2.05em)}
+ .program>span::before{padding-right:.45em}
 }
 @media print{
- .program,.program .string,.program .number{background:white;color:black}
- .program .active-line{background:none;box-shadow:none}
+ .listing,.program,.program>span:nth-child(n),.program .string,.program .number{background:white;color:black}
+ .type-lab{display:none}
 }
 .rim-study{margin:16px 0;color:#453c33;background:#f7f2e8;border-block:1px solid #d8cebd;break-inside:avoid}
 .rim-study svg{display:block;width:100%;max-width:350px;margin:auto}
@@ -320,6 +348,92 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
   body[data-study] header{justify-content:flex-start}
   body[data-study] nav{gap:5px}
 }
+/* A document lesson keeps its objects beside the evidence, with a shared step index. */
+.lesson .reveal-note,.lesson .prior-records{margin:14px 0 0;border-top:1px solid var(--line)}
+.lesson .reveal-note summary,.lesson .prior-records summary{color:var(--green);font-weight:600;cursor:pointer;padding:11px 0;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+.lesson .reveal-note[open]{padding-bottom:10px}
+.lesson .reveal-note .trace{margin:0}
+.lesson .reveal-note>p,.lesson .prior-records>p{margin:5px 0 12px;max-width:57ch}
+.lesson .reading-desk blockquote{margin:18px 0 16px;font:normal clamp(20px,1.65vw,26px)/1.43 Georgia,serif;letter-spacing:-.012em}
+.lesson .reading-desk>p{max-width:46ch;margin:16px 0}
+.lesson .source-print{margin:0;min-width:0;align-self:start}
+.lesson .source-print svg{display:block;width:100%;height:auto}
+.lesson .source-print:is([data-paper=envelope],[data-paper=notebook]) svg{
+  background:radial-gradient(#38514d31 .6px,transparent .7px) 0 0/3px 3px,#f3efdc}
+.lesson.folio .rail .minute{font:400 14px/1.45 system-ui,sans-serif;text-transform:none}
+.lesson.folio.with-document .panel>.label{color:var(--mark,var(--green))}
+.lesson.folio .start-note{border:0;border-radius:0;background:none;font-size:15px;padding:7px 0;margin:5px 0 14px;border-block:1px solid var(--line)}
+.lesson.folio .start-note>summary{cursor:pointer;color:var(--green);font-weight:600;min-height:32px}
+.lesson.folio .start-note>p{margin-block:4px}
+.lesson.folio .start-note>details{margin:6px 0 0}
+.lesson .source-print figcaption{display:flex;gap:14px;align-items:baseline;margin-top:10px;font:italic 16px/1.45 Georgia,serif}
+.source-print figcaption span{flex:none;color:var(--mark,#973921);font:600 13px/1.45 Consolas,monospace;text-transform:uppercase;letter-spacing:.05em}
+@media screen{
+  .lesson.folio{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(22px,4vw,56px)}
+  .lesson.folio.with-document{grid-template-columns:minmax(0,1.07fr) minmax(0,1fr);column-gap:clamp(32px,5vw,76px)}
+  .lesson.folio .rail{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:0;grid-column:1/-1;min-width:0}
+  .lesson.folio .rail h3{font:600 16px/1.5 system-ui,sans-serif;margin:0;order:0}
+  .lesson.folio .rail .label{order:1;margin:0;font-weight:500;letter-spacing:.01em;text-transform:none}
+  .lesson.folio .rail :is(.progress,.break,.plain,.sub:not(.checktime)){display:none}
+  .lesson.folio .rail .study-note{order:2;margin:0 0 0 auto;font-size:14px}
+  .lesson.folio .rail .study-note[open]{width:100%;flex-basis:100%}
+  .lesson.folio .rail .study-note summary{padding:4px 0}
+  .lesson.folio .stepmenu{display:flex;flex-wrap:wrap;order:4;width:100%;gap:8px 22px;margin:0}
+  .lesson.folio .rail .stepmenu button{flex:1 1 128px;min-width:0;padding:9px 0;align-items:baseline;gap:9px;border-top:2px solid var(--line);box-shadow:none;line-height:1.45}
+  .lesson.folio .rail button[aria-current]{border-color:var(--mark,var(--green));color:var(--ink)}
+  .lesson.folio .rail button[aria-current] span:first-of-type{text-decoration:none}
+  .lesson.folio .rail i{font:italic 17px/1.5 Georgia,serif;width:auto}
+  .lesson.folio .rail button:nth-child(-n+9) i::before{content:"0"}
+  .lesson.folio .rail i,.lesson.folio .rail button[aria-current] i{color:var(--mark,var(--green))}
+  .lesson.folio .panel{padding-top:0;width:100%;justify-self:center}
+  .lesson.folio.with-document .panel h1{font:normal clamp(42px,4.3vw,68px)/1.04 Georgia,serif!important;letter-spacing:-.044em;margin:10px 0 14px}
+  .lesson.folio.with-document .panel>.lead{font-size:16px;line-height:1.45;margin:8px 0 10px}
+  .lesson.folio .panel>.actions{margin-top:14px}
+  .lesson.folio .panel>.actions:has(.btn){padding-top:12px;border-top:1px solid var(--line)}
+  .lesson.folio .panel .btn{border-radius:2px}
+  body[data-study=reading]{--page:#fbf8ed;--ink:#142f39;--green:#164a58;--mark:#a33221;--line:#b6beb2;--pale:#edece2;--muted:#45585d}
+}
+@media screen and (max-width:850px){
+  .lesson.folio.with-document{grid-template-columns:minmax(0,1fr)}
+  .lesson.folio{row-gap:18px}
+  .lesson.folio .rail{gap:4px 10px}
+  .lesson.folio .rail .study-note{flex:0 0 auto}
+  .lesson.folio .rail .study-note summary{min-height:32px}
+  .lesson.folio .stepmenu{gap:2px 10px}
+  .lesson.folio .rail .stepmenu button{flex-basis:24%;font-size:14px;gap:4px;padding:6px 0;min-height:36px}
+  .lesson.folio .rail .stepmenu :is(i,.minute){display:none}
+  .lesson.folio.with-document .panel h1{font-size:clamp(32px,7vw,45px)!important}
+  .lesson.folio .source-print{width:100%;justify-self:center;max-width:440px}
+  .lesson .source-print figcaption{font-size:15px;gap:8px;margin:6px 0 2px}
+  .lesson.folio .reading-desk blockquote{margin:12px 0}
+}
+@media screen and (max-width:850px){
+  .lesson.folio .rail:has(.stepmenu button:nth-child(4)) .stepmenu{display:none}
+  .lesson.folio .rail:has(.stepmenu button:nth-child(4)) .progress{display:flex;order:5;margin-top:4px}
+  .lesson.folio .rail:has(.stepmenu button:nth-child(4)) .checktime{margin:0}
+  .lesson.folio .rail .study-note{margin:0}
+  .lesson.folio .start-note{padding:4px 0;margin:4px 0 8px}
+  .lesson.folio .start-note summary{padding:6px 0}
+}
+@media screen and (max-width:379px), screen and (max-height:720px) and (max-width:850px){
+  .lesson.folio .source-print{max-width:360px;display:flex;gap:10px;align-items:center;justify-content:center}
+  .lesson.folio .source-print svg{width:55%;flex:none}
+  .lesson.folio .source-print figcaption{display:block;margin:0;min-width:0;font-size:14px}
+  .lesson.folio .source-print figcaption span{display:block;margin-bottom:4px}
+  .lesson.folio .rail h3{display:none}
+  .lesson.folio .rail .study-note{margin-left:auto}
+  .lesson.folio .rail .study-note[open]{margin:0}
+  .lesson.folio{row-gap:10px}
+  .lesson.folio.with-document .panel h1{margin:6px 0}
+  .lesson.folio .reading-desk>p,.lesson.folio .reading-desk blockquote{margin:9px 0}
+  .lesson.folio .reveal-note,.lesson.folio .prior-records{margin:8px 0 0}
+  .lesson.folio .panel>.actions:has(.btn){margin-top:4px;padding-top:9px}
+}
+@media print{
+  .lesson .source-print{width:47%;break-inside:avoid}
+  body[data-study] .lesson :is(.reveal-note,.prior-records){display:none}
+}
+
 @media print{
   @page{margin:15mm}
   body[data-study]{--page:white;--ink:#171717;--green:#222;--line:#999;--muted:#444;--pale:#eee;background:white;font-size:11pt}

@@ -598,29 +598,60 @@ body[data-study=story] .work-lines li:last-child{font-style:italic;color:var(--g
 /* The editor shows only authored code that is available at this point. */
 body[data-study=code] .panel h1,body[data-study=interview] .panel h1{font-family:system-ui,sans-serif;font-weight:710;letter-spacing:-.039em}
 body[data-study=code] .panel .choice{font:600 16px/1.55 Consolas,monospace}
-.program{display:block;margin:16px 0;padding:16px 0;background:#16253b;color:#f4f7ff;border-radius:6px;font-size:0}
-.program>span{display:block;position:relative;padding:3px 16px 3px 3.7em;min-height:1.6em;font-size:1rem;line-height:1.55}
-.program>span::before{content:attr(data-line);position:absolute;left:0;text-align:right;border-right:1px solid #3c4c65;color:#a3b3cb;width:2em;padding-right:.75em;font-variant-numeric:tabular-nums}
-.program .active-line{background:#283e60;box-shadow:inset 3px 0 #ffc987}
-.program .string{color:#b1eaca}
-.program .number{color:#ffd394}
+/* The gutter and alternating bands are part of the paper. Copying the listing keeps the literal source. */
+.listing{margin:16px 0;border-block:1.5px solid var(--ink);background:#fbfbf4;color:#172f4d}
+.listing figcaption,.phrasebook .phrase-tab{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:7px 0;font:600 .8rem/1.4 var(--folio);letter-spacing:.065em;text-transform:uppercase}
+.listing figcaption{color:var(--ink);background:var(--page);border-bottom:1px solid var(--line)}
+.listing figcaption span+span{color:var(--green);font-weight:500;letter-spacing:.025em}
+.program{margin:0;padding:6px 0;background:none;color:inherit;border-radius:0;font-size:0}
+.program>span{display:inline-block;vertical-align:top;width:100%;position:relative;padding:3px 10px 3px calc(var(--digits)*1ch + 2.6em);min-height:calc(1.55em + 6px);font-size:1rem;line-height:1.55;tab-size:4}
+.program>span:nth-child(even){background:#e5f0ec}
+.program>span::before{content:attr(data-line);content:attr(data-line) / "";position:absolute;inset:0 auto 0 0;padding:3px .6em 0 0;width:calc(var(--digits)*1ch + .9em);text-align:right;color:#52637c;border-right:1px solid #a8c0bd;font-variant-numeric:tabular-nums}
+.program>span.active-line{background:#ffe9ae;font-weight:650}
+.program .active-line::before{border-color:#b89650;color:#754306}
+.program [aria-current]::after{content:"";position:absolute;left:.18em;top:calc(.55em + 3px);border-block:.24em solid transparent;border-left:.36em solid currentColor}
+.program .string{color:#056254}
+.program .number{color:#994223}
 body[data-study=code] .trace strong{font:600 1.0625rem/1.4 Consolas,monospace}
-.type-lab{margin-top:22px;padding:18px 0;border-block:1px solid var(--line);break-inside:avoid}
-.type-lab label{display:grid;grid-template-columns:6ch 1fr 3ch;align-items:center;gap:15px;margin:4px 0;font-variant-numeric:tabular-nums}
-.type-lab input{min-width:0;margin:0;height:40px;padding:0;accent-color:var(--green)}
-.type-lab label span{text-align:right}
-.type-lab output>span{display:grid;grid-template-columns:8ch 1fr;gap:10px;align-items:baseline;margin-top:5px}
-.type-lab code{font-weight:650;color:var(--ink);background:var(--pale)}
-/* Rehearsal leaves the translation visible while the phrase is covered. */
-.phrasebook{border-block:1px solid var(--line);padding:18px 0 12px;text-align:center}
-.phrasebook .engraving{display:block;width:min(214px,60%);margin:-4px auto 8px;color:var(--green)}
-.phrasebook .utterance{font:italic 400 clamp(34px,4vw,51px)/1.16 Georgia,serif;letter-spacing:-.028em;color:var(--green);text-wrap:balance}
-.phrasebook .prompt-cue{font-size:24px;line-height:1.65}
-.phrasebook .translation{margin-top:7px;font-size:18px}
-.phrasebook .plain{margin:4px 0 8px;min-height:44px}
-.phrasebook .phrase-note{border-top:1px solid var(--line);padding-top:14px;color:var(--muted);text-align:left}
-.phrasebook details{text-align:left}
-.phrasebook details strong,.phrasebook details span{display:block}
+.type-lab{margin-top:22px;padding:16px 0 0;border-top:1px solid var(--ink);break-inside:avoid;container-type:inline-size}
+.type-lab h3{font:400 25px/1.16 Georgia,serif;letter-spacing:-.03em}
+.type-lab p{font-size:15px;color:var(--muted);margin:6px 0 8px}
+.lab-controls{display:grid;gap:0 24px;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr))}
+.type-lab label{display:grid;grid-template-columns:6ch minmax(0,1fr) 3ch;align-items:center;gap:10px;margin:0;font-variant-numeric:tabular-nums}
+.type-lab input{min-width:0;margin:0;height:44px;padding:0;accent-color:var(--green)}
+.type-lab label span{text-align:right;font:600 16px var(--folio)}
+.type-lab output{display:block;margin-top:6px;border-bottom:1px solid var(--line)}
+.type-lab output>span{display:grid;grid-template-columns:4.25rem 10ch minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
+.type-lab code{font-size:1rem;color:var(--ink);background:none;border-radius:0;padding:0}
+.type-lab .answer{font-weight:700;color:var(--green);text-align:right}
+.type-lab .expansion{color:var(--muted)}
+@container (max-width:570px){
+  .type-lab output>span{grid-template-columns:4.25rem minmax(0,1fr) auto;gap:2px 8px}
+  .type-lab .expansion{grid-column:1/-1;grid-row:2;font-size:.9375rem;text-align:right;overflow-wrap:anywhere}
+}
+/* The cue stays in view while the learner covers the phrase and all earlier examples. */
+.phrasebook{border-top:3px double var(--green);border-bottom:1px solid var(--line);container-type:inline-size;overflow-wrap:anywhere}
+.phrasebook .phrase-tab{color:var(--green);border-bottom:1px solid var(--line)}
+.phrase-entry{display:flex;align-items:center;justify-content:center;gap:24px;margin:18px 0}
+.phrase-words{flex:1;min-width:0}
+.countertop{flex:0 0 33%;display:grid;place-items:center;padding:16px 0;background-color:#f6ecce;background-image:repeating-linear-gradient(90deg,#af382920 0 10px,transparent 10px 20px),repeating-linear-gradient(#af382920 0 10px,transparent 10px 20px)}
+.phrasebook .engraving{display:block;width:100%;color:var(--green)}
+.phrasebook .utterance,.phrasebook .prompt-cue{font:italic 400 clamp(32px,7.5cqw,46px)/1.12 Georgia,serif;letter-spacing:-.028em;color:var(--green);text-wrap:pretty}
+.phrasebook .prompt-cue{font-size:26px}
+.phrasebook .translation{margin-top:6px;font-size:18px}
+.phrasebook .plain{display:block;margin:2px 0 -10px;min-height:44px}
+.phrasebook .phrase-note{border-top:1px solid var(--line);padding:12px max(0px,100% - 64ch) 12px 0;color:var(--ink)}
+.phrasebook details{margin:0;border-top:1px dotted var(--rule)}
+.phrasebook details summary{display:list-item;line-height:38px}
+.phrasebook details p{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));gap:3px 12px;margin:0;padding:9px 0;border-top:1px dotted var(--line)}
+.phrasebook details strong{font:italic 20px/1.3 Georgia,serif;color:var(--green)}
+@container (max-width:500px){
+  .phrase-entry{display:block;margin:0 0 12px;text-align:center}
+  .phrasebook .engraving{width:174px}
+  .countertop{padding:4px 0;margin:0 0 14px}
+  .phrase-words:only-child{padding-top:14px}
+  .phrasebook .plain{margin:2px auto -4px}
+}
 body[data-study=language] .panel input:not([type]),body[data-study=language] .panel textarea{font:400 21px/1.4 Georgia,serif}
 body[data-study=art] .lesson .work-lines li{font-family:Georgia,serif;font-size:19px}
 body[data-study=art] .lesson .panel h1{letter-spacing:-.035em}
@@ -641,15 +672,12 @@ body[data-study=art] .lesson .panel h1{letter-spacing:-.035em}
  .lesson .panel>.label{font:550 14px/1.4 system-ui,sans-serif;text-transform:none;letter-spacing:0;margin-bottom:6px}
  .lesson .panel>.lead{font-size:16px;margin:10px 0 14px}
  .lesson .panel>.actions{margin-top:16px}
- .program>span{font-size:.9375rem;padding-right:10px;padding-left:3.3em}
- .program>span::before{width:1.7em}
- .program{margin:14px 0;padding:12px 0}
- .phrasebook{padding:12px 0}
- .phrasebook .engraving{max-width:174px}
+ .program>span{font-size:.9375rem;padding-right:8px;padding-left:calc(var(--digits)*1ch + 2.05em)}
+ .program>span::before{padding-right:.45em}
 }
 @media print{
- .program,.program .string,.program .number{background:white;color:black}
- .program .active-line{background:none;box-shadow:none}
+ .listing,.program,.program>span:nth-child(n),.program .string,.program .number{background:white;color:black}
+ .type-lab{display:none}
 }
 .rim-study{margin:16px 0;color:#453c33;background:#f7f2e8;border-block:1px solid #d8cebd;break-inside:avoid}
 .rim-study svg{display:block;width:100%;max-width:350px;margin:auto}
@@ -864,6 +892,92 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
   body[data-study] header{justify-content:flex-start}
   body[data-study] nav{gap:5px}
 }
+/* A document lesson keeps its objects beside the evidence, with a shared step index. */
+.lesson .reveal-note,.lesson .prior-records{margin:14px 0 0;border-top:1px solid var(--line)}
+.lesson .reveal-note summary,.lesson .prior-records summary{color:var(--green);font-weight:600;cursor:pointer;padding:11px 0;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+.lesson .reveal-note[open]{padding-bottom:10px}
+.lesson .reveal-note .trace{margin:0}
+.lesson .reveal-note>p,.lesson .prior-records>p{margin:5px 0 12px;max-width:57ch}
+.lesson .reading-desk blockquote{margin:18px 0 16px;font:normal clamp(20px,1.65vw,26px)/1.43 Georgia,serif;letter-spacing:-.012em}
+.lesson .reading-desk>p{max-width:46ch;margin:16px 0}
+.lesson .source-print{margin:0;min-width:0;align-self:start}
+.lesson .source-print svg{display:block;width:100%;height:auto}
+.lesson .source-print:is([data-paper=envelope],[data-paper=notebook]) svg{
+  background:radial-gradient(#38514d31 .6px,transparent .7px) 0 0/3px 3px,#f3efdc}
+.lesson.folio .rail .minute{font:400 14px/1.45 system-ui,sans-serif;text-transform:none}
+.lesson.folio.with-document .panel>.label{color:var(--mark,var(--green))}
+.lesson.folio .start-note{border:0;border-radius:0;background:none;font-size:15px;padding:7px 0;margin:5px 0 14px;border-block:1px solid var(--line)}
+.lesson.folio .start-note>summary{cursor:pointer;color:var(--green);font-weight:600;min-height:32px}
+.lesson.folio .start-note>p{margin-block:4px}
+.lesson.folio .start-note>details{margin:6px 0 0}
+.lesson .source-print figcaption{display:flex;gap:14px;align-items:baseline;margin-top:10px;font:italic 16px/1.45 Georgia,serif}
+.source-print figcaption span{flex:none;color:var(--mark,#973921);font:600 13px/1.45 Consolas,monospace;text-transform:uppercase;letter-spacing:.05em}
+@media screen{
+  .lesson.folio{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(22px,4vw,56px)}
+  .lesson.folio.with-document{grid-template-columns:minmax(0,1.07fr) minmax(0,1fr);column-gap:clamp(32px,5vw,76px)}
+  .lesson.folio .rail{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:0;grid-column:1/-1;min-width:0}
+  .lesson.folio .rail h3{font:600 16px/1.5 system-ui,sans-serif;margin:0;order:0}
+  .lesson.folio .rail .label{order:1;margin:0;font-weight:500;letter-spacing:.01em;text-transform:none}
+  .lesson.folio .rail :is(.progress,.break,.plain,.sub:not(.checktime)){display:none}
+  .lesson.folio .rail .study-note{order:2;margin:0 0 0 auto;font-size:14px}
+  .lesson.folio .rail .study-note[open]{width:100%;flex-basis:100%}
+  .lesson.folio .rail .study-note summary{padding:4px 0}
+  .lesson.folio .stepmenu{display:flex;flex-wrap:wrap;order:4;width:100%;gap:8px 22px;margin:0}
+  .lesson.folio .rail .stepmenu button{flex:1 1 128px;min-width:0;padding:9px 0;align-items:baseline;gap:9px;border-top:2px solid var(--line);box-shadow:none;line-height:1.45}
+  .lesson.folio .rail button[aria-current]{border-color:var(--mark,var(--green));color:var(--ink)}
+  .lesson.folio .rail button[aria-current] span:first-of-type{text-decoration:none}
+  .lesson.folio .rail i{font:italic 17px/1.5 Georgia,serif;width:auto}
+  .lesson.folio .rail button:nth-child(-n+9) i::before{content:"0"}
+  .lesson.folio .rail i,.lesson.folio .rail button[aria-current] i{color:var(--mark,var(--green))}
+  .lesson.folio .panel{padding-top:0;width:100%;justify-self:center}
+  .lesson.folio.with-document .panel h1{font:normal clamp(42px,4.3vw,68px)/1.04 Georgia,serif!important;letter-spacing:-.044em;margin:10px 0 14px}
+  .lesson.folio.with-document .panel>.lead{font-size:16px;line-height:1.45;margin:8px 0 10px}
+  .lesson.folio .panel>.actions{margin-top:14px}
+  .lesson.folio .panel>.actions:has(.btn){padding-top:12px;border-top:1px solid var(--line)}
+  .lesson.folio .panel .btn{border-radius:2px}
+  body[data-study=reading]{--page:#fbf8ed;--ink:#142f39;--green:#164a58;--mark:#a33221;--line:#b6beb2;--pale:#edece2;--muted:#45585d}
+}
+@media screen and (max-width:850px){
+  .lesson.folio.with-document{grid-template-columns:minmax(0,1fr)}
+  .lesson.folio{row-gap:18px}
+  .lesson.folio .rail{gap:4px 10px}
+  .lesson.folio .rail .study-note{flex:0 0 auto}
+  .lesson.folio .rail .study-note summary{min-height:32px}
+  .lesson.folio .stepmenu{gap:2px 10px}
+  .lesson.folio .rail .stepmenu button{flex-basis:24%;font-size:14px;gap:4px;padding:6px 0;min-height:36px}
+  .lesson.folio .rail .stepmenu :is(i,.minute){display:none}
+  .lesson.folio.with-document .panel h1{font-size:clamp(32px,7vw,45px)!important}
+  .lesson.folio .source-print{width:100%;justify-self:center;max-width:440px}
+  .lesson .source-print figcaption{font-size:15px;gap:8px;margin:6px 0 2px}
+  .lesson.folio .reading-desk blockquote{margin:12px 0}
+}
+@media screen and (max-width:850px){
+  .lesson.folio .rail:has(.stepmenu button:nth-child(4)) .stepmenu{display:none}
+  .lesson.folio .rail:has(.stepmenu button:nth-child(4)) .progress{display:flex;order:5;margin-top:4px}
+  .lesson.folio .rail:has(.stepmenu button:nth-child(4)) .checktime{margin:0}
+  .lesson.folio .rail .study-note{margin:0}
+  .lesson.folio .start-note{padding:4px 0;margin:4px 0 8px}
+  .lesson.folio .start-note summary{padding:6px 0}
+}
+@media screen and (max-width:379px), screen and (max-height:720px) and (max-width:850px){
+  .lesson.folio .source-print{max-width:360px;display:flex;gap:10px;align-items:center;justify-content:center}
+  .lesson.folio .source-print svg{width:55%;flex:none}
+  .lesson.folio .source-print figcaption{display:block;margin:0;min-width:0;font-size:14px}
+  .lesson.folio .source-print figcaption span{display:block;margin-bottom:4px}
+  .lesson.folio .rail h3{display:none}
+  .lesson.folio .rail .study-note{margin-left:auto}
+  .lesson.folio .rail .study-note[open]{margin:0}
+  .lesson.folio{row-gap:10px}
+  .lesson.folio.with-document .panel h1{margin:6px 0}
+  .lesson.folio .reading-desk>p,.lesson.folio .reading-desk blockquote{margin:9px 0}
+  .lesson.folio .reveal-note,.lesson.folio .prior-records{margin:8px 0 0}
+  .lesson.folio .panel>.actions:has(.btn){margin-top:4px;padding-top:9px}
+}
+@media print{
+  .lesson .source-print{width:47%;break-inside:avoid}
+  body[data-study] .lesson :is(.reveal-note,.prior-records){display:none}
+}
+
 @media print{
   @page{margin:15mm}
   body[data-study]{--page:white;--ink:#171717;--green:#222;--line:#999;--muted:#444;--pale:#eee;background:white;font-size:11pt}
@@ -897,7 +1011,7 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
 </head>
 <body>
 <header>
-<div class="brand"><svg aria-hidden="true" viewBox="0 0 34 30" width="32" height="30" fill="#086855"><rect x="0" y="17" width="8" height="13" rx="2"/><rect x="12" y="9" width="8" height="21" rx="2"/><rect x="24" y="0" width="8" height="30" rx="2"/></svg>Study Plan</div>
+<div class="brand"><svg width="32" height="30" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" viewBox="0 0 35 31" fill="currentColor"><path fill-rule="evenodd" d="M1 7H9V30H1ZM2.5 10.1H7.5V11.9H2.5ZM11 1H19V30H11ZM12.5 5.1H17.5V6.9H12.5ZM12.5 23.1H17.5V24.9H12.5ZM21 7L28 5 35 28 28 30ZM24 12L28.6 10.7 29.1 12.4 24.5 13.7ZM27.3 23.4L32 22.1 32.5 23.8 27.8 25.1Z"/></svg>Study Plan</div>
 <nav aria-label="Workbook"><button id="brief"><b>01</b>Brief</button><button id="plan"><b>02</b>Plan</button><button id="lesson"><b>03</b>Learn</button><button id="history"><b>04</b>Progress</button></nav>
 </header>
 <p role="status" id="saveAlert" hidden></p>
@@ -1128,8 +1242,9 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
     </g>
   </svg>
 </template>
+
 <script id="progress" type="application/json">null</script>
-<script id="data" type="application/json">{"id":"one-minute-story","subject":"story","title":"A story in one minute","request":"I want to keep a listener interested when I tell a short story. I have twelve minutes to practice by myself.","facts":["Spoken storytelling","One session","12 minutes"],"limit":12,"question":"What should a listener be able to tell you after the story?","rhythm":"Use a timer. Spend two minutes on a first telling, then ten minutes on a new story and a check. Invent the details.","lessonNote":"Speak aloud. The workbook saves what you report. It cannot hear you or judge a listener’s reaction.","objectives":[{"id":"turn","label":"Make the change clear","area":"Story structure","criterion":"In a one-minute telling, name a goal, a surprise and a decision caused by the surprise."},{"id":"listener","label":"Check what a listener heard","area":"Audience","criterion":"Ask a listener to retell what changed and why, without offering clues. Compare the reply with your intended meaning."}],"paths":[{"name":"Give a surprise a consequence","detail":"If someone can tell you what the character did differently after a surprise, the change came through.","goal":"Tell an unfamiliar story in sixty seconds. Let the surprise change the character’s next move.","omit":"Use your voice and a timer. Save the audience check for when someone can listen.","groups":[{"label":"Today","title":"From event to decision","sessions":[["Now",12,12,"A change of plan","Speak from an opening line, compare your telling and try a new one.","Can you name the decision that changed because of the surprise?"]]}],"lessons":[{"diagnostic":{"probes":[{"kind":"practice","objectiveId":"turn","label":"Tell","minutes":2,"title":"The envelope was empty","prompt":"Say this opening aloud. “I reached the station just in time. Then I opened the envelope.” Invent the rest in under a minute. The workbook saves your notes and self-check. It can’t hear you.","hint":"What did you expect to find? What did you do when it was missing?","criteria":["I said what I came to the station to do.","I made it clear what surprised me.","I can quote the decision I made because of that surprise."]}],"guidedReason":"Listen to how one detail changes the ending. Then try the same move in a fresh story.","practice":{"reason":"Try a different ending for the same setup. Keep only the details that explain the decision.","steps":[{"kind":"trace","label":"Edit","minutes":2,"title":"Change just one detail","prompt":"Speak this scene. “I took the last slice of cake to my neighbor. A moving van was pulling away.” Choose two different endings.","lines":[["Try a pursuit.","I ran after the van to say goodbye. The van suggests that the neighbor is leaving.","The van is leaving."],["Reverse the direction.","What if the van had just arrived? I split the cake and knocked to welcome the new neighbor. Make up another version.","The van is arriving."]]},{"kind":"practice","objectiveId":"turn","label":"Perform","minutes":6,"title":"Try two endings, then a fresh start","prompt":"For four minutes, tell two versions of a lost-key story. Change one detail that forces a different choice. Then put those versions aside. Start with “At the library, my own name was written in a book I’d never seen.” Take one minute to tell that story without notes and one minute to check it.","hint":"Decide why you came to the library. How would seeing your name change your plan?","criteria":["I made the original intention clear.","I named the surprise and a choice it caused.","I finished the new story in a minute."]},{"kind":"reflect","label":"Review","minutes":2,"title":"Which words carried the change?","prompt":"Quote a sentence from the library story. Explain why the character would have acted differently without the surprise.","rubric":"Name the original plan, the surprise and the new decision. Identify one line to cut or sharpen. Your listener’s understanding is still untested."}]}},"steps":[{"kind":"trace","label":"Listen","minutes":4,"title":"Hear the decision change","prompt":"Read each line aloud. Pause to predict the next move. Then retell the example in your own words.","lines":[["I rushed to the bakery to buy a birthday cake.","You know the plan before anything goes wrong.","A birthday cake"],["The last cake was already in someone else’s hands.","The character needs a new plan.","The surprise"],["So I bought twelve buns and arranged them around a candle.","The buns solve the problem. Try a different solution that would also fit.","A decision"]]},{"kind":"practice","objectiveId":"turn","label":"Perform","minutes":4,"title":"Walk into a new scene","prompt":"For two minutes, practice a new ending to the bakery story. Now begin again with “At the library, my own name was written in a book I’d never seen.” Tell a new one-minute story without notes. Use the last minute to check what you said.","hint":"Decide why you came to the library. How would seeing your name change your plan?","criteria":["I made the original intention clear.","I named the surprise and a choice it caused.","I finished the new story in a minute."]},{"kind":"reflect","label":"Review","minutes":2,"title":"What changed at the library?","prompt":"Quote the decision you made in the library story. Which earlier detail explains it?","rubric":"Name your original plan and show how finding your name changed it. If the decision would have been the same either way, try a different ending. A listener can check clarity later."}]}]}]}</script>
+<script id="data" type="application/json">{"id":"one-minute-story","subject":"story","title":"A story in one minute","request":"I want to keep a listener interested when I tell a short story. I have twelve minutes to practice by myself.","facts":["Spoken storytelling","One session","12 minutes"],"limit":12,"question":"What should a listener be able to tell you after the story?","rhythm":"Use a timer. Spend two minutes on a first telling, then ten minutes on a new story and a check. Invent the details.","lessonNote":"Speak aloud. The workbook saves what you report. It cannot hear you or judge a listener’s reaction.","objectives":[{"id":"turn","label":"Make the change clear","area":"Story structure","criterion":"In a one-minute telling, name a goal, a surprise and a decision caused by the surprise."},{"id":"listener","label":"Check what a listener heard","area":"Audience","criterion":"Ask a listener to retell what changed and why, without offering clues. Compare the reply with your intended meaning."}],"paths":[{"name":"Give a surprise a consequence","detail":"If someone can tell you what the character did differently after a surprise, the change came through.","goal":"Tell an unfamiliar story in sixty seconds. Let the surprise change the character’s next move.","omit":"Use your voice and a timer. Save the audience check for when someone can listen.","groups":[{"label":"Today","title":"From event to decision","sessions":[["Now",12,12,"A change of plan","Speak from an opening line, compare your telling and try a new one.","Can you name the decision that changed because of the surprise?"]]}],"lessons":[{"diagnostic":{"probes":[{"kind":"practice","objectiveId":"turn","label":"Tell","minutes":2,"title":"The envelope was empty","prompt":"Say this opening aloud. “I reached the station just in time. Then I opened the envelope.” Invent the rest in under a minute. The workbook saves your notes and self-check. It can’t hear you.","hint":"What did you expect to find? What did you do when it was missing?","criteria":["I said what I came to the station to do.","I made it clear what surprised me.","I can quote the decision I made because of that surprise."]}],"guidedReason":"Listen to how one detail changes the ending. Then try the same move in a fresh story.","practice":{"reason":"Try a different ending for the same setup. Keep only the details that explain the decision.","steps":[{"kind":"trace","reveal":"on-request","label":"Edit","minutes":2,"title":"Change just one detail","prompt":"Speak this scene. “I took the last slice of cake to my neighbor. A moving van was pulling away.” Choose two different endings.","lines":[["Try a pursuit.","I ran after the van to say goodbye. The van suggests that the neighbor is leaving.","The van is leaving."],["Reverse the direction.","What if the van had just arrived? I split the cake and knocked to welcome the new neighbor. Make up another version.","The van is arriving."]]},{"kind":"practice","objectiveId":"turn","label":"Perform","minutes":6,"title":"Try two endings, then a fresh start","prompt":"For four minutes, tell two versions of a lost-key story. Change one detail that forces a different choice. Then put those versions aside. Start with “At the library, my own name was written in a book I’d never seen.” Take one minute to tell that story without notes and one minute to check it.","hint":"Decide why you came to the library. How would seeing your name change your plan?","criteria":["I made the original intention clear.","I named the surprise and a choice it caused.","I finished the new story in a minute."]},{"kind":"reflect","label":"Review","minutes":2,"title":"Which words carried the change?","prompt":"Quote a sentence from the library story. Explain why the character would have acted differently without the surprise.","rubric":"Name the original plan, the surprise and the new decision. Identify one line to cut or sharpen. Your listener’s understanding is still untested."}]}},"steps":[{"kind":"trace","reveal":"on-request","label":"Listen","minutes":4,"title":"Hear the decision change","prompt":"Read each line aloud. Pause to predict the next move. Then retell the example in your own words.","lines":[["I rushed to the bakery to buy a birthday cake.","You know the plan before anything goes wrong.","A birthday cake"],["The last cake was already in someone else’s hands.","The character needs a new plan.","The surprise"],["So I bought twelve buns and arranged them around a candle.","The buns solve the problem. Try a different solution that would also fit.","A decision"]]},{"kind":"practice","objectiveId":"turn","label":"Perform","minutes":4,"title":"Walk into a new scene","prompt":"For two minutes, practice a new ending to the bakery story. Now begin again with “At the library, my own name was written in a book I’d never seen.” Tell a new one-minute story without notes. Use the last minute to check what you said.","hint":"Decide why you came to the library. How would seeing your name change your plan?","criteria":["I made the original intention clear.","I named the surprise and a choice it caused.","I finished the new story in a minute."]},{"kind":"reflect","label":"Review","minutes":2,"title":"What changed at the library?","prompt":"Quote the decision you made in the library story. Which earlier detail explains it?","rubric":"Name your original plan and show how finding your name changed it. If the decision would have been the same either way, try a different ending. A listener can check clarity later."}]}]}]}</script>
 <script id="visuals" type="application/json">[]</script>
 <script>
 'use strict';
@@ -1239,8 +1354,10 @@ function routeSummary(parent,i){
     last.hint?'You got the answer with a hint.':
     ['guessing','unsure'].includes(last.confidence)?'You got it right and flagged some uncertainty.':
     d.attempts.length===2?'You answered both checks on your own.':'You answered the check on your own.';
-  const box=add(parent,'div','feedback start-note');
-  add(box,'strong','',titles[d.route]);
+  const compact=parent.closest('.folio')&&!held&&last.result!=='incorrect'&&!course.claims;
+  const box=add(parent,compact?'details':'div','feedback start-note');
+  if(compact)add(box,'summary','',titles[d.route]+' · Why this exercise?');
+  else add(box,'strong','',titles[d.route]);
   add(box,'p','',held?reason:reason+' '+(d.route==='guided'?config.guidedReason:config[d.route].reason));
   const spare=config.probes.reduce((total,t)=>total+t.minutes,0)-checkMinutes(i);
   if(spare)add(box,'p','sub','Up to '+duration(spare)+' free for practice or an early finish.');
@@ -3955,11 +4072,21 @@ function lessonStyle(subject){
 
 function lessonCode(parent,source,active=false){
   if(course.subject!=='code')return add(parent,'pre','',source);
-  const pre=add(parent,'pre','program');
   const lines=source.split('\n');
+  // A revealed statement can span multiple lines. Earlier callers mark only the last one.
+  const count=active===true?1:Math.min(lines.length,Math.max(0,Number(active)));
+  const start=lines.length-count;
+  const sheet=add(parent,'figure','listing');
+  const title=add(sheet,'figcaption');
+  add(title,'span','','Source code');
+  const range=count>1?'Follow lines '+(start+1)+'–'+lines.length:'Follow line '+lines.length;
+  add(title,'span','',count?range:lines.length+(lines.length===1?' line':' lines'));
+  const pre=add(sheet,'pre','program');
+  pre.style.setProperty('--digits',Math.max(2,String(lines.length).length));
   lines.forEach((text,i)=>{
-    const line=add(pre,'span',active&&i===lines.length-1?'active-line':'');
+    const line=add(pre,'span',i>=start?'active-line':'');
     line.dataset.line=i+1;
+    if(i===start)line.setAttribute('aria-current','step');
     // Keep every character, including whitespace. Colour only unambiguous literals.
     for(const part of text.split(/("[^"\n]*"|'[^'\n]*'|\b\d+(?:\.\d+)?\b)/g)){
       if(/^["']/.test(part))add(line,'span','string',part);
@@ -3973,9 +4100,11 @@ function lessonCode(parent,source,active=false){
 
 function typeExperiment(parent){
   const lab=add(parent,'section','type-lab');
-  add(lab,'h3','','Try the same values two ways');
+  add(lab,'h3','','What the quotes change');
+  add(lab,'p','','Move either slider to compare repeating text and multiplying a number.');
+  const controls=add(lab,'div','lab-controls');
   function control(name,initial,max){
-    const label=add(lab,'label','',name);
+    const label=add(controls,'label','',name);
     const slider=add(label,'input');
     slider.type='range';slider.min='1';slider.max=max;slider.value=initial;
     slider.setAttribute('aria-label',name);
@@ -3986,13 +4115,17 @@ function typeExperiment(parent){
   }
   const amount=control('Value',30,99),count=control('Copies',2,5);
   const output=add(lab,'output');
+  output.setAttribute('aria-label','Repeating text and multiplying a number');
+  output.setAttribute('aria-atomic','true');
   function update(){
     output.replaceChildren();
     const a=amount.value,n=count.valueAsNumber;
     for(const [name,input,result] of [['Text','"'+a+'"','"'+a.repeat(n)+'"'],['Number',a,amount.valueAsNumber*n]]){
       const row=add(output,'span');
       add(row,'span','',name);
-      add(row,'code','',input+' * '+n+' → '+result);
+      add(row,'code','',input+' * '+n);
+      add(row,'code','expansion','= '+Array(n).fill(input).join(' + '));
+      add(row,'code','answer','= '+result);
     }
   }
   update();
@@ -4001,12 +4134,23 @@ function typeExperiment(parent){
 function phraseBook(parent,task,shown){
   const book=add(parent,'div','phrasebook');
   const [phrase,explain,cue]=shown.at(-1);
-  if(task.figure==='coffee')book.append(byId('cafe-engraving').content.cloneNode(true));
-  const line=add(book,'p','utterance',phrase);
+  const coffee=task.figure==='coffee';
+  const tab=add(book,'div','phrase-tab');
+  add(tab,'span','',coffee?'At the counter':'Phrasebook');
+  add(tab,'span','','Phrase '+shown.length+' of '+task.lines.length);
+  const entry=add(book,'div','phrase-entry');
+  if(coffee){
+    const cloth=add(entry,'div','countertop');
+    cloth.append(byId('cafe-engraving').content.cloneNode(true));
+  }
+  const words=add(entry,'div','phrase-words');
+  const line=add(words,'p','utterance',phrase);
   line.dir='auto';
-  const translation=add(book,'p','translation',cue);
+  const blank=add(words,'p','prompt-cue','Say it from memory');
+  blank.hidden=true;
+  const translation=add(words,'p','translation',cue);
   translation.dir='auto';
-  const flip=button(book,'Hide phrase',()=>{
+  const flip=button(words,'Hide phrase',()=>{
     const hidden=!line.hidden;
     line.hidden=explanation.hidden=hidden;
     if(review)review.hidden=hidden;
@@ -4015,9 +4159,6 @@ function phraseBook(parent,task,shown){
     flip.setAttribute('aria-expanded',String(!hidden));
   },'plain');
   flip.setAttribute('aria-expanded','true');
-  const blank=make('p','utterance prompt-cue','Say it from memory');
-  blank.hidden=true;
-  book.insertBefore(blank,line);
   const explanation=add(book,'p','phrase-note',explain);
   let review;
   if(shown.length>1){
@@ -4030,9 +4171,55 @@ function phraseBook(parent,task,shown){
   }
 }
 
+function showDocument(parent,task,shown){
+  const doc=task.documents[shown.length-1];
+  const [observation,explanation,takeaway]=shown.at(-1);
+  const panel=parent.closest('article');
+  const desk=panel.closest('.lesson');
+  desk.classList.add('with-document');
+  desk.querySelector('figure.source-print')?.remove();
+  const figure=make('figure','source-print');
+  const art=byId('document-'+doc.art);
+  if(art)figure.append(art.content.cloneNode(true));
+  const caption=add(figure,'figcaption');
+  add(caption,'span','','Fig. '+shown.length);
+  add(caption,'em','',doc.caption).dir='auto';
+  panel.before(figure);
+  figure.dataset.paper=doc.art;
+  const mark=figure.querySelector('[data-mark]');
+  if(mark&&doc.mark){
+    mark.textContent=doc.mark;
+    // When the active typeface is wide, omit the duplicate instead of clipping it.
+    const max={envelope:76,notebook:172,ledger:244,ticket:286,specimen:262};
+    if(mark.getComputedTextLength()>max[doc.art])mark.textContent='';
+  }
+  panel.querySelector('h1').textContent=doc.title;
+  const label=panel.querySelector('.label');
+  label.textContent='Record '+shown.length+' of '+task.documents.length+'   /   '+duration(task.minutes)+' total';
+  const record=add(parent,'div','reading-desk');
+  record.setAttribute('aria-live','polite');
+  add(record,'blockquote','',observation).dir='auto';
+  add(record,'p','',doc.question).dir='auto';
+  const note=details(record,'Read the note');
+  note.className='reveal-note';
+  add(note,'strong','',takeaway).dir='auto';
+  add(note,'p','',explanation).dir='auto';
+  if(shown.length>1){
+    const older=details(parent,'Earlier records');
+    older.className='prior-records';
+    for(const [line,reason,result] of shown.slice(0,-1)){
+      add(older,'p','',line).dir='auto';
+      const note=details(older,'Read the note');
+      add(note,'strong','',result).dir='auto';
+      add(note,'p','',reason).dir='auto';
+    }
+  }
+}
+
 function showTrace(parent,task,count){
   const shown=task.lines.slice(0,count);
   const [,explain,value]=shown.at(-1);
+  if(task.documents)return showDocument(parent,task,shown);
   if(task.visual){
     const guide=add(parent,'div','trace instrument-step');
     guide.setAttribute('aria-live','polite');
@@ -4044,15 +4231,19 @@ function showTrace(parent,task,count){
     return;
   }
   const style=lessonStyle(course.subject);
-  if(task.figure==='coffee'||(style==='language'&&!task.figure))return phraseBook(parent,task,shown);
+  if(task.figure==='coffee'||(style==='language'&&!task.figure&&!task.reveal))return phraseBook(parent,task,shown);
   if(task.figure==='mug-rim')drawEllipseStudy(parent,count);
-  if(style==='code')lessonCode(parent,shown.map(row=>row[0]).join('\n'),true);
+  if(style==='code')lessonCode(parent,shown.map(row=>row[0]).join('\n'),shown.at(-1)[0].split('\n').length);
   else if(['art','interview','math','story'].includes(style)){
     const steps=add(parent,'ol','work-lines');
     for(const [item] of shown)add(steps,'li','',item);
   }else{
     const list=add(parent,'ol');
     for(const [item] of shown)add(list,'li','',item);
+  }
+  if(task.reveal==='on-request'){
+    parent=details(parent,style==='code'?'Trace this line':'See the explanation');
+    parent.className='reveal-note';
   }
   const trace=add(parent,'div','trace');
   trace.setAttribute('aria-live','polite');
@@ -4497,6 +4688,10 @@ function focusTitle(){
   const title=view.querySelector('h1');
   if(title){title.tabIndex=-1;title.focus({preventScroll:true})}
   window.scrollTo(0,0);
+  if(title){
+    const bounds=title.getBoundingClientRect();
+    if(bounds.bottom>innerHeight-44)title.scrollIntoView({block:'center'});
+  }
 }
 function userField(parent,target,key,title,placeholder,lines=2){
   const label=add(parent,'label','',title);
@@ -5133,6 +5328,7 @@ function lesson(index=log()[current].step){
   screen('lesson');
   if(unit.mock&&!state.mock?.reviewed&&index>=(current?1:0))return mockSession(unit,state);
   const box=add(view,'div','lesson');
+  if(steps.some(step=>step.documents))box.classList.add('folio');
   rail(box,steps,state);
   const panel=add(box,'article','panel');
   const task=steps[index], result=state.attempts[index];
@@ -5298,6 +5494,7 @@ function lesson(index=log()[current].step){
       }else proceed();
       if(result.lines>1)button(actions,'Start again',()=>{result.lines=1;save();reveal(true)},'plain');
       if(restoreFocus){
+        if(task.documents){focusTitle();return}
         actions.firstElementChild.focus({preventScroll:true});
         actions.scrollIntoView({block:'nearest'});
       }

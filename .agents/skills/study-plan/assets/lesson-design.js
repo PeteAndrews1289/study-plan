@@ -5,11 +5,21 @@ function lessonStyle(subject){
 
 function lessonCode(parent,source,active=false){
   if(course.subject!=='code')return add(parent,'pre','',source);
-  const pre=add(parent,'pre','program');
   const lines=source.split('\n');
+  // A revealed statement can span multiple lines. Earlier callers mark only the last one.
+  const count=active===true?1:Math.min(lines.length,Math.max(0,Number(active)));
+  const start=lines.length-count;
+  const sheet=add(parent,'figure','listing');
+  const title=add(sheet,'figcaption');
+  add(title,'span','','Source code');
+  const range=count>1?'Follow lines '+(start+1)+'–'+lines.length:'Follow line '+lines.length;
+  add(title,'span','',count?range:lines.length+(lines.length===1?' line':' lines'));
+  const pre=add(sheet,'pre','program');
+  pre.style.setProperty('--digits',Math.max(2,String(lines.length).length));
   lines.forEach((text,i)=>{
-    const line=add(pre,'span',active&&i===lines.length-1?'active-line':'');
+    const line=add(pre,'span',i>=start?'active-line':'');
     line.dataset.line=i+1;
+    if(i===start)line.setAttribute('aria-current','step');
     // Keep every character, including whitespace. Colour only unambiguous literals.
     for(const part of text.split(/("[^"\n]*"|'[^'\n]*'|\b\d+(?:\.\d+)?\b)/g)){
       if(/^["']/.test(part))add(line,'span','string',part);
@@ -23,9 +33,11 @@ function lessonCode(parent,source,active=false){
 
 function typeExperiment(parent){
   const lab=add(parent,'section','type-lab');
-  add(lab,'h3','','Try the same values two ways');
+  add(lab,'h3','','What the quotes change');
+  add(lab,'p','','Move either slider to compare repeating text and multiplying a number.');
+  const controls=add(lab,'div','lab-controls');
   function control(name,initial,max){
-    const label=add(lab,'label','',name);
+    const label=add(controls,'label','',name);
     const slider=add(label,'input');
     slider.type='range';slider.min='1';slider.max=max;slider.value=initial;
     slider.setAttribute('aria-label',name);
@@ -36,13 +48,17 @@ function typeExperiment(parent){
   }
   const amount=control('Value',30,99),count=control('Copies',2,5);
   const output=add(lab,'output');
+  output.setAttribute('aria-label','Repeating text and multiplying a number');
+  output.setAttribute('aria-atomic','true');
   function update(){
     output.replaceChildren();
     const a=amount.value,n=count.valueAsNumber;
     for(const [name,input,result] of [['Text','"'+a+'"','"'+a.repeat(n)+'"'],['Number',a,amount.valueAsNumber*n]]){
       const row=add(output,'span');
       add(row,'span','',name);
-      add(row,'code','',input+' * '+n+' → '+result);
+      add(row,'code','',input+' * '+n);
+      add(row,'code','expansion','= '+Array(n).fill(input).join(' + '));
+      add(row,'code','answer','= '+result);
     }
   }
   update();
@@ -51,12 +67,23 @@ function typeExperiment(parent){
 function phraseBook(parent,task,shown){
   const book=add(parent,'div','phrasebook');
   const [phrase,explain,cue]=shown.at(-1);
-  if(task.figure==='coffee')book.append(byId('cafe-engraving').content.cloneNode(true));
-  const line=add(book,'p','utterance',phrase);
+  const coffee=task.figure==='coffee';
+  const tab=add(book,'div','phrase-tab');
+  add(tab,'span','',coffee?'At the counter':'Phrasebook');
+  add(tab,'span','','Phrase '+shown.length+' of '+task.lines.length);
+  const entry=add(book,'div','phrase-entry');
+  if(coffee){
+    const cloth=add(entry,'div','countertop');
+    cloth.append(byId('cafe-engraving').content.cloneNode(true));
+  }
+  const words=add(entry,'div','phrase-words');
+  const line=add(words,'p','utterance',phrase);
   line.dir='auto';
-  const translation=add(book,'p','translation',cue);
+  const blank=add(words,'p','prompt-cue','Say it from memory');
+  blank.hidden=true;
+  const translation=add(words,'p','translation',cue);
   translation.dir='auto';
-  const flip=button(book,'Hide phrase',()=>{
+  const flip=button(words,'Hide phrase',()=>{
     const hidden=!line.hidden;
     line.hidden=explanation.hidden=hidden;
     if(review)review.hidden=hidden;
@@ -65,9 +92,6 @@ function phraseBook(parent,task,shown){
     flip.setAttribute('aria-expanded',String(!hidden));
   },'plain');
   flip.setAttribute('aria-expanded','true');
-  const blank=make('p','utterance prompt-cue','Say it from memory');
-  blank.hidden=true;
-  book.insertBefore(blank,line);
   const explanation=add(book,'p','phrase-note',explain);
   let review;
   if(shown.length>1){
@@ -80,9 +104,55 @@ function phraseBook(parent,task,shown){
   }
 }
 
+function showDocument(parent,task,shown){
+  const doc=task.documents[shown.length-1];
+  const [observation,explanation,takeaway]=shown.at(-1);
+  const panel=parent.closest('article');
+  const desk=panel.closest('.lesson');
+  desk.classList.add('with-document');
+  desk.querySelector('figure.source-print')?.remove();
+  const figure=make('figure','source-print');
+  const art=byId('document-'+doc.art);
+  if(art)figure.append(art.content.cloneNode(true));
+  const caption=add(figure,'figcaption');
+  add(caption,'span','','Fig. '+shown.length);
+  add(caption,'em','',doc.caption).dir='auto';
+  panel.before(figure);
+  figure.dataset.paper=doc.art;
+  const mark=figure.querySelector('[data-mark]');
+  if(mark&&doc.mark){
+    mark.textContent=doc.mark;
+    // When the active typeface is wide, omit the duplicate instead of clipping it.
+    const max={envelope:76,notebook:172,ledger:244,ticket:286,specimen:262};
+    if(mark.getComputedTextLength()>max[doc.art])mark.textContent='';
+  }
+  panel.querySelector('h1').textContent=doc.title;
+  const label=panel.querySelector('.label');
+  label.textContent='Record '+shown.length+' of '+task.documents.length+'   /   '+duration(task.minutes)+' total';
+  const record=add(parent,'div','reading-desk');
+  record.setAttribute('aria-live','polite');
+  add(record,'blockquote','',observation).dir='auto';
+  add(record,'p','',doc.question).dir='auto';
+  const note=details(record,'Read the note');
+  note.className='reveal-note';
+  add(note,'strong','',takeaway).dir='auto';
+  add(note,'p','',explanation).dir='auto';
+  if(shown.length>1){
+    const older=details(parent,'Earlier records');
+    older.className='prior-records';
+    for(const [line,reason,result] of shown.slice(0,-1)){
+      add(older,'p','',line).dir='auto';
+      const note=details(older,'Read the note');
+      add(note,'strong','',result).dir='auto';
+      add(note,'p','',reason).dir='auto';
+    }
+  }
+}
+
 function showTrace(parent,task,count){
   const shown=task.lines.slice(0,count);
   const [,explain,value]=shown.at(-1);
+  if(task.documents)return showDocument(parent,task,shown);
   if(task.visual){
     const guide=add(parent,'div','trace instrument-step');
     guide.setAttribute('aria-live','polite');
@@ -94,15 +164,19 @@ function showTrace(parent,task,count){
     return;
   }
   const style=lessonStyle(course.subject);
-  if(task.figure==='coffee'||(style==='language'&&!task.figure))return phraseBook(parent,task,shown);
+  if(task.figure==='coffee'||(style==='language'&&!task.figure&&!task.reveal))return phraseBook(parent,task,shown);
   if(task.figure==='mug-rim')drawEllipseStudy(parent,count);
-  if(style==='code')lessonCode(parent,shown.map(row=>row[0]).join('\n'),true);
+  if(style==='code')lessonCode(parent,shown.map(row=>row[0]).join('\n'),shown.at(-1)[0].split('\n').length);
   else if(['art','interview','math','story'].includes(style)){
     const steps=add(parent,'ol','work-lines');
     for(const [item] of shown)add(steps,'li','',item);
   }else{
     const list=add(parent,'ol');
     for(const [item] of shown)add(list,'li','',item);
+  }
+  if(task.reveal==='on-request'){
+    parent=details(parent,style==='code'?'Trace this line':'See the explanation');
+    parent.className='reveal-note';
   }
   const trace=add(parent,'div','trace');
   trace.setAttribute('aria-live','polite');

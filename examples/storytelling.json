@@ -62,6 +62,7 @@
               "steps": [
                 {
                   "kind": "trace",
+                  "reveal": "on-request",
                   "label": "Edit",
                   "minutes": 2,
                   "title": "Change just one detail",
@@ -99,6 +100,7 @@
           "steps": [
             {
               "kind": "trace",
+              "reveal": "on-request",
               "label": "Listen",
               "minutes": 4,
               "title": "Hear the decision change",

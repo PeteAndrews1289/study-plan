@@ -498,7 +498,7 @@ pre.teach-example{background:var(--ink);border:0;white-space:pre;overflow:auto;f
 </head>
 <body>
 <header>
-<div class="brand"><svg aria-hidden="true" viewBox="0 0 34 30" width="32" height="30" fill="#086855"><rect x="0" y="17" width="8" height="13" rx="2"/><rect x="12" y="9" width="8" height="21" rx="2"/><rect x="24" y="0" width="8" height="30" rx="2"/></svg>Study Plan</div>
+<div class="brand"><svg width="32" height="30" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" viewBox="0 0 35 31" fill="currentColor"><path fill-rule="evenodd" d="M1 7H9V30H1ZM2.5 10.1H7.5V11.9H2.5ZM11 1H19V30H11ZM12.5 5.1H17.5V6.9H12.5ZM12.5 23.1H17.5V24.9H12.5ZM21 7L28 5 35 28 28 30ZM24 12L28.6 10.7 29.1 12.4 24.5 13.7ZM27.3 23.4L32 22.1 32.5 23.8 27.8 25.1Z"/></svg>Study Plan</div>
 <nav aria-label="Workbook"><button id="brief"><b>01</b>Brief</button><button id="plan"><b>02</b>Plan</button><button id="lesson"><b>03</b>Learn</button><button id="history"><b>04</b>Progress</button></nav>
 </header>
 <p role="status" id="saveAlert" hidden></p>
@@ -729,6 +729,7 @@ pre.teach-example{background:var(--ink);border:0;white-space:pre;overflow:auto;f
     </g>
   </svg>
 </template>
+<!--__DOCUMENTS__-->
 <script id="progress" type="application/json">null</script>
 <script id="data" type="application/json">__COURSE_DATA__</script>
 <script id="visuals" type="application/json">__VISUAL_DATA__</script>
@@ -840,8 +841,10 @@ function routeSummary(parent,i){
     last.hint?'You got the answer with a hint.':
     ['guessing','unsure'].includes(last.confidence)?'You got it right and flagged some uncertainty.':
     d.attempts.length===2?'You answered both checks on your own.':'You answered the check on your own.';
-  const box=add(parent,'div','feedback start-note');
-  add(box,'strong','',titles[d.route]);
+  const compact=parent.closest('.folio')&&!held&&last.result!=='incorrect'&&!course.claims;
+  const box=add(parent,compact?'details':'div','feedback start-note');
+  if(compact)add(box,'summary','',titles[d.route]+' · Why this exercise?');
+  else add(box,'strong','',titles[d.route]);
   add(box,'p','',held?reason:reason+' '+(d.route==='guided'?config.guidedReason:config[d.route].reason));
   const spare=config.probes.reduce((total,t)=>total+t.minutes,0)-checkMinutes(i);
   if(spare)add(box,'p','sub','Up to '+duration(spare)+' free for practice or an early finish.');
@@ -1399,6 +1402,10 @@ function focusTitle(){
   const title=view.querySelector('h1');
   if(title){title.tabIndex=-1;title.focus({preventScroll:true})}
   window.scrollTo(0,0);
+  if(title){
+    const bounds=title.getBoundingClientRect();
+    if(bounds.bottom>innerHeight-44)title.scrollIntoView({block:'center'});
+  }
 }
 function userField(parent,target,key,title,placeholder,lines=2){
   const label=add(parent,'label','',title);
@@ -2035,6 +2042,7 @@ function lesson(index=log()[current].step){
   screen('lesson');
   if(unit.mock&&!state.mock?.reviewed&&index>=(current?1:0))return mockSession(unit,state);
   const box=add(view,'div','lesson');
+  if(steps.some(step=>step.documents))box.classList.add('folio');
   rail(box,steps,state);
   const panel=add(box,'article','panel');
   const task=steps[index], result=state.attempts[index];
@@ -2200,6 +2208,7 @@ function lesson(index=log()[current].step){
       }else proceed();
       if(result.lines>1)button(actions,'Start again',()=>{result.lines=1;save();reveal(true)},'plain');
       if(restoreFocus){
+        if(task.documents){focusTitle();return}
         actions.firstElementChild.focus({preventScroll:true});
         actions.scrollIntoView({block:'nearest'});
       }

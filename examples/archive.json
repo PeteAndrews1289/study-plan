@@ -50,8 +50,24 @@
               "kind": "trace",
               "label": "Read",
               "minutes": 3,
+              "documents": [
+                {
+                  "art": "envelope",
+                  "title": "The envelope",
+                  "caption": "Town square print. The original envelope.",
+                  "question": "Which date, if any, would you write on the museum label?",
+                  "mark": "12 May 1934"
+                },
+                {
+                  "art": "notebook",
+                  "title": "The artist’s notebook",
+                  "caption": "A page from the artist’s notebook.",
+                  "question": "How would you tell whether this note refers to the print in the envelope?",
+                  "mark": "4 April 1931"
+                }
+              ],
               "title": "The envelope",
-              "prompt": "Read the two notes in order. Before opening the second, decide which date you would put on the museum label.",
+              "prompt": "Examine the record before you read the note.",
               "lines": [
                 [
                   "Envelope, postmarked 12 May 1934. Inside, a print of the town square.",

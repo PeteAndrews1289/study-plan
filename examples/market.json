@@ -141,6 +141,22 @@
                   "kind": "trace",
                   "label": "Check",
                   "minutes": 3,
+                  "documents": [
+                    {
+                      "art": "ticket",
+                      "title": "Catch a swapped label",
+                      "caption": "The stall sign reads 5 apples / $2.70.",
+                      "question": "If each apple costs 45 cents, what price should be on the bag?",
+                      "mark": "5 apples / $2.70"
+                    },
+                    {
+                      "art": "ledger",
+                      "title": "Pencil in the correction",
+                      "caption": "In the ledger, 5 × ? = 270 cents.",
+                      "question": "What should replace the question mark?",
+                      "mark": "5 × ? = 270"
+                    }
+                  ],
                   "title": "Catch a swapped label",
                   "prompt": "A handwritten sign reads “5 apples for $2.70, just 45 cents each.” Check that claim before revealing the steps.",
                   "lines": [
@@ -206,6 +222,22 @@
                   "kind": "trace",
                   "label": "Reverse",
                   "minutes": 2,
+                  "documents": [
+                    {
+                      "art": "ticket",
+                      "title": "Name a price that wins by a cent",
+                      "caption": "The other stall sells 4 apples / $2.16.",
+                      "question": "How many cents for one of your apples?",
+                      "mark": "4 apples / $2.16"
+                    },
+                    {
+                      "art": "ledger",
+                      "title": "Write the new sign",
+                      "caption": "Your bag holds 6 apples.",
+                      "question": "What total should appear on your price tag?",
+                      "mark": "6 apples"
+                    }
+                  ],
                   "title": "Name a price that wins by a cent",
                   "prompt": "A stall charges $2.16 for 4 apples. You have bags of 6. How would you set a price exactly one cent lower per apple?",
                   "lines": [
@@ -271,6 +303,36 @@
               "kind": "trace",
               "label": "Share out",
               "minutes": 6,
+              "documents": [
+                {
+                  "art": "ticket",
+                  "title": "Put a price under each apple",
+                  "caption": "The sign reads 3 apples / $1.80.",
+                  "question": "How many cents does the whole bag cost?",
+                  "mark": "3 apples / $1.80"
+                },
+                {
+                  "art": "ledger",
+                  "title": "Split the total",
+                  "caption": "A blank price under each apple. Total ÷ 3.",
+                  "question": "How many cents go in each space?",
+                  "mark": "Total ÷ 3"
+                },
+                {
+                  "art": "ledger",
+                  "title": "Check the label",
+                  "caption": "Three equal prices. The sign says $1.80.",
+                  "question": "If you add all three labels, does the bag price match?",
+                  "mark": "$1.80"
+                },
+                {
+                  "art": "ticket",
+                  "title": "The other stall",
+                  "caption": "The second sign reads 2 apples / $1.30.",
+                  "question": "Which bag has the lower price per apple?",
+                  "mark": "2 apples / $1.30"
+                }
+              ],
               "title": "Put a price under each apple",
               "prompt": "Draw three apples. A bag costs $1.80. Predict what to write under each apple before opening each step.",
               "lines": [
@@ -340,6 +402,22 @@
               "kind": "trace",
               "label": "Explain",
               "minutes": 3,
+              "documents": [
+                {
+                  "art": "ticket",
+                  "title": "A small bag can win, too",
+                  "caption": "Omar’s sign reads 3 pears / $1.74.",
+                  "question": "What does each seller charge for one pear?",
+                  "mark": "3 pears / $1.74"
+                },
+                {
+                  "art": "ledger",
+                  "title": "What would you tell a friend?",
+                  "caption": "Your comparison in cents per pear.",
+                  "question": "Can you say which bag you would buy and why in one sentence?",
+                  "mark": "cents per pear"
+                }
+              ],
               "title": "A small bag can win, too",
               "prompt": "Omar sells 3 pears for $1.74. Tess sells 5 for $3.00. A friend says bigger packs are always cheaper per piece. What would you say?",
               "lines": [
