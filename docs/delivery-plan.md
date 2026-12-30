@@ -2,7 +2,7 @@
 
 [Roadmap](../ROADMAP.md) · [Contributing](../CONTRIBUTING.md) · [What has shipped](../CHANGELOG.md)
 
-The v0.5 engineering work is included in the cumulative release. [Release checks](release-testing.md) document automated coverage. First-use sessions, physical device testing and subsequent milestones remain separate. Each section describes a result someone can check. Keep an item open until the result is recorded. In pull requests, include the tested revision, the example, the expected behavior and what happened. Use invented learner data in public examples.
+The v0.5 release includes v0.4. See the [v0.6 assistant trials](assistant-handoff.md) and [transfer checks](device-transfer.md) for tested routes and remaining device checks. [Release checks](release-testing.md) document automated coverage. First-use sessions, physical device testing and subsequent milestones remain separate. Each section describes a result someone can check. Keep an item open until the result is recorded. In pull requests, include the tested revision, the example, the expected behavior and what happened. Use invented learner data in public examples.
 
 **What can run together.** Start the usability pilot, capture a v0.3 upgrade example and prepare the second-assistant cases now. Once the exercise format works, use it for voice and finish the layouts. Test live handoffs before comparing tutor decisions. Agree on the scoring rules before the learner study. Add failure tests as each feature lands and repeat them together in v0.9.
 

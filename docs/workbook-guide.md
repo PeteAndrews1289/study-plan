@@ -4,9 +4,11 @@
 
 For retention, replanning and calendar export, use [the v0.4.0 examples in this checkout](setup.md#try-v040-locally). These are included in the v0.5 release.
 
+To move your progress, [export a private copy](device-transfer.md). The [assistant handoff guide](assistant-handoff.md) explains what travels with it and how to continue the same lesson with another tutor.
+
 ## Try a lesson
 
-[Try the examples online](https://peteandrews1289.github.io/study-plan/) or [download the ZIP](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.5.0/study-plan-v0.5.0.zip) and extract the whole folder. Open `examples/spanish.html` in your browser, choose **See my plan**, then **Start lesson 1**. GitHub's file viewer shows the HTML source, so open the downloaded file locally.
+[Try the examples online](https://peteandrews1289.github.io/study-plan/) or [download the ZIP](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.6.0/study-plan-v0.6.0.zip) and extract the whole folder. Open `examples/spanish.html` in your browser, choose **See my plan**, then **Start lesson 1**. GitHub's file viewer shows the HTML source, so open the downloaded file locally.
 
 | Workbook | Study time | What you’ll try |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Setup and troubleshooting
 
-[Download Study Plan v0.5.0](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.5.0/study-plan-v0.5.0.zip) and extract the entire folder, including the hidden `.agents` directory. Run the commands below beside [study.py](../study.py). [Back up your work before updating](#backups-updates-and-removal).
+[Download Study Plan v0.6.0](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.6.0/study-plan-v0.6.0.zip) and extract the entire folder, including the hidden `.agents` directory. Run the commands below beside [study.py](../study.py). [Back up your work before updating](#backups-updates-and-removal).
 
 ## Choose a setup
 
@@ -12,7 +12,7 @@
 | Save progress to a local file | A browser and Python 3.8+ | Run `python study.py start drawing`. |
 | Review with a model that can return structured JSON | A saved workbook and Python 3.8+ | [Exchange two files](#review-with-another-model). |
 | Review inside the workbook with Codex | A recent signed-in Codex CLI | Run `python study.py start drawing --codex`. |
-| Review inside the workbook with another provider | A trusted Python adapter you supply | [Connect a reviewer](#connect-a-reviewer). |
+| Review inside the workbook with another provider | A trusted Python adapter you select | [Connect a reviewer](#connect-a-reviewer). |
 
 If `python` is unavailable, try `py --version` on Windows or `python3 --version` on macOS and Linux. Substitute that command throughout. The Python tools use only the standard library. [Get Python](https://www.python.org/downloads/) · [Codex CLI](https://developers.openai.com/codex/cli/)
 
@@ -24,7 +24,7 @@ Open `examples/visuals/maps.html` to [try three map puzzles](workbook-guide.md#t
 
 Open `examples/visuals/compare.html` to [try adaptive visual teaching](workbook-guide.md#try-adaptive-visual-teaching). Edit a short film in six sessions and see how your first answers change the next recommendation. The example works offline without a model connection.
 
-Open `examples/visuals/explore.html` to [try a graph, timeline or scenario](workbook-guide.md#try-a-graph-timeline-or-scenario). Open `examples/visuals/index.html` for [four interactive diagrams](workbook-guide.md#try-an-interactive-diagram). Both previews let you save the JSON for the current example. Select **Open workbook** for the full lessons. Use the v0.5 builder when revising a workbook with these diagrams.
+Open `examples/visuals/explore.html` to [try a graph, timeline or scenario](workbook-guide.md#try-a-graph-timeline-or-scenario). Open `examples/visuals/index.html` for [four interactive diagrams](workbook-guide.md#try-an-interactive-diagram). Both previews let you save the JSON for the current example. Select **Open workbook** for the full lessons. Use a v0.5 or newer builder when revising a workbook with these diagrams.
 
 Open `examples/mock-exam.html` or `examples/mock-interview.html` locally. You can choose a timer or work at your own pace. [Review an attempt](workbook-guide.md#try-a-mock-exam-or-interview) or open [the Python example](../examples/python-with-ai.html) to see how the Brief previews a longer course. The [three earlier layouts](design-preview.html) are design studies. Use v0.5 or later to resume a workbook with mock sessions. Earlier renderers do not know how to withhold feedback for this format.
 
@@ -72,7 +72,9 @@ python study.py start python-with-ai --codex
 
 The browser opens a local address. Keep the terminal open while you work. Use `--no-open` to print the link instead. You can stop the launcher with Ctrl+C after the workbook says it has saved, or let it stop after three idle hours. The address changes each time. The file stays at `.private/python-with-ai.private.html` inside this download. The same command opens your existing file.
 
-The starter accepts the bundled IDs shown by `list`. For other topics, ask an assistant with local file and Python access to **create a connected workbook** using [the workbook format](../.agents/skills/study-plan/references/workbook.md). Give your goal, experience, study windows and required sources. Skill discovery and tool access vary by host. A chat-only model can teach from a prompt and review evidence you share. You handle the local files and commands.
+The `start` command accepts the bundled IDs shown by `list`. For other topics, ask an assistant with local file and Python access to **create a connected workbook** using [the workbook format](../.agents/skills/study-plan/references/workbook.md). Give your goal, experience, study windows and required sources. Skill discovery and tool access vary by host. A chat-only model can teach from a prompt and review evidence you share. You handle the local files and commands.
+
+To continue a downloaded or custom workbook in place, keep a separate backup. From the project folder run `python study.py resume "path/to/course.private.html"` using the actual filename. Choose `--codex` or `--reviewer` only for a trusted tutor. The launcher accepts an existing private workbook, validates its contents and uses the installed renderer. See [switching tutors](assistant-handoff.md) and [transferring copies safely](device-transfer.md).
 
 ## Review with another model
 
@@ -98,7 +100,7 @@ To use **Review my work** with another provider, supply your own trusted Python 
 python study.py start drawing --reviewer "/path/to/my_tutor.py"
 ```
 
-The script runs on review with your account permissions, environment and network access. Check its code, where it sends your work and any provider fees before enabling it. Study Plan supplies no third-party adapters or credentials. See the [adapter contract and installed-skill commands](../.agents/skills/study-plan/references/local-tutor.md#enable-the-review-button).
+The script runs on review with your account permissions, environment and network access. Check its code, where it sends your work and any provider fees before enabling it. For a preinstalled local model, try the [optional Ollama example](assistant-handoff.md#optional-local-ollama-example) in the full project. Study Plan supplies no credentials. See the [adapter contract and installed-skill commands](../.agents/skills/study-plan/references/local-tutor.md#enable-the-review-button).
 
 ## When something goes wrong
 
@@ -129,7 +131,7 @@ This opens the saved course with the current controls. Add `--codex` or [choose 
 **To update from an earlier version**
 
 1. Save your latest work and stop any active launcher. Keep the old download and backups intact. Use a separate folder for the newer checkout or release.
-2. If you installed the skill separately, move that installation outside the skill discovery folders, then repeat the original install command from the new folder. If you use the checkout directly, open that folder. Run `python study.py --version` to check for `Study Plan 0.5.0` in this release.
+2. If you installed the skill separately, move that installation outside the skill discovery folders, then repeat the original install command from the new folder. If you use the checkout directly, open that folder. Run `python study.py --version` to check for `Study Plan 0.6.0` in this release.
 3. Copy your latest private workbook to a private folder and run the command above on the copy. The launcher keeps the course content and progress. Earlier courses need their own prepared recall questions or shorter lessons to use those features. [Try them with a fresh example](#try-v040-locally).
 
 **To uninstall**, move the installed `study-plan` folder out of the user or project skills directory. Keep your backups before removing the checkout. The helper does not install a background service.

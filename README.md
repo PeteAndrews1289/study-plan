@@ -1,6 +1,6 @@
 # Study Plan
 
-**[Try it now](https://peteandrews1289.github.io/study-plan/examples/market.html)** · [All lessons](https://peteandrews1289.github.io/study-plan/) · [Download v0.5.0](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.5.0/study-plan-v0.5.0.zip) · [Setup](docs/setup.md)
+**[Try it now](https://peteandrews1289.github.io/study-plan/examples/market.html)** · [All lessons](https://peteandrews1289.github.io/study-plan/) · [Download v0.6.0](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.6.0/study-plan-v0.6.0.zip) · [Setup](docs/setup.md)
 
 Turn a goal and time budget into an interactive workbook. In the market demo, try **Lesson 1** with and without a hint. The same correct answer leads to different practice.
 
@@ -18,7 +18,7 @@ I can order coffee in Spanish from a script.
 Help me answer the server’s next question without looking down.
 ```
 
-The examples use prepared feedback and save progress in your browser. To have an AI tutor review your answers and write the next lesson in the same workbook, [choose a review setup](docs/setup.md#choose-a-setup). You decide [what carries between courses](docs/workbook-guide.md#choose-what-carries-over).
+The examples use prepared feedback and save progress in your browser. To have an AI tutor review your answers and write the next lesson in the same workbook, [choose a review setup](docs/setup.md#choose-a-setup). You can [change tutors](docs/assistant-handoff.md), [move a copy to another device](docs/device-transfer.md) and decide [what carries between courses](docs/workbook-guide.md#choose-what-carries-over).
 
 **More to try** · [Private voice rehearsal](https://peteandrews1289.github.io/study-plan/examples/visuals/rehearsal.html) · [Map puzzles](https://peteandrews1289.github.io/study-plan/examples/visuals/maps.html) · [Film editing](https://peteandrews1289.github.io/study-plan/examples/visuals/compare.html) · [Mock practice](docs/workbook-guide.md#try-a-mock-exam-or-interview) · [Spaced review](docs/workbook-guide.md#check-what-you-remember)
 

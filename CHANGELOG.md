@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 · Continue the same course
+
+[Download the project](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.6.0/study-plan-v0.6.0.zip) · [Standalone skill](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.6.0/study-plan-skill-v0.6.0.zip) · [Upgrade instructions](docs/setup.md#backups-updates-and-removal)
+
+- [Resume any existing private workbook](docs/assistant-handoff.md) with `python study.py resume`. Use saved progress with a different assistant. An experimental Ollama example is included in the project ZIP.
+- [Protect divergent copies](docs/device-transfer.md). Each export gets a unique name. The workbook identifies stale tabs and can recover the original file separately from browser progress. Damaged progress records show a recovery warning before saving.
+- Read the schedule before calendar settings. Unfinished tasks withhold their detailed prompts and checks in Plan and print. Map controls have larger, higher-contrast targets.
+- The live handoff used fictional work. Automated tests cover Windows-to-Linux transfer. Testing a physical phone and measuring real learning remain open.
+
 ## 0.5.0 · Practice
 
 [Download the project](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.5.0/study-plan-v0.5.0.zip) · [Standalone skill](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.5.0/study-plan-skill-v0.5.0.zip) · [Upgrade instructions](docs/setup.md#backups-updates-and-removal)

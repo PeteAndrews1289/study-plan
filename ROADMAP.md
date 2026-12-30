@@ -6,9 +6,9 @@
 
 ## Where we are
 
-**v0.5.0 includes the v0.4 work.** [Try the lessons](https://peteandrews1289.github.io/study-plan/) or [upgrade a copy of your workbook](docs/setup.md#backups-updates-and-removal). The [changelog](CHANGELOG.md) lists the contents of the cumulative release.
+**v0.6.0 adds assistant handoff and recovery for offline copies.** [Try the lessons](https://peteandrews1289.github.io/study-plan/) or [upgrade a copy of your workbook](docs/setup.md#backups-updates-and-removal). The [changelog](CHANGELOG.md) lists the contents of the cumulative release.
 
-**Next up** — test the same course across assistants and devices. Later milestones are proposals without dates. The v0.7–v0.9 milestones split the previous v1.0 checklist into testable steps.
+**Next up** — test teaching decisions on fresh fictional cases and save time for an optional delayed check. Further milestones have no fixed dates.
 
 | Milestone | Learner outcome | What would demonstrate it |
 | --- | --- | --- |
@@ -43,8 +43,9 @@
 ## v0.6 · Continue the same course
 
 - [x] Separate the shared teaching protocol from the host and document [manual review](docs/setup.md#review-with-another-model) and [direct adapters](docs/setup.md#connect-a-reviewer).
-- [ ] Exercise a second live assistant. Record its capabilities and failures for chat, file exchange and direct updates separately.
-- [ ] Move a private backup across devices. Test a stale reply, a failed write and two edited copies. Keep offline study available.
+- [x] [Exercise two live assistants](docs/assistant-handoff.md). Keep model quality separate from a successful save.
+- [x] [Move a private backup](docs/device-transfer.md) between isolated browsers, keep both versions and test stale replies and failed saves.
+- [ ] Complete the physical desktop and phone round trip. Hosted machines and mobile-sized browser tests cover a narrower set of conditions.
 
 ## v0.7 · Check the tutor’s judgment
 
