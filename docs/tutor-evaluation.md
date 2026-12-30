@@ -4,6 +4,8 @@ See [the new 20-case comparison](tutor-trials.md) for the later runs, local adap
 
 **First evaluation on the v0.2 development branch · 15 fictional learners · 5 subjects**
 
+[Compare their next questions](https://peteandrews1289.github.io/study-plan/#tutor) using the original exercise prompts.
+
 Four learners finished the same pancake problem with **180 g**. Ada was unsure and solved it alone. Ben asked for a hint first. Cleo confidently answered 360 g, then corrected it. Drew gave no prediction.
 
 The next lesson opened differently for each learner. Ada justified a new ratio. Ben had to start without the cue. Cleo compared two competing rules. Drew tried a partial batch based on his explanation. Each learner still had five minutes, with one minute reserved for the opening.
