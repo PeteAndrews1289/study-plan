@@ -20,7 +20,7 @@ Use the [full project ZIP](setup.md), extract it, and run these commands beside 
 python study.py new
 ```
 
-This writes `course.private.json`. Edit this copy or ask your assistant to do it. For a shorter prompt, omit `illustration` at the end of the JSON, including the comma before that key. Leave the installed starter alone. Keep private work off public sites and out of commits. The filename helps the repository ignore the file. Anyone with the file can read it.
+This writes `course.private.json`. Edit this copy or ask your assistant to do it. For a shorter prompt, omit `illustration` at the end of the JSON, including the comma before that key. Leave the installed starter alone. The project checks for links and junctions along private paths. If a temporary or linked folder is rejected, work in an ordinary folder and use relative filenames. Keep private work off public sites and out of commits. The filename helps the repository ignore the file. Anyone with the file can read it.
 
 | Change | Check |
 | --- | --- |

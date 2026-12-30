@@ -16,7 +16,8 @@ class StudyCommands(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.work = Path(temp.name)
+        # macOS may give us /var via a link. Resolve only our own temporary root.
+        self.work = Path(temp.name).resolve()
         self.home = self.work / "test home"
         self.repo = self.work / "extracted repo"
         self.project = self.work / "other project"
