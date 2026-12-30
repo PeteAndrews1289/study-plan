@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.2 · Illustrated field guides
+
+[Download the project](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.2/study-plan-v0.7.2.zip) · [Standalone skill](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.2/study-plan-skill-v0.7.2.zip) · [Upgrade instructions](docs/setup.md#backups-updates-and-removal)
+
+- Examine a postmark, a receipt or a specimen before opening the interpretation. [Course authors and tutors](.agents/skills/study-plan/references/workbook.md#let-the-learner-predict-before-reading) can apply these formats to new subjects using plain data.
+- Trace Python on a paper listing and uncover one result at a time. Rehearse a phrase at the café counter. [Browse by task and time](https://peteandrews1289.github.io/study-plan/) or use the launcher to open any of the 16 complete examples.
+- Keep each price with its question for screen readers. Bring the next line into keyboard reach and preserve comparison labels in high contrast.
+- Carry practice notes into a portable copy and handle a closed browser tab during a local response. Review requests still exclude unfinished work.
+- [v0.8](https://github.com/PeteAndrews1289/study-plan/releases/tag/v0.8.0-beta.1) and [v0.9](https://github.com/PeteAndrews1289/study-plan/releases/tag/v0.9.0-beta.1) are separate previews for evaluation and recovery testing. Their archives predate this design update.
+
 ## 0.7.1 · Keep unfinished writing private
 
 [Download the project](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.1/study-plan-v0.7.1.zip) · [Standalone skill](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.1/study-plan-skill-v0.7.1.zip) · [Upgrade instructions](docs/setup.md#backups-updates-and-removal)

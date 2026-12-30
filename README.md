@@ -1,12 +1,12 @@
 # Study Plan
 
-**[Try it now](https://peteandrews1289.github.io/study-plan/examples/market.html)** · [All lessons](https://peteandrews1289.github.io/study-plan/) · [Download v0.7.1](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.1/study-plan-v0.7.1.zip) · [Setup](docs/setup.md)
+**[Try the museum lesson](https://peteandrews1289.github.io/study-plan/examples/archive.html)** · [All lessons](https://peteandrews1289.github.io/study-plan/) · [Download v0.7.2](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.2/study-plan-v0.7.2.zip) · [Setup](docs/setup.md)
 
-Turn a goal and time budget into an interactive workbook. In the market demo, try **Lesson 1** with and without a hint. The same correct answer leads to different practice.
+Turn a goal and the time you have into a workbook you can keep. In the nine-minute museum lesson, examine an envelope and a notebook. Which date can you defend on a museum label?
 
 An AI reviewer passed **16 of 20** first Codex drafts for fictional learners. Only **1 of 20** local drafts passed. [See every case](docs/tutor-trials.md) and the [earlier 13 of 15](docs/tutor-evaluation.md). Human learning outcomes remain unmeasured.
 
-[![Two visits to the market. Start with the price per piece and return to explain your choice.](docs/market.png)](https://peteandrews1289.github.io/study-plan/examples/market.html)
+[![A photograph and a postmarked envelope next to a question about the museum label.](docs/museum.png)](https://peteandrews1289.github.io/study-plan/examples/archive.html)
 
 ## Make your own course
 
@@ -20,7 +20,7 @@ Help me answer the server’s next question without looking down.
 
 The examples use prepared feedback and save progress in your browser. To have an AI tutor review your answers and write the next lesson in the same workbook, [choose a review setup](docs/setup.md#choose-a-setup). You can [change tutors](docs/assistant-handoff.md), [move a copy to another device](docs/device-transfer.md) and decide [what carries between courses](docs/workbook-guide.md#choose-what-carries-over).
 
-**More to try** · [Museum records](https://peteandrews1289.github.io/study-plan/examples/archive.html) · [Private voice rehearsal](https://peteandrews1289.github.io/study-plan/examples/visuals/rehearsal.html) · [Map puzzles](https://peteandrews1289.github.io/study-plan/examples/visuals/maps.html) · [Film editing](https://peteandrews1289.github.io/study-plan/examples/visuals/compare.html)
+**More to try** · [Market arithmetic](https://peteandrews1289.github.io/study-plan/examples/market.html) · [Python with AI](https://peteandrews1289.github.io/study-plan/examples/python-with-ai.html) · [Private voice rehearsal](https://peteandrews1289.github.io/study-plan/examples/visuals/rehearsal.html) · [Map puzzles](https://peteandrews1289.github.io/study-plan/examples/visuals/maps.html) · [Film editing](https://peteandrews1289.github.io/study-plan/examples/visuals/compare.html)
 
 ## How it was built
 

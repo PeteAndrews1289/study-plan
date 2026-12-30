@@ -2,13 +2,13 @@
 
 **Can you do something on your own next week that you needed help with today?** That is the question we want to answer by v1.0.
 
-[Next changes](docs/delivery-plan.md#v06--continue-with-another-assistant) · [Volunteer pilot](docs/learner-pilot.md) · [Release history](CHANGELOG.md) · [Contribute](CONTRIBUTING.md)
+[Next changes](docs/delivery-plan.md#v08--measure-learning) · [Volunteer pilot](docs/learner-pilot.md) · [Release history](CHANGELOG.md) · [Contribute](CONTRIBUTING.md)
 
 ## Where we are
 
-**v0.7.1 keeps unfinished writing out of reviews and improves keyboard navigation.** [Try the lessons](https://peteandrews1289.github.io/study-plan/) or [upgrade a copy of your workbook](docs/setup.md#backups-updates-and-removal). The [changelog](CHANGELOG.md) lists the contents of the cumulative release.
+**v0.7.2 introduces illustrated field guides and optional explanations.** [Try the lessons](https://peteandrews1289.github.io/study-plan/) or [upgrade a copy of your workbook](docs/setup.md#backups-updates-and-removal). The [changelog](CHANGELOG.md) lists the contents of the cumulative release.
 
-**Next up** — test learning under an equal time budget with consenting participants. Prepare the recovery checks alongside the study.
+Two engineering previews are available for testing. The [learning pilot](https://github.com/PeteAndrews1289/study-plan/releases/tag/v0.8.0-beta.1) needs people who can return a week later. The [recovery preview](https://github.com/PeteAndrews1289/study-plan/releases/tag/v0.9.0-beta.1) needs independent installation, device and accessibility checks. Both remain open until that evidence exists.
 
 | Milestone | Learner outcome | What would demonstrate it |
 | --- | --- | --- |
@@ -54,12 +54,13 @@
 
 ## v0.8 · Test learning with people
 
+- [x] Rehearse a timed session, a delayed follow-up and blind scoring with [fictional data](https://github.com/PeteAndrews1289/study-plan/releases/tag/v0.8.0-beta.1).
 - [ ] Compare a plain assistant and Study Plan under the [same time limit](RESEARCH.md#how-to-test-the-promise). Score new work independently and check again after a week.
 - [ ] Report consented results, missing attempts, costs in time and limitations. If the comparison reveals a problem, fix it and repeat the affected test.
 
 ## v0.9 · Protect existing work
 
-- [ ] Specify the workbook format, migrations, private data flows and recovery procedure. Run upgrade and failure tests on copies.
+- [x] Document the workbook format, migrations, private data flows and recovery in the [recovery preview](https://github.com/PeteAndrews1289/study-plan/releases/tag/v0.9.0-beta.1). Run upgrade and failure tests on copies.
 - [ ] Have independent contributors try first installation, long courses, keyboard and screen reader use, physical phones and print. Record the combinations that work.
 
 ## v1.0 · Release what we can support
