@@ -2,6 +2,8 @@
 
 ## 0.5.0 · Practice (in development)
 
+- [Compare runners, date a photograph or arrange a theatre](examples/visuals/explore.html). Graphs, timelines and cause-and-effect scenarios use a [shared JSON format](.agents/skills/study-plan/references/explorers.md) that works offline in new lessons and tutor revisions. Use keyboard controls, inspect table values and compare outcomes with the starting choices.
+
 - [Explore interactive diagrams](examples/visuals/index.html) for sunlight, weaving, print layout and pottery. Author a new one with [plain JSON](.agents/skills/study-plan/references/visuals.md) in an initial lesson or a tutor revision. The compiler checks every setting and the workbook runs offline. Each diagram includes a text alternative.
 - Keep long tutor reviews within the Windows command length limit by sending oversized prompts through standard input.
 

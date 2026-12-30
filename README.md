@@ -20,7 +20,7 @@ Help me answer the server’s next question without looking down.
 
 The examples use prepared feedback and save progress in your browser. To have an AI tutor review your answers and write the next lesson in the same workbook, [choose a review setup](docs/setup.md#choose-a-setup). You decide [what carries between courses](docs/workbook-guide.md#choose-what-carries-over).
 
-**Local previews** · [v0.4 scheduling and retention](docs/setup.md#try-v040-locally) · [v0.5 mock practice](docs/workbook-guide.md#try-a-mock-exam-or-interview) · [Interactive diagrams](docs/workbook-guide.md#try-an-interactive-diagram). These are unreleased.
+**Local previews** · [v0.4 scheduling and retention](docs/setup.md#try-v040-locally) · [v0.5 mock practice](docs/workbook-guide.md#try-a-mock-exam-or-interview) · [Interactive lessons](docs/workbook-guide.md#try-a-graph-timeline-or-scenario). These are unreleased.
 
 ## How it was built
 
