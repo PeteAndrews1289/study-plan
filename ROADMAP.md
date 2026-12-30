@@ -67,6 +67,7 @@
 
 ## v1.0 · Release what we can support
 
+- [x] Track the [release decision and evidence](docs/release-readiness.md) separately from software checks. Flag missing records before preparing the stable tag.
 - [ ] Rehearse the published install and recovery instructions against the release candidate. Resolve outstanding data loss, privacy, assessment and access blockers.
 - [ ] Publish matching packages, demos, migration notes, tested capabilities and pilot findings with permission. Keep unsupported modes clearly labeled.
 

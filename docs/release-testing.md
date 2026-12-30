@@ -1,6 +1,6 @@
 # Check a release before publishing
 
-Run these checks on a clean, committed revision from the repository root. Keep real learner data out of the checkout. Inspect the files and history for anything private before sharing. The automated checks only catch known patterns.
+Review the [open v1.0 decisions](release-readiness.md) before tagging. Run these checks on a clean, committed revision from the repository root. Keep real learner data out of the checkout. Inspect the files and history for anything private before sharing. The automated checks only catch known patterns.
 
 ## Test the candidate
 
@@ -30,11 +30,11 @@ These checks need a person. Record the exact build, operating system, browser, i
 
 ## Build and verify downloads
 
-Use a new or empty folder **outside** the checkout. For example, to prepare v0.5.0 with Git and Python installed, run the following after setting the release version in [study.py](../study.py) and committing the change.
+Use a new or empty folder **outside** the checkout. For a rehearsal, set the version in [study.py](../study.py), commit the change and run the following with Git and Python installed.
 
 ```sh
-python -B tools/package_release.py ../release-050 --tag v0.5.0
-python -B tools/package_release.py ../release-050 --tag v0.5.0 --verify
+python -B tools/package_release.py ../candidate
+python -B tools/package_release.py ../candidate --verify
 ```
 
 The optional `--tag` checks the intended version against the launcher. It does not create a tag. The [packager](../tools/package_release.py) produces a repository ZIP, a standalone skill ZIP and `SHA256SUMS`. It checks each tracked file against the committed snapshot, tests the two archives in a fresh folder, installs twice, compares the installed files to the standalone skill, rebuilds the example workbooks and stages the public gallery. It never publishes or accesses a learner's real installation.

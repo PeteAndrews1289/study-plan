@@ -1,6 +1,6 @@
 # Study Plan
 
-**Readiness preview.** Try a [backup](docs/workbook-recovery.md). [Participant and device checks](ROADMAP.md#v10--release-what-we-can-support) are pending. [Stable downloads](https://github.com/PeteAndrews1289/study-plan/releases/latest).
+**Readiness preview.** Try a [backup](docs/workbook-recovery.md). [Participant and device checks](docs/release-readiness.md) are pending. [Stable downloads](https://github.com/PeteAndrews1289/study-plan/releases/latest).
 
 **[Try the museum lesson](https://peteandrews1289.github.io/study-plan/examples/archive.html)** · [All lessons](https://peteandrews1289.github.io/study-plan/) · [Download v1.0.0-alpha.1](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.1/study-plan-v1.0.0-alpha.1.zip) · [Setup](docs/setup.md)
 

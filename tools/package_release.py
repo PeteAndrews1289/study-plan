@@ -119,6 +119,28 @@ def test_extracted(work, source, standalone):
     print(f"Verified project install, standalone skill, {len(examples)} workbooks and a clean demo build.")
 
 
+def require_release_evidence(tag, files):
+    """Catch premature v1.0.0 tag preparation. People review the evidence itself."""
+    if tag != "v1.0.0":
+        return
+    path = "docs/release-readiness.md"
+    report = files.get(path, b"").decode("utf-8")
+    rows = [[part.strip() for part in line.split("|")[1:-1]]
+            for line in report.splitlines() if line.startswith("|") and line.endswith("|")]
+    pending = []
+    for check in ("First use", "Equal time", "Devices and access", "New installation", "Supported release"):
+        matches = [row for row in rows if row and row[0] == check]
+        if len(matches) == 1 and len(matches[0]) == 3:
+            _, state, link = matches[0]
+            record = re.fullmatch(r"\[[^\[\]]+\]\(([A-Za-z0-9_-]+\.md)\)", link)
+            if state == "CLEAR" and record:
+                name = "docs/" + record[1]
+                if name != path and files.get(name, b"").strip():
+                    continue
+        pending.append(check)
+    require(not pending, "Review " + path + " before v1.0.0. Pending checks include " + ", ".join(pending))
+
+
 def release(output, tag=None, verify=False):
     expected = "v" + study.VERSION
     require(re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?", expected), "Invalid version")
@@ -131,6 +153,7 @@ def release(output, tag=None, verify=False):
         require(not output.exists() or (output.is_dir() and not any(output.iterdir())),
                 "Choose a new or empty release folder")
     revision, source = snapshot()
+    require_release_evidence(tag, source)
     prefix = "study-plan-" + study.VERSION
     skill = study.bundle()
     require({study.SKILL.as_posix() + "/" + k for k in skill}

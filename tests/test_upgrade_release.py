@@ -55,6 +55,24 @@ class ArchiveTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "outside"):
             release.release(ROOT / "tmp")
 
+    def test_only_stable_tag_preparation_requires_reviewed_records(self):
+        gate = release.require_release_evidence
+        for tag in (None, "v0.9.0-beta.1", "v1.0.0-alpha.1"):
+            gate(tag, {})
+        tag = "v1.0.0"
+        names = ("First use", "Equal time", "Devices and access", "New installation", "Supported release")
+        path = "docs/release-readiness.md"
+        rows = [f"| {name} | CLEAR | [Results](summary.md) |" for name in names]
+        data = "\n".join(rows).encode()
+        record = {"docs/summary.md": b"test fixture"}
+        gate(tag, {path: data, **record})
+        for case in (b"", data.replace(b"CLEAR", b"UNKNOWN", 1), data.replace(b"CLEAR", b"BLOCKED", 1),
+                     data.replace(b"summary.md", b"release-readiness.md"), data + b"\n" + rows[0].encode(),
+                     data.replace(b"summary.md", b"missing.md"), data.replace(b"summary.md", b"../outside.md"),
+                     data.replace(rows[0].encode(), b"")):
+            with self.subTest(case=case), self.assertRaisesRegex(ValueError, "First use"):
+                gate(tag, {path: case, **record})
+
 
 if __name__ == "__main__":
     unittest.main()
