@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import threading
+import time
 import unittest
 from unittest.mock import patch
 
@@ -137,8 +138,18 @@ class SaveStatusTests(unittest.TestCase):
         page.route("**/" + path, hold)
         return held
 
+    def wait_for_receipts(self, page):
+        # Firefox can reject Playwright's wait_for_function polling script
+        # under the workbook's CSP. Read the flags directly from the test
+        # process, even when the page's clock is paused.
+        deadline = time.monotonic() + 10
+        while page.evaluate("() => checkRunning || writing"):
+            if time.monotonic() >= deadline:
+                self.fail("A held save or status response never finished.")
+            page.wait_for_timeout(25)
+
     def hold_status(self, page):
-        page.wait_for_function("!checkRunning")
+        self.wait_for_receipts(page)
         held = self.hold_request(page, "status")
         page.evaluate("() => {checkUpdate()}")
         page.locator("body[data-held='status']").wait_for()
@@ -152,7 +163,7 @@ class SaveStatusTests(unittest.TestCase):
         page.locator("#saveAlert").wait_for()
         warning = page.locator("#saveStatus").inner_text()
         status.fulfill(json=page.evaluate("({version:edition,revision:snapshot.revision})"))
-        page.wait_for_function("!checkRunning")
+        self.wait_for_receipts(page)
         self.assertEqual(page.locator("#saveStatus").inner_text(), warning)
         self.recover("Unconfirmed change")
 
@@ -168,15 +179,17 @@ class SaveStatusTests(unittest.TestCase):
         page.locator("#saveAlert", has_text="replaced").wait_for()
         warning = page.locator("#saveStatus").inner_text()
         writes[0].fulfill(response=response)
-        page.wait_for_function("!writing")
+        self.wait_for_receipts(page)
         self.assertEqual(page.locator("#saveStatus").inner_text(), warning)
         self.recover("Save in flight")
 
     def test_slow_status_can_recover_without_resending_edits(self):
         page = self.page
-        self.hold_status(page)
+        status = self.hold_status(page)
         page.clock.fast_forward(16000)
         page.locator("#saveStatus", has_text="Session unavailable").wait_for(timeout=3000)
+        # Finish the intercepted request after the workbook has given up on it.
+        status.abort()
         page.unroute("**/status")
         with page.expect_response(page.url + "status"):
             page.clock.fast_forward(2501)
