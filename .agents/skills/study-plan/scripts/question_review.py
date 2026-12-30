@@ -89,8 +89,28 @@ def findings(entries):
     notes = []
     seen = {}
     positions = {}
+    group, sequence = None, None
+    linked = {}
     for location, task in entries:
-        for code, message in signals(task):
+        # Examples follow their objective or the immediately following run of
+        # checks. Never combine mutually exclusive routes or different lessons.
+        prefix, _, index = location.rpartition(".steps[")
+        if group != prefix:
+            group, sequence, linked = prefix, None, {}
+        example = None
+        if prefix and index.rstrip("]").isdigit():
+            if task["kind"] not in CHECKS or "teaching" in task:
+                sequence = None
+            if "topic" in task:
+                topic = task["topic"]
+                passage = topic["example"]["text"]
+                if "objectives" in topic:
+                    linked.update(dict.fromkeys(topic["objectives"], passage))
+                else:
+                    sequence = passage
+            elif task["kind"] in CHECKS and "teaching" not in task:
+                example = linked.get(task.get("objectiveId"), sequence)
+        for code, message in signals(task, earlier_example=example):
             notes.append((location, code, message))
         if task["kind"] not in CHECKS:
             continue
@@ -140,6 +160,15 @@ def show_advisories(notes):
         print(f"  {location} [{code}] {message}", file=sys.stderr)
 
 
+def _reading_text(block):
+    visible = {key: block[key] for key in ("method", "title", "explanation", "purpose") if key in block}
+    if "sections" in block:
+        visible["sections"] = [dict(title=s["title"], text=s["text"]) for s in block["sections"]]
+    example = block["example"]
+    visible["example"] = dict(title=example["title"], text=example["text"]) if isinstance(example, dict) else example
+    return visible
+
+
 def _view(task):
     # Deliberately select fields. Never copy the task, the solution, or a learner log.
     view = {k: task[k] for k in ("title", "prompt", "code", "field", "caption", "observation", "original")
@@ -147,6 +176,10 @@ def _view(task):
     if "coach" in task:
         view["availableHelp"] = {k: v for k, v in task["coach"].items()
                                  if k in ("reading", "prerequisite", "rephrase", "commitFirst")}
+    if "teaching" in task:
+        view["teaching"] = dict(options=[_reading_text(entry) for entry in task["teaching"]["options"]])
+    if "topic" in task:
+        view["topic"] = _reading_text(task["topic"])
     if task["kind"] == "choice":
         view["choices"] = list(task["choices"])
     if task["kind"] == "trace":
@@ -164,7 +197,8 @@ def worksheet(course):
                    response="", reason="", decision="")
         if blocked.keys() & set(task.get("claimIds", [])):
             row["view"]["discussionOnly"] = True
-            row["view"].pop("availableHelp", None)
+            for key in ("availableHelp", "teaching", "topic"):
+                row["view"].pop(key, None)
         elif task["kind"] == "choice":
             row["optionReasons"] = [""] * len(task["choices"])
         rows.append(row)

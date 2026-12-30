@@ -11,7 +11,10 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
+SKILL = ROOT / ".agents/skills/study-plan"
 sys.path.insert(0, str(ROOT / ".agents/skills/study-plan/scripts"))
+from question_review import findings, worksheet
+from question_signals import signals
 from learner_cases import attempt, cases
 from review_exchange import exchange
 from review_protocol import decode_response, request
@@ -262,6 +265,128 @@ class TeachingReviewTests(unittest.TestCase):
             reply.write_text(json.dumps(dict(self.draft, requestId=exported["requestId"])), encoding="utf-8")
             exchange(book, packet, reply)
             self.assertEqual(read_saved(book.read_text(encoding="utf-8")), expected)
+
+
+def choice():
+    return dict(kind="choice",
+                prompt="An event desk has two paths. One needs a tablet and the lobby relay. "
+                       "The other needs a desk terminal and the lobby relay. "
+                       "Each listed part must work. Which single loss disables both?",
+                choices=["No single loss", "a tablet", "a desk terminal", "the lobby relay"],
+                correct=3, feedback=["Both depend on it.", "The terminal remains.", "The tablet remains.",
+                                     "The paths share a dependency."])
+
+
+def methods():
+    return [dict(method="worked", title="Compare requirements",
+                 explanation="List both sets of requirements.",
+                 example="A needs a desk and power. B needs a radio and power. "
+                         "Underline what appears twice. A power failure stops both."),
+            dict(method="contrast", title="Test the alternatives",
+                 explanation="Compare what still works if each part fails.",
+                 example="Two rooms share a printer. A spare in one room lets printing continue.")]
+
+
+def warnings(task):
+    return [code for code, _ in signals(task)]
+
+
+class TeachingQuestionReviewTests(unittest.TestCase):
+    def test_repeated_phrase_can_give_away_a_choice_even_when_others_appear(self):
+        task = choice()
+        original = deepcopy(task)
+        self.assertEqual(warnings(task), ["option-repeat"])
+        self.assertEqual(signals(task), signals(dict(task, correct=1)))
+        self.assertEqual(task, original)
+        for text in task["choices"] + [task["prompt"]]:
+            self.assertNotIn(text, repr(signals(task)))
+
+    def test_repeated_text_in_one_preceding_example_is_enough(self):
+        task = dict(choice(), prompt="Which resource would interrupt both tasks?",
+                    choices=["desk", "radio", "power"], correct=2,
+                    feedback=["Only A.", "Only B.", "Both need it."])
+        self.assertEqual(warnings(task), [])
+        lesson = dict(title="Before starting", text="Consider a pair of tasks.", example=methods()[0]["example"])
+        self.assertEqual(warnings(dict(task, coach=dict(reading=lesson))), ["option-repeat"])
+        self.assertEqual(warnings(dict(task, teaching=dict(options=methods()))), ["option-repeat"])
+        # A later model comparison is not material displayed before the question.
+        self.assertEqual(warnings(dict(task, coach=dict(transfer=dict(comparison=lesson["example"])))), [])
+
+    def test_separate_explanations_and_overlapping_or_tied_labels_do_not_count(self):
+        task = choice()
+        task["prompt"] = ("A tablet uses the lobby relay. A desk terminal uses the lobby relay. "
+                          "A tablet has a separate battery. Does losing a desk terminal interrupt both?")
+        self.assertNotIn("option-repeat", warnings(task))
+        task["prompt"] = "Which resource would affect both?"
+        options = methods()
+        options[0]["example"] = "A tablet uses the lobby relay."
+        options[1]["example"] = "A desk terminal uses the lobby relay."
+        self.assertNotIn("option-repeat", warnings(dict(task, teaching=dict(options=options))))
+        self.assertNotIn("option-repeat", warnings(dict(task, prompt="A tablet was listed in a tabletops log.")))
+        self.assertNotIn("option-repeat", warnings(dict(task, code="x = 1", prompt=choice()["prompt"])))
+
+    def test_unicode_boundaries_and_no_nested_terms(self):
+        task = dict(choice(), choices=["el café", "la leche", "el zumo"],
+                    prompt="EL CAFE\u0301 lleva la leche. El café acompaña el zumo.")
+        self.assertIn("option-repeat", warnings(task))
+        task.update(choices=["blue", "blue clay", "red clay"], prompt="Blue clay, red clay and blue pigment.")
+        self.assertNotIn("option-repeat", warnings(task))
+
+    def test_blocked_sources_withhold_a_topic_and_its_example(self):
+        from test_source_check import sample
+        course = sample()
+        step = dict(kind="trace", title="Story", prompt="Time the story.", claimIds=["limit"],
+                    lines=[["Read the notice.", "Wait for verification.", "Pending."]],
+                    topic=dict(title="Limits", sections=[dict(title="Club", text="Pending rule.")],
+                               example=dict(title="Last contest", text="OLD_RULE")))
+        course["paths"][0]["lessons"][0]["steps"].insert(0, step)
+        form = worksheet(course)
+        visible = next(r["view"] for r in form["items"] if r["kind"] == "trace")
+        self.assertTrue(visible["discussionOnly"])
+        self.assertNotIn("OLD_RULE", repr(form))
+
+    def test_topic_examples_only_reach_the_corresponding_exercises(self):
+        topic = dict(title="Parts", sections=[], example=dict(title="Power", text=methods()[0]["example"]))
+        trace = dict(kind="trace", prompt="Read each condition.", topic=topic)
+        task = dict(choice(), prompt="Which resource fails?", choices=["desk", "radio", "power"],
+                    objectiveId="dependency", correct=2)
+        def flagged(*entries):
+            return [place for place, code, _ in findings(entries) if code == "option-repeat"]
+        opening = ("day.steps[0]", trace)
+        own = ("day.steps[1]", task)
+        self.assertEqual(flagged(opening, own), [own[0]])
+        extra = ("day.steps[2]", dict(kind="trace", prompt="Draw two paths."))
+        last = ("day.steps[3]", task)
+        self.assertEqual(flagged(opening, extra, last), [])
+        topic["objectives"] = ["dependency"]
+        self.assertEqual(flagged(opening, extra, last), [last[0]])
+        self.assertEqual(flagged(opening, (own[0], dict(task, objectiveId="other"))), [])
+        self.assertEqual(flagged(opening, ("day.diagnostic.practice.steps[0]", task)), [])
+
+    def test_worksheet_covers_all_teaching_text_and_no_internal_fields(self):
+        course = json.loads((SKILL / "references/starter.json").read_text(encoding="utf-8"))
+        trace, step, _ = course["paths"][0]["lessons"][0]["steps"]
+        section = dict(title="A single point", text="Check what remains available.")
+        example = dict(title="Press room", text="The copies share a printer.")
+        trace["topic"] = dict(title="Dependencies", sections=[section], example=example)
+        options = methods()
+        options[0]["sections"] = [section]
+        options.append(dict(method="visual", title="Workspace", explanation="Compare the lines.",
+                            example="One path reaches a shared room.", purpose="Follow a path.",
+                            visual={"hidden": "RAW_VISUAL"}))
+        step["teaching"] = dict(minutes=1, level="first", options=options)
+        step["feedback"][0] = "SECRET_KEY"
+        sheet = worksheet(course)
+        shown = next(row["view"] for row in sheet["items"] if row["kind"] == "choice")
+        available = shown["teaching"]["options"]
+        self.assertEqual(available[:2], options[:2])
+        self.assertEqual(available[2]["purpose"], options[2]["purpose"])
+        self.assertEqual(next(row["view"] for row in sheet["items"] if row["kind"] == "trace")["topic"],
+                         trace["topic"])
+        self.assertNotIn("RAW_VISUAL", repr(sheet))
+        self.assertNotIn("SECRET_KEY", repr(sheet))
+        self.assertNotIn("correct", shown)
+        self.assertNotIn("hint", shown)
 
 
 if __name__ == "__main__":

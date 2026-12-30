@@ -4,6 +4,14 @@ Apply [the tutor’s question review](tutoring.md#review-each-question) in the l
 
 ## First read
 
+Review the topic reading (`view.topic`) and each alternative explanation (`view.teaching.options`) alongside the exercise. Read one route at a time, including the worked case, alternative examples and the written version of any visual. Inspect the actual visual separately in the workbook. A learner may see only one route. Check whether each one teaches the missing reasoning and whether someone could copy a sentence or count repeated words to pick an answer. Record the issue and your correction in the item's reason.
+
+The `option-repeat` advisory flags a whole choice that recurs in a question or example. Try a counterexample even when there is no warning. Keep the same surface clues while changing the fact that decides the answer.
+
+> Two couriers usually cross the same bridge. Today it closes at 08:00, before they depart. Both parcels must arrive by 08:30. A ferry takes both couriers at 08:05 and docks at 08:20. The first courier then needs eight minutes on foot and the second needs twelve. Which parcel can arrive on time? What would change if the ferry docked three minutes late?
+
+The shared bridge suggests both will be late. Testing the alternative gives arrivals at 08:28 and 08:32. Only the first parcel makes the deadline. A three-minute delay makes both late. The useful lesson is to check whether an alternative can still accomplish the goal under the stated conditions.
+
 The worksheet includes each coaching rephrase, reasoning probe and transfer case. Inspect the available reading and prerequisite with the parent task. Check that the method is taught and every term needed for the first step is explained or already demonstrated. Try solving by copying the example or matching a heading to one option. Rewrite an item if either shortcut works. Compare the rephrase with the original for equivalent difficulty. Check the probe against each plausible miss and the fresh case against the original decision. The comparison texts stay out of the first read. Inspect them with the key in the second pass. Removing a quoted option from feedback should still leave an explanation of the particular error.
 
 From the skill directory run these commands on the editable draft. Use a new private worksheet filename for each edition.
