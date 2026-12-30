@@ -1,6 +1,6 @@
 # Study Plan workbook guide
 
-[Try a lesson](#try-a-lesson) · [Mock practice](#try-a-mock-exam-or-interview) · [Retention](#see-what-lasted) · [Spaced review](#check-what-you-remember) · [Replanning](#move-lessons-after-a-missed-day) · [Deadlines](#fit-a-shorter-deadline) · [Calendar](#export-a-calendar-file) · [Knowledge map](#find-a-gap-with-the-knowledge-map) · [Teaching approaches](#see-which-explanations-help) · [Profile corrections](#correct-the-tutors-assumptions) · [Course memory](#choose-what-carries-over) · [Sources](#find-current-resources) · [Tutor reviews](#enable-tutor-reviews)
+[Try a lesson](#try-a-lesson) · [Interactive diagrams](#try-an-interactive-diagram) · [Mock practice](#try-a-mock-exam-or-interview) · [Retention](#see-what-lasted) · [Spaced review](#check-what-you-remember) · [Replanning](#move-lessons-after-a-missed-day) · [Deadlines](#fit-a-shorter-deadline) · [Calendar](#export-a-calendar-file) · [Knowledge map](#find-a-gap-with-the-knowledge-map) · [Teaching approaches](#see-which-explanations-help) · [Profile corrections](#correct-the-tutors-assumptions) · [Course memory](#choose-what-carries-over) · [Sources](#find-current-resources) · [Tutor reviews](#enable-tutor-reviews)
 
 For retention, replanning and calendar export, use [the v0.4.0 examples in this checkout](setup.md#try-v040-locally). The public v0.3.0 ZIP predates these features.
 
@@ -23,7 +23,27 @@ In the local v0.5 preview, open **Brief** to start or resume your next lesson. I
 
 Each example works offline. Short answers use prepared checks. For a spoken response or a sketch, you compare your work with visible criteria. The workbook records hints and retries, then chooses a prepared opening for the next session.
 
-### Try three lesson formats
+### Try an interactive diagram
+
+Open [the visual fieldbook](../examples/visuals/index.html) from a local v0.5 checkout. Select **Pottery** and predict what depth will keep the capacity constant if you double the radius. Move **Inside radius** from 3 to 6 cm, then select **See the explanation**. The base area quadruples, so the depth falls from 16 to 4 cm. Try a shadow, a weaving pattern or a sheet of prints with the same controls.
+
+Select **Open workbook** to choose a [complete experiment](../examples/visuals/fieldbook.html) with an independent check. Use the arrow keys on a slider or drag it. **Reset inputs** restores the starting settings. The workbook remembers the step you reached. Slider positions are temporary. Your answer to a separate check supplies evidence for future lessons.
+
+### Ask a tutor for a new visual
+
+Give a tutor the [authoring guide](../.agents/skills/study-plan/references/visuals.md) or enable the local skill. A useful starting request is “Help me understand how two quantities in my topic relate. If a diagram helps, let me vary one, predict the effect and try a new case on my own. I have ten minutes.”
+
+A tutor can draft plain JSON in any language it supports. The field names and formulas follow the versioned format. The builder checks the arithmetic and drawing bounds at every reachable setting. The tutor still needs to check the assumptions, units, examples and readable placement of labels. With no local builder, work through concrete cases in the chat.
+
+To inspect or reuse the data, open **See the JSON behind this diagram** in the preview and save the visual. Place it under `visual` on a trace in a [course JSON file](../examples/visuals/fieldbook.json). From the repository root, these commands check a downloaded three-step example, render a fresh workbook and regenerate the sample gallery.
+
+```sh
+python .agents/skills/study-plan/scripts/visual_engine.py visual-01.json --stages 3
+python .agents/skills/study-plan/scripts/build_workbook.py examples/visuals/fieldbook.json my-fieldbook.html
+python tools/build_visual_preview.py
+```
+
+## Try three lesson formats
 
 Use the v0.5 development examples. Each activity works offline and fits its original lesson time.
 

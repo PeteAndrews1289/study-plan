@@ -59,6 +59,7 @@ The Brief now opens with the next activity and its planned time. Ask learners to
 
 - [x] **Mock exams and interviews.** [Try the local preview](docs/workbook-guide.md#try-a-mock-exam-or-interview). Timed or untimed attempts, prepared follow-ups, withheld feedback and a debrief with practice criteria are available for self-contained exercises.
 - [x] **First interactive visuals.** Compare text and numbers in the Python example and change the viewing angle on a mug.
+- [x] **Reusable visual engine.** [Explore four examples](examples/visuals/index.html) or [write a new diagram](.agents/skills/study-plan/references/visuals.md) using shapes, sliders, expressions and readouts. The same workbook checks settings for initial lessons and tutor revisions.
 - [ ] **More interactive visuals.** Explore historical timelines and maps, math graphs and business decisions with consequences.
 - [ ] **Voice practice.** Support opt-in spoken answers for conversations and boards. Explain what can be assessed, where recordings go and how to delete them. Keep a text route for every task.
 - [x] **Lesson layouts.** Choose a [format for the practice](.agents/skills/study-plan/references/workbook.md#lesson-presentation) with a reading layout for unfamiliar subjects.

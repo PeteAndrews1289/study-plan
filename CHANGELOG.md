@@ -2,6 +2,9 @@
 
 ## 0.5.0 · Practice (in development)
 
+- [Explore interactive diagrams](examples/visuals/index.html) for sunlight, weaving, print layout and pottery. Author a new one with [plain JSON](.agents/skills/study-plan/references/visuals.md) in an initial lesson or a tutor revision. The compiler checks every setting and the workbook runs offline. Each diagram includes a text alternative.
+- Keep long tutor reviews within the Windows command length limit by sending oversized prompts through standard input.
+
 - [Try three lesson formats](docs/workbook-guide.md#try-three-lesson-formats). Rehearse a café order from memory, adjust the eye height of a drawing reference or compare text repetition with multiplication in a Python trace.
 - Open the [Python workbook](examples/python-with-ai.html) to see the next activity, its planned time and up to three upcoming lessons on the Brief. Start or resume there, or open the full plan to adjust your schedule.
 - [Try a mock exam or interview](docs/workbook-guide.md#try-a-mock-exam-or-interview). Choose a timed or untimed attempt. Answers stay editable until submission. The timer survives a reload. Practical responses are self-assessed against visible criteria after submission.
