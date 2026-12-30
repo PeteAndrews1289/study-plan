@@ -1,0 +1,99 @@
+# Can learners do more on their own in the same time?
+
+**Protocol and fictional rehearsal. No participant findings yet.** The [first-use pilot](learner-pilot.md) checks whether people can start a lesson. This [equal-time comparison](../RESEARCH.md#how-to-test-the-promise) needs different tasks, new permission and a scorer who cannot see the teaching condition.
+
+Each person studies two comparable skills with the same model, once with Study Plan and once with an ordinary assistant. Both get the same time limit. The primary result is the difference in scores on fresh, unaided tasks for people with two eligible attempts. A second check a week later measures performance on new examples.
+
+## Rehearse in a few minutes
+
+Run these commands from the repository root with Python 3.8+. Use a new, private folder outside the checkout. The [local tool](../tools/learning_study.py) uses the standard library. It makes no network calls.
+
+```sh
+python tools/learning_study.py init ../practice-study --demo
+python tools/learning_study.py blind ../practice-study ../practice-study/scores.private.json
+```
+
+In `scores.private.json`, replace each `"points": null` with the score. For this **fictional** fixture only, the “9 km in 3” responses get 1 point because the second speed is faster. The other responses earn 2. Leave everything else in place.
+
+```sh
+python tools/learning_study.py report ../practice-study ../practice-study/scores.private.json --scope internal
+```
+
+Four invented participants fill the four possible orders. One assisted check and one overrun leave two immediate pairs. A missed check and the earlier overrun leave two week pairs. In this rehearsal both planners score 2 immediately and 1.5 a week later among those pairs. Only one person has eligible results in all four slots. Subtracting the two group means would mix different people. A rehearsal cannot enroll people or produce a public report.
+
+## Prepare the real comparison
+
+```sh
+python tools/learning_study.py init ../comparison
+```
+
+Edit `protocol.private.json` **before** enrollment. Use one folder per subject, model and build. Record the precise model, settings and tools in `model` and the Study Plan commit in `build`. Keep the seed and fictional flag unchanged.
+
+- Write the same learner instruction for both planners. Insert only the assigned goal. Give each a fresh chat with identical source material, memory settings, accommodations and allowed tools. Enable the skill in the Study Plan condition only. Keep the independent checks and rubric out of both chats.
+- Replace the example tasks with two matched goals that have comparable prerequisites and difficulty. Check for transfer between the lessons. The rehearsal uses two unit-rate problems to make scoring quick. In a real study, the first could teach the second. Have a subject reviewer try both tasks before recruiting.
+- Write four different prompts in advance, one immediate and one week check per goal. List one concrete criterion per point in a shared rubric. Agree in advance on acceptable answers and how to handle ambiguity. Use a new folder if the protocol changes after enrollment.
+- Reserve the same minutes per task. For example, allow 15 minutes of teaching and 5 minutes for the immediate check, then 5 minutes a week later. One person would need 50 minutes plus consent and scheduling. Keep the instruction and limits consistent. Set a stop time for each part.
+- Decide the number of participants, stopping rule and analysis before looking at scores. Four consecutive enrollments cover all combinations of starting task and starting planner in shuffled order. Each person then switches both. An unfinished block, withdrawals or missing results can unbalance the comparison. Record that limitation.
+
+## Ask separately before collecting anything
+
+Explain the tasks, time, tutor provider, scorer access, storage location, deletion date and withdrawal process first. Use only a provider and storage method the person accepts. Make it easy to stop. The tool records a facilitator’s confirmation. It cannot obtain or independently verify consent.
+
+> May I record your time, help used and edited answers for this comparison and let a separate scorer read those answers without your name or the tutor’s identity? You can skip any task or stop at any time.
+
+> May I include your measurements in public group summaries? You can take part even if you decline this.
+
+If the first answer is no, stop without creating a record. After agreement, run once per person. Use `new`, `some` or `experienced` for a broad starting level, determined the same way for everyone before teaching.
+
+```sh
+python tools/learning_study.py enroll ../comparison --consented --baseline new
+```
+
+The command prints the assigned filename. Give the person its number privately so they can withdraw. Each assignment also creates an empty `slot-000001.reserved` file with the corresponding number. Keep these markers in place until the study ends. They prevent issuing a withdrawn participant’s number to someone else. Never rename or duplicate session files. Each record belongs to its assigned number.
+
+Change `publishAggregate` to `true` only with separate permission. To revoke public use, restore `false` and rebuild the summary. If participation is withdrawn, remove that person's `session-*.private.json` file, retire existing scorer sheets and draft reports, have the scorer delete copies and rebuild from remaining records. Keep the empty number marker. Do this before publication and explain any limits on withdrawing published summaries in advance.
+
+Keep these files in a restricted local folder, outside version control, cloud sync and public sites. Keep scheduling details separate. Never enter names, contact information, raw chats, workbook exports, recordings or screenshots. Delete study files on the agreed date.
+
+## Record both sessions in the assigned order
+
+Follow the two `sessions` in that person's file. Change observation fields only. Time from setup through submission, including reading, waiting for the model, hints, retries, breaks and feedback. Stop teaching at the reserved check time. Present the check separately without the assistant, notes or answer key. Withhold feedback on both checks until the follow-up ends.
+
+| Field | What to record |
+| --- | --- |
+| `sameSetup` | `true` if the assigned model, planner and protocol were used, `false` for a deviation. Leave null for a missing lesson. |
+| `seconds` | Positive elapsed seconds for the entire session, including the immediate check. The week check has its own elapsed seconds. Keep actual overruns. |
+| `firstAttemptSeconds` | Elapsed time to the first submitted practice attempt, or null if none. |
+| `hints` | Number of practice hints, including zero. A practice hint can coexist with a later unaided check. |
+| `errorsAfterFeedback` | Number of errors on a practice retry after feedback. Use null if no such attempt was observed. |
+| `resumed` | After a missed session, did the learner resume? Use null when unobserved or inapplicable. |
+| `answer` and `helped` | Enter a redacted response to the **check**, and `true` for any check help or `false` for none. Leave both null for an unfinished check. Never replace a wrong answer with missing data. |
+| `gapHours` and `practiced` | At follow-up, record elapsed hours since that lesson ended, rounded to the nearest hour. Mark intervening practice true, false or null if unknown. |
+
+Leave **all fields of a missing check session** null, including the timer. A timed session without a submitted check counts as incomplete. If help is uncertain, mark the check assisted. The tool supports redacted text that a scorer can assess directly. A self-report of a performance cannot establish that the learner performed it correctly.
+
+## Score once the follow-up window closes
+
+```sh
+python tools/learning_study.py blind ../comparison ../comparison/scores.private.json
+```
+
+Review every prompt, rubric and answer for identifying details, teaching cues and names of planners. Correct the private source and create a new sheet if needed. Give only the scorer file to the agreed independent scorer through a private channel. It contains shuffled, coded, unaided responses, prompts and the rubric. It omits order, planner, timing and participant numbers. Writing style can still give clues. Record suspected loss of blinding.
+
+Ask the scorer to replace every `points` with the number of criteria met, an integer from zero to the rubric length, or `"skip"` for genuinely unscorable evidence. Preserve row order and all other fields. Keep the original. Use the returned filename below. Changed responses, missing rows and stale assignments require a new sheet. Never send the study folder or the protocol seed.
+
+```sh
+python tools/learning_study.py report ../comparison ../comparison/scored.private.json --scope internal
+python tools/learning_study.py report ../comparison ../comparison/scored.private.json --scope public
+```
+
+## Interpret the results
+
+- **Immediate.** Read `immediate.paired.studyMinusPlain` first. A negative value favors the ordinary assistant, zero is a tie. Both checks must be unaided, scored, within the same cap and under the prescribed setup. The denominator counts people with both eligible checks. Report missing, assisted, skipped, late and unfinished results too.
+- **Week.** Aim for 168 hours. This protocol includes follow-ups from 144 through 192 hours with no intervening practice, within the follow-up cap and following an on-budget lesson. An assisted immediate check can precede a valid unaided week check. The internal `weekMinusImmediate` uses only people eligible in both conditions at both times.
+- **Coverage.** Counts refer to all included people per planner. Reasons can overlap. Means have their own `n` and omit unavailable measurements. `allUnaidedPoints` includes scored unaided checks even after an overrun. `eligiblePoints` applies the time and protocol rules before pairing. Inspect both privately to see who the comparison drops. Review each subject separately. Private baseline comparisons appear only when every represented level has at least five eligible pairs.
+- **Privacy.** Internal aggregates include everyone who agreed to the study. Public drafts use current publication consent only, omit free text and baseline breakdowns, and require at least five consenting participants. Small nonzero counts or complements below five and affected means appear as null. The same rule applies to activity rates that would reveal a small number of people who resumed, used hints or made errors. The tool withholds all three paired means together when very few people received zero or full credit, scored higher with one planner, or fell in the complementary group. This prevents subtracting two means to recover a hidden result. A null mean is unavailable and must never be read as zero.
+
+These defaults cannot guarantee anonymity. Review for reidentification, distinctive patterns and overlapping releases before sharing. Withhold risky breakdowns or the entire summary.
+
+Report the build, model, limits, rubric, denominators, actual minutes, time to first attempt, assistance, missing data and deviations alongside results, including ties and unfavorable findings. Explain possible task differences, carryover, selection bias and loss to follow-up. Small descriptive comparisons can guide revisions. They cannot establish a general learning-speed advantage.
