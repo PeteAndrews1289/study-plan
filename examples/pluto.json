@@ -17,7 +17,7 @@
       "scope": "Use the adopted definition to compare categories within the Solar System.",
       "authority": "controlling",
       "edition": "2006 General Assembly · B5 and B6",
-      "checkedOn": "2026-12-29",
+      "checkedOn": "2026-12-30",
       "effectiveOn": "2006-08-24",
       "reviewOn": "2027-12-29"
     },
@@ -26,11 +26,11 @@
       "title": "Astronomy frequently asked questions",
       "issuer": "International Astronomical Union",
       "section": "Pluto · question about a possible return to planet status",
-      "url": "https://www.iau.org/IAU/IAU/Astronomy-FAQs/FAQs.aspx",
+      "url": "https://iau.org/IAU/Astronomy-FAQs/FAQs.aspx",
       "scope": "Check whether the IAU has changed its 2006 definition.",
       "authority": "primary",
       "edition": "Online FAQ · undated entry",
-      "checkedOn": "2026-12-29",
+      "checkedOn": "2026-12-30",
       "reviewOn": "2027-12-29"
     },
     {
@@ -42,7 +42,7 @@
       "scope": "Explain why earlier exhibits listed Pluto as the ninth planet.",
       "authority": "secondary",
       "edition": "Online introduction",
-      "checkedOn": "2026-12-29",
+      "checkedOn": "2026-12-30",
       "reviewOn": "2027-12-29"
     }
   ],
@@ -103,15 +103,15 @@
               "kind":"trace","label":"Read","minutes":4,"title":"Two labels for one world",
               "documents":[
                 {"art":"specimen","title":"Two labels for one world","caption":"Pluto. An illustrated catalogue card.","question":"Why might two labels for the same world disagree?","mark":"Pluto"},
-                {"art":"notebook","title":"Compare the definitions","caption":"Reading notes on Resolution B5.","question":"Which condition separates the two categories?","mark":"B5"},
+                {"art":"notebook","title":"Compare the definitions","caption":"Reading notes on Resolution B5.","question":"Both objects orbit the Sun. Neither is a moon. Which condition sets them apart?","mark":"B5"},
                 {"art":"specimen","title":"Check the current label","caption":"Pluto. The card shows an artist’s interpretation.","question":"Which record names Pluto and which helps you check for later changes?","mark":"Pluto"}
               ],
-              "prompt":"Read the short comparison below. If online, use the evidence links to find the distinguishing condition in B5 and look up Pluto in B6.",
+              "prompt":"Read each record and make a prediction before opening the note. The evidence links are optional.",
               "claimIds":["orbit","classification"],
               "lines":[
-                ["An older label calls Pluto the ninth planet.","NASA’s history explains why you might remember this description. The exhibit could predate the change in 2006.","An earlier classification"],
-                ["Compare the two categories in B5.","Both orbit the Sun and have enough gravity to become nearly round. The definition also asks whether the object has cleared its orbital neighborhood. A dwarf planet has not, and it must not be a satellite.","The distinguishing condition"],
-                ["Check B6 and the IAU FAQ.","B6 puts Pluto in the dwarf planet category. The FAQ confirms that the IAU definition remains in use.","A dated rule with a separate check for changes"]
+                ["The original exhibit calls Pluto the ninth planet. A replacement label reads “Dwarf planet.” The exhibit gives no dates.","NASA’s history explains why you might remember this description. The exhibit could predate the change in 2006.","An earlier classification"],
+                ["B5, in brief. A planet has enough gravity to become nearly round and has cleared its orbital neighborhood. A dwarf planet is also nearly round but has not cleared that neighborhood.","Being round alone cannot decide the label. For these two objects, check whether each has cleared its orbital neighborhood. A dwarf planet must also be a non-satellite.","The distinguishing condition"],
+                ["The 2006 vote (B6) lists Pluto as a dwarf planet. The IAU’s FAQ says the definition adopted that year still stands.","Use B6 to explain the decision made in 2006. Use the FAQ to answer the visitor who heard the decision had changed.","A dated rule with a separate check for changes"]
               ]
             },
             {
