@@ -39,6 +39,8 @@ table{width:100%;border-collapse:collapse;text-align:right;margin-bottom:.6rem;f
 caption{text-align:left;font:1.4rem var(--serif);margin-bottom:.3rem}
 th,td{border-bottom:1px solid var(--rule);padding:.4rem .15rem}
 th:first-child{text-align:left;padding-left:0}
+.subjects{overflow-x:auto}
+.subjects table{min-width:28rem}
 section{margin-top:2rem}
 section>p{margin:.4rem 0}
 article{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:.4rem 2rem;
@@ -68,6 +70,18 @@ def _decisions(summary):
 <thead><tr><th scope="col">Decision</th><th scope="col">Cases</th><th scope="col">Pass</th>
 <th scope="col">Fail</th><th scope="col">Unrated</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
 <p class="hint">Automatic failures for a mismatched decision · {_text(summary['decisionMismatches'])}</p>"""
+
+
+def _subjects(groups):
+    fields = ("planned", "pass", "fail", "unrated", "missing", "invalid")
+    headings = "".join(f'<th scope="col">{key.title()}</th>' for key in fields)
+    rows = []
+    for subject, counts in groups.items():
+        cells = "".join(f"<td>{_text(counts[key])}</td>" for key in fields)
+        rows.append(f'<tr><th scope="row">{_text(subject)}</th>{cells}</tr>')
+    return f"""<div class="subjects" tabindex="0" role="region" aria-label="Subject results">
+<table><caption>Cases by subject</caption>
+<thead><tr><th scope="col">Subject</th>{headings}</tr></thead><tbody>{''.join(rows)}</tbody></table></div>"""
 
 
 def _entry(anchor, title, context, row):
@@ -111,6 +125,8 @@ def render(report) -> str:
     parts.append("</dl>")
     if pairs:
         parts.append(_decisions(summary))
+    if summary.get("bySubject"):
+        parts.append(_subjects(summary["bySubject"]))
     jump = '<a href="#pairs">View pairs</a>' if pairs else ""
     parts.append(f'<section id="cases"><div class="line"><h2>Cases</h2>{jump}</div>')
     failures = [f"{_text(k)} × {_text(n)}" for k, n in summary["failedCriteria"].items() if n]
@@ -126,6 +142,7 @@ def render(report) -> str:
             context.extend([parents[name], f"Turn {_text(row['turn'])}"])
             if "decision" in row:
                 context.append(_text(row["decision"].title()))
+        if row.get("subject"):
             context.append(_text(row["subject"]))
         parts.append(_entry(links[name], _text(name), " · ".join(context), row))
     parts.append("</section>")

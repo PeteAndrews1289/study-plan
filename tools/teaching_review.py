@@ -128,6 +128,9 @@ def summarize(rows, pairs):
                    teachingPasses=counts["pass"], teachingFailures=counts["fail"], outcomes=counts,
                    failedCriteria={key: sum(key in r["failed"] for r in ratings)
                                    for key in sorted({key for r in ratings for key in r["failed"]})})
+    breakdowns = []
+    if cases and all("subject" in row for row in cases):
+        breakdowns.append(("subject", "bySubject"))
     if pairs:
         summary["decisionMismatches"] = sum(row.get("decisionMatches") is False for row in cases)
         summary["byTutorDecision"] = {move: coverage(row for row in cases if row.get("decision") == move)
@@ -135,7 +138,8 @@ def summarize(rows, pairs):
         summary["pairs"] = dict(planned=len(pairs), **{
             label: sum(p["outcome"] == label for p in pairs.values())
             for label in ("pass", "fail", "unrated", "incomplete")})
-        for field, name in (("subject", "bySubject"), ("expectedDecision", "byExpectedDecision"), ("turn", "byTurn")):
-            summary[name] = {str(v): coverage(row for row in cases if row[field] == v)
-                             for v in sorted({r[field] for r in cases})}
+        breakdowns.extend([("expectedDecision", "byExpectedDecision"), ("turn", "byTurn")])
+    for field, name in breakdowns:
+        summary[name] = {str(v): coverage(row for row in cases if row[field] == v)
+                         for v in sorted({r[field] for r in cases})}
     return summary

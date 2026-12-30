@@ -12,7 +12,7 @@ if __package__:
     sys.path.insert(0, str(ROOT / "tools"))
 import teaching_review as review
 
-SUITES = ("original", "extended", "all", "transfer", "reasoning")
+SUITES = ("original", "extended", "all", "transfer", "lesson-check", "reasoning")
 PAIRS = ROOT / "tests" / "reasoning_pairs.json"
 
 
@@ -36,6 +36,9 @@ def scenarios(repo, suite):
     if suite == "transfer":
         from transfer_learner_cases import transfer_cases
         yield from transfer_cases()
+    if suite == "lesson-check":
+        from lesson_holdout_cases import cases as lesson_checks
+        yield from lesson_checks()
 
 
 def prepare(course, progress):
@@ -263,7 +266,8 @@ def detailed_score(repo, directory, manifest, assistant, stage, review_out, rati
             course, progress, expected, reason = histories[name]
             page, info, visible = prepare(course, progress)
             action = info.get("adaptation", {}).get("action")
-            row.update(action=action, expectedAction=expected, actionMatches=action == expected)
+            row.update(subject=visible["evidence"]["course"], action=action,
+                       expectedAction=expected, actionMatches=action == expected)
         path = folder / (name + ".json")
         if not path.exists():
             continue
@@ -420,7 +424,7 @@ def main():
     setup = sub.add_parser("export")
     setup.add_argument("directory", type=Path)
     setup.add_argument("--suite", choices=SUITES, default="all",
-                       help="all keeps the historical 20. Select transfer or reasoning separately.")
+                       help="all keeps the historical 20. Select transfer, lesson-check or reasoning separately.")
     setup.add_argument("--cases", type=Path, help="Fictional pairs in a local JSON file for --suite reasoning")
     batch = sub.add_parser("collect", help="Run a trusted Python adapter once per request. Calls may cost money.")
     batch.add_argument("directory", type=Path)

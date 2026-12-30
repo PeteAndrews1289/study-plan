@@ -110,6 +110,23 @@ class EvaluationKit(unittest.TestCase):
                         if task["prompt"] not in seen:  # Generic reflections and choice prompts repeat.
                             self.assertNotIn(task["prompt"], json.dumps(visible, ensure_ascii=False))
 
+    def test_separate_lesson_check_uses_real_evidence_and_hides_the_marking_guide(self):
+        names = {name for suite in ("all", "transfer") for name, *_ in kit.scenarios(ROOT, suite)}
+        self.assertEqual(kit.export(ROOT, self.run_dir, "lesson-check"), 4)
+        topics = set()
+        for name, course, progress, expected, rationale in kit.scenarios(ROOT, "lesson-check"):
+            with self.subTest(name=name):
+                self.assertNotIn(name, names)
+                _, info, packet = kit.prepare(course, progress)
+                topics.add(packet["evidence"]["course"])
+                self.assertEqual(info.get("adaptation", {}).get("action"), expected)
+                saved = read(self.run_dir / "requests" / (name + ".json"))
+                self.assertEqual(saved, packet)
+                self.assertNotIn(rationale, json.dumps(saved, ensure_ascii=False))
+                self.assertFalse({"correct", "answers", "rubric", "feedback"} & set(keys(saved["evidence"])))
+                self.assertNotIn("prompt", keys(saved["evidence"]["nextLesson"]))
+        self.assertEqual(len(topics), 4)
+
     def test_extended_evidence_and_real_opening(self):
         inspected = {}
         for name, course, progress, _, _ in kit.scenarios(ROOT, "extended"):
