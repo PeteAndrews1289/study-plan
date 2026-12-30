@@ -89,6 +89,41 @@ Older traces can use one optional `figure` instead. Choose it only when the figu
 
 To record a prediction, use a separate check or a diagnostic probe before revealing the model. An informal prediction in the trace prompt is fine for ungraded exploration. For legacy figures, supply only the listed names. The workbook saves the revealed step. Slider positions and phrase visibility are temporary and supply no assessment evidence. Existing tutor responses can use plain trace rows without new fields.
 
+## Let the learner predict before reading
+
+Use a `trace` for ungraded exploration. If the learner needs to predict an outcome, set `"reveal": "on-request"` on a plain trace. Each new line starts with its explanation and result closed. In a code lesson this keeps the output hidden until the learner has had a chance to trace the expression. Keep the solution out of the action, prompt and any example the learner can already see. Omit this option when an explanation is needed to begin.
+
+If a record helps the learner interpret evidence, use `documents` instead. Think of an entry in a field notebook, a till receipt or the label on an exhibit. Each row presents an observation and a question. The learner can open the interpretation, go on or revisit an earlier record. The document also works in an assistant’s proposed next lesson.
+
+For example, this trace introduces the distinction between an **order** and **delivery** in inventory management.
+
+```json
+{
+  "kind": "trace",
+  "label": "Read",
+  "title": "What arrived?",
+  "skill": "Separate ordered stock from delivered stock",
+  "minutes": 2,
+  "prompt": "Compare two records from a fictional shop.",
+  "lines": [
+    ["Order 37 lists 10 lamps.", "The order records a request. The shop still needs a delivery check.", "10 ordered"],
+    ["A receiving clerk counted 8 lamps for order 37.", "Use the observed count. The note gives no reason for the difference.", "8 received"]
+  ],
+  "documents": [
+    {"art":"notebook","title":"What arrived?","caption":"Order 37","question":"Can the shop list ten lamps as delivered yet?","mark":"Order 37"},
+    {"art":"ledger","title":"A second record","caption":"Receiving desk","question":"How many lamps can the clerk record as received?","mark":""}
+  ]
+}
+```
+
+Use one object per line, up to 12. Use all five fields.
+
+- `art` picks a built-in illustration. Choose `envelope` for correspondence, `notebook` for observations, `ledger` for quantities, `ticket` for a market sign or `specimen` for an astronomy card. Use a plain trace if none fits. Do not treat a drawing as primary evidence.
+- Write a short `title` (72 characters), `caption` (160) and `question` (240) for each record. Make the text sufficient without the picture. Name the record and describe the exact fact a learner can inspect. Preserve source assignments when required.
+- `mark` is optional text on the illustration. Use `""` or copy an exact substring of the caption or the first string in that row. Keep to 11 characters on envelopes, 14 on notebooks and 18 elsewhere. If it would be clipped, the workbook leaves the redundant label blank.
+
+Choose one of `documents`, `visual` or `figure` per trace. A document already includes a disclosure. Never add external images, markup or code. Count inspection time inside the lesson. Opening a note, moving a slider or reading a result earns no credit. Check the same skill with a different record after the demonstration is out of view. For example, ask what the shop can say about a return logged before the refund cleared.
+
 ## Offer a spoken rehearsal
 
 Use this option when the task involves delivering words aloud. The same structure works for a language exchange, a board briefing or a story. Start with a regular `practice` step. Add `rehearsal` only when playback would help. Leave the learner free to speak without recording or prepare a written reply.

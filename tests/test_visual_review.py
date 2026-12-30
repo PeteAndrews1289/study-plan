@@ -45,13 +45,60 @@ class VisualReviewTest(unittest.TestCase):
         packet = request(self.info)
         variants = packet["responseSchema"]["properties"]["next"]["properties"]["steps"]["items"]["anyOf"]
         traces = [v for v in variants if v["properties"]["kind"]["enum"] == ["trace"]]
-        self.assertCountEqual(["visual" in v["required"] for v in traces], [True, False])
+        extensions = ("visual", "documents", "reveal")
+        self.assertCountEqual([tuple(key for key in extensions if key in v["required"]) for v in traces],
+                              [(), ("visual",), ("documents",), ("reveal",)])
         self.assertIn("Omit visual", packet["instructions"])
         self.assertIn("stage", packet["instructions"])
         self.assertNotIn("Visual version", request({})["instructions"])
         del self.trace["visual"]
         reply = decode_response(self.info, json.dumps(self.draft))
         self.assertEqual(reply["next"]["lesson"]["steps"][0], self.trace)
+
+    def test_portable_documents_survive_a_real_review_without_changing_old_evidence(self):
+        del self.trace["visual"]
+        self.trace["documents"] = [
+            dict(art="ledger", title="The order book", caption="Order for two rolls",
+                 question="What unit belongs in the margin?", mark="two rolls"),
+            dict(art="ticket", title="The second order", caption="Bakery ticket",
+                 question="What changes when the order doubles?", mark=""),
+        ]
+        output = revised_page(self.page, decode_response(self.info, json.dumps(self.draft)))
+        course, saved = read_saved(output)
+        self.assertEqual(course["paths"][0]["lessons"][1]["steps"][0], self.trace)
+        self.assertEqual(saved["paths"], self.progress["paths"])
+        self.assertIn('<template id="document-ledger">', output)
+        self.assertNotIn('<template id="document-envelope">', output)
+        del self.trace["documents"]
+        self.trace["reveal"] = "on-request"
+        reply = decode_response(self.info, json.dumps(self.draft))
+        self.assertEqual(reply["next"]["lesson"]["steps"][0], self.trace)
+        self.assertNotIn('<template id="document-ledger">', revised_page(self.page, reply))
+
+    def test_only_short_text_and_builtin_objects_can_be_used_as_records(self):
+        from build_workbook import validate_step
+        del self.trace["visual"]
+        tag = dict(art="ticket", title="Second order", caption="A ticket", question="How many?", mark="")
+        invalid = [
+            dict(art="../ticket"), dict(mark=None), dict(mark="not recorded"),
+            dict(mark="A" * 19, caption="A" * 19), dict(question=" "), dict(title="x" * 73),
+            dict(caption="x" * 161), dict(question="x" * 241), dict(svg="<svg/>")
+        ]
+        for change in invalid:
+            with self.subTest(change=change):
+                self.trace["documents"] = [tag, dict(tag, **change)]
+                with self.assertRaises(ValueError):
+                    validate_step(self.trace)
+                with self.assertRaises(ValueError):
+                    decode_response(self.info, json.dumps(self.draft))
+        for line_count in (0, 1, 3):
+            with self.subTest(line_count=line_count), self.assertRaises(ValueError):
+                validate_step(dict(self.trace, documents=[tag] * line_count))
+        self.trace["documents"] = [tag, tag]
+        for edit in (dict(kind="answer"), dict(figure="coffee"), dict(visual=self.visual),
+                     dict(reveal="on-request"), dict(lines=[["x", "y", "z"]] * 13, documents=[tag] * 13)):
+            with self.subTest(edit=edit), self.assertRaises(ValueError):
+                validate_step(dict(self.trace, **edit))
 
     def test_exchange_rejects_invalid_state_then_saves_a_valid_visual_in_place(self):
         with tempfile.TemporaryDirectory() as folder, redirect_stdout(StringIO()):

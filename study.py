@@ -39,6 +39,7 @@ FILES = (
     "assets/restructuring.js",
     "assets/calendar.js",
     "assets/lesson-design.js",
+    "assets/documents.html",
     "assets/visual-engine.js",
     "assets/visual-engine.css",
     "assets/explorers.js",
