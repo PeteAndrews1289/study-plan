@@ -301,7 +301,8 @@ def report(plan, people, ratings, public):
                     teachingOver=count(sum(c["teachingSeconds"] > teach_limit for c in started)),
                     checkOver=count(sum(c["seconds"] - c["teachingSeconds"] > check_limit for c in started)),
                     teachingMinutes=mean([c["teachingSeconds"] for c in started], 60),
-                    checkMinutes=mean([c["seconds"] - c["teachingSeconds"] for c in started], 60),
+                    checkMinutes=mean([c["seconds"] - c["teachingSeconds"] for c in started
+                                       if c["seconds"] > c["teachingSeconds"]], 60),
                     differentSetup=count(sum(s["sameSetup"] is False for _, s in rows)),
                     firstAttemptMinutes=mean([c["firstAttemptSeconds"] for c in started], 60),
                     practiceHints=mean([c["hints"] for c in started], activity=True),

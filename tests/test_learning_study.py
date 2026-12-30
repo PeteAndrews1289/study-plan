@@ -245,6 +245,26 @@ class LearningStudyTests(unittest.TestCase):
         released = study.report(plan, people, ratings, True)
         self.assertEqual(released["week"]["paired"]["study_plan"]["mean"], 0.42)
 
+    def test_check_minutes_count_started_checks_even_without_a_submission(self):
+        plan, people, ratings = self.dataset(5)
+        arm = people[1]["sessions"][0]["planner"]
+        checks = [p["sessions"][0]["immediate"] for p in people.values()]
+        for check in checks:
+            check.update(seconds=900, answer=None, helped=None)  # End without check
+        result = study.report(plan, people, ratings, False)["immediate"][arm]
+        self.assertEqual(result["checkMinutes"], {"n": 0, "mean": None})
+        self.assertEqual(result["minutes"], {"n": 5, "mean": 15})
+        self.assertEqual(result["incomplete"], 5)
+        checks[0].update(seconds=1140, answer="Synthetic", helped=False)
+        checks[1].update(seconds=1020)  # Two minutes on the check, no submission
+        result = study.report(plan, people, ratings, False)["immediate"][arm]
+        self.assertEqual(result["checkMinutes"], {"n": 2, "mean": 3})
+        self.assertEqual(result["minutes"], {"n": 5, "mean": 16.2})
+        self.assertEqual(result["teachingMinutes"], {"n": 5, "mean": 15})
+        self.assertEqual(result["incomplete"], 4)
+        public = study.report(plan, people, ratings, True)["immediate"][arm]
+        self.assertEqual(public["checkMinutes"], {"n": None, "mean": None})
+
     def test_time_saved_on_one_stage_cannot_be_spent_on_the_other(self):
         plan, people, ratings = self.dataset(6)
         first, second = (people[i]["sessions"][0] for i in (1, 2))
