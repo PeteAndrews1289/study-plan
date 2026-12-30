@@ -122,6 +122,25 @@ class StudyCommands(unittest.TestCase):
         self.assertEqual(book.read_bytes(), saved)
         self.assertFalse((self.work / ".private").exists())
 
+    def test_resume_opens_only_the_selected_working_copy(self):
+        idle = ("--no-open", "--idle-minutes", ".001")
+        self.cli("start", "drawing", *idle)
+        original = self.repo / ".private/drawing.private.html"
+        backup = self.project / "my course.private.html"
+        shutil.copy2(original, backup)
+        before = backup.read_bytes()
+        original.unlink()
+        relative = str(backup.relative_to(self.work))
+        self.assertRegex(self.cli("resume", relative, *idle), r"^http://127\.0\.0\.1:\d+/[\w-]+/\s*$")
+        self.assertFalse(original.exists())
+        self.assertEqual(backup.read_bytes(), before)
+        self.cli("resume", relative, "--reviewer", "missing.py", "--codex", *idle, ok=False)
+        self.cli("resume", str(original), *idle, ok=False)
+        self.assertFalse(original.exists())
+        backup.write_text("partial", encoding="utf-8")
+        self.cli("resume", relative, *idle, ok=False)
+        self.assertEqual(backup.read_text(encoding="utf-8"), "partial")
+
     def test_start_accepts_only_bundled_ids(self):
         self.cli("start", "../drawing", "--no-open", "--idle-minutes", ".001", ok=False)
         self.assertFalse((self.repo / ".private").exists())

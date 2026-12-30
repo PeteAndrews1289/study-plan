@@ -158,16 +158,25 @@ def doctor(project):
 
 def start(args):
     bundle()
-    book = checked(ROOT, ".private/" + args.example + ".private.html")
+    if args.action == "resume":
+        selected = args.book.expanduser()
+        book = checked(selected.parent.resolve(), selected.name)
+        if not book.name.endswith(".private.html") or not book.is_file():
+            raise ValueError("Choose an existing workbook ending in .private.html")
+        course = None
+    else:
+        book = checked(ROOT, ".private/" + args.example + ".private.html")
+        course = checked(ROOT, "examples/" + args.example + ".json")
     for prefix in (".", ".review."):
-        checked(ROOT, ".private/" + prefix + book.name + ".lock")
-    course = checked(ROOT, "examples/" + args.example + ".json")
+        checked(book.parent, prefix + book.name + ".lock")
     scripts = ROOT / SKILL / "scripts"
     server = scripts / "tutor_server.py"
     # The server owns the browser, exit status and Ctrl+C handling.
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(scripts))
-    sys.argv = [str(server), str(book), "--course", str(course), "--idle-minutes", str(args.idle_minutes)]
+    sys.argv = [str(server), str(book), "--idle-minutes", str(args.idle_minutes)]
+    if course is not None:
+        sys.argv.extend(["--course", str(course)])
     if args.codex:
         sys.argv.append("--codex")
     if args.reviewer:
@@ -191,14 +200,17 @@ def main():
     cmd.add_argument("book", type=Path, help="Path to a .private.html workbook")
     cmd.add_argument("--request", type=Path, required=True, help="Private request file ending in .private.json")
     cmd.add_argument("--response", type=Path, help="Apply this .private.json response to the matching request")
-    cmd = commands.add_parser("start", help="Create or resume a local example workbook")
-    cmd.add_argument("example", choices=EXAMPLES)
+    cmd = argparse.ArgumentParser(add_help=False)
     provider = cmd.add_mutually_exclusive_group()
     provider.add_argument("--codex", action="store_true", help="Enable on-demand reviews using Codex")
     provider.add_argument("--reviewer", type=Path, metavar="SCRIPT.py",
                           help="Run this trusted Python adapter on review. It can read and share learner data.")
     cmd.add_argument("--no-open", action="store_true", help="Print the local link without opening a browser")
     cmd.add_argument("--idle-minutes", type=float, default=180, help="Stop after this many idle minutes (default 180)")
+    demo = commands.add_parser("start", parents=[cmd], help="Create or resume a local example workbook")
+    demo.add_argument("example", choices=EXAMPLES)
+    resume = commands.add_parser("resume", parents=[cmd], help="Continue an existing private workbook in place")
+    resume.add_argument("book", type=Path, help="Existing .private.html file to update when you save")
     args = parser.parse_args()
     if sys.version_info < (3, 8):
         parser.error("Study Plan needs Python 3.8 or later.")
