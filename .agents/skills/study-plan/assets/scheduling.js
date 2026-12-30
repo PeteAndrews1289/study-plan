@@ -6,6 +6,8 @@ function lessonCost(row,entry){
 }
 function scheduleBudget(rows,records,limit){
   let used=0,reserved=0,needed=0;
+  if(sessionState().followUp?.submittedAt)used+=followUpMinutes();
+  else reserved+=followUpMinutes();
   records.forEach((entry,i)=>{
     const minutes=lessonCost(rows[i],entry);
     if(entry?.finished)used+=minutes;
@@ -258,7 +260,14 @@ function editSchedule(parent){
     const fit=proposal.shorter.length?'Shorter plan fits':'All lessons fit';
     add(preview,'h3','',p.feasible?fit:missing>0?'Study windows are '+missing+' min short':'More time needed');
     showScopePreview(preview,proposal,candidates,first);
-    add(preview,'p','sub',course.limit+' min total · '+p.used+' used · '+p.reserved+' reserved for work underway');
+    add(preview,'p','sub',course.limit+' min total · '+p.used+' used · '+(p.reserved-followUpMinutes())+' reserved for work underway');
+    if(followUpMinutes()){
+      add(preview,'p','sub',followUpPlan(end||null)+' Keep this time separate from your lesson windows.');
+      const deadline=[end,path.followUp.deadline].filter(Boolean).sort()[0];
+      const final=windows[p.slots[p.slots.length-1]]?.date;
+      if(p.feasible&&deadline&&Date.parse(final||utcDay())+path.followUp.afterDays*recallDay>Date.parse(deadline))
+        add(preview,'p','feedback warm','The delayed check won’t fit before this deadline. No extra time will be added.');
+    }
     add(preview,'p','',p.remaining+' min left in your budget. New lessons need '+p.needed+' min.');
     const estimated=log().filter(r=>r?.finished&&r.actual==null).length;
     if(estimated)add(preview,'p','sub','Using planned time for '+estimated+' completed '+(estimated===1?'lesson':'lessons')+' with no time logged.');

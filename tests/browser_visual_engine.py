@@ -64,6 +64,19 @@ class InteractiveVisuals(unittest.TestCase):
         self.course = json.loads((ROOT / "examples/visuals/atlas.json").read_text(encoding="utf8"))
         return self.course["paths"]
 
+    def test_mobile_instruction_precedes_the_instrument_and_help_stays_reachable(self):
+        self.page.set_viewport_size({"width": 390, "height": 844})
+        self.course["lessonNote"] = "Try a second example with the same measurement."
+        self.start()
+        prompt = self.panel.locator(".instrument-step")
+        self.assertLess(prompt.bounding_box()["y"], self.plate.bounding_box()["y"])
+        self.assertLess(prompt.bounding_box()["y"], 755)
+        self.assertLess(self.plate.bounding_box()["y"], self.panel.locator(".instrument-note").bounding_box()["y"])
+        self.assertEqual(self.page.locator(".rail h3").count(), 0)
+        self.page.locator(".study-note summary").click()
+        self.assertTrue(self.page.get_by_text(self.course["lessonNote"], exact=True).is_visible())
+        self.fits()
+
     def test_map_exploration_never_scores_or_persists_but_survives_trace_steps(self):
         self.atlas()
         self.start()

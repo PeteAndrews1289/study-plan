@@ -128,7 +128,6 @@ function retentionPanel(parent){
     const card=details(area,mapGoals.get(item.objectiveId).label);
     card.className='retention-skill';
     card.dataset.retentionId=item.objectiveId;
-    card.open=items.length===1;
     const head=card.querySelector('summary');
     add(head,'span','retention-flag',item.longestDays?
       'Longest unaided gap · '+retentionDays(item.longestDays):

@@ -109,6 +109,7 @@ class TeachingBrowserTest(unittest.TestCase):
         self.click("Try another approach")
         self.assertEqual(self.export()["teachingPlan"], plan)
         p.locator("#history").click()
+        p.locator(".teaching-progress > summary").click()
         self.assertIn("2 of 2", p.inner_text(".teaching-progress"))
         self.assertIn("0 of 2", p.inner_text(".teaching-progress"))
         p.get_by_text("Inspect 4 attempts", exact=True).click()

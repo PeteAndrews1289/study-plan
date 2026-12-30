@@ -156,10 +156,10 @@ function reviewPanel(parent){
   if(!recallGoals.size)return;
   const review=spacedReview();
   if(!review.items.length)return;
-  const box=add(parent,'section','recall-panel');
+  const box=details(parent,'Spaced review schedule');
   box.id='spacedReview';
+  box.className='recall-panel';
   const i=nextIndex(),chosen=review.next?.objectiveId;
-  add(box,'div','label','Spaced review');
   const messages={
     paused:'You skipped a check. We’ll wait at least a day before offering another one for that skill.',
     waiting:'The next check opens after a break. Keep studying on your schedule.',

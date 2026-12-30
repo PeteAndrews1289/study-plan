@@ -148,6 +148,16 @@ The workbook measures full days from your last recorded practice of the skill to
 - After independent success across at least seven days, the next check can apply the skill to a new situation. A correction or a missing prerequisite comes first.
 - A blank result means you have no scored check for that delay. Keep the course deadline and stop when you run out of time. The workbook never schedules extra sessions to fill those counts.
 
+### Return after the last lesson
+
+While planning, you can ask the tutor to **save five of your available minutes for a fresh question next week**. The tutor can [prepare a return check](../.agents/skills/study-plan/references/workbook.md#reserve-a-final-return-check) for one skill. The plan includes its time from the start. If you rearrange your study windows, keep those five minutes separate. Set your own reminder if you need one.
+
+After finishing the lessons, open **Progress → Optional return**. Come back to the same workbook after the displayed time. Choose **Open return check** when you can spare the minutes and try one new task. The first opening determines the measured gap. You can save a draft and resume it. Once you submit, the answer is final.
+
+Choose whether you answered without help, used help or felt unsure. Taking a hint records help automatically. For a performance, compare your own description with the criteria. Your result appears alongside the earlier attempt, separately from warm-up scores. A late return uses the actual gap. If you miss or decline the check, there is no score. A deadline, outdated source or time overrun can also leave retention unknown.
+
+This runs offline using your device clock. A private backup includes the question and any response. The tutor review request includes a summary and leaves out the return question, answer key and your response. Opening the workbook never schedules more lessons or sends a reminder.
+
 ## Move lessons after a missed day
 
 Use a workbook built with v0.4.0. Earlier versions keep their original features.

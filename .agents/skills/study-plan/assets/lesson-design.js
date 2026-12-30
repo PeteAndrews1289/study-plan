@@ -84,11 +84,12 @@ function showTrace(parent,task,count){
   const shown=task.lines.slice(0,count);
   const [,explain,value]=shown.at(-1);
   if(task.visual){
-    if(typeof renderVisual==='function')renderVisual(parent,task.visual,count,task.lines.length);
-    const guide=add(parent,'div','trace');
+    const guide=add(parent,'div','trace instrument-step');
     guide.setAttribute('aria-live','polite');
     add(guide,'strong','',shown.at(-1)[0]);
-    const note=details(guide,'See the explanation');
+    if(typeof renderVisual==='function')renderVisual(parent,task.visual,count,task.lines.length);
+    const note=details(parent,'See the explanation');
+    note.className='instrument-note';
     add(note,'p','',explain+' '+value);
     return;
   }

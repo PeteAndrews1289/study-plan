@@ -166,11 +166,7 @@ function mapOpeningEvidence(parent,i){
 }
 function mapOverview(parent,gap,rows){
   if(!gap)return;
-  const slot=nextIndex(),unit=path.lessons[slot];
-  const banner=add(parent,'div','map-focus');
-  add(banner,'div','label','Lesson '+pad(slot+1)+'   /   First '+unit.openingMinutes+' of '+allMinutes(slot)+' min');
-  add(banner,'h3','',titleAt(slot));
-  const line=add(banner,'div','map-flow');
+  const line=add(parent,'div','map-flow');
   function link(id,label){
     const group=add(line,'div');
     add(group,'p','sub',label);
@@ -182,12 +178,6 @@ function mapOverview(parent,gap,rows){
     if(i)add(line,'span','map-arrow','→').setAttribute('aria-hidden','true');
     link(id,i===0?'Check first':i===route.length-1?'Apply it to':'Build toward');
   });
-  add(banner,'p','sub',gapExplanation(gap));
-  const task=gapOpening(slot,gap);
-  add(banner,'p','map-prompt',task.prompt);
-  const controls=add(banner,'div','actions');
-  button(controls,nextLabel(),openNext);
-  button(controls,'See the evidence',()=>showMapNode(rows.get(gap.objectiveId)),'plain');
 }
 function showMapNode(row){
   row.open=true;

@@ -143,11 +143,15 @@ class SourceBrowserTests(unittest.TestCase):
         p.locator("#history").click()
         # A timing conflict was already acknowledged when the tutor reviewed clarity.
         self.assertIn(plan, p.inner_text(".tutorCard"))
+        self.assertNotIn("Invalid Date", p.inner_text("#view"))
+        self.assertNotIn(opening, p.inner_text("#view"))
+        p.get_by_text("Preview your tutor’s warm-up", exact=True).click()
         self.assertIn(opening, p.inner_text("#view"))
 
         self.set_date("2026-04-01")
         p.reload()
         self.assertNotIn(plan, p.inner_text(".tutorCard"))
+        self.assertNotIn("Preview your tutor’s warm-up", p.inner_text("#view"))
         self.assertNotIn(opening, p.inner_text("#view"))
         p.locator(".tutorCard details summary").click()
         self.assertIn(plan, p.inner_text(".tutorCard"))

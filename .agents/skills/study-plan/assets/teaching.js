@@ -356,9 +356,11 @@ function preferenceFields(parent){
 function teachingPreview(parent){
   const plan=nextTeaching();
   if(!plan)return;
-  const note=add(parent,'div','teach-preview');
+  const note=make('div','teach-preview');
+  parent.insertBefore(note,parent.querySelector('.teach-result'));
   add(note,'strong','','Suggested approach · '+teachingLabel(plan.method,plan.visualTrial?.format));
-  add(note,'p','sub',teachingReason(plan));
+  const exploring=parent.closest('.report')&&plan.reason==='explore';
+  add(note,'p','sub',exploring?'Try this explanation on the next task. You can switch before you answer.':teachingReason(plan));
 }
 function teachingResult(parent,i){
   if(!resolvedSteps(i).some(task=>task.teaching))return;
@@ -378,7 +380,7 @@ function teachingResult(parent,i){
     add(comparison,'p','sub','This is an observation about your practice. It cannot establish what caused a change.');
   }
   if(record?.seen.length===1&&event.outcome!=='ungraded'){
-    add(box,'p','sub','How did the explanation work for you? This is optional and leaves your score unchanged.');
+    add(box,'p','sub','Did this explanation help? Optional. Your score stays the same.');
     const buttons=add(box,'div','actions');
     const note=add(box,'p','sub');
     note.setAttribute('role','status');
@@ -415,8 +417,8 @@ function teachingProgress(parent){
     if(!scopes.has(key))scopes.set(key,{task,methods:new Set()});
     for(const {method} of task.teaching.options)scopes.get(key).methods.add(method);
   }
-  const section=add(parent,'section','teaching-progress');
-  add(section,'h2','','Teaching approaches');
+  const section=details(parent,'Teaching approaches');
+  section.className='teaching-progress';
   add(section,'p','sub','Compare first attempts on fresh tasks with the same skill, level, format and time. These results can guide practice. They don’t prove what caused a change.');
   let pick;
   if(scopes.size>1){
@@ -440,17 +442,21 @@ function teachingProgress(parent){
     if(!pick)add(body,'h3','',mapGoals.get(task.objectiveId).label);
     if(planned)teachingPreview(body);
     if(task.kind==='practice')add(body,'p','sub','Use your feedback to choose the next rehearsal. Self-checks stay separate from independent results.');
-    else{
-      add(body,'div','label','Correct on the first try without help');
-      for(const method of methods){
-        const scored=trials.filter(e=>e.method===method&&['independent','miss'].includes(e.outcome));
+    else if(!format){
+      const scores=Array.from(methods,method=>({method,
+        scored:trials.filter(e=>e.method===method&&['independent','miss'].includes(e.outcome))
+      })).filter(item=>item.scored.length);
+      if(scores.length)add(body,'div','label','Correct on the first try without help');
+      for(const {method,scored} of scores){
         const success=scored.filter(e=>e.outcome==='independent').length;
         const line=add(body,'div','teach-stat');
         add(line,'strong','',teachingLabel(method,format));
-        const track=add(line,'div','teach-track');
-        track.setAttribute('aria-hidden','true');
-        if(scored.length)add(track,'span').style.width=(100*success/scored.length)+'%';
-        add(line,'span','',scored.length?success+' of '+scored.length:'No trials yet');
+        if(scores.length>1){
+          const track=add(line,'div','teach-track');
+          track.setAttribute('aria-hidden','true');
+          add(track,'span').style.width=(100*success/scored.length)+'%';
+        }
+        add(line,'span','',success+' of '+scored.length);
       }
     }
     if(format&&task.kind!=='practice'&&trials.length){

@@ -103,7 +103,7 @@ class KnowledgeBrowserTest(unittest.TestCase):
         gap = before["openingGap"]
         self.assertEqual(gap, dict(objectiveId="one-piece", forObjectiveId="explain-pick",
                                    status="supported", quickCheck=True))
-        self.assertIn("The missing price tag", p.inner_text("h1"))
+        self.assertIn("The missing price tag", p.inner_text(".result-next"))
         first = read_saved(self.copy.read_text(encoding="utf-8"))[1]["paths"][0]["log"][0]
         p.locator("#plan").click()
         self.assertIn("First 3 min", p.inner_text(".map-plan"))

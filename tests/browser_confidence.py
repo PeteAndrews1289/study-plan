@@ -78,7 +78,7 @@ class ConfidenceBrowserTest(unittest.TestCase):
         p.fill(".panel textarea", "I divided the price by six.")
         self.click("Compare my reasoning")
         self.click("I can explain it")
-        self.assertIn("Test your prediction", p.inner_text("h1"))
+        self.assertIn("Test your prediction", p.inner_text(".result-next"))
         text = self.export()
         info = evidence(*read_saved(text))
         first = info["confidenceHistory"][0]
