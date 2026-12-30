@@ -97,7 +97,7 @@ def teaching_context(unit, entry=None, cleared=False):
     if entry is None:
         if not has_teaching(unit):
             # Future practice material can contain worked solutions to other checks.
-            return dict(unit, steps=[{k: v for k, v in step.items() if k != "coach"}
+            return dict(unit, steps=[{k: v for k, v in step.items() if k not in ("coach", "topic")}
                                      for step in unit["steps"]])
         # A reflection, code sample or warm-up can repeat the answer. Share only
         # the structure needed to retain source assignments, objectives and time.
@@ -343,6 +343,7 @@ def require_fresh_opening(info, lesson, opening):
             existing.append(record["warmup"]["prompt"])
     for step in info["submittedLesson"]["steps"] + original["steps"] + lesson["steps"]:
         existing.extend(teaching_strings(step.get("coach", {})))
+        existing.extend(teaching_strings(step.get("topic", {})))
         if "prompt" in step:
             existing.append(step["prompt"])
         if step["kind"] == "answer" and "answers" in step:
@@ -412,7 +413,7 @@ def revised_page(page, response, *, expected=None):
         state = progress["paths"][progress["active"]]
         upcoming = effective_path(path, state)["lessons"][number]
         guard_replacement(upcoming, replacement, course.get("objectives", ()), context=info)
-        if teaching or any("coach" in step for step in upcoming["steps"]):
+        if teaching or any("coach" in step or "topic" in step for step in upcoming["steps"]):
             # Compare the proposed opening against the private original locally.
             info = dict(info, nextLesson=upcoming)
         if "adaptation" in info:

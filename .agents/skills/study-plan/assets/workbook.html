@@ -2097,6 +2097,7 @@ function rail(container,steps,state){
     if(minutes)add(meter,'span','done').style.flex=minutes;
     add(aside,'p','checktime',minutes?'Starting check · '+duration(minutes):'Starting check skipped');
   }
+  if(!state.mock)readingIndex(aside,steps,state);
   const menu=add(aside,'div','stepmenu');
   steps.forEach((task,i)=>{
     add(meter,'span',i===state.step?'now':i<state.unlocked?'done':'').style.flex=task.minutes;
@@ -2292,6 +2293,7 @@ function lesson(index=log()[current].step){
     add(panel,'p','sub','Fresh task · up to '+left+' min. Try it on your own first.');
   }
   const teachingAllowed=task.coach&&!state.mock&&!sourceIssue(task)&&!result.ungraded;
+  if(task.topic&&!state.mock&&!sourceIssue(task)&&!result.ungraded)topicReading(panel,task.topic,result);
   if(teachingAllowed&&task.kind==='trace')openingReading(panel,task.coach.reading,result);
   const coached=teachingAllowed&&task.kind!=='trace';
   const coach=coached?lessonCoach(panel,task,result,()=>lockPrediction()):null;

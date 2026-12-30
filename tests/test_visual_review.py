@@ -45,9 +45,10 @@ class VisualReviewTest(unittest.TestCase):
         packet = request(self.info)
         variants = packet["responseSchema"]["properties"]["next"]["properties"]["steps"]["items"]["anyOf"]
         traces = [v for v in variants if v["properties"]["kind"]["enum"] == ["trace"]]
-        extensions = ("visual", "documents", "reveal", "coach")
+        extensions = ("visual", "documents", "reveal", "coach", "topic")
         self.assertCountEqual([tuple(key for key in extensions if key in v["required"]) for v in traces],
-                              [(), ("visual",), ("documents",), ("reveal",), ("reveal", "coach")])
+                              [(), ("visual",), ("documents",), ("reveal",), ("reveal", "coach")] +
+                              [("reveal", "topic")] * (2 if self.info.get("objectives") else 1))
         self.assertIn("Omit visual", packet["instructions"])
         self.assertIn("stage", packet["instructions"])
         self.assertNotIn("Visual version", request({})["instructions"])
@@ -64,6 +65,22 @@ class VisualReviewTest(unittest.TestCase):
         course, saved = read_saved(output)
         self.assertEqual(course["paths"][0]["lessons"][1]["steps"][0], self.trace)
         self.assertEqual(saved["paths"], self.progress["paths"])
+
+    def test_portable_topic_needs_distinct_sections_and_an_example(self):
+        del self.trace["visual"]
+        self.trace.update(reveal="on-request", topic=dict(
+            title="Portions", sections=[dict(title="Total", text="Start with the full batch."),
+                                      dict(title="Unit", text="Divide by the number of equal parts.")],
+            example=dict(title="One serving", text="A 50 g batch of five gives 10 g each.")))
+        output = revised_page(self.page, decode_response(self.info, json.dumps(self.draft)))
+        course, saved = read_saved(output)
+        self.assertEqual(course["paths"][0]["lessons"][1]["steps"][0], self.trace)
+        self.assertEqual(saved["paths"], self.progress["paths"])
+        from build_workbook import validate_step
+        for update in (dict(sections=[]), dict(example=None), dict(objectives=["missing"]),
+                       dict(example=self.trace["topic"]["sections"][0])):
+            with self.subTest(update=update), self.assertRaises(ValueError):
+                validate_step(dict(self.trace, topic=dict(self.trace["topic"], **update)))
 
     def test_portable_documents_survive_a_real_review_without_changing_old_evidence(self):
         del self.trace["visual"]

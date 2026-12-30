@@ -290,6 +290,7 @@ function explainBeforeCheck(panel,task,a,index){
   if(chosen){
     add(panel,'div','teach-heading',teachingLabel(chosen.method,format));
     add(panel,'p','lead',chosen.explanation);
+    if(chosen.sections)readingSections(add(panel,'div','topic-body'),chosen.sections);
     if(chosen.visual){
       const host=add(panel,'div','teach-visual');
       if(typeof renderVisual==='function')renderVisual(host,chosen.visual,1,1);

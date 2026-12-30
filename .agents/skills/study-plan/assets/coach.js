@@ -1,4 +1,60 @@
 // All explanations and comparisons are authored with the course. The page never grades prose.
+function readingSections(parent,sections){
+  for(const part of sections){
+    add(parent,'h3','',part.title).dir='auto';
+    for(const paragraph of part.text.split(/\n\s*\n/))add(parent,'p','',paragraph).dir='auto';
+  }
+}
+function topicReading(panel,topic,a){
+  const article=details(panel,topic.title);
+  article.className='topic-article';
+  article.open=a.lines===1;
+  const body=add(article,'div','topic-body');
+  readingSections(body,topic.sections);
+  const example=add(body,'section','topic-example');
+  add(example,'div','label','Worked example');
+  readingSections(example,[topic.example]);
+  add(panel,'div','label topic-task','Try it');
+}
+function readingIndex(aside,steps,state){
+  // Group navigation only. The numbered order and saved attempt offsets never move.
+  const topics=[];
+  steps.forEach((step,i)=>{
+    if(!step.topic||i>state.unlocked||state.attempts[i].ungraded||sourceIssue(step))return;
+    const checks=[],keys=step.topic.objectives;
+    for(let j=i+1;j<steps.length;j++){
+      const check=steps[j];
+      if(check.teaching||!['choice','answer','practice'].includes(check.kind)){
+        if(!keys)break;
+        continue;
+      }
+      if(keys&&!keys.includes(check.objectiveId))continue;
+      if(j<=state.unlocked&&!state.attempts[j].ungraded&&!sourceIssue(check))checks.push(j);
+    }
+    topics.push({i,checks});
+  });
+  if(!topics.length)return;
+  const menu=details(aside,'Reading topics · '+topics.length);
+  menu.className='topic-index';
+  for(const {i,checks} of topics){
+    const group=add(menu,'div','topic-links');
+    const jump=(j,title)=>{
+      const b=button(group,title,()=>{
+        lesson(j);
+        if(j===i){
+          const article=view.querySelector('.topic-article');
+          if(article){article.open=true;article.querySelector('summary').focus()}
+        }
+      },'topic-jump');
+      if(j===state.step)b.setAttribute('aria-current','location');
+    };
+    jump(i,steps[i].topic.title);
+    for(const j of checks)jump(j,(j+1)+' · '+steps[j].title);
+  }
+  if(state.step!==state.unlocked)
+    button(menu,'Return to step '+(state.unlocked+1),()=>lesson(state.unlocked),'topic-jump');
+}
+
 function showReading(content,block){
   add(content,'p','',block.text).dir='auto';
   if(block.example){

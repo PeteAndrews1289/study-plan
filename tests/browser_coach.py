@@ -145,3 +145,29 @@ class CoachBrowser(unittest.TestCase):
         self.panel.locator(".reveal-note summary").press("Enter")
         self.assertIn(first["lines"][0][1], self.panel.inner_text())
         self.assertFalse(self.p.evaluate("log()[0].attempts[0].hint"))
+
+    def test_topic_index_groups_reached_work_and_keeps_attempts_on_mobile(self):
+        first,check,_ = self.course["paths"][0]["lessons"][0]["steps"]
+        first["topic"] = dict(title="Who is present?", objectives=["cast"], sections=[
+            dict(title="Follow the cue", text="Listen for an entrance."),
+            dict(title="Update the cast", text="Remove the name on exit.")],
+            example=dict(title="Two arrivals", text="Owl and Duck enter. Both remain."))
+        self.base = render(self.course)
+        self.book.write_text(self.base, encoding="utf-8")
+        self.p.goto(self.book.as_uri())
+        self.p.locator(".hero-start .btn").click()
+        menu = self.p.locator(".topic-index")
+        self.assertIn("Owl and Duck", self.panel.inner_text())
+        self.assertNotIn(first["lines"][0][1], self.panel.inner_text())
+        self.assertEqual(menu.locator("button").count(), 1)
+        for action in ("Next step", "Next step", "Continue"):
+            self.press(action)
+        self.panel.locator(".choice").nth(1).click()
+        menu.locator("summary").press("Enter")
+        self.assertIn(check["title"], menu.inner_text())
+        menu.locator("button").first.press("Enter")
+        self.assertIn("Owl and Duck", self.panel.inner_text())
+        menu.locator("summary").press("Enter")
+        menu.get_by_role("button", name="Return to step 2").click()
+        self.assertEqual(self.record()["selection"], 1)
+        self.assertFalse(self.record()["ok"])

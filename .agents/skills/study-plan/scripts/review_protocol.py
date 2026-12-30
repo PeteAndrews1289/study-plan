@@ -95,6 +95,8 @@ def schema(adapt, objectives=(), claims=(), adaptation=None, required_mode=None,
             visual = {"$ref": "#/$defs/visual"}
         choice = dict(choices=array(string), correct=integer, feedback=array(string))
         answer = dict(answers=array(string), hint=string, success=string, retry=string)
+        section = obj(title=string, text=string)
+        topic = obj(title=string, sections=array(section), example=section)
         variants = [
             step("practice", criteria=array(string), hint=string),
             step("practice", criteria=array(string), hint=string,
@@ -104,12 +106,16 @@ def schema(adapt, objectives=(), claims=(), adaptation=None, required_mode=None,
             step("trace", lines=array(array(string)), reveal=enum("on-request")),
             step("trace", lines=array(array(string)), reveal=enum("on-request"),
                  coach=obj(reading=obj(title=string, text=string, example=string))),
+            step("trace", lines=array(array(string)), reveal=enum("on-request"), topic=topic),
             step("trace", lines=array(array(string)), documents=array(obj(
                 art=enum(*DOCUMENTS), title=string, caption=string, question=string, mark=string))),
             step("trace", lines=array(array(string)), visual=visual),
             step("answer", **answer),
             step("reflect", rubric=string),
         ]
+        if objectives:
+            variants.append(step("trace", lines=array(array(string)), reveal=enum("on-request"),
+                                 topic=obj(**topic["properties"], objectives=array(identity["objectiveId"]))))
         # Retain plain checks for older adapters and fresh independent attempts.
         for variant in list(variants):
             fields_for_step = variant["properties"]
@@ -118,7 +124,8 @@ def schema(adapt, objectives=(), claims=(), adaptation=None, required_mode=None,
                 variants.append(obj(**fields_for_step, coach=_coach_schema(kind)))
         if "visual" in definitions:
             worked = obj(method=enum("worked"), title=string, explanation=string, example=string)
-            trial = obj(level=string, minutes=integer, options=array({"anyOf": [worked, _visual_option(visual)]}))
+            detailed = obj(**worked["properties"], sections=array(section))
+            trial = obj(level=string, minutes=integer, options=array({"anyOf": [worked, detailed, _visual_option(visual)]}))
             trial["description"] = (
                 "Optional on one fresh check for a scheduled objective. Offer exactly one worked and "
                 "one interactive visual explanation. Use a stable level ID. Include explanation minutes "
@@ -444,7 +451,11 @@ Use only relevant aids. Omit coach entirely for a fresh independent check or tea
 Count help and optional practice inside the step time. Limit titles to 100 characters, other coach
 text to 2000. Keep examples short, self-contained and free of the answer to any pending task.
 
-Use a trace with reveal "on-request" and coach containing just reading to teach up front.
+For new material, group related practice under a trace with reveal "on-request" and topic.
+Give the topic a title, 2–8 distinct sections and a worked example. Each section and the example
+has a title and text. Teach the mechanism, a meaningful boundary and a decision with a reason.
+Keep related practice adjacent or list the later objective IDs under topic.objectives.
+Use a trace with reveal "on-request" and coach containing just reading for a short refresher.
 The reading and worked example are visible before the first case. Withhold its solution until requested.
 For reading evidence, use documents instead, one per trace line, up to 12. Supply art, a
 short title, caption, question and mark. Use "" for mark or copy a short visible phrase

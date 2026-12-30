@@ -96,6 +96,39 @@ def teaching_strings(value):
             yield from teaching_strings(item)
 
 
+def validate_passages(sections, example=None):
+    """Visible, distinct paragraphs. Pedagogical quality needs a separate cold read."""
+    require(isinstance(sections, list) and 2 <= len(sections) <= 8,
+            "Use two to eight sections for a reading topic")
+    seen = {"title": set(), "text": set()}
+    for part in (sections if example is None else sections + [example]):
+        require(isinstance(part, dict) and set(part) == {"title", "text"},
+                "Each reading section needs a title and text")
+        for key, limit in (("title", 120), ("text", 2400)):
+            value = part[key]
+            require(text(value) and len(value) <= limit, f"Check reading section {key}")
+            visible = " ".join("".join(ch for ch in value if unicodedata.category(ch)
+                                       not in ("Cf", "Cc", "Cs")).split())
+            require(visible and visible not in seen[key], f"Give each section distinct visible {key}")
+            seen[key].add(visible)
+
+
+def validate_topic(step, objectives):
+    topic = step["topic"]
+    require(step.get("kind") == "trace" and "coach" not in step and "documents" not in step
+            and isinstance(topic, dict) and set(topic) - {"objectives"} == {"title", "sections", "example"},
+            "Place a topic on a walkthrough without a second reading or document")
+    strings(topic, "title")
+    require(len(topic["title"]) <= 120 and any(ch.isalnum() for ch in topic["title"]),
+            "Use a short visible reading topic title")
+    require(isinstance(topic["example"], dict), "Include a worked example for the reading topic")
+    validate_passages(topic["sections"], topic["example"])
+    if "objectives" in topic:
+        keys = array(topic, "objectives", of_text=True)
+        require(len(set(keys)) == len(keys) and all(k in objectives for k in keys),
+                "Link a reading topic to distinct course objectives")
+
+
 def validate_teaching_options(step, visuals=None):
     """An explanation and its separate transfer task share one scheduled step."""
     spec = step["teaching"]
@@ -114,6 +147,9 @@ def validate_teaching_options(step, visuals=None):
         strings(option, "method title explanation example")
         method = option["method"]
         allowed = {"method", "title", "explanation", "example"}
+        if "sections" in option:
+            validate_passages(option["sections"])
+            allowed.add("sections")
         if "visual" in option:
             require(method == "visual", "Only the visual teaching option may contain a visual")
             allowed.update(("purpose", "visual"))
@@ -200,6 +236,8 @@ def validate_step(step, objectives=frozenset(), visuals=None):
         require("objectiveId" not in step, "Only checks with course objectives may use objectiveId")
     if "coach" in step:
         validate_coach(step)
+    if "topic" in step:
+        validate_topic(step, objectives)
     if "teaching" in step:
         validate_teaching_options(step, visuals)
     if "rehearsal" in step:
@@ -273,6 +311,13 @@ def validate_steps(container, opening, planned, objectives, visuals=None):
         except ValueError as exc:
             raise ValueError(f"Step {i} — {exc}") from exc
     taught = [s for s in steps if "teaching" in s]
+    assigned = set()
+    for i, task in enumerate(steps):
+        for key in task.get("topic", {}).get("objectives", []):
+            require(key not in assigned and any(t.get("objectiveId") == key and "teaching" not in t
+                                                for t in steps[i+1:]),
+                    "Link each topic objective to a later practice step in this lesson only once")
+            assigned.add(key)
     require(len(taught) <= 1, "Use one teaching comparison per lesson")
     if taught:
         target = taught[0]
