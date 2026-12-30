@@ -597,14 +597,53 @@ def validate_follow_ups(course, objectives):
                     "Keep the final check and follow-up linked to the same claims")
 
 
+def validate_illustration(art):
+    """Allow decorative ink only. The course cannot supply markup, text or external assets."""
+    if isinstance(art, str):
+        require(art in ("produce", "postcard", "art", "code", "language", "math", "interview", "story", "reading"),
+                "Choose a built-in illustration or draw a cover using layers")
+        return
+    require(isinstance(art, dict) and set(art) == {"version", "layers"}
+            and type(art["version"]) is int and art["version"] == 1
+            and isinstance(art["layers"], list) and 1 <= len(art["layers"]) <= 80,
+            "Use illustration version 1 with 1 to 80 layers")
+    inks = ("none", "ink", "paper", "wheat", "gold", "coral", "rose", "moss", "sea", "fog", "lake", "night")
+    arity = {"M": 2, "L": 2, "Q": 4, "C": 6, "Z": 0}
+    count = 0
+    for index, layer in enumerate(art["layers"], 1):
+        where = f"illustration layer {index}"
+        require(isinstance(layer, list) and 2 <= len(layer) <= 4, f"Use [fill, path, stroke, width] for {where}")
+        fill, path = layer[:2]
+        stroke = layer[2] if len(layer) >= 3 else "ink"
+        width = layer[3] if len(layer) == 4 else 1.7
+        require(fill in inks + ("hatch", "dots") and stroke in inks and (fill, stroke) != ("none", "none"),
+                f"Choose visible paper inks for {where}")
+        require(type(width) in (int, float) and 0.5 <= width <= 4, f"Use a width from 0.5 to 4 for {where}")
+        require(isinstance(path, str) and 0 < len(path) <= 12000, f"Use a short path for {where}")
+        tokens = path.split(" ")
+        i, active, drawn = 0, False, False
+        while i < len(tokens):
+            op = tokens[i]
+            require(op in arity and (op == "M" or active), f"Begin each path in {where} with M and use M L Q C Z")
+            count += 1
+            require(count <= 400, "Use up to 400 commands across the illustration")
+            end = i + 1 + arity[op]
+            require(end <= len(tokens), f"Missing coordinates in {where}")
+            for n, value in enumerate(tokens[i + 1:end]):
+                require(re.fullmatch(r"[0-9]{1,3}", value) and int(value) <= (154 if n % 2 else 440),
+                        f"Keep {where} inside 440 by 154 using whole numbers")
+            active = op != "Z"
+            drawn = drawn or op in ("L", "Q", "C")
+            i = end
+        require(drawn, f"Draw at least one line or curve in {where}")
+
+
 def validate(course, *, visuals=None):
     if visuals is None:
         visuals = VisualBook()
     strings(course, "title request question rhythm", "subject lessonNote")
     if "illustration" in course:
-        require(course["illustration"] in ("produce", "postcard", "art", "code", "language", "math",
-                                            "interview", "story", "reading"),
-                "Choose a built-in illustration name or omit illustration")
+        validate_illustration(course["illustration"])
     identifier(course.get("id"))
     require(positive(course.get("version", 1)), "Version must be a positive integer")
     require(positive(course.get("limit")), "Specify a positive total minute limit")

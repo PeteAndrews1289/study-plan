@@ -367,6 +367,9 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
   body[data-study] header{padding:10px 0 4px;gap:0}
   body[data-study] .panel h1{font-size:clamp(30px,7vw,40px)}
 }
+@media screen and (max-height:620px) and (max-width:480px){
+  body[data-study] .hero-start .bookplate{max-height:58px;margin-bottom:7px}
+}
 @media(max-width:470px){
   body[data-study] header{justify-content:flex-start}
   body[data-study] nav{gap:5px}

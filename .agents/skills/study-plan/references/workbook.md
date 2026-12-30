@@ -68,7 +68,7 @@ Every step has `kind`, `label`, positive integer `minutes`, `title`, `prompt` an
 
 ## Lesson presentation
 
-For a cover drawing, optionally set `illustration` on the course. Choose `produce` for a plate of fruit or `postcard` for a photograph and letter. You can also use `art`, `code`, `language`, `math`, `interview`, `story` or `reading`. Any drawing works with any subject and leaves the lesson layout and scoring unchanged. Omit the field to keep the subject’s default. Only these built-in names are accepted.
+For a cover drawing, optionally set `illustration` on the course. Choose `produce` for a plate of fruit or `postcard` for a photograph and letter. You can also use `art`, `code`, `language`, `math`, `interview`, `story` or `reading`. Any drawing works with any subject and leaves the lesson layout and scoring unchanged. Omit the field to keep the subject’s default. For an original image, [draw a cover](#draw-a-cover) with a small set of paper inks.
 
 Choose a `subject` for the type of practice. The same learner can study a subject in different ways. A history course centered on oral defenses can use `interview`. A course about historical sources can use the default reading layout. An unfamiliar or missing subject keeps the reading layout. All layouts use the same timing, grading and saved progress.
 
@@ -90,6 +90,33 @@ Older traces can use one optional `figure` instead. Choose it only when the figu
 - `"figure": "text-times-number"` adds two sliders after the final line. It compares repetition of digit strings with multiplication of whole numbers, starting with 30 and 2. Use this for a matching example, such as Python string repetition.
 
 To record a prediction, use a separate check or a diagnostic probe before revealing the model. An informal prediction in the trace prompt is fine for ungraded exploration. For legacy figures, supply only the listed names. The workbook saves the revealed step. Slider positions and phrase visibility are temporary and supply no assessment evidence. Existing tutor responses can use plain trace rows without new fields.
+
+### Draw a cover
+
+When the subject needs its own picture, draw one recognizable object. A weaver might use a shuttle, for example. Choose the teaching task first. A cover is decorative. Keep instructions, answers, personal details and claims out of it. Omit the drawing if it could give away an assessment.
+
+This example draws a folded paper glider. Use the object below as the value of `illustration`. The [starter](starter.json) keeps its larger drawing at the very end so you can replace or remove it as a unit.
+
+```json
+{
+  "version": 1,
+  "layers": [
+    ["paper", "M 90 96 L 352 23 L 274 132 L 208 98 L 160 132 L 158 106 Z"],
+    ["gold", "M 90 96 L 352 23 L 158 106 Z"],
+    ["sea", "M 158 106 L 352 23 L 184 86 L 160 132 Z"],
+    ["hatch", "M 160 132 L 184 86 L 208 98 Z", "ink", 1],
+    ["none", "M 184 86 L 274 132"]
+  ]
+}
+```
+
+- The canvas is 440 wide and 154 high. Start at the top left. Use whole-number x and y pairs, including the control points. Center the image and leave room around it.
+- Draw in order from back to front. Each layer is `[fill, path]` with optional stroke and width in positions three and four. The default stroke is `ink` with width 1.7. Choose widths from 0.5 through 4.
+- Colors are `ink`, `paper`, `wheat`, `gold`, `coral`, `rose`, `moss`, `sea`, `fog`, `lake` and `night`. Use `none` for an empty fill or stroke. Fills also accept `hatch` or `dots`.
+- Start a path with `M x y`. Use `L x y` for a line, `Q cx cy x y` for a curve with one control point, `C x1 y1 x2 y2 x y` for two, and `Z` to close. Write each command explicitly. Separate tokens with single spaces. Begin a new shape with `M` after closing one.
+- Keep within 80 layers and 400 commands total. Supply no markup, text elements, URLs or code. For a diagram that explains the lesson, use a [visual](visuals.md) with a text alternative.
+
+Check the finished drawing at phone size and at full width. A learner who cannot see the cover should still be able to complete every task.
 
 ## Let the learner predict before reading
 

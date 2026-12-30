@@ -20,13 +20,14 @@ Use the [full project ZIP](setup.md), extract it, and run these commands beside 
 python study.py new
 ```
 
-This writes `course.private.json`. Edit this copy or ask your assistant to do it. Leave the installed starter alone. Keep private work off public sites and out of commits. The filename helps the repository ignore the file. Anyone with the file can read it.
+This writes `course.private.json`. Edit this copy or ask your assistant to do it. For a shorter prompt, omit `illustration` at the end of the JSON, including the comma before that key. Leave the installed starter alone. Keep private work off public sites and out of commits. The filename helps the repository ignore the file. Anyone with the file can read it.
 
 | Change | Check |
 | --- | --- |
 | Course ID | Use a new ID for a new topic. Keep the ID for the same course. |
 | Goal, request and facts | What can the learner do without help by the end? |
 | Sessions and lessons | Keep one lesson per schedule row in the same order. Each minute counts once. |
+| Optional cover | Replace or remove the final `illustration` object. [Draw a cover](../.agents/skills/study-plan/references/workbook.md#draw-a-cover) or use the default. |
 | First demonstration | Show a short case. Give the learner time to predict before showing the explanation. |
 | First check | Give each choice a useful reason. The first option is index zero. |
 | Next opening | Offer one smaller case after difficulty and one harder application after success. Both use the same reserved minute. |

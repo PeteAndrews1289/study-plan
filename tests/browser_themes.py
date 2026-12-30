@@ -43,6 +43,8 @@ class WorkbookThemes(unittest.TestCase):
         data = json.loads((ROOT / "examples" / (name + ".json")).read_text(encoding="utf8"))
         if override:
             data["subject"] = override
+            if override == "another-field":
+                data.pop("illustration", None)  # Exercise the fallback for an unknown subject.
         book = self.directory / (Path(name).name + ".html")
         book.write_text(render(data), encoding="utf8")
         self.page.goto(book.as_uri())
@@ -99,6 +101,52 @@ class WorkbookThemes(unittest.TestCase):
             p.set_viewport_size({"width": 320, "height": 568})
             self.assertFalse(plate.is_visible())
             self.fits()
+
+    def test_illustrated_courses_include_only_their_own_ink_on_each_screen(self):
+        for name in ("pluto", "visuals/compare"):
+            drawing = self.open(name)["illustration"]
+            self.page.set_viewport_size({"width": 390, "height": 844})
+            plate = self.page.locator(".bookplate")
+            self.assertTrue(plate.is_visible())
+            self.assertEqual(plate.locator("[data-plate]").count(), 1)
+            self.assertEqual(plate.locator("[data-plate] path").count(), len(drawing["layers"]))
+            self.fits()
+            self.page.set_viewport_size({"width": 320, "height": 568})
+            self.assertTrue(self.page.locator(".hero-start .btn").evaluate(
+                "button => button.getBoundingClientRect().bottom <= innerHeight"))
+            self.fits()
+            self.page.emulate_media(media="print")
+            self.assertFalse(plate.is_visible())
+            self.page.emulate_media(media="screen")
+
+    def test_new_subject_art_survives_backup_without_changing_the_lesson(self):
+        data = json.loads((ROOT / "examples/market.json").read_text(encoding="utf-8"))
+        drawing = {"version": 1, "layers": [["rose", "M 80 140 L 220 10 L 360 140 Z"],
+                                            ["dots", "M 140 140 L 220 40 L 300 140 Z", "night", 2]]}
+        data.update(subject="needlework", illustration=drawing)
+        book = self.directory / "triangle.html"
+        book.write_text(render(data), encoding="utf-8")
+        self.page.goto(book.as_uri())
+        with self.page.expect_download() as saved:
+            self.page.locator("#backup").click()
+        copy = self.directory / "different.private.html"
+        saved.value.save_as(copy)
+        from revise_workbook import read_saved
+        self.assertEqual(read_saved(copy.read_text(encoding="utf-8"))[0], data)
+        self.page.goto(copy.as_uri())
+        for view in ("plan", "history", "brief"):
+            self.page.locator("#" + view).click()
+            plate = self.page.locator(".bookplate")
+            self.assertEqual(plate.get_attribute("aria-hidden"), "true")
+            paths = plate.locator('[data-plate="custom"] path')
+            self.assertEqual(paths.count(), 2)
+            self.assertEqual(paths.first.get_attribute("d"), drawing["layers"][0][1])
+            self.assertEqual(paths.last.get_attribute("fill"), "url(#plate-dots)")
+            self.fits()
+        self.page.set_viewport_size({"width": 320, "height": 568})
+        self.fits()
+        self.page.locator("#lesson").click()
+        self.assertEqual(self.page.locator("body").get_attribute("data-study"), "reading")
 
     def test_keyboard_opens_lesson_and_reaches_review(self):
         self.open("market")
