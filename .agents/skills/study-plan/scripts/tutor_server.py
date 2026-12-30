@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import secrets
 from socketserver import TCPServer
+import stat
 import tempfile
 import threading
 import time
@@ -40,17 +41,52 @@ def book_lock(path, blocking=True):
         yield
 
 
+def _retry_locked_io(operation, *, replace_target=None):
+    """Retry one idempotent disk operation inside book_lock, never the request."""
+    # A sync client can hold a short sharing or byte-range lock on Windows.
+    for delay in (0.025, 0.05, 0.1, 0.2):
+        try:
+            return operation()
+        except OSError as error:
+            code = getattr(error, "winerror", None)
+            # Rename over an open Windows reader can report ACCESS_DENIED
+            # even for a writable file. Never treat general denials this way.
+            busy_reader = (code == 5 and replace_target is not None
+                           and replace_target.is_file() and replace_target.stat().st_mode & stat.S_IWRITE
+                           and os.access(replace_target, os.W_OK))
+            if code not in (32, 33) and not busy_reader:
+                raise
+            time.sleep(delay)
+    return operation()
+
+
+def _file_stamp(path):
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return None
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_mode
+
+
 def atomic_write(path, text):
     """Replace a workbook in one filesystem operation. Caller holds book_lock."""
     path = Path(path)
+    original = _retry_locked_io(lambda: _file_stamp(path))
+
+    def commit():
+        # External sync tools do not participate in book_lock. Refuse to
+        # replace a different file if one appeared while we were waiting.
+        require(_file_stamp(path) == original, "Workbook changed during save")
+        os.replace(temp.name, path)
+
     temp = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n",
                                        dir=path.parent, delete=False)
     try:
         with temp:
             temp.write(text)
             temp.flush()
-            os.fsync(temp.fileno())
-        os.replace(temp.name, path)
+            _retry_locked_io(lambda: os.fsync(temp.fileno()))
+        _retry_locked_io(commit, replace_target=path)
     finally:
         Path(temp.name).unlink(missing_ok=True)
 
@@ -60,8 +96,11 @@ def _render(course, progress):
 
 
 def _read(path):
-    require(not path.is_symlink(), "Use a regular workbook file")
-    page = path.read_text(encoding="utf-8-sig")
+    def read_page():
+        require(not path.is_symlink(), "Use a regular workbook file")
+        return path.read_text(encoding="utf-8-sig")
+
+    page = _retry_locked_io(read_page)
     if read_json_element(page, "progress") is None:
         course, progress = read_json_element(page, "data"), None
     else:
