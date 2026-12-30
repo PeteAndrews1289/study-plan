@@ -74,7 +74,7 @@ The student loses time and drops one topic. The revised plan still includes an i
 - **Public layer.** Keep [the skill](.agents/skills/study-plan/SKILL.md), its [minute checker](.agents/skills/study-plan/scripts/check_time.py), examples, and evaluation prompts in Git. The [Agent Skills specification](https://agentskills.io/specification) supports this directory-based format. The script needs only Python’s standard library. The skill can also do the arithmetic manually.
 - **Personal layer.** The workbook keeps a local progress record and can export a private copy with answers. Chat-only users can keep a [resume note](examples/private-note.md). Keep real notes, source files and mistakes outside the public checkout. There is no automatic sync or cross-chat memory.
 - **Distribution.** Start with the repository-local skill for Codex. To use it across projects, the [installer](study.py) copies the skill into the user skills directory. [OpenAI’s skill guide](https://learn.chatgpt.com/docs/build-skills) describes both scopes and plugin packaging. The [MIT license](LICENSE) covers this project.
-- **Later features.** Add opt-in calendar export if learners struggle to schedule a working plan. Test whether local progress and portable copies are sufficient before considering cross-device sync.
+- **Scheduling and portability.** The local v0.4 build added [opt-in calendar export](docs/workbook-guide.md#export-a-calendar-file). [Test whether portable copies work across devices](docs/delivery-plan.md#v06--continue-with-another-assistant) before considering optional sync.
 
 ## How to test the promise
 

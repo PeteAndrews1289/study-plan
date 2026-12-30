@@ -1,8 +1,80 @@
-# Roadmap
+# Study Plan roadmap
 
-The question behind Study Plan is simple. **Can you do something on your own next week that you needed help with today?** A completed checklist tells us where you stopped. A new attempt tells us more about what you learned.
+**Can you do something on your own next week that you needed help with today?** That is the question we want to answer by v1.0.
 
-The versions below describe a proposed order of work. They carry no release dates. The [changelog](CHANGELOG.md) records what actually ships.
+[Next changes](docs/delivery-plan.md#start-with-one-reusable-exercise) · [Volunteer pilot](docs/learner-pilot.md) · [Release history](CHANGELOG.md) · [Contribute](CONTRIBUTING.md)
+
+## Where we are
+
+- **Published through v0.3.0.** The tutor can diagnose gaps, adapt explanations and remember preferences the learner chooses to share.
+- **Built locally for v0.4.** Spaced recall, retention checks, missed days, shorter plans and calendar export are [available in development](docs/setup.md#try-v040-locally).
+- **In progress for v0.5.** Mock practice, subject-specific layouts and interactive visuals work locally. Three feature areas remain, plus release checks.
+
+**Proposed release path** — ship the v0.4 work with v0.5 in one cumulative update. Test the upgrade from the last public version. The [changelog](CHANGELOG.md) distinguishes local changes from releases. The sequence below is a proposal without dates. The v0.7–v0.9 milestones split the previous v1.0 checklist into testable steps.
+
+| Milestone | Learner outcome | What would demonstrate it |
+| --- | --- | --- |
+| [v0.5 · Practice](docs/delivery-plan.md#finish-v05) | Rehearse in the format the task calls for | One new exercise works in two unrelated subjects, including after a reload. |
+| [v0.6 · Portability](docs/delivery-plan.md#v06--continue-with-another-assistant) | Change assistant or device and keep the course | A second live assistant can continue a saved course with the same evidence and time left. |
+| [v0.7 · Tutor decisions](docs/delivery-plan.md#v07--test-teaching-decisions) | Understand why the next lesson changed | Fresh drafts reflect actual attempts, learner corrections and source limits. |
+| [v0.8 · Learning pilot](docs/delivery-plan.md#v08--measure-learning) | Try a new task today and again a week later | Equal-time results, including missed follow-ups, are scored and reported. |
+| [v0.9 · Release candidate](docs/delivery-plan.md#v09--rehearse-upgrades-and-recovery) | Trust a saved workbook through upgrades and interruptions | Independent testers can install, restore and finish on the platforms we claim to support. |
+| [v1.0 · Stable release](docs/delivery-plan.md#v10--publish-the-supported-version) | Know what works, what is private and what is still experimental | Published downloads, demonstrations, support table and evidence match the tested build. |
+
+## v0.5 · Finish practice
+
+Start with the exercise format so voice practice can be its first real test. [See the first three pull requests](docs/delivery-plan.md#start-with-one-reusable-exercise). Run the [first-use pilot](docs/learner-pilot.md) alongside development. Use a fresh copy of the same build for each volunteer.
+
+- [ ] **Reusable exercises.** Document one activity from authoring through review, backup and restore. Give a second author the guide and ask them to build a lesson in an unfamiliar subject.
+- [ ] **Voice practice.** Offer private, optional record, replay and discard controls. Keep a text route. Preserve the difference between self-assessment and verified performance.
+- [ ] **Workbook themes and access.** Keep each lesson’s character while making navigation consistent from Brief through Progress. Check keyboard use, small screens and print.
+- [ ] **Release checks.** Test v0.3 upgrades, automate browser and package checks, and choose which local demonstrations to include on the public site.
+
+<details>
+<summary>Already working in the local v0.5 build</summary>
+
+- [x] **Mock exams and interviews.** [Try the local preview](docs/workbook-guide.md#try-a-mock-exam-or-interview). Timed or untimed attempts, prepared follow-ups, withheld feedback and a debrief with practice criteria are available for self-contained exercises.
+- [x] **First interactive visuals.** Compare text and numbers in the Python example and change the viewing angle on a mug.
+- [x] **Reusable visual engine.** [Explore four examples](examples/visuals/index.html) or [write a new diagram](.agents/skills/study-plan/references/visuals.md) using shapes, sliders, expressions and readouts. The same workbook checks settings for initial lessons and tutor revisions.
+- [x] **Graphs, timelines and cause-and-effect scenarios.** [Explore three lessons](examples/visuals/explore.html). Use calculated or measured series, inspect events with or without known intervals and change factors to compare consequences. The [shared schema](.agents/skills/study-plan/references/visual.schema.json) covers initial lessons and tutor revisions.
+- [x] **Adaptive visual teaching.** [Try a film editing lesson](docs/workbook-guide.md#try-adaptive-visual-teaching). Offer a visual for a specific obstacle, compare first attempts on new questions and check later recall separately. [Guide for tutors](.agents/skills/study-plan/references/adaptive-visuals.md).
+- [x] **Interactive maps.** [Try three map puzzles](examples/visuals/maps.html) or [author a new one](.agents/skills/study-plan/references/maps.md). Use the [offline atlas](docs/atlas.md) for named locations with an accessible text list. Verify lesson claims separately.
+- [x] **Lesson layouts.** Choose a [format for the practice](.agents/skills/study-plan/references/workbook.md#lesson-presentation) with a reading layout for unfamiliar subjects.
+
+</details>
+
+## v0.6 · Continue the same course
+
+- [x] Separate the shared teaching protocol from the host and document [manual review](docs/setup.md#review-with-another-model) and [direct adapters](docs/setup.md#connect-a-reviewer).
+- [ ] Exercise a second live assistant. Record its capabilities and failures for chat, file exchange and direct updates separately.
+- [ ] Move a private backup across devices. Test a stale reply, a failed write and two edited copies. Keep offline study available.
+
+## v0.7 · Check the tutor’s judgment
+
+- [ ] Repeat the [fictional learner evaluation](docs/tutor-evaluation.md) on fresh responses. Test the two previous misses, unfamiliar subjects, mixed objectives and interrupted schedules.
+- [ ] Prepare an optional delayed task that fits the agreed study time. Show when retention is unknown or a source needs to be checked again.
+
+## v0.8 · Test learning with people
+
+- [ ] Compare a plain assistant and Study Plan under the [same time limit](RESEARCH.md#how-to-test-the-promise). Score new work independently and check again after a week.
+- [ ] Report consented results, missing attempts, costs in time and limitations. If the comparison reveals a problem, fix it and repeat the affected test.
+
+## v0.9 · Protect existing work
+
+- [ ] Specify the workbook format, migrations, private data flows and recovery procedure. Run upgrade and failure tests on copies.
+- [ ] Have independent contributors try first installation, long courses, keyboard and screen reader use, physical phones and print. Record the combinations that work.
+
+## v1.0 · Release what we can support
+
+- [ ] Rehearse the published install and recovery instructions against the release candidate. Resolve outstanding data loss, privacy, assessment and access blockers.
+- [ ] Publish matching packages, demos, migration notes, tested capabilities and pilot findings with permission. Keep unsupported modes clearly labeled.
+
+[Expanded plan and acceptance checks](docs/delivery-plan.md) · [Ideas to revisit after v1.0](docs/delivery-plan.md#what-could-come-next)
+
+## Earlier milestones
+
+<details>
+<summary>Completed work in v0.1 through v0.4, including the unreleased v0.4 features</summary>
 
 ## v0.1.0 · A working course from start to finish
 
@@ -15,7 +87,9 @@ The versions below describe a proposed order of work. They carry no release date
 
 ## v0.2.0 · Find the right starting point
 
-**First experiment.** Give two learners the same final answer. One got there directly. The other needed a hint and still has the wrong explanation. Ask each a short, unfamiliar question. The result should change what each learner practices.
+**First experiment**
+
+Give two learners the same final answer. One got there directly. The other needed a hint and still has the wrong explanation. Ask each a short, unfamiliar question. The result should change what each learner practices.
 
 [Release notes](CHANGELOG.md#020--adaptive-lessons-and-source-checks) · [Tutor evaluation](docs/tutor-evaluation.md)
 
@@ -41,7 +115,7 @@ The versions below describe a proposed order of work. They carry no release date
 
 ## v0.4.0 · Remember and replan
 
-[Local build · unreleased](CHANGELOG.md) · [Try the new examples](docs/setup.md#try-v040-locally)
+[Local build · unreleased](CHANGELOG.md#040--remember-and-replan-unreleased) · [Try the new examples](docs/setup.md#try-v040-locally)
 
 - [x] **Delayed recall and spaced repetition.** [Use fresh checks](docs/workbook-guide.md#check-what-you-remember) inside existing warm-ups. Adjust timing from first attempts, show the reason and preserve evidence across assistants.
 - [x] **Replan after a missed day.** [Preview and move whole lessons](docs/workbook-guide.md#move-lessons-after-a-missed-day) within the remaining budget. Protect started work and the final check. Show a feasible extension when one window can cover the gap.
@@ -51,41 +125,8 @@ The versions below describe a proposed order of work. They carry no release date
 
 **Ready when** losing Thursday’s session triggers a feasible plan with a final check, a clear explanation of tradeoffs and no double counting of time already spent. If no plan fits, show the remaining shortfall.
 
-## v0.5 · Practice the way the skill will be used
-
-[Local practice examples](docs/setup.md#try-v05-practice) · [Updated workbook](examples/python-with-ai.html) · [Earlier layout studies](docs/design-preview.html)
-
-The Brief now opens with the next activity and its planned time. Ask learners to try it on their phones. Can they tell what fits today and pick up where they stopped? [Try the subject-specific lessons](docs/workbook-guide.md#try-three-lesson-formats) and check whether learners can explain what changed after experimenting. In Progress, give the next action priority and wait for actual attempts before showing comparison charts.
-
-- [x] **Mock exams and interviews.** [Try the local preview](docs/workbook-guide.md#try-a-mock-exam-or-interview). Timed or untimed attempts, prepared follow-ups, withheld feedback and a debrief with practice criteria are available for self-contained exercises.
-- [x] **First interactive visuals.** Compare text and numbers in the Python example and change the viewing angle on a mug.
-- [x] **Reusable visual engine.** [Explore four examples](examples/visuals/index.html) or [write a new diagram](.agents/skills/study-plan/references/visuals.md) using shapes, sliders, expressions and readouts. The same workbook checks settings for initial lessons and tutor revisions.
-- [x] **Graphs, timelines and cause-and-effect scenarios.** [Explore three lessons](examples/visuals/explore.html). Use calculated or measured series, inspect events with or without known intervals and change factors to compare consequences. The [shared schema](.agents/skills/study-plan/references/visual.schema.json) covers initial lessons and tutor revisions.
-- [x] **Adaptive visual teaching.** [Try a film editing lesson](docs/workbook-guide.md#try-adaptive-visual-teaching). Offer a visual for a specific obstacle, compare first attempts on new questions and check later recall separately. [Guide for tutors](.agents/skills/study-plan/references/adaptive-visuals.md).
-- [x] **Interactive maps.** [Try three map puzzles](examples/visuals/maps.html) or [author a new one](.agents/skills/study-plan/references/maps.md). Use the [offline atlas](docs/atlas.md) for named locations with an accessible text list. Verify lesson claims separately.
-- [ ] **Voice practice.** Support opt-in spoken answers for conversations and boards. Explain what can be assessed, where recordings go and how to delete them. Keep a text route for every task.
-- [x] **Lesson layouts.** Choose a [format for the practice](.agents/skills/study-plan/references/workbook.md#lesson-presentation) with a reading layout for unfamiliar subjects.
-- [ ] **Workbook themes.** Check visual continuity from Brief to Progress across subjects and test printed layouts and keyboard navigation with learners.
-- [ ] **Reusable exercises.** Document how to add an activity, score or review it, save its state and test it without modifying every workbook.
-
-**Ready when** contributors can add a new activity with an accessible alternative, a worked example and tests that survive a save and reload.
-
-## v0.6 · Bring the same course to more assistants
-
-- [x] Separate the teaching protocol from host-specific launch, authentication and review code. Shipped in v0.3.0.
-- [x] Document [the capabilities an assistant needs](docs/setup.md#choose-a-setup) for chat, offline handoff and direct workbook updates. Shipped in v0.3.0.
-- [ ] Test an additional assistant integration against the same [learner scenarios](tests/scenarios.md). Make unsupported capabilities visible.
-- [ ] Test portable backups across devices before considering optional sync. Preserve a local-only route.
-
-**Ready when** a second supported assistant can continue a course without losing learner history or changing the meaning of a skill assessment.
-
-## v1.0 · Make the results dependable
-
-- [ ] Publish a stable workbook format, migration tests, recovery instructions and a supported platform matrix.
-- [ ] Test first-time installation, keyboard use, small screens, printing and long courses with independent contributors.
-- [ ] Run [a learning pilot](RESEARCH.md#how-to-test-the-promise) with equal time budgets and delayed, unaided tasks. Publish limitations and anonymized findings with permission.
-- [ ] Review what data every integration reads, writes and shares. Make those choices clear before first use.
+</details>
 
 ## Help decide what comes next
 
-Describe a moment when the tutor made a poor teaching decision. A useful report has a goal, a time window, an invented attempt and the next task you would have chosen instead. See [contributing](CONTRIBUTING.md).
+Describe a moment when the tutor made a poor teaching decision. Include a goal, a time window, an invented attempt and the next task you would have chosen. Keep real learner records private. See [contributing](CONTRIBUTING.md).

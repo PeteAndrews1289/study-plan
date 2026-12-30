@@ -9,7 +9,7 @@ You can help by teaching us where the tutor gets stuck. A precise correction to 
 - **Write a test case.** Give two invented learners the same score with different reasoning. Show how the tutor should respond differently.
 - **Improve accessibility.** Try the workbook using only a keyboard or a narrow screen. Include the exact step that became difficult.
 
-See [the roadmap](ROADMAP.md) for larger ideas. For a change to the workbook format, learner data or review process, describe the use case and compatibility plan in an issue before investing in a large patch.
+See [the roadmap](ROADMAP.md) for larger ideas and [the delivery plan](docs/delivery-plan.md) for specific changes and acceptance checks. For a change to the workbook format, learner data or review process, describe the use case and compatibility plan in an issue before investing in a large patch.
 
 ## Keep learner work private
 
@@ -90,7 +90,7 @@ python -B tools/build_demo.py .private/site-preview
 python -m http.server 8000 --bind 127.0.0.1 --directory .private/site-preview
 ```
 
-Visit `http://127.0.0.1:8000/`. Open a lesson, return with **All lessons** and try a backup offline. Stop the server with Ctrl+C. The [Pages workflow](.github/workflows/pages.yml) publishes just the [gallery](site/index.html), eight clean course workbooks and the rate-change example. It checks the generated pages against the public course sources. Keep personal data out of every example. Run `python -B tests/test_demo.py` to verify the publication rules.
+Visit `http://127.0.0.1:8000/`. Open a lesson, return with **All lessons** and try a backup offline. Stop the server with Ctrl+C. The [Pages workflow](.github/workflows/pages.yml) publishes just the [gallery](site/index.html), the clean workbooks named in [the example list](study.py) and the rate-change example. It checks the generated pages against the public course sources. Keep personal data out of every example. Run `python -B tests/test_demo.py` to verify the publication rules.
 
 ## Open a pull request
 
