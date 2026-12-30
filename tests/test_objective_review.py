@@ -155,7 +155,8 @@ class ObjectiveReviewTest(unittest.TestCase):
         for attempt in self.entry["attempts"]:
             attempt.update(ok=False, tries=[], criteria=[], response="")
         info = evidence(*read_saved(self.page()))
-        self.assertEqual(info["history"][0]["checks"], [])
+        self.assertEqual(report(*read_saved(self.page()))["history"][0]["checks"], [])
+        self.assertEqual(info["history"], [])
         self.assertNotIn("submittedLesson", info)
         self.assertNotIn("nextLesson", info)
 

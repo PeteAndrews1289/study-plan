@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/study-plan/scripts"))
-from revise_workbook import read_saved
+from revise_workbook import read_saved, report
 from learner_cases import cases
 from tutor_review import evidence, revised_page
 from tutor_server import _render
@@ -48,13 +48,19 @@ class KnowledgeBrowserTest(unittest.TestCase):
     def click(self, name):
         self.page.get_by_role("button", name=name).first.click()
 
-    def export(self):
+    def export(self, local=False):
         with self.page.expect_download() as download:
             self.page.locator("#backup").click()
         text = download.value.path().read_text(encoding="utf-8")
         self.copy.write_text(text, encoding="utf-8")
-        info = evidence(*read_saved(text))
+        book = read_saved(text)
+        info = evidence(*book)
         self.assertEqual(self.page.evaluate("knowledgeMap()"), info["knowledgeMap"])
+        if local:
+            self.assertNotIn("openingGap", info)
+            local_report = report(*book)
+            self.assertEqual(len(local_report["history"]), len(info["history"]) + 1)
+            return local_report
         return info
 
     def walkthrough(self):
@@ -123,8 +129,7 @@ class KnowledgeBrowserTest(unittest.TestCase):
         self.answer("48")
         p.reload()
         self.assertIn("The missing price tag", p.inner_text("h1"))
-        during = self.export()
-        self.assertNotIn("openingGap", during)
+        during = self.export(local=True)
         self.assertEqual(during["history"][1]["mapCheck"]["attempts"], ["48"])
         self.assertEqual(during["knowledgeMap"]["nodes"][0]["status"], "supported")
         self.click("Continue")
@@ -176,7 +181,7 @@ class KnowledgeBrowserTest(unittest.TestCase):
         self.assertEqual(p.inner_text("h1"), "A choice of cucumber packs")
         p.locator(".choice").nth(1).click()
         self.click("Check my answer")
-        self.assertEqual(self.export()["history"][1]["mapCheck"]["status"], "independent")
+        self.assertEqual(self.export(local=True)["history"][1]["mapCheck"]["status"], "independent")
 
     def test_spanish_rehearsal_stays_self_reported(self):
         p = self.page
@@ -191,7 +196,7 @@ class KnowledgeBrowserTest(unittest.TestCase):
         self.click("Start lesson 2")
         self.assertEqual(p.inner_text("h1"), "An evening visit")
         self.perform("Buenas noches. Un café, por favor. Gracias.")
-        info = self.export()
+        info = self.export(local=True)
         self.assertEqual(info["history"][1]["mapCheck"]["status"], "reported")
         self.assertEqual(self.page.locator(".rail .minute").first.inner_text(), "2m")
 
@@ -212,7 +217,7 @@ class KnowledgeBrowserTest(unittest.TestCase):
                     self.page.locator("#lesson").click()
                     self.assertIn("ungraded", self.page.inner_text(".panel"))
                     self.page.locator(".panel textarea").fill("A tentative attempt.")
-                    self.assertTrue(self.export()["history"][-1]["warmup"]["ungraded"])
+                    self.assertTrue(self.export(local=True)["history"][-1]["warmup"]["ungraded"])
 
     def test_prepared_reviewer_check_round_trip_and_skip(self):
         info = self.market()
@@ -238,7 +243,7 @@ class KnowledgeBrowserTest(unittest.TestCase):
         self.assertNotIn("Next opening", self.page.inner_text(".objectives"))
         self.click("Resume lesson 2")
         self.assertIn("A small bag can win", self.page.inner_text("h1"))
-        current = self.export()
+        current = self.export(local=True)
         self.assertEqual(current["history"][1]["skippedMapCheck"], "one-piece")
         self.assertNotIn("mapCheck", current["history"][1])
         self.assertEqual(current["knowledgeMap"]["nodes"], info["knowledgeMap"]["nodes"])

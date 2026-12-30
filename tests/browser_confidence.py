@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/study-plan/scripts"))
 from learner_cases import cases
+from revise_workbook import report
 from tutor_review import evidence, read_saved, revised_page
 from tutor_server import _render
 
@@ -112,8 +113,10 @@ class ConfidenceBrowserTest(unittest.TestCase):
         p.fill(".panel textarea", "I would split 210 equally.")
         p.reload()
         self.assertEqual(p.input_value(".panel textarea"), "I would split 210 equally.")
-        saved = evidence(*read_saved(self.export()))
-        self.assertEqual(saved["history"][1]["warmup"],
+        book = read_saved(self.export())
+        saved = evidence(*book)
+        self.assertEqual(len(saved["history"]), 1)
+        self.assertEqual(report(*book)["history"][1]["warmup"],
                          dict(prompt=prompt, response="I would split 210 equally.",
                               objectiveId="one-piece", ungraded=True))
         self.assertEqual(saved["confidenceHistory"], info["confidenceHistory"])
@@ -138,7 +141,9 @@ class ConfidenceBrowserTest(unittest.TestCase):
         self.click("Confident")
         self.click("Show the explanation")
         self.assertEqual(p.locator(".confidence").count(), 0)
-        info = evidence(*read_saved(self.export()))
+        book = read_saved(self.export())
+        self.assertEqual(evidence(*book)["history"], [])
+        info = report(*book)
         self.assertEqual(info["confidenceHistory"], [])
         self.assertEqual([x["confidence"] for x in info["history"][0]["checks"]],
                          ["guessing", "confident", None])

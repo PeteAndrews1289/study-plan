@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / ".agents/skills/study-plan/scripts"))
 from learner_cases import cases
 from review_exchange import adapter
 from review_protocol import normalize
+from revise_workbook import report
 from tutor_review import evidence, read_saved, revised_page
 from tutor_server import WorkbookServer, _render
 
@@ -245,7 +246,7 @@ class ProfileBrowserTest(unittest.TestCase):
         self.click("Start lesson 2")
         self.assertIn(draft["next"]["review"], p.inner_text(".panel .lead"))
         p.locator(".panel textarea").fill("Compare the quantities after each step.")
-        saved = evidence(*read_saved(self.export()))
+        saved = report(*read_saved(self.export()))
         self.assertEqual(saved["history"][1]["warmup"]["response"], "Compare the quantities after each step.")
 
 

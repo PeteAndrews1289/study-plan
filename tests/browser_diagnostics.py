@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/study-plan/scripts"))
 from build_workbook import render
-from revise_workbook import read_saved
+from revise_workbook import read_saved, report
 from test_diagnostics import catalog_course
 from tutor_review import evidence, revised_page
 from tutor_server import WorkbookServer, initialize
@@ -50,11 +50,12 @@ class OpeningTest(unittest.TestCase):
     def click(self, name):
         self.page.get_by_role("button", name=name).first.click()
 
-    def save_copy(self):
+    def save_copy(self, review=False):
         with self.page.expect_download() as download:
             self.page.locator("#backup").click()
         download.value.save_as(self.copy)
-        return evidence(*read_saved(self.copy.read_text(encoding="utf-8")))
+        book = read_saved(self.copy.read_text(encoding="utf-8"))
+        return evidence(*book) if review else report(*book)
 
     def statuses(self):
         self.page.locator("#history").click()
@@ -87,7 +88,7 @@ class OpeningTest(unittest.TestCase):
         p.fill(".panel textarea", "I compared the price of one piece from each stall.")
         self.click("Compare my reasoning")
         self.click("I can explain it")
-        info = self.save_copy()
+        info = self.save_copy(review=True)
         self.assertEqual(info["submittedLesson"]["steps"][0]["title"], first)
         self.assertEqual(self.statuses(), ["On your own", "On your own", "Still to check", "Still to check"])
         # Use a local draft, never a model. The tutor can change exercise names.
@@ -202,7 +203,7 @@ class OpeningTest(unittest.TestCase):
         self.click("Record my self-check")
         p.locator("#saveStatus").filter(has_text="Saved to").wait_for()
         p.reload()
-        info = evidence(*read_saved(self.copy.read_text(encoding="utf-8")))
+        info = report(*read_saved(self.copy.read_text(encoding="utf-8")))
         diag = info["history"][0]["diagnostic"]
         self.assertEqual(diag["route"], "practice")
         self.assertEqual(diag["probes"][0]["response"], "I went back for my ticket.")

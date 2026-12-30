@@ -13,7 +13,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/study-plan/scripts"))
 from build_workbook import render
-from revise_workbook import read_saved
+from revise_workbook import read_saved, report
 from test_source_check import sample, confirmed
 import test_source_review
 from tutor_server import WorkbookServer, initialize
@@ -200,7 +200,7 @@ class SourceBrowserTests(unittest.TestCase):
         with self.page.expect_download() as download:
             self.page.locator("#backup").click()
         with patch("source_check._as_of", return_value="2026-04-01"):
-            info = evidence(*read_saved(download.value.path().read_text(encoding="utf-8")))
+            info = report(*read_saved(download.value.path().read_text(encoding="utf-8")))
         first, second = info["history"][0]["diagnostic"]["probes"]
         self.assertEqual((first["result"], second["result"]), ("ungraded", "skip"))
 

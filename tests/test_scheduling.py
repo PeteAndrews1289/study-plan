@@ -102,7 +102,8 @@ class SchedulingTests(unittest.TestCase):
         self.assertNotIn("nextLesson", info)
         del self.state["schedule"]
         info = self.info()
-        self.assertEqual(info["history"][1]["session"][0], "Before lunch")
+        self.assertEqual(report(self.course, self.progress)["history"][1]["session"][0], "Before lunch")
+        self.assertEqual([row["number"] for row in info["history"]], [1])
         self.assertEqual(info["upcoming"][0]["session"][0], "Fri")
         self.assertNotIn("schedule", info)
 

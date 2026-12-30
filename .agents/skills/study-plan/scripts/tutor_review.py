@@ -132,14 +132,9 @@ def evidence(course, progress):
     rows = [row for g in path["groups"] for row in g["sessions"]]
     latest = None
     hidden = withdrawn_reviews(state) | inactive_corrections(state, history, path["lessons"])
-    # A review may be requested after the next lesson has started. Its log
-    # includes prompts for locked checks. Keep that lesson local until finished.
-    history["history"] = [
-        row for row in history["history"]
-        if row["finished"] or ("mock" not in path["lessons"][row["number"] - 1]
-                               and "recallOpening" not in state["log"][row["number"] - 1]
-                               and not has_teaching(path["lessons"][row["number"] - 1]))
-    ]
+    # Keep drafts in the local report only. Calculate schedules and learning
+    # evidence first so a started lesson stays reserved and cannot be rewritten.
+    history["history"] = [row for row in history["history"] if row["finished"]]
     skills = {}
     budget = history.get("schedule") or study_budget(path, state, course["limit"])
     for record in history["history"]:
@@ -159,8 +154,7 @@ def evidence(course, progress):
                         review["historical"] = True
                     item.update(status="unknown", ungraded=True, claimIssues=previous[key]["claimIssues"])
                 skills[key] = dict(item, lesson=number)
-        if record["finished"]:
-            latest = number
+        latest = number
     history.update(profile=state.get("profile", {}), skills=list(skills.values()),
                    facts=course["facts"], subject=course.get("subject"), project=path["name"],
                    request=course["request"], scope=path["omit"],

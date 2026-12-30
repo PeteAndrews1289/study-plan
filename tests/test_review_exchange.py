@@ -14,7 +14,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / ".agents/skills/study-plan/scripts"
 sys.path.insert(0, str(SCRIPTS))
-from learner_cases import cases
+from learner_cases import attempt, cases
 from review_exchange import adapter
 from tutor_review import evidence, read_saved
 from tutor_server import _render, WorkbookServer
@@ -76,6 +76,41 @@ class ExchangeTest(unittest.TestCase):
         self.assertEqual(course["paths"][0]["lessons"][1]["review"], self.data["next"]["review"])
         self.exchange(apply=True, success=False)
         self.assertFalse(self.log.exists())
+
+    def test_earlier_review_excludes_all_unfinished_work_and_still_detects_edits(self):
+        log = self.progress["paths"][0]["log"]
+        opening = dict(objectiveId="target", prompt="Explain.", response="draft-only opening")
+        log[1] = dict(log[0], finished=None, notes="draft-only note", question="draft-only question",
+                      work="draft-only work", beforeRubric="draft-only explanation",
+                      attempts=[attempt(warmup=opening), attempt("draft-only answer", rating="confident"),
+                                attempt(ok=False)])
+        self.progress.update(current=1, page="lesson")
+        self.book.write_text(_render(self.course, self.progress), encoding="utf-8")
+        self.exchange()
+        packet = json.loads(self.request.read_text(encoding="utf-8"))
+        info = packet["evidence"]
+        self.assertNotIn("draft-only", json.dumps(packet))
+        self.assertEqual([item["number"] for item in info["history"]], [1])
+        self.assertNotIn("nextLesson", info)
+        self.assertEqual(info["minutesRemaining"], 0)
+        self.assertEqual(info["confidenceHistory"][0]["confidence"], "unsure")
+        self.assertEqual(len(info["confidenceHistory"]), 1)
+
+        feedback = {key: value for key, value in self.data.items() if key not in ("next", "adaptation")}
+        self.reply.write_text(json.dumps(feedback), encoding="utf-8")
+        adapter(self.script)(self.info())
+        self.assertEqual(json.loads(self.log.read_text(encoding="utf-8"))["evidence"], info)
+
+        # Drafts are private, but a change still invalidates a pending reply.
+        log[1]["work"] = "different private work"
+        log[1]["attempts"][1] = attempt("42", rating="guessing")
+        self.book.write_text(_render(self.course, self.progress), encoding="utf-8")
+        self.request = self.folder / "second.private.json"
+        self.exchange()
+        changed = json.loads(self.request.read_text(encoding="utf-8"))
+        self.assertEqual(changed["evidence"], info)
+        self.assertNotEqual(changed["basis"], packet["basis"])
+        self.assertNotEqual(changed["requestId"], packet["requestId"])
 
     def test_standalone_exchange_honors_a_correction_and_preserves_it(self):
         correction = dict(lesson=1, check=1, status="corrected", targetLesson=2,
