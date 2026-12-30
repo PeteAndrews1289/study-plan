@@ -31,6 +31,12 @@ The worksheet is a reading aid. Check relevant preceding text, figures, readings
 
 If the saved source check marks a prompt `discussionOnly`, record what needs verification in the response and reason, and set `decision` to `ungraded`. The checker skips that key. Recheck the course if source status changes.
 
+## Check a two-stage decision
+
+Answer the first row before reading its `.caseUpdate` row. Check the original recommendation using only the first record. Now read the new evidence. Which fact matters, which conclusion still holds and why? A change in the facts can narrow a claim while leaving the action unchanged.
+
+In the second row, give the actual response and reason. Then fill `counterfactual.evidence` with a different record and `counterfactual.response` with a different justified response. Make one version reward keeping the decision and the other reward changing it. Check that the rubric accepts both kinds of reasoning under the right facts. The verifier checks for distinct entries. You judge whether the changed fact really matters. An `early-update` warning means a question or record may already appear in visible text or help.
+
 ## Check what the lesson taught
 
 For a check with a `learning` link, use the worksheet's `challenge` fields. Keep the notes brief. The same questions apply in chat or when reviewing a course without links.

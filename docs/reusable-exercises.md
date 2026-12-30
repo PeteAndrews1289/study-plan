@@ -9,6 +9,7 @@ A lesson author should be able to change the subject, setting and standards by e
 | Inspect a process or manipulate an illustration | `trace` | An exploration. Ask a separate fresh question to check understanding. |
 | Choose among alternatives or give a short unambiguous answer | `choice` or `answer` | The first try, hints and retries. Keep a prepared answer and feedback for mistakes. |
 | Perform, create or explain | `practice` | Written work, help and reported criteria. Criteria must describe things the learner can actually observe. |
+| Reconsider a decision after new evidence | [`practice` with `caseUpdate`](../.agents/skills/study-plan/references/workbook.md#reveal-new-evidence) | A first decision or pass, a second response before comparison and any later edits. |
 | Compare a reason against a model | `reflect` | An explanation and the learner’s assessment. Place it last. |
 
 Start with the smallest step that captures the goal. If a new subject fits an existing step, change the course JSON. Only add a new behavior to the runtime when existing controls cannot support the activity.

@@ -144,6 +144,13 @@ def signals(task, *, earlier_example=None, sources=()):
     hint = _display(task.get("hint") or "").casefold()
     previews = (earlier_example, *_previews(task),
                 *(passage for source in sources for passage in _teaching(source)))
+    if "caseUpdate" in task:
+        update = task["caseUpdate"]
+        before = (prompt, hint, task.get("code"), *previews)
+        if any(_display(update[key]).casefold() in _display(text).casefold()
+               for key in ("evidence", "prompt") for text in before):
+            notes.append(("early-update", "The new record or its question appears before the decision. "
+                          "Check that a learner can reason from the first record alone."))
     if (task.get("learning", {}).get("purpose") == "apply"
             and prompt and any(prompt in _display(text).casefold() for text in previews)):
         notes.append(("case-copy", "The application prompt appears in a heading or teaching passage. "

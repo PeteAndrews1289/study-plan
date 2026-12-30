@@ -21,6 +21,11 @@ def _task_items(location, task):
     yield location, task
     coach = task.get("coach", {})
     context = dict(original=task["prompt"], claimIds=task.get("claimIds", []))
+    if "caseUpdate" in task:
+        change = task["caseUpdate"]
+        yield location + ".caseUpdate", _text(
+            "caseUpdate", change["prompt"], title=change["title"], evidence=change["evidence"],
+            code=task.get("code"), **context)
     if "rephrase" in coach:
         yield location + ".coach.rephrase", _text("rephrase", coach["rephrase"], **context)
     for key in ("probe", "transfer"):
@@ -77,7 +82,8 @@ def check_display(location, task):
     """Only reject definite display problems. Preserve case, punctuation and code indentation."""
     require(visible(task["prompt"]), f"{location} needs a visible prompt")
     kind = task["kind"]
-    fields = {"choice": ("choices", "feedback"), "answer": ("answers", "success", "retry", "hint"),
+    fields = {"caseUpdate": ("title", "evidence"),
+              "choice": ("choices", "feedback"), "answer": ("answers", "success", "retry", "hint"),
               "practice": ("criteria", "hint"), "reflect": ("rubric",)}
     for key in fields.get(kind, ()):
         values = task[key] if isinstance(task[key], list) else [task[key]]
@@ -202,6 +208,8 @@ def _view(task):
         fields.extend(("caption", "observation"))
     if task["kind"] in ("probe", "transfer", "rephrase"):
         fields.append("original")
+    if task["kind"] == "caseUpdate":
+        fields.extend(("original", "evidence"))
     view = {k: task[k] for k in fields if isinstance(task.get(k), str)}
     if "coach" in task:
         coach = task["coach"]
@@ -261,6 +269,8 @@ def worksheet(course):
         else:
             if task["kind"] == "choice":
                 row["optionReasons"] = [""] * len(task["choices"])
+            if task["kind"] == "caseUpdate":
+                row["counterfactual"] = dict(evidence="", response="")
             if "learning" in task:
                 row["view"]["purpose"] = task["learning"]["purpose"]
                 row["challenge"] = _challenge(location, task, sources, omitted)
@@ -355,6 +365,13 @@ def verify(course, review):
             require(row.get("decision") == "ungraded", f"{location} has a blocked claim. Mark it ungraded.")
             continue
         require(row.get("decision") == "keep", f"{location} needs a resolved decision before delivery.")
+        if task["kind"] == "caseUpdate":
+            other = row.get("counterfactual")
+            require(isinstance(other, dict) and all(
+                visible(other.get(k)) and " ".join(other[k].split()) != " ".join(original.split())
+                for k, original in (("evidence", task["evidence"]), ("response", row["response"]))),
+                f"{location} needs different evidence and a different justified response. "
+                "Try keeping the original decision in one case and changing it in the other.")
         if task["kind"] == "choice":
             choices[location] = task
             require(row["response"] == task["choices"][task["correct"]],

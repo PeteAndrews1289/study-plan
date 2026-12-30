@@ -166,6 +166,35 @@ Step minutes reserve time for the whole activity. They are not an estimate of ho
 
 Draft writing stays in workbook saves. Explicitly showing choices or comparing a response locks that writing for review. Tutor requests may include those submitted responses, help used, self-checks and active seconds. Use non-sensitive examples. Older workbooks need authored material to display readings. Preserve existing records when adding it.
 
+## Reveal new evidence
+
+Use `caseUpdate` on one ordinary `practice` step when the learner needs to make a judgment with partial information. Give a first question that is fair on its own. Teach the decision rule before using it. Keep the new detail out of titles, examples, help, the session plan and visible sources. Use one time budget for both decisions and comparison.
+
+For example, a theater director needs a rehearsal room. A late message might affect a booking, or leave it unchanged. Here is a complete step for a course without objective IDs.
+
+```json
+{
+  "kind": "practice", "minutes": 4, "label": "Book", "title": "The last rehearsal",
+  "prompt": "Book the least expensive room that fits everyone. Twelve actors and one director will attend. The loft holds 12 and costs $40. The hall holds 15 and costs $60. Which room would you book and why?",
+  "hint": "Count everyone who needs a place in the room.",
+  "caseUpdate": {
+    "title": "A message from the stage manager",
+    "evidence": "Two actors will miss rehearsal. One understudy will attend in their place.",
+    "prompt": "Which room would you book now? Give the new head count and explain what determines the price you pay."
+  },
+  "criteria": [
+    "I first counted 13 people, so only the hall fit.",
+    "I then counted 12. The loft now fits everyone and saves $20."
+  ]
+}
+```
+
+Try a second version in which two understudies attend. Keeping the hall is then the right call. Give each version a neutral question. In open decisions, name enough constraints to assess different sound answers. The [question worksheet](question-review.md) records this alternative before you distribute the exercise.
+
+- Reserve at least two minutes. Include a one-line `title` up to 100 characters and distinct `evidence` and `prompt` fields up to 2,000 characters each. Supply at least two distinct criteria. Judge the initial answer first, then how the learner used the new information.
+- Keep the update out of mocks, diagnostic probes, quick checks, recall and follow-up tasks. Use a separate step for a teaching trial, spoken rehearsal or `coach.transfer`. That last option checks another case **after** feedback. This update belongs to the same case **before** feedback.
+- The workbook keeps `initialDecision` when the learner reveals the update. An empty string at that point means a pass, with optional `passReason`. The later `beforeCriteria` captures the answer at comparison. The editable `response` can include subsequent changes. Treat each as learner work, never proof of unaided success. A portable file contains the full case and criteria in its source.
+
 ## Lesson presentation
 
 For a cover drawing, optionally set `illustration` on the course. Choose `produce` for a plate of fruit or `postcard` for a photograph and letter. You can also use `art`, `code`, `language`, `math`, `interview`, `story` or `reading`. Any drawing works with any subject and leaves the lesson layout and scoring unchanged. Omit the field to keep the subject’s default. For an original image, [draw a cover](#draw-a-cover) with a small set of paper inks.

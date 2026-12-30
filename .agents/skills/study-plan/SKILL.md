@@ -82,6 +82,8 @@ For every new skill, identify what the learner must already know and what eviden
 
 Link each new demand to the explanation, demonstration or evidence that makes it fair, including on shorter routes. In workbooks use [teaches and learning](references/workbook.md#link-practice-to-teaching). Separate rehearsal from the intended outcome. For recall, test retrieval after a delay. For application, change one consequential fact and ask what changes, what stays true and why. For performance, have the learner demonstrate the skill on a fresh attempt. Check whether a convincing imitation would fail and a different sound response would pass. Give specific feedback, then adapt from the [actual evidence](references/tutoring.md#verify-understanding). Timing informs workload only.
 
+When judgment under changing evidence is the goal, try a [two-stage case](references/workbook.md#reveal-new-evidence). In chat, wait for a decision and reason or an explicit pass before revealing the new record. Ask what still holds and why. Judge the first decision using only what the learner knew then. Vary whether sound reasoning leads to keeping or changing a decision.
+
 ## Review each question before delivery
 
 Apply [the same question review](references/tutoring.md#review-each-question) in every subject, language and host. Cover all routes, including Explore, recall and new tutor prompts. Try each task from the learner’s position. Fix ambiguity, unsupported keys, giveaways and implausible alternatives before showing it. A learner asking what a question means deserves a clearer prompt without a penalty.
