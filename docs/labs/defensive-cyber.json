@@ -1,10 +1,11 @@
 {
   "id": "defensive-cyber",
+  "version": 2,
   "title": "Before the doors open",
   "request": "I need to brief the festival’s next shift when a report of a data leak arrives just before opening.",
   "facts": ["Defensive cybersecurity", "First incident shift", "25 minutes now", "5 minutes after four days"],
   "question": "What can the next shift safely tell the festival director and do right now?",
-  "rhythm": "Use the suggested blocks, including feedback. Allow five minutes to draft the shift note and two to check it. Return after four full days for a different case.",
+  "rhythm": "Use the suggested blocks, including feedback. Allow four minutes to draft the shift note and three to update and check it. Return after four full days for a different case.",
   "limit": 30,
   "objectives": [
     {
@@ -205,22 +206,28 @@
               "title": "Five minutes to opening",
               "objectiveId": "handoff",
               "learning": {"uses": ["read-records", "shift-brief", "compare-holds"], "purpose": "perform"},
-              "prompt": "It is 17:55. Lists V, W and X are for staff only. Write an internal shift note of up to 100 words for the incoming analyst and duty lead. The director has heard that every visitor’s details were read outside the festival. What is known, what should happen before opening and what will you check next? Record who requests each action and when. Include evidence handling, service continuity, release conditions and your next update. Use five minutes to draft and two to compare.",
-              "code": "17:51  Dispatch D7 · private V sent to outside inbox\n17:52  Dispatch D8 · copy of V sent to same inbox\n17:53  Reader R1 · no coverage outside festival\n17:55  Queue Q4 · W waiting for same inbox\n17:58  X will join queue for same inbox\n18:00  Both go out unless held. Admissions begin.\n\nYou may hold only items already waiting.\nEach item hold takes 3 min.\nLead can pause all list sends in 2 min on request.\nThis covers later arrivals until released.\nTickets run separately and must stay available.\nOnly lead may resume after a staff-only test delivery.\nUse the restricted record. Update lead by 17:59.",
+              "prompt": "It is 17:55. Lists V, W and X are for staff only. The director has heard that every visitor’s details were read outside the festival. Write up to 80 words for the incoming analyst and duty lead. What can you confirm? Who should act now and when will you check the result? Include records to protect, what stays open, who can resume work and under what conditions. Use four minutes to draft and three to update and compare.",
+              "code": "17:51  Dispatch D7 · private V sent to outside inbox\n17:52  Dispatch D8 · copy of V sent to same inbox\n17:53  Reader R1 · no coverage outside festival\n17:55  Queue Q4 · W waiting for same inbox\n17:58  X will join queue for same inbox\n18:00  Both go out unless held. Admissions begin.\n\nYou may hold only items already waiting.\nEach item hold takes 3 min.\nLead can pause all list sends in 2 min on request.\nThis covers later arrivals until released.\nTickets run separately and must stay available.\nLead may run a harmless test during a pause.\nOnly lead may resume after a staff-only test delivery.\nUse the restricted record. Update lead by 17:59.",
               "hint": "Sketch a line for each pending item. Can a hold start before the item arrives? Label any action still awaiting confirmation. Keep one question open for the next shift.",
+              "caseUpdate": {
+                "title": "17:56 · A record from the outside inbox",
+                "evidence": "Reader log R9 covers every opening at that inbox from 17:50 to 17:56. Its only entry is V at 17:54. The log records the file and time of each opening.",
+                "prompt": "Write two lines for the duty lead. What can you now say about the director’s report? Which action do you recommend for W and X, and why? Use the new record and the dispatch deadline to justify what you keep or change."
+              },
               "criteria": [
-                "I distinguished two sends of one private list from a claim about every visitor. I said outside reading is unknown because R1 lacks coverage.",
-                "I requested the lead’s pause immediately. It can cover W and X by 17:57. Starting an individual hold on X at 17:58 would finish at 18:01.",
+                "At 17:55 I reported two sends of one list. Outside reading was unknown because R1 lacks coverage.",
+                "I requested the lead’s pause at 17:55. It can take effect at 17:57 and cover X when it arrives. An individual hold on X could finish only at 18:01.",
                 "I kept tickets available and asked for confirmation that the pause took effect. I did not report an unconfirmed action as complete.",
-                "I identified original records by source, time and ID to preserve intact in the restricted record, including the sends and queue. I recorded who requested the pause and when.",
-                "I gave the lead the release decision after a staff-only test delivery, set an update by 17:59 and named a useful check such as asking the lead for verified outside opening records."
+                "I kept the original dispatch, reader and queue records intact in the restricted record with their IDs and times. I set an update by 17:59. Only the lead may resume after a staff-only test delivery.",
+                "At 17:56 I cited R9 for one opening of V at 17:54. We still cannot count readers or tell which details they saw.",
+                "I kept the pause request and asked the lead to confirm it before 18:00. R9 says nothing about the route for W and X. Both still need protection before dispatch."
               ]
             },
             {
-              "kind": "reflect", "label": "Revise", "minutes": 2,
-              "title": "The next report arrives",
-              "prompt": "At 17:58, the lead confirms that list sends are paused. The outside inbox now supplies a complete reader log for 17:50–17:58 showing one opening of V at 17:54. A routing test is still pending. Write two replacement lines for the duty lead’s 17:59 update. Which claim changed, and what still prevents release?",
-              "rubric": "One opening of V at the outside inbox is now confirmed for that interval. We still lack a count of people or evidence that every visitor’s details were read. The lead confirmed the pause. Leave it in place pending a successful staff delivery test and the lead’s release. If your original note treated a request as complete, correct that timestamp too."
+              "kind": "reflect", "label": "Verify", "minutes": 2,
+              "title": "A receipt from the staff desk",
+              "prompt": "The lead confirms the pause at 17:57 and sends a harmless test through the same route. At 17:58 the staff desk confirms receipt. The lead may resume list sends after a staff-only test delivery. At 17:59, do you recommend resuming or waiting? Name one record and the result that would settle the decision.",
+              "rubric": "The receipt proves arrival at the staff desk. A second copy could have gone elsewhere. Keep list sends paused and tickets available. Ask for the complete courier log for that test ID across all destinations. If it shows delivery to staff alone, the lead can release the pause. A partial log leaves the question open."
             }
           ]
         }

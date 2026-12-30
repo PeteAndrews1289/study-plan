@@ -2,7 +2,7 @@
 from datetime import datetime, timedelta, timezone
 
 from build_workbook import require
-from diagnostics import resolved_steps
+from diagnostics import practice_answered, resolved_steps
 from knowledge_map import _validate_quick_attempt, attempt_outcome
 from scheduling import study_budget
 
@@ -33,6 +33,7 @@ def _status(task, attempt, probe=False):
     if result["status"] == "reported":
         flags = attempt.get("criteria", [])
         if (attempt.get("hint") or attempt.get("confidence") in ("unsure", "guessing")
+                or ("caseUpdate" in task and not practice_answered(task, attempt))
                 or len(flags) != len(task["criteria"]) or not all(flags)):
             return "revisit"
     return result["status"]

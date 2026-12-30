@@ -18,7 +18,7 @@ import webbrowser
 
 from build_workbook import MARKER, embed_progress, render, render_new, require
 from follow_up import preserve_follow_up
-from revise_workbook import read_json_element, read_saved
+from revise_workbook import preserve_case_decisions, read_json_element, read_saved
 
 
 INVALID = (ValueError, KeyError, TypeError, AttributeError, IndexError, RecursionError)
@@ -170,6 +170,7 @@ def save(path, request, *, expected=None):
         updated = _render(course, progress)
         read_saved(updated)
         preserve_follow_up(previous, progress)
+        preserve_case_decisions(previous, progress)
         atomic_write(path, updated)
         if expected is not None:
             expected.accepts(course, progress)

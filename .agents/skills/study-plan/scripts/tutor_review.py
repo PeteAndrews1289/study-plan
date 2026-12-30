@@ -33,6 +33,7 @@ def minimum_minutes(unit):
     if "claimIds" not in unit["steps"][0]:
         return 2 + max(1, len(required_checks(unit))) + extra
     locked = sum(bool(task["claimIds"]) for task in unit["steps"])
+    extra += sum(1 for step in unit["steps"] if step["claimIds"] and "caseUpdate" in step)
     checks = independent_checks(unit["steps"])
     return 1 + locked + len(checks) + int(not unit["steps"][-1]["claimIds"]) + extra
 
@@ -88,14 +89,15 @@ def reviewed_lesson(unit, issues, mappings=None):
     return dict(unit, steps=steps)
 
 
-def has_teaching(unit):
-    return any("teaching" in step for _, group in activity_groups(unit) for step in group)
+def has_hidden_material(unit):
+    return any("teaching" in step or "caseUpdate" in step
+               for _, group in activity_groups(unit) for step in group)
 
 
 def teaching_context(unit, entry=None, cleared=False):
     """Retain only seen examples. Keep future checks and their keys local."""
     if entry is None:
-        if not has_teaching(unit):
+        if not has_hidden_material(unit):
             # Future practice material can contain worked solutions to other checks.
             return dict(unit, steps=[{k: v for k, v in step.items() if k not in ("coach", "topic")}
                                      for step in unit["steps"]])
@@ -108,14 +110,19 @@ def teaching_context(unit, entry=None, cleared=False):
             item = {k: step[k] for k in fields if k in step}
             if "teaching" in step:
                 item["teaching"] = {k: step["teaching"][k] for k in ("level", "minutes")}
+            if "caseUpdate" in step and step.get("claimIds"):
+                item["minimumMinutes"] = 2
             outline["steps"].append(item)
         return outline
 
     steps = list(unit["steps"])
     for index, step in enumerate(steps):
-        if "teaching" not in step and "coach" not in step:
+        if not {"teaching", "coach", "caseUpdate"}.intersection(step):
             continue
         attempt = entry["attempts"][index + int(bool(unit.get("openingMinutes")))]
+        if "caseUpdate" in step and (not attempt.get("decisionLocked") or attempt.get("ungraded")):
+            steps[index] = task_for_review(step, {"ungraded": True})
+            continue
         if cleared or attempt.get("ungraded"):
             steps[index] = {k: v for k, v in step.items() if k not in ("teaching", "coach")}
             continue
@@ -130,6 +137,8 @@ def teaching_context(unit, entry=None, cleared=False):
             steps[index] = {k: v for k, v in step.items() if k != "coach"}
             if visible:
                 steps[index]["coach"] = visible
+            continue
+        if "teaching" not in step:
             continue
         config = step["teaching"]
         seen = attempt.get("teaching", {}).get("seen", [])
@@ -183,7 +192,7 @@ def evidence(course, progress):
     teaching = history.pop("teachingPlan", None)
     # Some courses reuse the task prompt in the plain-language timetable.
     for item in history["upcoming"]:
-        if has_teaching(path["lessons"][item["number"] - 1]):
+        if has_hidden_material(path["lessons"][item["number"] - 1]):
             item["session"] = item["session"][:3]
     if latest is not None:
         submitted = path["lessons"][latest-1]
@@ -228,8 +237,12 @@ def evidence(course, progress):
                 if room < rows[latest][2]:
                     history["replan"] = "The complete mock needs its full session. Replan before starting."
             elif room > reserved:
-                visible = reviewed_lesson(upcoming, history["claimIssues"]) if "claims" in course else upcoming
-                history["nextLesson"] = teaching_context({k: v for k, v in visible.items() if k != "deferredActivity"})
+                # Redact the whole outline before an expired source can remove
+                # the marker for a hidden case but leave a revealing reflection.
+                visible = teaching_context({k: v for k, v in upcoming.items() if k != "deferredActivity"})
+                if "claims" in course:
+                    visible = reviewed_lesson(visible, history["claimIssues"])
+                history["nextLesson"] = visible
                 recall = planned_recall(history, course, room - reserved)
                 if teaching and not reviewed:
                     history["teachingPlan"] = teaching
@@ -335,6 +348,7 @@ def require_fresh_opening(info, lesson, opening):
         for check in record["checks"]:
             coach = check.get("coach", {})
             existing.extend(coach[key]["prompt"] for key in ("probe", "transfer") if key in coach)
+            existing.extend(teaching_strings(check.get("caseUpdate", {})))
         existing.extend(probe["task"]["prompt"] for probe in record.get("diagnostic", {}).get("probes", []))
         for key in ("mapCheck", "recallCheck"):
             if key in record:
@@ -343,6 +357,7 @@ def require_fresh_opening(info, lesson, opening):
             existing.append(record["warmup"]["prompt"])
     for step in info["submittedLesson"]["steps"] + original["steps"] + lesson["steps"]:
         existing.extend(teaching_strings(step.get("coach", {})))
+        existing.extend(teaching_strings(step.get("caseUpdate", {})))
         existing.extend(teaching_strings(step.get("topic", {})))
         if "prompt" in step:
             existing.append(step["prompt"])
@@ -413,9 +428,8 @@ def revised_page(page, response, *, expected=None):
         state = progress["paths"][progress["active"]]
         upcoming = effective_path(path, state)["lessons"][number]
         guard_replacement(upcoming, replacement, course.get("objectives", ()), context=info)
-        if teaching or any("coach" in step or "topic" in step for step in upcoming["steps"]):
-            # Compare the proposed opening against the private original locally.
-            info = dict(info, nextLesson=upcoming)
+        # Compare the proposed opening against the private original locally.
+        info = dict(info, nextLesson=upcoming)
         if "adaptation" in info:
             validate_opening(info, response, skills, replacement)
         if "openingProbe" in info:

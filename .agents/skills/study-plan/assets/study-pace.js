@@ -48,7 +48,8 @@ const studyPace=(()=>{
        a.activeSeconds>3600||!a.ok||a.skipped||a.shown||a.ungraded||sourceIssue(other))return false;
     if((a.hint&&!a.coach?.read)||a.coach?.borrowed||a.coach?.probe||a.coach?.comparedProbe)return false;
     if(Math.max(task.minutes,other.minutes)>1.5*Math.min(task.minutes,other.minutes))return false;
-    return !!task.rehearsal===!!other.rehearsal&&
+    return !!task.rehearsal===!!other.rehearsal&&!!task.caseUpdate===!!other.caseUpdate&&
+      (!other.caseUpdate||caseAnswered(a))&&
       !!task.coach?.commitFirst===!!other.coach?.commitFirst&&
       !!task.coach?.transfer===!!other.coach?.transfer&&
       reading===!!a.coach?.read&&

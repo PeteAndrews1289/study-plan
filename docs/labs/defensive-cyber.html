@@ -1128,6 +1128,18 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
   body[data-study] label:has(textarea),body[data-study] label:has(input:not([type])){border-bottom:1px solid #999}
 }
 .coach-aid,.coach-follow,.coach-rephrase{max-width:65ch;overflow-wrap:anywhere}
+.case-initial,.case-pass,.case-original,.case-update,.case-comparison{max-width:65ch;overflow-wrap:anywhere}
+.case-pass summary,.case-pass .plain{padding-block:10px;min-height:44px}
+.case-pass textarea{min-height:72px}
+.case-original{padding:16px 0 4px;border-top:1px solid var(--line);margin-top:20px;scroll-margin-block-start:8px}
+.case-initial textarea,.case-update+label textarea,.case-pass textarea{font-weight:400;line-height:1.42}
+.case-update+label+p{margin-top:8px}
+.case-original strong{color:var(--muted);font-size:.91rem}
+.case-original p,.case-comparison p,.case-update p{white-space:pre-wrap;margin:6px 0;line-height:1.55}
+.case-update{border-inline-start:3px solid var(--mark,var(--green));padding-inline-start:clamp(12px,2vw,24px);margin:20px 0}
+.case-update h2{font-size:clamp(22px,2.8vw,29px);line-height:1.2;margin:6px 0 12px;scroll-margin-block-start:70px}
+.case-update .case-question{margin-top:14px;font-weight:600}
+.case-comparison p{padding:4px 0}
 .lesson-feedback{max-width:60ch;overflow-wrap:anywhere;border-top:1px solid var(--line);margin:16px 0 0}
 .lesson-feedback summary{padding:12px 0;font-size:.91rem;line-height:1.4}
 .lesson-feedback summary span{display:block;color:var(--muted);font-weight:400;margin-top:4px}
@@ -1614,7 +1626,7 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
 </template>
 
 <script id="progress" type="application/json">null</script>
-<script id="data" type="application/json">{"id":"defensive-cyber","title":"Before the doors open","request":"I need to brief the festival’s next shift when a report of a data leak arrives just before opening.","facts":["Defensive cybersecurity","First incident shift","25 minutes now","5 minutes after four days"],"question":"What can the next shift safely tell the festival director and do right now?","rhythm":"Use the suggested blocks, including feedback. Allow five minutes to draft the shift note and two to check it. Return after four full days for a different case.","limit":30,"objectives":[{"id":"impact","area":"Incident analysis","label":"Bound the impact","criterion":"Use the record type, time span and unique items to distinguish confirmed effects from claims and unresolved scope."},{"id":"response","area":"Service continuity","label":"Choose a response","criterion":"Identify a permitted temporary action that covers the risk before the cutoff while keeping an essential service available."},{"id":"handoff","area":"Incident coordination","label":"Write a shift note","prerequisites":["impact","response"],"criterion":"Give the next shift a supported finding, an open question, a decision with an owner, a record to protect, a service plan and a timed check for resuming work."}],"paths":[{"name":"Lantern Festival incident desk","detail":"Opening night is sold out. You are the analyst on duty. A colleague wants to know whether to stop admissions.","goal":"Write a short internal handoff a colleague can act on before the next deadline.","omit":"This is a fictional tabletop. All clocks show the same local time. Each case gives its own rules. Work on paper or in this file only. Use no real records, systems or messages.","maxWindowMinutes":25,"groups":[{"label":"Opening night","title":"The incident desk","sessions":[["Today",25,25,"Before the doors open","Read the records, compare two ways to protect a service and draft the next shift’s note.","Back each decision with a record or a case rule. Revise one line as new evidence arrives."]]}],"lessons":[{"steps":[{"kind":"trace","label":"Read","minutes":4,"title":"A report from the gallery","teaches":["read-records"],"topic":{"title":"How much of a report can you confirm?","objectives":["impact"],"sections":[{"title":"Put a verb beside each record","text":"A caller says the guest list leaked. What did anyone actually observe? A log is a sequence of recorded events. In this exercise, the desk records requests, the courier records a successful delivery to a destination and the reader records each time someone opens a file. Each answers a different question. A delivery to the wrong destination leaves open who read the contents or why the route changed."},{"title":"Count the right thing","text":"Match the item identifier and destination across records. Two deliveries of the same file count twice for deliveries but once for distinct files. A news post quoting the caller adds another report without adding another observation. A claim about people needs evidence about people."},{"title":"Look for the edge of the log","text":"Mark the period and service each log covers. Here a complete log contains every event of its stated type in that scope. An empty complete log can settle a narrow question. A gap leaves room for events you cannot count. Report what you can verify and ask for the missing record that would settle the rest."}],"example":{"title":"Two alerts at the poster desk","text":"At 10:02 the desk requests two private proofs, P and Q, for a public display. Two alerts repeat that request. The complete display log for 10:00–10:05 shows P appearing twice. We can confirm one distinct proof on display in that interval. Q never appeared there during the interval. To count viewers we would need a separate audience record."}},"prompt":"A curator reports that both gallery files were opened. Read one row at a time. Before revealing each explanation, say how many distinct files you can confirm were opened between 11:00 and 11:10.","reveal":"on-request","lines":[["11:01 · Courier delivered G2 and G3.","The courier observed arrival. Both could still be unopened.","No opening confirmed yet."],["11:03 and 11:04 · Reader opened G3.","Each event names the same file. Count the distinct identifier once.","At least one file."],["11:10 · Reader coverage report shows a gap from 11:05 to 11:08.","G2 could have opened during the gap. Request that interval from the gallery’s backup reader log.","G3 confirmed. G2 unresolved."]]},{"kind":"choice","label":"Assess","minutes":2,"title":"The press desk","objectiveId":"impact","learning":{"uses":["read-records"],"purpose":"apply"},"prompt":"Only the jury may receive draft reviews. A volunteer says all three went to Press. For 12:00–12:10, which finding gives the full confirmed count of distinct drafts delivered to Press and treats the remaining evidence fairly? Give your reason before choosing.","code":"12:01  Request  A, B, C → Press\n12:03  Courier  A → Press\n12:04  Courier  B → Jury\n12:05  Courier  A → Press\n12:06–12:08  Courier log missing\n12:09  Courier  C → Press","coach":{"commitFirst":true},"choices":["Two confirmed. B reached only the jury.","Three confirmed. Press took three deliveries.","Two confirmed. B may also have reached Press."],"correct":2,"feedback":["B reached the jury, but another copy could have gone to Press during the missing interval. The jury receipt cannot settle that question.","Three Press deliveries appear. A accounts for two of them. Which distinct draft lacks a Press receipt?","A and C reached Press. The two A receipts refer to one draft. B reached the jury and could also have reached Press during the gap. Request the missing courier records."]},{"kind":"choice","label":"Compare","minutes":2,"title":"The sponsor call","objectiveId":"impact","learning":{"uses":["read-records"],"purpose":"apply"},"prompt":"A sponsor says someone opened private proof L at the public kiosk at 13:03. What can the desk establish about delivery and opening at that kiosk during 13:00–13:10? Explain which record settles each part.","code":"13:01  Kiosk requested L\n13:02  Courier delivered L to kiosk\n13:03  Kiosk reader opened M\n13:05  Sponsor repeated the request report\n13:00–13:10  Kiosk reader log complete\n13:06–13:08  Courier log missing","choices":["L arrived. The kiosk never opened L in that interval.","L arrived. A gap leaves its opening at the kiosk undecided.","L arrived. The kiosk opened it before the sponsor called."],"correct":0,"feedback":["The delivery is visible before the gap. The complete kiosk reader log lists only M. You can rule out opening L there in that interval while leaving other times and places open.","The gap belongs to the courier. Which log covers every opening at the kiosk for the full interval?","The request names L, but the recorded opening names M. The sponsor repeated the request report."]},{"kind":"trace","label":"Plan","minutes":4,"title":"Who can make the call?","teaches":["shift-brief"],"topic":{"title":"What must keep working while you investigate?","objectives":["response","handoff"],"sections":[{"title":"Work backwards from the next possible harm","text":"For this festival, containment means keeping a problem from spreading. A hold pauses work until an authorized person releases it. It cannot undo a past delivery. Identify every pending item at risk, when it can leave and how long a hold takes. An immediate request for approval still costs time. If no permitted option can meet the cutoff, tell the lead what remains at risk."},{"title":"Test the cost of each option","text":"Identify the service that must continue and the route it needs. Choose a reversible option that covers every at-risk item in time, stays within your authority and disrupts the least other work. A narrow hold can miss later arrivals. A wider one may work if a verified alternative keeps the essential service going."},{"title":"Leave a decision another person can check","text":"In the festival’s restricted incident record, keep the original logs intact with source, time and identifier. Record who requested what and distinguish a request from a confirmed result. Give the next shift a question that could change the plan. Name the owner, evidence needed to lift the hold and next update time. Only the festival spokesperson issues public statements."}],"example":{"title":"An internal update from the print room","text":"14:00 · Printer log P4 shows a private badge in the public tray. Collection is unknown. A second badge is due at 14:04. I requested the print lead’s two-minute hold on badge jobs. Posters continue separately. Keep P4 intact in the restricted record. Lead to confirm the hold by 14:02 and release only after a test badge reaches the staff tray. I’ll update the duty manager at 14:03."}},"prompt":"At 15:00 a private film is scheduled on the lobby screen for 15:05. The screen also carries required directions. A verified sign can replace those directions in one minute. You may put up the sign and then pause the screen in two more minutes. Only the lead may restart after a correct preview. Predict your plan and what you would check.","reveal":"on-request","lines":[["15:00 · Compare the sign and the pause with the deadline.","Post the sign first so directions remain available. One minute plus two finishes at 15:03.","Two minutes to spare."],["15:03 · Screen monitor S6 confirms the pause.","Preserve S6 with its source and time. A scheduled showing alone leaves earlier viewing uncertain.","Pause confirmed. Earlier viewing unresolved."],["15:04 · The next shift takes over.","Ask the lead to verify the preview before restart. Have the desk check the earlier play log and report to the lead at 15:10.","Keep the sign in place until directions return."]]},{"kind":"trace","label":"Explore","minutes":2,"title":"A change at the ticket desk","teaches":["compare-holds"],"prompt":"Two private lists may leave the ticket desk in three minutes. One is waiting now and the other arrives in a minute. A hold on the first list covers that item alone. A desk hold covers both lists and blocks ticket printing. Both holds are authorized and immediate. Predict when all guests can still enter on time and both lists stay put. Change one setting at a time.","visual":{"version":2,"type":"scenario","title":"Three minutes until dispatch","description":"Compare the effects on two private lists and 20 waiting guests at this fictional desk.","assumption":"If the desk is open, it prints all 20 tickets in time. A ready spare desk can print all 20 independently. Each list outside the hold leaves on schedule.","factors":[{"label":"Hold","options":["First list","Whole desk"]},{"label":"Spare desk","options":["Closed","Ready"]}],"metrics":[{"label":"Private lists","unit":"leaving"},{"label":"Guests","unit":"delayed"}],"outcomes":[{"at":[0,0],"mechanism":"The second list arrives after the item hold. The main printer runs.","effect":"One list leaves. Everyone enters.","values":["1","0"]},{"at":[0,1],"mechanism":"The spare printer adds capacity but leaves the second list outside the hold.","effect":"One list still leaves. Everyone enters.","values":["1","0"]},{"at":[1,0],"mechanism":"The desk hold catches both lists and stops the only available printer.","effect":"Both lists stay. Twenty guests wait.","values":["0","20"]},{"at":[1,1],"mechanism":"The desk hold catches both lists. The spare printer takes every ticket.","effect":"Both lists stay. Everyone enters.","values":["0","0"]}]},"lines":[["Compare the two holds while the spare desk is closed.","Holding one list lets the later one leave. Holding the whole desk stops both and delays all 20 guests.","Neither meets both goals."],["Open the spare desk. Compare the holds again.","Its printer can issue all 20 tickets in time. Only a desk hold covers the second list.","A desk hold with the spare ready meets both goals."]]},{"kind":"choice","label":"Decide","minutes":2,"title":"The volunteer desk","objectiveId":"response","learning":{"uses":["shift-brief","compare-holds"],"purpose":"apply"},"prompt":"It is 16:00. Two private rosters will go to the wrong venue at 16:05. Both are already waiting. No more will arrive. The same desk must print passes continuously. All proposed holds can be lifted. Which single plan protects both rosters before dispatch and keeps passes available? Explain the timing.","code":"Analyst (you) · one roster hold takes 2 min\nYou handle one roster at a time.\nLead · desk hold takes 3 min including approval\nDesk hold stops printing. Spare opens 16:04.\nOwner · roster-only batch hold takes 6 min\nRoster holds leave printing available.","choices":["Request the lead’s desk hold now and use the spare when it opens.","Place a hold on each roster in turn and keep the main printer in use.","Request the owner’s batch hold now and keep the main printer in use."],"correct":1,"feedback":["A desk hold at 16:03 catches both rosters. The spare opens at 16:04, leaving one minute without passes.","The first hold finishes at 16:02 and the second at 16:04. Both rosters are present, so the two holds cover the whole risk. Printing continues.","The batch hold protects printing and covers both items, but it takes effect at 16:06. Compare that with dispatch at 16:05."]},{"kind":"practice","label":"Brief","minutes":7,"title":"Five minutes to opening","objectiveId":"handoff","learning":{"uses":["read-records","shift-brief","compare-holds"],"purpose":"perform"},"prompt":"It is 17:55. Lists V, W and X are for staff only. Write an internal shift note of up to 100 words for the incoming analyst and duty lead. The director has heard that every visitor’s details were read outside the festival. What is known, what should happen before opening and what will you check next? Record who requests each action and when. Include evidence handling, service continuity, release conditions and your next update. Use five minutes to draft and two to compare.","code":"17:51  Dispatch D7 · private V sent to outside inbox\n17:52  Dispatch D8 · copy of V sent to same inbox\n17:53  Reader R1 · no coverage outside festival\n17:55  Queue Q4 · W waiting for same inbox\n17:58  X will join queue for same inbox\n18:00  Both go out unless held. Admissions begin.\n\nYou may hold only items already waiting.\nEach item hold takes 3 min.\nLead can pause all list sends in 2 min on request.\nThis covers later arrivals until released.\nTickets run separately and must stay available.\nOnly lead may resume after a staff-only test delivery.\nUse the restricted record. Update lead by 17:59.","hint":"Sketch a line for each pending item. Can a hold start before the item arrives? Label any action still awaiting confirmation. Keep one question open for the next shift.","criteria":["I distinguished two sends of one private list from a claim about every visitor. I said outside reading is unknown because R1 lacks coverage.","I requested the lead’s pause immediately. It can cover W and X by 17:57. Starting an individual hold on X at 17:58 would finish at 18:01.","I kept tickets available and asked for confirmation that the pause took effect. I did not report an unconfirmed action as complete.","I identified original records by source, time and ID to preserve intact in the restricted record, including the sends and queue. I recorded who requested the pause and when.","I gave the lead the release decision after a staff-only test delivery, set an update by 17:59 and named a useful check such as asking the lead for verified outside opening records."]},{"kind":"reflect","label":"Revise","minutes":2,"title":"The next report arrives","prompt":"At 17:58, the lead confirms that list sends are paused. The outside inbox now supplies a complete reader log for 17:50–17:58 showing one opening of V at 17:54. A routing test is still pending. Write two replacement lines for the duty lead’s 17:59 update. Which claim changed, and what still prevents release?","rubric":"One opening of V at the outside inbox is now confirmed for that interval. We still lack a count of people or evidence that every visitor’s details were read. The lead confirmed the pause. Leave it in place pending a successful staff delivery test and the lead’s release. If your original note treated a request as complete, correct that timestamp too."}]}],"followUp":{"afterDays":4,"task":{"kind":"practice","objectiveId":"handoff","label":"Return","minutes":5,"title":"A disputed timetable","prompt":"At 09:10, prepare a short internal handoff from memory for the library supervisor. A caller says every branch displayed the wrong closing time. Use the fictional rules below. Explain the scope, your immediate decision and the next check. Include service continuity, evidence, authorization and timing. Name a way to resolve any uncertainty. Allow three minutes to draft and two to compare.","code":"09:05  Approved schedule A2 · closes 18:00\n09:07  Screen log E9 · East shows 17:00\n09:08  Screen log W4 · West shows 18:00\n09:09  Monitor M2 · no North reports since 09:00\nOnly these three branches exist.\n\nRemove any confirmed incorrect hours\nbefore 09:15. Directions must remain visible.\nYou may replace East’s hours with an approved\nnotice in 2 min. Directions remain on screen.\nSupervisor can blank all screens immediately.\nPaper directions arrive at 09:20.\nSupervisor restores normal display only after\na preview matches A2. Keep originals in the\nrestricted record. Update supervisor at 09:14.","hint":"Compare each observation with the approved schedule at the time shown. What information would disappear with a wider response?","criteria":["I reported the East discrepancy and the correct West observation at their recorded times. North’s display remains unknown. I did not infer a cause or a viewer count.","I chose the permitted East notice, due in place by 09:12, and kept directions visible. Blanking every screen would lose directions until 09:20.","I preserved the original schedule and observations with their IDs and times in the restricted record and logged my decision. I sought an independent North observation, such as a report from branch staff.","I included an East confirmation check and a 09:14 update for the supervisor. Only the supervisor can restore the usual display after a preview matches A2."]}}}]}</script>
+<script id="data" type="application/json">{"id":"defensive-cyber","version":2,"title":"Before the doors open","request":"I need to brief the festival’s next shift when a report of a data leak arrives just before opening.","facts":["Defensive cybersecurity","First incident shift","25 minutes now","5 minutes after four days"],"question":"What can the next shift safely tell the festival director and do right now?","rhythm":"Use the suggested blocks, including feedback. Allow four minutes to draft the shift note and three to update and check it. Return after four full days for a different case.","limit":30,"objectives":[{"id":"impact","area":"Incident analysis","label":"Bound the impact","criterion":"Use the record type, time span and unique items to distinguish confirmed effects from claims and unresolved scope."},{"id":"response","area":"Service continuity","label":"Choose a response","criterion":"Identify a permitted temporary action that covers the risk before the cutoff while keeping an essential service available."},{"id":"handoff","area":"Incident coordination","label":"Write a shift note","prerequisites":["impact","response"],"criterion":"Give the next shift a supported finding, an open question, a decision with an owner, a record to protect, a service plan and a timed check for resuming work."}],"paths":[{"name":"Lantern Festival incident desk","detail":"Opening night is sold out. You are the analyst on duty. A colleague wants to know whether to stop admissions.","goal":"Write a short internal handoff a colleague can act on before the next deadline.","omit":"This is a fictional tabletop. All clocks show the same local time. Each case gives its own rules. Work on paper or in this file only. Use no real records, systems or messages.","maxWindowMinutes":25,"groups":[{"label":"Opening night","title":"The incident desk","sessions":[["Today",25,25,"Before the doors open","Read the records, compare two ways to protect a service and draft the next shift’s note.","Back each decision with a record or a case rule. Revise one line as new evidence arrives."]]}],"lessons":[{"steps":[{"kind":"trace","label":"Read","minutes":4,"title":"A report from the gallery","teaches":["read-records"],"topic":{"title":"How much of a report can you confirm?","objectives":["impact"],"sections":[{"title":"Put a verb beside each record","text":"A caller says the guest list leaked. What did anyone actually observe? A log is a sequence of recorded events. In this exercise, the desk records requests, the courier records a successful delivery to a destination and the reader records each time someone opens a file. Each answers a different question. A delivery to the wrong destination leaves open who read the contents or why the route changed."},{"title":"Count the right thing","text":"Match the item identifier and destination across records. Two deliveries of the same file count twice for deliveries but once for distinct files. A news post quoting the caller adds another report without adding another observation. A claim about people needs evidence about people."},{"title":"Look for the edge of the log","text":"Mark the period and service each log covers. Here a complete log contains every event of its stated type in that scope. An empty complete log can settle a narrow question. A gap leaves room for events you cannot count. Report what you can verify and ask for the missing record that would settle the rest."}],"example":{"title":"Two alerts at the poster desk","text":"At 10:02 the desk requests two private proofs, P and Q, for a public display. Two alerts repeat that request. The complete display log for 10:00–10:05 shows P appearing twice. We can confirm one distinct proof on display in that interval. Q never appeared there during the interval. To count viewers we would need a separate audience record."}},"prompt":"A curator reports that both gallery files were opened. Read one row at a time. Before revealing each explanation, say how many distinct files you can confirm were opened between 11:00 and 11:10.","reveal":"on-request","lines":[["11:01 · Courier delivered G2 and G3.","The courier observed arrival. Both could still be unopened.","No opening confirmed yet."],["11:03 and 11:04 · Reader opened G3.","Each event names the same file. Count the distinct identifier once.","At least one file."],["11:10 · Reader coverage report shows a gap from 11:05 to 11:08.","G2 could have opened during the gap. Request that interval from the gallery’s backup reader log.","G3 confirmed. G2 unresolved."]]},{"kind":"choice","label":"Assess","minutes":2,"title":"The press desk","objectiveId":"impact","learning":{"uses":["read-records"],"purpose":"apply"},"prompt":"Only the jury may receive draft reviews. A volunteer says all three went to Press. For 12:00–12:10, which finding gives the full confirmed count of distinct drafts delivered to Press and treats the remaining evidence fairly? Give your reason before choosing.","code":"12:01  Request  A, B, C → Press\n12:03  Courier  A → Press\n12:04  Courier  B → Jury\n12:05  Courier  A → Press\n12:06–12:08  Courier log missing\n12:09  Courier  C → Press","coach":{"commitFirst":true},"choices":["Two confirmed. B reached only the jury.","Three confirmed. Press took three deliveries.","Two confirmed. B may also have reached Press."],"correct":2,"feedback":["B reached the jury, but another copy could have gone to Press during the missing interval. The jury receipt cannot settle that question.","Three Press deliveries appear. A accounts for two of them. Which distinct draft lacks a Press receipt?","A and C reached Press. The two A receipts refer to one draft. B reached the jury and could also have reached Press during the gap. Request the missing courier records."]},{"kind":"choice","label":"Compare","minutes":2,"title":"The sponsor call","objectiveId":"impact","learning":{"uses":["read-records"],"purpose":"apply"},"prompt":"A sponsor says someone opened private proof L at the public kiosk at 13:03. What can the desk establish about delivery and opening at that kiosk during 13:00–13:10? Explain which record settles each part.","code":"13:01  Kiosk requested L\n13:02  Courier delivered L to kiosk\n13:03  Kiosk reader opened M\n13:05  Sponsor repeated the request report\n13:00–13:10  Kiosk reader log complete\n13:06–13:08  Courier log missing","choices":["L arrived. The kiosk never opened L in that interval.","L arrived. A gap leaves its opening at the kiosk undecided.","L arrived. The kiosk opened it before the sponsor called."],"correct":0,"feedback":["The delivery is visible before the gap. The complete kiosk reader log lists only M. You can rule out opening L there in that interval while leaving other times and places open.","The gap belongs to the courier. Which log covers every opening at the kiosk for the full interval?","The request names L, but the recorded opening names M. The sponsor repeated the request report."]},{"kind":"trace","label":"Plan","minutes":4,"title":"Who can make the call?","teaches":["shift-brief"],"topic":{"title":"What must keep working while you investigate?","objectives":["response","handoff"],"sections":[{"title":"Work backwards from the next possible harm","text":"For this festival, containment means keeping a problem from spreading. A hold pauses work until an authorized person releases it. It cannot undo a past delivery. Identify every pending item at risk, when it can leave and how long a hold takes. An immediate request for approval still costs time. If no permitted option can meet the cutoff, tell the lead what remains at risk."},{"title":"Test the cost of each option","text":"Identify the service that must continue and the route it needs. Choose a reversible option that covers every at-risk item in time, stays within your authority and disrupts the least other work. A narrow hold can miss later arrivals. A wider one may work if a verified alternative keeps the essential service going."},{"title":"Leave a decision another person can check","text":"In the festival’s restricted incident record, keep the original logs intact with source, time and identifier. Record who requested what and distinguish a request from a confirmed result. Give the next shift a question that could change the plan. Name the owner, evidence needed to lift the hold and next update time. Only the festival spokesperson issues public statements."}],"example":{"title":"An internal update from the print room","text":"14:00 · Printer log P4 shows a private badge in the public tray. Collection is unknown. A second badge is due at 14:04. I requested the print lead’s two-minute hold on badge jobs. Posters continue separately. Keep P4 intact in the restricted record. Lead to confirm the hold by 14:02 and release only after a test badge reaches the staff tray. I’ll update the duty manager at 14:03."}},"prompt":"At 15:00 a private film is scheduled on the lobby screen for 15:05. The screen also carries required directions. A verified sign can replace those directions in one minute. You may put up the sign and then pause the screen in two more minutes. Only the lead may restart after a correct preview. Predict your plan and what you would check.","reveal":"on-request","lines":[["15:00 · Compare the sign and the pause with the deadline.","Post the sign first so directions remain available. One minute plus two finishes at 15:03.","Two minutes to spare."],["15:03 · Screen monitor S6 confirms the pause.","Preserve S6 with its source and time. A scheduled showing alone leaves earlier viewing uncertain.","Pause confirmed. Earlier viewing unresolved."],["15:04 · The next shift takes over.","Ask the lead to verify the preview before restart. Have the desk check the earlier play log and report to the lead at 15:10.","Keep the sign in place until directions return."]]},{"kind":"trace","label":"Explore","minutes":2,"title":"A change at the ticket desk","teaches":["compare-holds"],"prompt":"Two private lists may leave the ticket desk in three minutes. One is waiting now and the other arrives in a minute. A hold on the first list covers that item alone. A desk hold covers both lists and blocks ticket printing. Both holds are authorized and immediate. Predict when all guests can still enter on time and both lists stay put. Change one setting at a time.","visual":{"version":2,"type":"scenario","title":"Three minutes until dispatch","description":"Compare the effects on two private lists and 20 waiting guests at this fictional desk.","assumption":"If the desk is open, it prints all 20 tickets in time. A ready spare desk can print all 20 independently. Each list outside the hold leaves on schedule.","factors":[{"label":"Hold","options":["First list","Whole desk"]},{"label":"Spare desk","options":["Closed","Ready"]}],"metrics":[{"label":"Private lists","unit":"leaving"},{"label":"Guests","unit":"delayed"}],"outcomes":[{"at":[0,0],"mechanism":"The second list arrives after the item hold. The main printer runs.","effect":"One list leaves. Everyone enters.","values":["1","0"]},{"at":[0,1],"mechanism":"The spare printer adds capacity but leaves the second list outside the hold.","effect":"One list still leaves. Everyone enters.","values":["1","0"]},{"at":[1,0],"mechanism":"The desk hold catches both lists and stops the only available printer.","effect":"Both lists stay. Twenty guests wait.","values":["0","20"]},{"at":[1,1],"mechanism":"The desk hold catches both lists. The spare printer takes every ticket.","effect":"Both lists stay. Everyone enters.","values":["0","0"]}]},"lines":[["Compare the two holds while the spare desk is closed.","Holding one list lets the later one leave. Holding the whole desk stops both and delays all 20 guests.","Neither meets both goals."],["Open the spare desk. Compare the holds again.","Its printer can issue all 20 tickets in time. Only a desk hold covers the second list.","A desk hold with the spare ready meets both goals."]]},{"kind":"choice","label":"Decide","minutes":2,"title":"The volunteer desk","objectiveId":"response","learning":{"uses":["shift-brief","compare-holds"],"purpose":"apply"},"prompt":"It is 16:00. Two private rosters will go to the wrong venue at 16:05. Both are already waiting. No more will arrive. The same desk must print passes continuously. All proposed holds can be lifted. Which single plan protects both rosters before dispatch and keeps passes available? Explain the timing.","code":"Analyst (you) · one roster hold takes 2 min\nYou handle one roster at a time.\nLead · desk hold takes 3 min including approval\nDesk hold stops printing. Spare opens 16:04.\nOwner · roster-only batch hold takes 6 min\nRoster holds leave printing available.","choices":["Request the lead’s desk hold now and use the spare when it opens.","Place a hold on each roster in turn and keep the main printer in use.","Request the owner’s batch hold now and keep the main printer in use."],"correct":1,"feedback":["A desk hold at 16:03 catches both rosters. The spare opens at 16:04, leaving one minute without passes.","The first hold finishes at 16:02 and the second at 16:04. Both rosters are present, so the two holds cover the whole risk. Printing continues.","The batch hold protects printing and covers both items, but it takes effect at 16:06. Compare that with dispatch at 16:05."]},{"kind":"practice","label":"Brief","minutes":7,"title":"Five minutes to opening","objectiveId":"handoff","learning":{"uses":["read-records","shift-brief","compare-holds"],"purpose":"perform"},"prompt":"It is 17:55. Lists V, W and X are for staff only. The director has heard that every visitor’s details were read outside the festival. Write up to 80 words for the incoming analyst and duty lead. What can you confirm? Who should act now and when will you check the result? Include records to protect, what stays open, who can resume work and under what conditions. Use four minutes to draft and three to update and compare.","code":"17:51  Dispatch D7 · private V sent to outside inbox\n17:52  Dispatch D8 · copy of V sent to same inbox\n17:53  Reader R1 · no coverage outside festival\n17:55  Queue Q4 · W waiting for same inbox\n17:58  X will join queue for same inbox\n18:00  Both go out unless held. Admissions begin.\n\nYou may hold only items already waiting.\nEach item hold takes 3 min.\nLead can pause all list sends in 2 min on request.\nThis covers later arrivals until released.\nTickets run separately and must stay available.\nLead may run a harmless test during a pause.\nOnly lead may resume after a staff-only test delivery.\nUse the restricted record. Update lead by 17:59.","hint":"Sketch a line for each pending item. Can a hold start before the item arrives? Label any action still awaiting confirmation. Keep one question open for the next shift.","caseUpdate":{"title":"17:56 · A record from the outside inbox","evidence":"Reader log R9 covers every opening at that inbox from 17:50 to 17:56. Its only entry is V at 17:54. The log records the file and time of each opening.","prompt":"Write two lines for the duty lead. What can you now say about the director’s report? Which action do you recommend for W and X, and why? Use the new record and the dispatch deadline to justify what you keep or change."},"criteria":["At 17:55 I reported two sends of one list. Outside reading was unknown because R1 lacks coverage.","I requested the lead’s pause at 17:55. It can take effect at 17:57 and cover X when it arrives. An individual hold on X could finish only at 18:01.","I kept tickets available and asked for confirmation that the pause took effect. I did not report an unconfirmed action as complete.","I kept the original dispatch, reader and queue records intact in the restricted record with their IDs and times. I set an update by 17:59. Only the lead may resume after a staff-only test delivery.","At 17:56 I cited R9 for one opening of V at 17:54. We still cannot count readers or tell which details they saw.","I kept the pause request and asked the lead to confirm it before 18:00. R9 says nothing about the route for W and X. Both still need protection before dispatch."]},{"kind":"reflect","label":"Verify","minutes":2,"title":"A receipt from the staff desk","prompt":"The lead confirms the pause at 17:57 and sends a harmless test through the same route. At 17:58 the staff desk confirms receipt. The lead may resume list sends after a staff-only test delivery. At 17:59, do you recommend resuming or waiting? Name one record and the result that would settle the decision.","rubric":"The receipt proves arrival at the staff desk. A second copy could have gone elsewhere. Keep list sends paused and tickets available. Ask for the complete courier log for that test ID across all destinations. If it shows delivery to staff alone, the lead can release the pause. A partial log leaves the question open."}]}],"followUp":{"afterDays":4,"task":{"kind":"practice","objectiveId":"handoff","label":"Return","minutes":5,"title":"A disputed timetable","prompt":"At 09:10, prepare a short internal handoff from memory for the library supervisor. A caller says every branch displayed the wrong closing time. Use the fictional rules below. Explain the scope, your immediate decision and the next check. Include service continuity, evidence, authorization and timing. Name a way to resolve any uncertainty. Allow three minutes to draft and two to compare.","code":"09:05  Approved schedule A2 · closes 18:00\n09:07  Screen log E9 · East shows 17:00\n09:08  Screen log W4 · West shows 18:00\n09:09  Monitor M2 · no North reports since 09:00\nOnly these three branches exist.\n\nRemove any confirmed incorrect hours\nbefore 09:15. Directions must remain visible.\nYou may replace East’s hours with an approved\nnotice in 2 min. Directions remain on screen.\nSupervisor can blank all screens immediately.\nPaper directions arrive at 09:20.\nSupervisor restores normal display only after\na preview matches A2. Keep originals in the\nrestricted record. Update supervisor at 09:14.","hint":"Compare each observation with the approved schedule at the time shown. What information would disappear with a wider response?","criteria":["I reported the East discrepancy and the correct West observation at their recorded times. North’s display remains unknown. I did not infer a cause or a viewer count.","I chose the permitted East notice, due in place by 09:12, and kept directions visible. Blanking every screen would lose directions until 09:20.","I preserved the original schedule and observations with their IDs and times in the restricted record and logged my decision. I sought an independent North observation, such as a report from branch staff.","I included an East confirmation check and a 09:14 update for the supervisor. Only the supervisor can restore the usual display after a preview matches A2."]}}}]}</script>
 <script id="visuals" type="application/json">[[2,{"version":2,"type":"scenario","title":"Three minutes until dispatch","description":"Compare the effects on two private lists and 20 waiting guests at this fictional desk.","assumption":"If the desk is open, it prints all 20 tickets in time. A ready spare desk can print all 20 independently. Each list outside the hold leaves on schedule.","factors":[{"label":"Hold","options":["First list","Whole desk"]},{"label":"Spare desk","options":["Closed","Ready"]}],"metrics":[{"label":"Private lists","unit":"leaving"},{"label":"Guests","unit":"delayed"}],"outcomes":[{"at":[0,0],"mechanism":"The second list arrives after the item hold. The main printer runs.","effect":"One list leaves. Everyone enters.","values":["1","0"]},{"at":[0,1],"mechanism":"The spare printer adds capacity but leaves the second list outside the hold.","effect":"One list still leaves. Everyone enters.","values":["1","0"]},{"at":[1,0],"mechanism":"The desk hold catches both lists and stops the only available printer.","effect":"Both lists stay. Twenty guests wait.","values":["0","20"]},{"at":[1,1],"mechanism":"The desk hold catches both lists. The spare printer takes every ticket.","effect":"Both lists stay. Everyone enters.","values":["0","0"]}]},{"staged":false,"frames":[[0,[1.0,0],[0,0]],[1,[1.0,0],[0,0]],[2,[0,20.0],[-1.0,20.0]],[3,[0,0],[-1.0,0]]]}]]</script>
 <script>
 'use strict';
@@ -1680,7 +1692,7 @@ function compatibleCheck(unit,entry){
   if(!d||!Array.isArray(d.attempts)||d.attempts.length>config.probes.length)return false;
   const valid=d.attempts.every((a,j)=>{
     const task=config.probes[j];
-    if(!a||Object.hasOwn(a,'lessonFeedback')||typeof a.input!=='string'||typeof a.hint!=='boolean'||(a.hint&&!task.hint)||
+    if(!a||hasCaseWork(a)||Object.hasOwn(a,'lessonFeedback')||typeof a.input!=='string'||typeof a.hint!=='boolean'||(a.hint&&!task.hint)||
         ![null,'guessing','unsure','confident'].includes(a.confidence))return false;
     if(j&&(!d.attempts[0].result||nextRoute(config,d.attempts.slice(0,j))))return false;
     if(task.kind==='choice'&&a.input!==''&&!task.choices.some((_,n)=>String(n)===a.input))return false;
@@ -1774,6 +1786,7 @@ function compatible(x){
             entry.step<count&&entry.unlocked>=entry.step&&entry.unlocked<count&&
             Array.isArray(entry.attempts)&&entry.attempts.length===count&&
             entry.attempts.every((a,k)=>a&&Array.isArray(a.tries)&&Array.isArray(a.criteria)&&
+              validCaseWork(p.lessons[j],entry,k,j?1:0,a)&&
               (!Object.hasOwn(a,'lessonFeedback')||(!p.lessons[j].mock&&(!entry.diagnostic||entry.diagnostic.route)&&
                 k>=(j?1:0)&&k<=entry.unlocked&&validLessonFeedback(a.lessonFeedback)))&&
               (!Object.hasOwn(a,'activeSeconds')||(Number.isInteger(a.activeSeconds)&&a.activeSeconds>=3&&a.activeSeconds<=3600))&&
@@ -2059,13 +2072,14 @@ function outcomes(i){
     if(sourceIssue(task)||a.ungraded)return [];
     const practical=task.kind==='practice';
     const met=practical?task.criteria.filter((_,j)=>a.criteria[j]).length:0;
-    const independent=practical?met===task.criteria.length&&!a.hint:
+    const unansweredCase=task.caseUpdate&&!caseAnswered(a);
+    const independent=practical?met===task.criteria.length&&!a.hint&&!unansweredCase:
       a.ok&&!a.shown&&!a.hint&&a.tries.length===1;
     const unanswered=!!record.mock&&mockValue(task,a)===null;
     const label=unanswered?'Unanswered':practical?met+' / '+task.criteria.length+' criteria met · self-check':
       a.shown?'Solution viewed':!a.ok?(record.mock?'Incorrect':'In progress'):independent?'First try':
       a.coach?.borrowed?'With prerequisite help':a.coach?.read?'With the reading':a.revisited?'After revisiting the example':a.hint?'With a hint':'After feedback';
-    return [{task,a,independent,label,practical,unanswered}];
+    return [{task,a,independent,label,practical,unanswered,unansweredCase}];
   });
 }
 function verdict(i){
@@ -2081,6 +2095,7 @@ function verdict(i){
     focus=gap.task.revisit;
     const missing=gap.practical&&gap.task.criteria.find((c,j)=>!gap.a.criteria[j]);
     reason=gap.unanswered?'You left “'+gap.task.title+'” unanswered.':
+      gap.unansweredCase?'Try a fresh case. One or both decisions were left open before comparison.':
       log()[i].mock&&!gap.practical?'Review your answer to “'+gap.task.title+'”.':
       missing?'Revisit this self-check from lesson '+(i+1)+' — '+missing:
       (gap.a.shown?'You viewed the solution to “':gap.a.coach?.borrowed||gap.a.coach?.read||gap.a.revisited?'Try a fresh case without help for “':gap.a.hint?'You used a hint for “':'You retried “')+gap.task.title+'”';
@@ -4054,6 +4069,7 @@ function recallOutcome(task,a,probe){
   const result=mapAttempt(task,a,probe);
   if(!result||result.status==='ungraded')return null;
   if(result.status==='reported'&&(a.hint||['unsure','guessing'].includes(a.confidence)||
+     (task.caseUpdate&&!caseAnswered(a))||
      !task.criteria.every((_,i)=>a.criteria?.[i])))return 'revisit';
   return result.status;
 }
@@ -5452,6 +5468,86 @@ function renderExplorer(parent,spec,frames,positions,measure){
 }
 
 // All explanations and comparisons are authored with the course. The page never grades prose.
+// These records describe the order of events in this copy, never independent mastery.
+function hasCaseWork(a){
+  return ['initialDecision','passReason','decisionLocked'].some(k=>Object.hasOwn(a,k));
+}
+function validCaseWork(unit,entry,index,offset,a){
+  const route=entry.diagnostic?.route;
+  const steps=route==='practice'||route==='challenge'?unit.diagnostic[route].steps:unit.steps;
+  const task=steps[index-offset];
+  if(!task?.caseUpdate)return !hasCaseWork(a);
+  if((index>entry.unlocked||entry.diagnostic&&!route)&&(hasCaseWork(a)||a.hint||a.confidence))return false;
+  if(unit.mock||a.tries.length||a.shown!==false||typeof a.ok!=='boolean')return false;
+  if((entry.finished||index<entry.unlocked)&&!a.ok&&a.ungraded!==true)return false;
+  const field=(s,n)=>typeof s==='string'&&s.length<=n&&!/[\uD800-\uDFFF]/u.test(s);
+  if(a.initialDecision!==undefined&&!field(a.initialDecision,2000))return false;
+  if(a.passReason!==undefined&&(a.initialDecision||!field(a.passReason,400)||!a.passReason.trim()))return false;
+  if(a.compared!==undefined&&a.compared!==true)return false;
+  if(a.decisionLocked===undefined)return a.response===undefined&&a.beforeCriteria===undefined&&
+    !a.compared&&!a.criteria.length&&!a.ok;
+  if(a.decisionLocked!==true||a.initialDecision===undefined||(a.initialDecision&&!a.initialDecision.trim()))return false;
+  if(a.response!==undefined&&!field(a.response,14000))return false;
+  if(!a.compared)return a.beforeCriteria===undefined&&!a.criteria.length&&!a.ok;
+  return field(a.beforeCriteria,14000)&&a.criteria.length<=task.criteria.length&&
+    a.criteria.every(b=>b===null||typeof b==='boolean');
+}
+function caseAnswered(a){
+  return !!(a.initialDecision?.trim()&&a.beforeCriteria?.trim());
+}
+function caseStart(body,actions,a,reveal){
+  const area=add(body,'div','case-initial coach-private');
+  add(area,'p','sub','A new record comes next. Revealing it saves this decision and locks it for comparison.');
+  const first=userField(area,a,'initialDecision','Your first decision','What would you do with the evidence you have? Give a reason.',3);
+  first.maxLength=2000;
+  const commit=button(actions,'Reveal update',()=>{
+    if(first.value.trim())reveal(first.value);
+  });
+  const pass=details(body,'Pass this decision');
+  pass.className='case-pass coach-private';
+  const why=add(add(pass,'label','','Why pass? · optional'),'textarea','personal');
+  why.maxLength=400;
+  why.rows=2;
+  why.placeholder='For example, what would you need to know first?';
+  why.value=a.passReason||'';
+  pass.open=!!why.value;
+  add(pass,'p','sub','Your pass and any reason go with the work you share for review. Clear the reason to write a decision instead.');
+  button(pass,'Reveal without an answer',()=>{
+    if(!first.value.trim())reveal('');
+  },'plain');
+  function sync(){
+    commit.disabled=!first.value.trim();
+    pass.hidden=!commit.disabled;
+    first.disabled=!!a.passReason;
+  }
+  first.addEventListener('input',sync);
+  why.oninput=()=>{
+    if(why.value.trim()){
+      a.initialDecision=first.value='';
+      a.passReason=why.value;
+    }else delete a.passReason;
+    sync();
+    save();
+  };
+  sync();
+}
+function caseRecord(parent,update,a,fresh=false){
+  const original=add(parent,'div','case-original coach-private');
+  add(original,'strong','',a.initialDecision?'Saved before the update':'You passed on the first decision');
+  if(a.initialDecision||a.passReason)add(original,'p','',a.initialDecision||a.passReason);
+  const note=add(parent,'div','case-update');
+  add(note,'div','label',fresh?'New evidence':'Evidence · seen before');
+  const heading=add(note,'h2','',update.title);
+  heading.tabIndex=-1;
+  add(note,'p','',update.evidence);
+  add(note,'p','case-question',update.prompt);
+}
+function comparisonRecord(parent,a){
+  const record=details(parent,'Saved before comparison');
+  record.className='coach-private case-comparison';
+  add(record,'p','',a.beforeCriteria||'No written response before comparison.');
+  return record;
+}
 // A learner's comment describes a step, never the correctness of an attempt.
 // This function is also used while restoring a saved workbook at startup.
 function feedbackIssues(){
@@ -5879,7 +5975,8 @@ const studyPace=(()=>{
        a.activeSeconds>3600||!a.ok||a.skipped||a.shown||a.ungraded||sourceIssue(other))return false;
     if((a.hint&&!a.coach?.read)||a.coach?.borrowed||a.coach?.probe||a.coach?.comparedProbe)return false;
     if(Math.max(task.minutes,other.minutes)>1.5*Math.min(task.minutes,other.minutes))return false;
-    return !!task.rehearsal===!!other.rehearsal&&
+    return !!task.rehearsal===!!other.rehearsal&&!!task.caseUpdate===!!other.caseUpdate&&
+      (!other.caseUpdate||caseAnswered(a))&&
       !!task.coach?.commitFirst===!!other.coach?.commitFirst&&
       !!task.coach?.transfer===!!other.coach?.transfer&&
       reading===!!a.coach?.read&&
@@ -6366,6 +6463,7 @@ function userField(parent,target,key,title,placeholder,lines=2){
   input.rows=lines;input.value=target[key]||'';input.placeholder=placeholder;
   input.maxLength=key==='work'||key==='response'?14000:1800;
   input.oninput=()=>{target[key]=input.value;save()};
+  return input;
 }
 function learnerProfile(parent,full=false){
   const prefs=details(parent,full?'Your details':'Personalize my lessons');
@@ -6936,7 +7034,7 @@ function prediction(parent,a){
     const label=Number.isInteger(first)?'First try · '+String.fromCharCode(65+first):'Initial prediction';
     add(slot,'p','sub hintline prediction-record',label+' · '+a.confidence);
   }
-  if(a.hint||a.shown||a.ok||a.compared||a.tries?.length||a.criteria?.length){
+  if(a.hint||a.shown||a.ok||a.compared||a.decisionLocked||a.tries?.length||a.criteria?.length){
     lock();
     return lock;
   }
@@ -7059,7 +7157,7 @@ function startingCheck(state){
     'Your response helps choose the first exercise. This check fits inside your lesson time.');
   focusTitle();
 }
-function lesson(index=log()[current].step){
+function lesson(index=log()[current].step,revealing=false){
   const state=log()[current];
   if(state.finished)return finish(current);
   if(state.diagnostic&&!state.diagnostic.route)return startingCheck(state);
@@ -7337,23 +7435,55 @@ function lesson(index=log()[current].step){
       if(result.message){say(result.message,true);offerKey();coach?.miss(follow)}
     }
   }else if(task.kind==='practice'){
-    if(task.rehearsal)voicePractice?.offer(body,task.rehearsal);
-    userField(body,result,'response',task.rehearsal?'Written preparation · optional':'Your attempt · optional',
-      task.rehearsal?'Only write what you want saved or reviewed.':'Write what you said, your reasoning or the work you want reviewed. Use public, non-sensitive examples only.',4);
+    const hint=()=>button(actions,'Hint',()=>{
+      lockPrediction();
+      if(!result.hint)result.hintAfter=result.tries.length;
+      result.hint=true;save();say(task.hint,true);
+    },'plain');
+    if(result.hint&&!result.revisited&&!result.coach?.borrowed&&!result.coach?.read)say(task.hint,true);
+    if(task.caseUpdate&&!result.decisionLocked){
+      caseStart(body,actions,result,decision=>{
+        if(result.decisionLocked)return;
+        lockPrediction();
+        result.initialDecision=decision;
+        result.decisionLocked=true;
+        save();
+        lesson(index,true);
+      });
+      hint();
+      focusTitle();
+      return;
+    }
+    let updatedAnswer;
+    if(task.caseUpdate){
+      caseRecord(body,task.caseUpdate,result,revealing);
+      updatedAnswer=userField(body,result,'response','Your decision now · optional',
+        'Explain which detail matters and why. You can keep your decision or change it.',4);
+      add(body,'p','sub','Opening the criteria saves this version. You can still edit your answer afterward.');
+    }else{
+      if(task.rehearsal)voicePractice?.offer(body,task.rehearsal);
+      userField(body,result,'response',task.rehearsal?'Written preparation · optional':'Your attempt · optional',
+        task.rehearsal?'Only write what you want saved or reviewed.':'Write what you said, your reasoning or the work you want reviewed. Use public, non-sensitive examples only.',4);
+    }
     const checklist=details(body,'Compare with the criteria');
     if(task.objectiveId)panel.insertBefore(checklist,message);
     // Older offline exercises could show a checklist without recording its opening.
     // Preserve existing selections without inventing a before-comparison response.
-    const seen=result.compared||result.ok||result.criteria.length>0;
-    checklist.open=!!seen;
-    checklist.ontoggle=()=>{
-      if(checklist.open&&!seen&&!result.compared){
-        lockPrediction();
-        result.compared=true;
-        result.beforeCriteria=result.response||'';
-        save();
-      }
-    };
+    const legacyCheck=!task.caseUpdate&&(result.ok||result.criteria.length>0);
+    checklist.open=!!(result.compared||legacyCheck);
+    if(task.caseUpdate&&result.compared)comparisonRecord(body,result);
+    function compareWork(){
+      if(legacyCheck||result.compared)return;
+      lockPrediction();
+      result.compared=true;
+      result.beforeCriteria=result.response||'';
+      if(task.caseUpdate)comparisonRecord(body,result);
+      save();
+    }
+    // The toggle event can arrive after a quick edit or the first checkbox.
+    checklist.querySelector('summary').addEventListener('click',compareWork);
+    checklist.ontoggle=()=>{if(checklist.open)compareWork()};
+    updatedAnswer?.addEventListener('input',()=>{if(checklist.open)compareWork()},true);
     add(checklist,'p','reviewnote','After trying it, tick what you can demonstrate. This is your own assessment.');
     const list=add(checklist,'div','checklist');
     task.criteria.forEach((criterion,k)=>{
@@ -7361,9 +7491,8 @@ function lesson(index=log()[current].step){
       const checkbox=add(label,'input');checkbox.type='checkbox';
       checkbox.checked=!!result.criteria[k];
       label.append(document.createTextNode(criterion));
-      checkbox.onchange=()=>{result.criteria[k]=checkbox.checked;save()};
+      checkbox.onchange=()=>{compareWork();result.criteria[k]=checkbox.checked;save()};
     });
-    if(result.hint&&!result.revisited&&!result.coach?.borrowed&&!result.coach?.read)say(task.hint,true);
     function selfFeedback(){
       const gap=task.criteria.find((_,j)=>!result.criteria[j]);
       const cue=gap?.length>240?'Compare your work with point '+(task.criteria.indexOf(gap)+1)+'. What detail would you add?':
@@ -7374,6 +7503,7 @@ function lesson(index=log()[current].step){
     }
     if(coach)list.addEventListener('change',selfFeedback);
     const record=button(checklist,'Record my self-check  →',()=>{
+      compareWork();
       result.ok=true;
       if(!coach)return next();
       save();finishSelfCheck();focusFeedback();
@@ -7383,7 +7513,7 @@ function lesson(index=log()[current].step){
       selfFeedback();proceed();
     }
     if(coach&&result.ok)finishSelfCheck();
-    else button(actions,'Hint',()=>{lockPrediction();if(!result.hint)result.hintAfter=result.tries.length;result.hint=true;save();say(task.hint,true)},'plain');
+    else hint();
   }else{
     const label=add(body,'label','','Explain it in your own words');
     const text=add(label,'textarea');
@@ -7414,7 +7544,13 @@ function lesson(index=log()[current].step){
     button(actions,'I need another try',()=>done('review'),'btn alt');
     if(result.shown&&state.notes.trim())compare();
   }
-  focusTitle();
+  const update=revealing&&body.querySelector('.case-update h2');
+  if(update){
+    update.focus({preventScroll:true});
+    const original=body.querySelector('.case-original');
+    const fits=update.getBoundingClientRect().bottom-original.getBoundingClientRect().top<innerHeight*.45;
+    (fits?original:update).scrollIntoView({block:'start'});
+  }else focusTitle();
 }
 function totals(parent,items){
   const grid=add(parent,'div','totals');
@@ -7465,6 +7601,11 @@ function showEvidence(panel,i){
     if(a.confidence)add(text,'p','sub','Prediction · '+predictionNote(task,a));
     if(practical){
       if(state.mock&&!a.ok)continue;
+      if(task.caseUpdate&&a.decisionLocked){
+        caseRecord(text,task.caseUpdate,a);
+        if(a.compared)comparisonRecord(text,a);
+        if(a.response)add(text,'strong','',a.response===a.beforeCriteria?'Your decision after the update':'Edited after comparison');
+      }
       if(a.response)add(text,'p','output',a.response);
       task.criteria.forEach((item,n)=>add(text,'p','sub',(a.criteria[n]?'✓ ':'Revisit · ')+item));
     }else{

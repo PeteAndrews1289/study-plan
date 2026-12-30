@@ -23,14 +23,16 @@ class TechnicalLabs(unittest.TestCase):
         cls.tool.stop()
 
     def test_first_session_and_four_day_return_on_a_phone(self):
-        for name, draft in (
-            ("defensive-cyber", "V went out twice. R1 cannot tell us who read it."),
-            ("ai-engineering", "Hold the trial until we test a request without permission."),
+        for name, draft, update in (
+            ("defensive-cyber", "V went out twice. R1 cannot tell us who read it. Request a pause now.",
+             "R9 shows one opening. Keep the pause to cover X before the deadline."),
+            ("ai-engineering", "Try Z. It meets both quality targets and stays within six credits.",
+             "Hold Z. Sending staff text violates the rule even if the writer declines."),
         ):
             with self.subTest(name=name):
-                self.exercise(name, draft)
+                self.exercise(name, draft, update)
 
-    def exercise(self, name, draft):
+    def exercise(self, name, draft, update):
         course = json.loads((LABS / (name + ".json")).read_text(encoding="utf-8"))
         path = course["paths"][0]
         page = self.browser.new_page(viewport={"width": 375, "height": 812})
@@ -73,16 +75,25 @@ class TechnicalLabs(unittest.TestCase):
                 click("Check answer")
                 click("Continue")
             elif step["kind"] == "practice":
-                field = panel.locator("textarea").first
+                field = panel.locator(".case-initial textarea").first
                 field.fill(draft)
                 before = page.evaluate("log()")
                 page.reload()
                 page.locator("#lesson").click()
                 self.assertEqual(field.input_value(), draft)
                 self.assertEqual(page.evaluate("log()"), before)
+                self.assertNotIn(step["caseUpdate"]["evidence"], panel.text_content())
+                click("Reveal update")
+                self.assertIn(draft, panel.locator(".case-original").inner_text())
+                self.assertIn(step["caseUpdate"]["evidence"], panel.inner_text())
+                self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                panel.locator("textarea:visible").fill(update)
                 panel.get_by_text("Compare with the criteria", exact=True).click()
                 panel.locator("input[type=checkbox]").first.check()
                 click("Record my self-check")
+                attempt = page.evaluate("log()[0].attempts.find(a => a.decisionLocked)")
+                self.assertEqual(attempt["beforeCriteria"], update)
+                self.assertEqual(attempt["initialDecision"], draft)
             else:
                 self.assertEqual(step["kind"], "reflect")
                 panel.locator("textarea").first.fill("Revise the claim and verify what remains uncertain.")

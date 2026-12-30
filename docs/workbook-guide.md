@@ -30,6 +30,14 @@ Open **Brief** to start or resume your next lesson. Its time is the full session
 
 Each example works offline. Short answers use prepared checks. For a spoken response or a sketch, you compare your work with visible criteria. The workbook records hints and retries, then chooses a prepared opening for the next session.
 
+### Make a decision when the facts change
+
+In either [technical lab](labs/README.md#work-from-the-project), try step 7. Write your recommendation and the reason behind it. **Reveal update** saves that answer in place. To continue without answering, open **Pass this decision**. A reason is optional.
+
+Read the new record. What would you keep or change? Explain why. **Compare with the criteria** saves that second response. Judge the first decision only on what you knew at the time. You can edit your second answer after comparing and still find the earlier version under **Saved before comparison**.
+
+Both decisions are ungraded. A checkmark records your own assessment. Your [reviewer](privacy.md#before-you-ask-for-a-review) can use the two answers to see what you noticed and choose another case.
+
 ### Flag an issue while you study
 
 Open **Feedback on this step** below a reading, question or reflection. Pick what needs work. You can add a short note such as “Both answers work if the deadline means the start time.” The workbook saves the reason as soon as you select it. Your score, confidence and access to later steps stay the same. Time spent typing in the feedback form is excluded from the active exercise estimate.

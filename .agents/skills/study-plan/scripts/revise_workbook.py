@@ -10,7 +10,8 @@ from pathlib import Path
 from build_workbook import CHECKS, array, render, require, required_checks, validate
 from confidence import add_event
 from course_memory import validate_memory
-from diagnostics import matches_answer, resolved_steps, validate_diagnostic, validate_lesson_answers
+from diagnostics import (SPACE, matches_answer, practice_answered, resolved_steps,
+                         validate_diagnostic, validate_lesson_answers)
 from knowledge_map import knowledge_map, validate_map_opening
 from learner_profile import opening_correction, profile_view, validate_profile
 from mock_practice import mark_unanswered, mock_summary, validate_mock_record
@@ -61,16 +62,67 @@ def validate_coach_attempt(task, attempt):
                 "Try the exercise before the transfer case")
 
 
+def _browser_text(value, limit):
+    """Match HTML maxlength in UTF-16 units, rejecting isolated surrogate halves."""
+    return (isinstance(value, str) and len(value) <= limit
+            and not any("\ud800" <= c <= "\udfff" for c in value)
+            and len(value.encode("utf-16-le")) <= 2 * limit)
+
+
+def validate_case_attempt(task, attempt, unlocked, advanced):
+    """Only an authored, reachable case can carry a first decision or a pass."""
+    fields = {"initialDecision", "passReason", "decisionLocked"}
+    if not task or "caseUpdate" not in task:
+        require(fields.isdisjoint(attempt), "Unexpected case decision")
+        return
+    first = attempt.get("initialDecision", "")
+    locked = attempt.get("decisionLocked", False)
+    compared = attempt.get("compared", False)
+    require(unlocked or (fields.isdisjoint(attempt) and not attempt.get("hint")
+                         and not attempt.get("confidence")), "Unlock this case before answering")
+    require(_browser_text(first, 2000) and ("decisionLocked" not in attempt
+            or locked is True and "initialDecision" in attempt and (not first or first.strip(SPACE))),
+            "Keep the initial decision or record an explicit pass")
+    if "passReason" in attempt:
+        reason = attempt["passReason"]
+        require(not first and _browser_text(reason, 400) and reason.strip(SPACE),
+                "A case pass can include a brief reason instead of an initial answer")
+    require("response" not in attempt or locked and _browser_text(attempt["response"], 14000),
+            "Reveal the case update before responding to it")
+    require(("compared" not in attempt and "beforeCriteria" not in attempt)
+            or locked and compared is True and _browser_text(attempt.get("beforeCriteria"), 14000),
+            "Keep the case response from before comparison")
+    # Unticked elements can be sparse in JS. JSON transports those gaps as null.
+    flags = attempt["criteria"]
+    require(not attempt["tries"] and attempt.get("shown") is False and type(attempt.get("ok")) is bool
+            and (compared or not (attempt["ok"] or flags))
+            and len(flags) <= len(task["criteria"]) and all(v is None or type(v) is bool for v in flags),
+            "Use the case checklist only after comparison")
+    require(not advanced or attempt["ok"] or attempt.get("ungraded") is True,
+            "Complete the case self-check before moving on")
+
+
+def preserve_case_decisions(previous, updated):
+    """Connected saves may edit later work but cannot replace a revealed snapshot."""
+    for old, new in zip((previous or {}).get("paths", []), updated["paths"]):
+        for before, after in zip(old["log"], new["log"]):
+            for index, saved in enumerate((before or {}).get("attempts", [])):
+                if not saved.get("decisionLocked"):
+                    continue
+                attempts = (after or {}).get("attempts", [])
+                keys = ["decisionLocked", "initialDecision", "passReason"]
+                if saved.get("compared"):
+                    keys.extend(("compared", "beforeCriteria"))
+                require(index < len(attempts) and all(saved.get(k) == attempts[index].get(k) for k in keys),
+                        "Preserve the recorded case decisions")
+
+
 def validate_lesson_feedback(value):
     """Keep optional course feedback distinct from responses and assessment evidence."""
     require(isinstance(value, dict) and set(value) == {"issue", "note", "share"}
             and value["issue"] in ("unclear", "missing", "giveaway", "disputed", "pace-fast", "pace-slow")
             and type(value["share"]) is bool, "Invalid lesson feedback")
-    # Match the browser's maxlength, including characters represented by two UTF-16 units.
-    note = value["note"]
-    require(isinstance(note, str) and len(note) <= 400
-            and not any("\ud800" <= c <= "\udfff" for c in note)
-            and len(note.encode("utf-16-le")) <= 800, "Invalid lesson feedback note")
+    require(_browser_text(value["note"], 400), "Invalid lesson feedback note")
 
 
 def read_saved(page):
@@ -112,6 +164,11 @@ def read_saved(page):
                 require(quick or "skipped" not in attempt, "Only a quick check can be skipped")
                 require(isinstance(attempt["tries"], list) and isinstance(attempt["criteria"], list),
                         "Unexpected attempt data")
+                j = index - int(i != 0)
+                validate_case_attempt(steps[j] if j >= 0 else None, attempt,
+                                      index <= entry["unlocked"] and ("diagnostic" not in entry
+                                                                      or entry["diagnostic"]["route"]),
+                                      index < entry["unlocked"] or entry.get("finished"))
                 if "lessonFeedback" in attempt:
                     require(int(i != 0) <= index <= entry["unlocked"] and "mock" not in unit
                             and ("diagnostic" not in entry or entry["diagnostic"]["route"]),
@@ -129,7 +186,6 @@ def read_saved(page):
                             and 0 <= attempt["hintAfter"] <= len(attempt["tries"]),
                             "Invalid hint timing")
                 if {"coach", "activeSeconds", "reasoning", "revisited"}.intersection(attempt):
-                    j = index - int(i != 0)
                     require(j >= 0 and index <= entry["unlocked"] and "mock" not in unit and steps[j]["kind"] in CHECKS
                             and ("diagnostic" not in entry or entry["diagnostic"]["route"]),
                             "Coaching and timing are for ordinary exercises only")
@@ -152,7 +208,6 @@ def read_saved(page):
                                 and not attempt.get("skipped"),
                                 "Invalid active seconds for a completed exercise")
                 if attempt.get("confidence") is not None:
-                    j = index - int(i != 0)
                     require((quick or (j >= 0 and "objectiveId" in steps[j]))
                             and ("diagnostic" not in entry or entry["diagnostic"]["route"])
                             and attempt["confidence"] in ("guessing", "unsure", "confident"),
@@ -184,7 +239,7 @@ def task_for_review(task, source):
     """Show discussion prompts without disclosing withheld answer keys."""
     if not source.get("ungraded"):
         return task
-    fields = ("kind", "title", "prompt", "minutes", "label", "objectiveId")
+    fields = ("kind", "title", "prompt", "minutes", "label", "objectiveId", "minimumMinutes")
     return {**{k: task[k] for k in fields if k in task}, **source}
 
 
@@ -264,7 +319,7 @@ def learning_evidence(task, attempt):
         data["revisited"] = True
     if task["kind"] == "practice":
         data.update(evidence="self-check", nextAction="observe")
-        if isinstance(attempt.get("beforeCriteria"), str) and attempt["beforeCriteria"].strip():
+        if practice_answered(task, attempt):
             data["nextAction"] = "inspect-work"
     else:
         data["evidence"] = "selection" if task["kind"] == "choice" else "short-answer"
@@ -313,6 +368,17 @@ def check_evidence(task, attempt, issues):
     if task.get("skill"):
         item["skill"] = task["skill"]
     if task["kind"] == "practice":
+        if "caseUpdate" in task:
+            if withheld or not attempt.get("decisionLocked"):
+                return item
+            item.update(prompt=task["prompt"], caseUpdate=task["caseUpdate"],
+                        initialDecision=attempt["initialDecision"])
+            if "code" in task:
+                item["code"] = task["code"]
+            if "passReason" in attempt:
+                item["passReason"] = attempt["passReason"]
+            if not attempt.get("compared"):
+                return item
         item["response"] = attempt.get("response", "")
         if "beforeCriteria" in attempt:
             item["beforeCriteria"] = attempt["beforeCriteria"]

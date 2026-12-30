@@ -182,6 +182,31 @@ def validate_rehearsal(step):
             "Use 5–120 seconds per rehearsal and reserve time for playback within the step")
 
 
+def validate_case_update(step):
+    """One new record changes the context before the learner sees any criteria."""
+    update = step["caseUpdate"]
+    require(step["kind"] == "practice" and not {"rehearsal", "teaching"}.intersection(step)
+            and "transfer" not in step.get("coach", {}),
+            "Use caseUpdate on ordinary practice without rehearsal, teaching or a coach transfer")
+    require(step["minutes"] >= 2, "Reserve at least two minutes for both case decisions")
+    strings(update, "title evidence prompt")
+    require(set(update) == {"title", "evidence", "prompt"}
+            and update["title"].splitlines() == [update["title"]],
+            "Use caseUpdate with a single-line title, evidence and prompt")
+    for key, value in update.items():
+        require(len(value) <= (100 if key == "title" else 2000)
+                and any(not c.isspace() and unicodedata.category(c) not in ("Cf", "Cc", "Cs")
+                        for c in value), f"Give caseUpdate {key} short visible text")
+
+    def clean(value):
+        return " ".join(value.casefold().split())
+
+    require(len({clean(step["prompt"]), clean(update["evidence"]), clean(update["prompt"])}) == 3,
+            "Give the case a distinct new record and second question")
+    require(len({clean(line) for line in array(step, "criteria", of_text=True)}) >= 2,
+            "Give separate case criteria for the first decision and the response to the update")
+
+
 def validate_coach(step):
     """Optional, authored help for one ordinary check. No executable or graded branches."""
     coach = step["coach"]
@@ -242,6 +267,8 @@ def validate_step(step, objectives=frozenset(), visuals=None):
         validate_teaching_options(step, visuals)
     if "rehearsal" in step:
         validate_rehearsal(step)
+    if "caseUpdate" in step:
+        validate_case_update(step)
     if "documents" in step:
         validate_documents(step)
     if "revealParts" in step:
@@ -393,6 +420,7 @@ def validate_mock(lesson):
             and config["kind"] in ("exam", "interview"),
             "Use a mock exam or interview with a brief and optional followUps")
     steps = lesson["steps"]
+    require(all("caseUpdate" not in step for step in steps), "Keep caseUpdate outside a mock")
     require(not {"diagnostic", "flex"}.intersection(lesson)
             and all(not step.get("claimIds") and "teaching" not in step and "coach" not in step for step in steps),
             "Keep diagnostics, optional cuts, source-linked steps and teaching outside a mock")
@@ -434,6 +462,7 @@ def validate_lesson(lesson, number, planned, objectives=frozenset(), visuals=Non
     require(len(probes) <= 2, "Use one or two diagnostic probes")
     for i, probe in enumerate(probes, 1):
         try:
+            require("caseUpdate" not in probe, "Keep caseUpdate outside a diagnostic probe")
             require(not {"teaching", "coach", "learning", "teaches"}.intersection(probe),
                     "Keep teaching out of diagnostic probes")
             validate_step(probe, objectives)
@@ -673,6 +702,7 @@ def validate_quick_checks(course):
             checks.extend(("recallChecks", t) for t in array(goal, "recallChecks"))
         for field, task in checks:
             validate_step(task)
+            require("caseUpdate" not in task, f"Keep caseUpdate outside {field}")
             require(not {"coach", "teaches", "learning"}.intersection(task), f"Keep coaching outside {field}")
             if "reviewFocus" in task:
                 require(field == "recallChecks" and task["reviewFocus"] in ("foundation", "recall", "transfer"),
@@ -709,7 +739,8 @@ def validate_follow_ups(course, objectives):
         if "deadline" in spec:
             iso_day(spec["deadline"], "the follow-up deadline")
         task = spec["task"]
-        require(isinstance(task, dict) and task.get("kind") in CHECKS and objectives
+        require(isinstance(task, dict) and "caseUpdate" not in task, "Keep caseUpdate outside a follow-up")
+        require(task.get("kind") in CHECKS and objectives
                 and not {"teaching", "coach", "teaches", "learning", "rehearsal",
                          "claimIssues", "ungraded", "readings"}.intersection(task),
                 "Use one follow-up answer, choice or performance without teaching aids")

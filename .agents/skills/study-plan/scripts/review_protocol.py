@@ -7,7 +7,7 @@ checks lesson semantics and the evidence revision before applying any result.
 import json
 from pathlib import Path
 
-from build_workbook import (DOCUMENTS, validate_coach, validate_documents, validate_rehearsal,
+from build_workbook import (DOCUMENTS, validate_case_update, validate_coach, validate_documents, validate_rehearsal,
                             validate_teaching_options)
 from visual_engine import VisualBook
 
@@ -39,7 +39,7 @@ def _visual_option(visual):
     return obj(method=enum("visual"), title=text, explanation=text, example=text, purpose=text, visual=visual)
 
 
-def _coach_schema(kind):
+def _coach_schema(kind, *, case_update=False):
     """Strict providers need each property listed as required. Null omits an aid."""
     text = {"type": "string"}
     follow = obj(prompt=text, comparison=text)
@@ -49,7 +49,10 @@ def _coach_schema(kind):
         fields["probe"] = follow
     if kind == "choice":
         fields["commitFirst"] = dict(type="boolean", enum=[True])
-    return obj(**{key: {"anyOf": [shape, {"type": "null"}]} for key, shape in fields.items()})
+    aids = {key: {"anyOf": [shape, {"type": "null"}]} for key, shape in fields.items()}
+    if case_update:
+        aids["transfer"] = {"type": "null"}  # The case already has a second decision.
+    return obj(**aids)
 
 
 def schema(adapt, objectives=(), claims=(), adaptation=None, required_mode=None, opening_correction=None,
@@ -100,6 +103,8 @@ def schema(adapt, objectives=(), claims=(), adaptation=None, required_mode=None,
         variants = [
             step("practice", criteria=array(string), hint=string),
             step("practice", criteria=array(string), hint=string,
+                 caseUpdate=obj(title=string, evidence=string, prompt=string)),
+            step("practice", criteria=array(string), hint=string,
                  rehearsal=obj(seconds=integer, textPrompt=string)),
             step("choice", **choice),
             step("trace", lines=array(array(string))),
@@ -121,7 +126,8 @@ def schema(adapt, objectives=(), claims=(), adaptation=None, required_mode=None,
             fields_for_step = variant["properties"]
             kind = fields_for_step["kind"]["enum"][0]
             if kind in ("choice", "answer", "practice"):
-                variants.append(obj(**fields_for_step, coach=_coach_schema(kind)))
+                coach = _coach_schema(kind, case_update="caseUpdate" in fields_for_step)
+                variants.append(obj(**fields_for_step, coach=coach))
         if "visual" in definitions:
             worked = obj(method=enum("worked"), title=string, explanation=string, example=string)
             detailed = obj(**worked["properties"], sections=array(section))
@@ -179,6 +185,9 @@ def instructions(info):
                 "Choose what to defer": "replan",
                 "Respect revised study windows": "schedule"}
     skip = {heading for heading, key in features.items() if key not in info}
+    has_mock = any("mock" in row for row in info.get("history", []))
+    if not has_mock and "nextMock" not in info:
+        skip.add("Run a mock")
     guide = "\n## ".join(section for section in guide.split("\n## ")
                          if section.partition("\n")[0] not in skip)
     prompt = """You are the study-plan skill's tutor, conducting one review.
@@ -197,7 +206,7 @@ observed = a specific result, focus = one important gap or growth area, plan = w
 and why, verify = a fresh check. Include one to three skill observations with distinct stable
 names, evidence and a probe. Mark an unaided demonstration independent, assisted work supported,
 self-assessment reported, and insufficient evidence unknown. Do not grade unstarted work.
-A changed answer shows a correction. Only the learner can tell you which method they
+An edit alone does not establish a correction. Only the learner can tell you which method they
 used. If the method matters, ask. Describe what happened on this task. One success
 cannot establish mastery. Honor a request to leave an old mistake behind in every
 learner-facing field, including skills.evidence. Use the most recent relevant attempt.
@@ -214,7 +223,7 @@ promise that every session fits, silently extend the budget or choose for the le
 The nextMock is a prepared practice session. Give feedback on completed work only.
 Keep its questions and answers private. Do not invent, preview or replace the session.
 """
-    if any("mock" in row for row in info.get("history", [])):
+    if has_mock:
         prompt += """
 Read mock.elapsedSeconds as time spent answering questions only. The warm-up and reflection
 are separate. Do not infer ability from speed. Compare correct with graded only for answered,
@@ -451,8 +460,8 @@ Do not add further assessed objective IDs. Keep any new prerequisite check in th
 For EVERY nextLesson step with nonempty claimIds, including ungraded steps, return only
 {"kind":"keep","stepNumber":N,"minutes":M}. N counts from 1 in nextLesson.steps and excludes
 the opening. Keep those steps in their original order. You may change their time, never their
-content. A kept check or reflection counts toward the requirements below. Adapt the other
-steps as self-contained examples with no external facts. Preserve their existing objective IDs
+content. Respect any minimumMinutes. A kept check or reflection counts toward the requirements
+below. Adapt the other steps as self-contained examples with no external facts. Preserve their objective IDs
 and evidence types. Use self-contained review and advance prompts. Keep source-linked material
 out of new exercises, the opening, and the summary. The helper sets claimIds on all steps.
 """
@@ -471,6 +480,12 @@ Practice uses observable self-check criteria. Each choice needs >=2 choices, a z
 index and one feedback string per choice. Trace lines are arrays of exactly three strings
 (action, explanation, result). Each answer needs accepted strings for an unambiguous short answer.
 For free responses use practice plus a specific reflection rubric. Avoid placeholders.
+When a later record tests judgment, use a practice step of at least two minutes with caseUpdate.
+Ask for a first decision and reason in the main prompt. Keep the later record hidden until
+the learner answers or passes. In caseUpdate give a single-line title (100 characters), new
+evidence and a distinct prompt (up to 2000 characters each). Ask what to keep or revise and
+why. Give separate criteria for each decision and accept well-supported alternatives. Avoid
+revealing the update in hints or summaries. Omit rehearsal and leave coach.transfer null.
 For a spoken task, practice can include rehearsal with a textPrompt (up to 360 characters)
 and 5–120 seconds, at most 30 per practice minute. Recording is optional and never shared.
 Only written work and self-reports are available. Never claim to have heard speech.
@@ -544,6 +559,8 @@ def normalize(info, data):
         for step in lesson["steps"]:
             if "coach" in step:
                 validate_coach(step)
+            if "caseUpdate" in step:
+                validate_case_update(step)
         if info.get("claims"):
             # The remaining variants are self-contained. Only keep can bind a source.
             if any("claimIds" in step for step in draft["steps"]):

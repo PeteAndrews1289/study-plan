@@ -22,6 +22,7 @@ function recallOutcome(task,a,probe){
   const result=mapAttempt(task,a,probe);
   if(!result||result.status==='ungraded')return null;
   if(result.status==='reported'&&(a.hint||['unsure','guessing'].includes(a.confidence)||
+     (task.caseUpdate&&!caseAnswered(a))||
      !task.criteria.every((_,i)=>a.criteria?.[i])))return 'revisit';
   return result.status;
 }

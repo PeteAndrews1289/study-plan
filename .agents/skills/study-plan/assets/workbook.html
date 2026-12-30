@@ -893,7 +893,7 @@ function compatibleCheck(unit,entry){
   if(!d||!Array.isArray(d.attempts)||d.attempts.length>config.probes.length)return false;
   const valid=d.attempts.every((a,j)=>{
     const task=config.probes[j];
-    if(!a||Object.hasOwn(a,'lessonFeedback')||typeof a.input!=='string'||typeof a.hint!=='boolean'||(a.hint&&!task.hint)||
+    if(!a||hasCaseWork(a)||Object.hasOwn(a,'lessonFeedback')||typeof a.input!=='string'||typeof a.hint!=='boolean'||(a.hint&&!task.hint)||
         ![null,'guessing','unsure','confident'].includes(a.confidence))return false;
     if(j&&(!d.attempts[0].result||nextRoute(config,d.attempts.slice(0,j))))return false;
     if(task.kind==='choice'&&a.input!==''&&!task.choices.some((_,n)=>String(n)===a.input))return false;
@@ -987,6 +987,7 @@ function compatible(x){
             entry.step<count&&entry.unlocked>=entry.step&&entry.unlocked<count&&
             Array.isArray(entry.attempts)&&entry.attempts.length===count&&
             entry.attempts.every((a,k)=>a&&Array.isArray(a.tries)&&Array.isArray(a.criteria)&&
+              validCaseWork(p.lessons[j],entry,k,j?1:0,a)&&
               (!Object.hasOwn(a,'lessonFeedback')||(!p.lessons[j].mock&&(!entry.diagnostic||entry.diagnostic.route)&&
                 k>=(j?1:0)&&k<=entry.unlocked&&validLessonFeedback(a.lessonFeedback)))&&
               (!Object.hasOwn(a,'activeSeconds')||(Number.isInteger(a.activeSeconds)&&a.activeSeconds>=3&&a.activeSeconds<=3600))&&
@@ -1272,13 +1273,14 @@ function outcomes(i){
     if(sourceIssue(task)||a.ungraded)return [];
     const practical=task.kind==='practice';
     const met=practical?task.criteria.filter((_,j)=>a.criteria[j]).length:0;
-    const independent=practical?met===task.criteria.length&&!a.hint:
+    const unansweredCase=task.caseUpdate&&!caseAnswered(a);
+    const independent=practical?met===task.criteria.length&&!a.hint&&!unansweredCase:
       a.ok&&!a.shown&&!a.hint&&a.tries.length===1;
     const unanswered=!!record.mock&&mockValue(task,a)===null;
     const label=unanswered?'Unanswered':practical?met+' / '+task.criteria.length+' criteria met · self-check':
       a.shown?'Solution viewed':!a.ok?(record.mock?'Incorrect':'In progress'):independent?'First try':
       a.coach?.borrowed?'With prerequisite help':a.coach?.read?'With the reading':a.revisited?'After revisiting the example':a.hint?'With a hint':'After feedback';
-    return [{task,a,independent,label,practical,unanswered}];
+    return [{task,a,independent,label,practical,unanswered,unansweredCase}];
   });
 }
 function verdict(i){
@@ -1294,6 +1296,7 @@ function verdict(i){
     focus=gap.task.revisit;
     const missing=gap.practical&&gap.task.criteria.find((c,j)=>!gap.a.criteria[j]);
     reason=gap.unanswered?'You left “'+gap.task.title+'” unanswered.':
+      gap.unansweredCase?'Try a fresh case. One or both decisions were left open before comparison.':
       log()[i].mock&&!gap.practical?'Review your answer to “'+gap.task.title+'”.':
       missing?'Revisit this self-check from lesson '+(i+1)+' — '+missing:
       (gap.a.shown?'You viewed the solution to “':gap.a.coach?.borrowed||gap.a.coach?.read||gap.a.revisited?'Try a fresh case without help for “':gap.a.hint?'You used a hint for “':'You retried “')+gap.task.title+'”';
@@ -1574,6 +1577,7 @@ function userField(parent,target,key,title,placeholder,lines=2){
   input.rows=lines;input.value=target[key]||'';input.placeholder=placeholder;
   input.maxLength=key==='work'||key==='response'?14000:1800;
   input.oninput=()=>{target[key]=input.value;save()};
+  return input;
 }
 function learnerProfile(parent,full=false){
   const prefs=details(parent,full?'Your details':'Personalize my lessons');
@@ -2144,7 +2148,7 @@ function prediction(parent,a){
     const label=Number.isInteger(first)?'First try · '+String.fromCharCode(65+first):'Initial prediction';
     add(slot,'p','sub hintline prediction-record',label+' · '+a.confidence);
   }
-  if(a.hint||a.shown||a.ok||a.compared||a.tries?.length||a.criteria?.length){
+  if(a.hint||a.shown||a.ok||a.compared||a.decisionLocked||a.tries?.length||a.criteria?.length){
     lock();
     return lock;
   }
@@ -2267,7 +2271,7 @@ function startingCheck(state){
     'Your response helps choose the first exercise. This check fits inside your lesson time.');
   focusTitle();
 }
-function lesson(index=log()[current].step){
+function lesson(index=log()[current].step,revealing=false){
   const state=log()[current];
   if(state.finished)return finish(current);
   if(state.diagnostic&&!state.diagnostic.route)return startingCheck(state);
@@ -2545,23 +2549,55 @@ function lesson(index=log()[current].step){
       if(result.message){say(result.message,true);offerKey();coach?.miss(follow)}
     }
   }else if(task.kind==='practice'){
-    if(task.rehearsal)voicePractice?.offer(body,task.rehearsal);
-    userField(body,result,'response',task.rehearsal?'Written preparation · optional':'Your attempt · optional',
-      task.rehearsal?'Only write what you want saved or reviewed.':'Write what you said, your reasoning or the work you want reviewed. Use public, non-sensitive examples only.',4);
+    const hint=()=>button(actions,'Hint',()=>{
+      lockPrediction();
+      if(!result.hint)result.hintAfter=result.tries.length;
+      result.hint=true;save();say(task.hint,true);
+    },'plain');
+    if(result.hint&&!result.revisited&&!result.coach?.borrowed&&!result.coach?.read)say(task.hint,true);
+    if(task.caseUpdate&&!result.decisionLocked){
+      caseStart(body,actions,result,decision=>{
+        if(result.decisionLocked)return;
+        lockPrediction();
+        result.initialDecision=decision;
+        result.decisionLocked=true;
+        save();
+        lesson(index,true);
+      });
+      hint();
+      focusTitle();
+      return;
+    }
+    let updatedAnswer;
+    if(task.caseUpdate){
+      caseRecord(body,task.caseUpdate,result,revealing);
+      updatedAnswer=userField(body,result,'response','Your decision now · optional',
+        'Explain which detail matters and why. You can keep your decision or change it.',4);
+      add(body,'p','sub','Opening the criteria saves this version. You can still edit your answer afterward.');
+    }else{
+      if(task.rehearsal)voicePractice?.offer(body,task.rehearsal);
+      userField(body,result,'response',task.rehearsal?'Written preparation · optional':'Your attempt · optional',
+        task.rehearsal?'Only write what you want saved or reviewed.':'Write what you said, your reasoning or the work you want reviewed. Use public, non-sensitive examples only.',4);
+    }
     const checklist=details(body,'Compare with the criteria');
     if(task.objectiveId)panel.insertBefore(checklist,message);
     // Older offline exercises could show a checklist without recording its opening.
     // Preserve existing selections without inventing a before-comparison response.
-    const seen=result.compared||result.ok||result.criteria.length>0;
-    checklist.open=!!seen;
-    checklist.ontoggle=()=>{
-      if(checklist.open&&!seen&&!result.compared){
-        lockPrediction();
-        result.compared=true;
-        result.beforeCriteria=result.response||'';
-        save();
-      }
-    };
+    const legacyCheck=!task.caseUpdate&&(result.ok||result.criteria.length>0);
+    checklist.open=!!(result.compared||legacyCheck);
+    if(task.caseUpdate&&result.compared)comparisonRecord(body,result);
+    function compareWork(){
+      if(legacyCheck||result.compared)return;
+      lockPrediction();
+      result.compared=true;
+      result.beforeCriteria=result.response||'';
+      if(task.caseUpdate)comparisonRecord(body,result);
+      save();
+    }
+    // The toggle event can arrive after a quick edit or the first checkbox.
+    checklist.querySelector('summary').addEventListener('click',compareWork);
+    checklist.ontoggle=()=>{if(checklist.open)compareWork()};
+    updatedAnswer?.addEventListener('input',()=>{if(checklist.open)compareWork()},true);
     add(checklist,'p','reviewnote','After trying it, tick what you can demonstrate. This is your own assessment.');
     const list=add(checklist,'div','checklist');
     task.criteria.forEach((criterion,k)=>{
@@ -2569,9 +2605,8 @@ function lesson(index=log()[current].step){
       const checkbox=add(label,'input');checkbox.type='checkbox';
       checkbox.checked=!!result.criteria[k];
       label.append(document.createTextNode(criterion));
-      checkbox.onchange=()=>{result.criteria[k]=checkbox.checked;save()};
+      checkbox.onchange=()=>{compareWork();result.criteria[k]=checkbox.checked;save()};
     });
-    if(result.hint&&!result.revisited&&!result.coach?.borrowed&&!result.coach?.read)say(task.hint,true);
     function selfFeedback(){
       const gap=task.criteria.find((_,j)=>!result.criteria[j]);
       const cue=gap?.length>240?'Compare your work with point '+(task.criteria.indexOf(gap)+1)+'. What detail would you add?':
@@ -2582,6 +2617,7 @@ function lesson(index=log()[current].step){
     }
     if(coach)list.addEventListener('change',selfFeedback);
     const record=button(checklist,'Record my self-check  →',()=>{
+      compareWork();
       result.ok=true;
       if(!coach)return next();
       save();finishSelfCheck();focusFeedback();
@@ -2591,7 +2627,7 @@ function lesson(index=log()[current].step){
       selfFeedback();proceed();
     }
     if(coach&&result.ok)finishSelfCheck();
-    else button(actions,'Hint',()=>{lockPrediction();if(!result.hint)result.hintAfter=result.tries.length;result.hint=true;save();say(task.hint,true)},'plain');
+    else hint();
   }else{
     const label=add(body,'label','','Explain it in your own words');
     const text=add(label,'textarea');
@@ -2622,7 +2658,13 @@ function lesson(index=log()[current].step){
     button(actions,'I need another try',()=>done('review'),'btn alt');
     if(result.shown&&state.notes.trim())compare();
   }
-  focusTitle();
+  const update=revealing&&body.querySelector('.case-update h2');
+  if(update){
+    update.focus({preventScroll:true});
+    const original=body.querySelector('.case-original');
+    const fits=update.getBoundingClientRect().bottom-original.getBoundingClientRect().top<innerHeight*.45;
+    (fits?original:update).scrollIntoView({block:'start'});
+  }else focusTitle();
 }
 function totals(parent,items){
   const grid=add(parent,'div','totals');
@@ -2673,6 +2715,11 @@ function showEvidence(panel,i){
     if(a.confidence)add(text,'p','sub','Prediction · '+predictionNote(task,a));
     if(practical){
       if(state.mock&&!a.ok)continue;
+      if(task.caseUpdate&&a.decisionLocked){
+        caseRecord(text,task.caseUpdate,a);
+        if(a.compared)comparisonRecord(text,a);
+        if(a.response)add(text,'strong','',a.response===a.beforeCriteria?'Your decision after the update':'Edited after comparison');
+      }
       if(a.response)add(text,'p','output',a.response);
       task.criteria.forEach((item,n)=>add(text,'p','sub',(a.criteria[n]?'✓ ':'Revisit · ')+item));
     }else{

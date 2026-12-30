@@ -28,6 +28,8 @@ The launcher listens on `127.0.0.1` with a new private link each time. Treat the
 
 ## Before you ask for a review
 
+For [two-stage decisions](workbook-guide.md#make-a-decision-when-the-facts-change), a review of completed work can include your first decision or pass, any reason for passing, the new evidence, your answer before comparison and the latest edit. They travel with your work even if you keep feedback comments private. Use fictional details. A saved workbook can also contain drafts.
+
 **Feedback on this step** is optional. The workbook stores the reason, note and sharing choice with the step. It keeps them out of print and profile exports. **Include in tutor review** starts off for each step. Turning it on includes the reason, note, step number and task context in the review evidence for this course path. It does not contact a reviewer by itself. Use the lesson results to check sharing before requesting a review.
 
 Uncheck that box to stop sharing on future reviews. **Reset profile** turns sharing off for all step feedback on the current path. **Remove feedback** clears the entry from the working copy. All three actions leave previous copies, exports and submitted reviews intact. Anyone who opens the full saved workbook can still see the notes it contains.

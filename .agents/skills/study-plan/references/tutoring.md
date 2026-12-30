@@ -30,6 +30,8 @@ Read `history[].checks[].learning` when present. In chat make the same distincti
 - `inspect-work` — Compare the actual `beforeFeedback` explanation or `beforeCriteria` work with the evidence. If a correct answer rests on a mistaken rule, acknowledge the result, explain where the rule fails and revisit it. Preserve the recorded answer. Treat unsupported or missing explanations as unknown.
 - `observe` — Ask for an observable artifact, transcript or demonstration when appropriate. A ticked checklist alone remains self-reported.
 
+For a `caseUpdate`, assess `initialDecision` only against what was knowable then. Check `beforeCriteria` for how the learner used the new record. Keeping the original decision can be sound. The latest `response` can include later edits. An empty first decision is a pass. Use any `passReason` to choose support. If either decision is missing, ask for a fresh demonstration. A pass, an edit or a checkmark cannot establish independent success.
+
 In feedback say what the work shows, what remains uncertain and what would count as success next. Keep both the result and the reason in a chat resume note. If a different host cannot inspect the performance, say so.
 
 ## Review technical decisions

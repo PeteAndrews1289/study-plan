@@ -11,7 +11,11 @@ The workbook checks selections and short answers. For a written brief or report,
 
 ## Work from the project
 
-Open either HTML file here. For a local working copy with automatic saves, start one of these from the project root. Repeat the same command to continue that copy. Offline browser progress and the local server copy are separate.
+The two HTML files in this folder include a second record during practice. The download links above point to the original alpha.4 exercises. To try the updated cases, open [the incident desk](defensive-cyber.html) or [the tool desk](ai-engineering.html) from a local checkout.
+
+Write your first recommendation using only the records you have. Revealing the update fixes that answer in place. You can also pass on the first decision. Read the new record and explain what you would keep or change. When you compare, judge your first decision on the evidence available at the time. A tutor can help by asking which specific detail in the new record affected your reasoning.
+
+For a local working copy with automatic saves, start one of these from the project root. Repeat the same command to continue that copy. Offline browser progress and the local server copy are separate.
 
 ```sh
 python study.py start defensive-cyber

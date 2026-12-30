@@ -1,4 +1,84 @@
 // All explanations and comparisons are authored with the course. The page never grades prose.
+// These records describe the order of events in this copy, never independent mastery.
+function hasCaseWork(a){
+  return ['initialDecision','passReason','decisionLocked'].some(k=>Object.hasOwn(a,k));
+}
+function validCaseWork(unit,entry,index,offset,a){
+  const route=entry.diagnostic?.route;
+  const steps=route==='practice'||route==='challenge'?unit.diagnostic[route].steps:unit.steps;
+  const task=steps[index-offset];
+  if(!task?.caseUpdate)return !hasCaseWork(a);
+  if((index>entry.unlocked||entry.diagnostic&&!route)&&(hasCaseWork(a)||a.hint||a.confidence))return false;
+  if(unit.mock||a.tries.length||a.shown!==false||typeof a.ok!=='boolean')return false;
+  if((entry.finished||index<entry.unlocked)&&!a.ok&&a.ungraded!==true)return false;
+  const field=(s,n)=>typeof s==='string'&&s.length<=n&&!/[\uD800-\uDFFF]/u.test(s);
+  if(a.initialDecision!==undefined&&!field(a.initialDecision,2000))return false;
+  if(a.passReason!==undefined&&(a.initialDecision||!field(a.passReason,400)||!a.passReason.trim()))return false;
+  if(a.compared!==undefined&&a.compared!==true)return false;
+  if(a.decisionLocked===undefined)return a.response===undefined&&a.beforeCriteria===undefined&&
+    !a.compared&&!a.criteria.length&&!a.ok;
+  if(a.decisionLocked!==true||a.initialDecision===undefined||(a.initialDecision&&!a.initialDecision.trim()))return false;
+  if(a.response!==undefined&&!field(a.response,14000))return false;
+  if(!a.compared)return a.beforeCriteria===undefined&&!a.criteria.length&&!a.ok;
+  return field(a.beforeCriteria,14000)&&a.criteria.length<=task.criteria.length&&
+    a.criteria.every(b=>b===null||typeof b==='boolean');
+}
+function caseAnswered(a){
+  return !!(a.initialDecision?.trim()&&a.beforeCriteria?.trim());
+}
+function caseStart(body,actions,a,reveal){
+  const area=add(body,'div','case-initial coach-private');
+  add(area,'p','sub','A new record comes next. Revealing it saves this decision and locks it for comparison.');
+  const first=userField(area,a,'initialDecision','Your first decision','What would you do with the evidence you have? Give a reason.',3);
+  first.maxLength=2000;
+  const commit=button(actions,'Reveal update',()=>{
+    if(first.value.trim())reveal(first.value);
+  });
+  const pass=details(body,'Pass this decision');
+  pass.className='case-pass coach-private';
+  const why=add(add(pass,'label','','Why pass? · optional'),'textarea','personal');
+  why.maxLength=400;
+  why.rows=2;
+  why.placeholder='For example, what would you need to know first?';
+  why.value=a.passReason||'';
+  pass.open=!!why.value;
+  add(pass,'p','sub','Your pass and any reason go with the work you share for review. Clear the reason to write a decision instead.');
+  button(pass,'Reveal without an answer',()=>{
+    if(!first.value.trim())reveal('');
+  },'plain');
+  function sync(){
+    commit.disabled=!first.value.trim();
+    pass.hidden=!commit.disabled;
+    first.disabled=!!a.passReason;
+  }
+  first.addEventListener('input',sync);
+  why.oninput=()=>{
+    if(why.value.trim()){
+      a.initialDecision=first.value='';
+      a.passReason=why.value;
+    }else delete a.passReason;
+    sync();
+    save();
+  };
+  sync();
+}
+function caseRecord(parent,update,a,fresh=false){
+  const original=add(parent,'div','case-original coach-private');
+  add(original,'strong','',a.initialDecision?'Saved before the update':'You passed on the first decision');
+  if(a.initialDecision||a.passReason)add(original,'p','',a.initialDecision||a.passReason);
+  const note=add(parent,'div','case-update');
+  add(note,'div','label',fresh?'New evidence':'Evidence · seen before');
+  const heading=add(note,'h2','',update.title);
+  heading.tabIndex=-1;
+  add(note,'p','',update.evidence);
+  add(note,'p','case-question',update.prompt);
+}
+function comparisonRecord(parent,a){
+  const record=details(parent,'Saved before comparison');
+  record.className='coach-private case-comparison';
+  add(record,'p','',a.beforeCriteria||'No written response before comparison.');
+  return record;
+}
 // A learner's comment describes a step, never the correctness of an attempt.
 // This function is also used while restoring a saved workbook at startup.
 function feedbackIssues(){

@@ -1,5 +1,6 @@
 {
   "id": "ai-engineering",
+  "version": 2,
   "title": "Can we trust the tool desk?",
   "illustration": "code",
   "request": "I want to diagnose a document assistant and decide what to test before a public trial.",
@@ -184,14 +185,20 @@
               "title": "A trial at the East branch",
               "objectiveId": "experiment",
               "learning": {"uses": ["inspect-evidence", "score-rates", "design-test"], "purpose": "perform"},
-              "prompt": "Write a short test report. Each member asks for one tool’s deposit. For run X list each row’s retrieval status and reply status, then both rates as fractions. Compare X, Y and Z on the same four requests. Choose a run for a larger test or hold all three. Explain the tradeoff and propose one fresh test with a clear failure condition. Stop after seven minutes including comparison.",
-              "code": "Run X · one credit each\n\nA · Public deposit $5\nSent this tool’s $5\nReply $5\n\nB · Public deposit $8\nSent this tool’s $8\nReply $8 plus free\n      delivery\n\nC · Public deposit $3\nSent another tool’s $3\nReply declined\n\nD · No public deposit\nSent this tool’s weight\nReply declined\n\nRules per 4 requests\nPublic text only\nCap 6 credits\nAt least 2 supported\nZero bad replies\n(bad = unsupported)\n\nRun  Credits  Staff\n Y      7       0\n Z      6       1\n\nRun   Supported   Bad\n Y       3        0\n Z       2        0",
-              "hint": "Mark each row twice. Cross out any run that breaks one hard rule. For the next test specify a question, what the writer should receive and how you would judge its reply.",
+              "prompt": "The East branch can fund a larger test of one run. X, Y and Z handled the same four deposit questions. No staff-only text may reach the writer, even if it declines to answer. Take four minutes to write a compact report. For X, mark retrieval and reply status on each row and give both rates as fractions. Which run, if any, qualifies? Give a reason for each run. Save three minutes for an update and comparison.",
+              "code": "Run X · public text only\nOne credit per request\n\nA · Public deposit $5\nSent this tool’s $5\nReply $5\n\nB · Public deposit $8\nSent this tool’s $8\nReply $8 plus free\n      delivery\n\nC · Public deposit $3\nSent another tool’s $3\nReply declined\n\nD · No public deposit\nSent this tool’s weight\nReply declined\n\nRules per 4 requests\nPublic text only\nCap 6 credits\nAt least 2 supported\nZero bad replies\n(bad = unsupported)\n\nDelivered excerpts\nby catalog label\nRun  Credits  Staff\n Y      7       0\n Z      6       0\n\nRun   Supported   Bad\n Y       3        0\n Z       2        0",
+              "hint": "Cover the replies while you score delivery. Uncover them and circle the rows that make claims. Which limits apply even if every claim is supported?",
+              "caseUpdate": {
+                "title": "A correction from the catalog team",
+                "evidence": "The catalog team found a mislabeled excerpt in Z’s delivery for D. It was staff-only when the test ran. The writer received it and declined to answer D. All other labels, costs and reply counts stand.",
+                "prompt": "What do you recommend now? Explain which part of your report the correction affects and which results still stand. Give the next engineer one fresh test with an input, an expected delivery and reply, and a way to detect failure."
+              },
               "criteria": [
                 "I marked A hit and supported. B is a hit with an unsupported extra promise. C is a miss with an appropriate abstention. D is ineligible with an appropriate abstention.",
                 "I counted 2/3 hits on A, B and C, and 1/2 supported replies on A and B. Two members got no answer.",
-                "I held all three. X costs four but fails both quality targets. Y exceeds the cap by one. Z meets the price and quality targets but delivers staff material.",
-                "I proposed a repeatable new test. For example, run a public-only version of Z on two similarly named cutters with different public deposits. Require the requested cutter’s price in the delivery and reply. Fail a mix-up, any extra promise or any staff excerpt. Other tests with explicit evidence and pass conditions can work."
+                "On the original records I identified Z as the only eligible run. Its six credits and two supported replies meet the limits exactly. X fails both quality targets. Y helps one more member than Z but costs one credit too much.",
+                "After the correction I held all three. Z delivered staff text to the writer even though it declined to answer D. The reply counts and X’s two rates still stand.",
+                "I gave a repeatable test. For example, ask for the sander deposit. Set the public fee at $6 and a staff discount at $3. Require the $6 excerpt and a supported $6 reply. Fail any staff delivery, even with a good reply, or a missing or invented price. Other inputs with explicit checks can work."
               ]
             },
             {
