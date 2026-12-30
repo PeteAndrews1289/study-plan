@@ -6,7 +6,7 @@
 
 ## Where we are
 
-**v1.0.0-alpha.1** brings the study and recovery tools together with [a package rehearsal and the outstanding checks](docs/release-readiness.md). The regular download is v0.7.4. [Try the lessons](https://peteandrews1289.github.io/study-plan/) or [upgrade a copy of your workbook](docs/setup.md#backups-updates-and-removal). The [changelog](CHANGELOG.md) lists the contents of the cumulative release.
+**v1.0.0-alpha.2** adds [an editable course](docs/make-a-course.md) and [illustrated explanations](.agents/skills/study-plan/references/workbook.md#reveal-the-result-in-a-picture) to the study and recovery tools. See [the outstanding checks](docs/release-readiness.md). The regular download is v0.7.4. [Try the lessons](https://peteandrews1289.github.io/study-plan/) or [upgrade a copy of your workbook](docs/setup.md#backups-updates-and-removal). The [changelog](CHANGELOG.md) lists the contents of the cumulative release.
 
 **v0.9 preview.** [Recover a workbook](docs/workbook-recovery.md) or [measure a long course](docs/workbook-limits.md) on a copy. Device tests and independent installs are pending.
 

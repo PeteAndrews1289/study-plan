@@ -199,7 +199,7 @@ class StudyCommands(unittest.TestCase):
 
     def test_doctor_list_and_version_do_not_install_or_show_personal_paths(self):
         version = self.cli("--version").strip()
-        self.assertEqual(version, "Study Plan 1.0.0-alpha.1")
+        self.assertEqual(version, "Study Plan 1.0.0-alpha.2")
         metadata = (self.repo / SKILL / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[1]
         self.assertIn('version: "{}"'.format(version.split()[-1]), metadata)
         report = self.cli("doctor")

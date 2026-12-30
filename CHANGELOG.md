@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.0-alpha.2 · A course of your own
+
+[Authoring guide](docs/make-a-course.md) · [How to test the preview](docs/release-testing.md#rehearse-the-packaged-workbook) · [Open decisions](docs/release-readiness.md)
+
+- Use `python study.py new`, edit `course.private.json` and run `python study.py build`. Try an eight-minute puppet theatre exercise, then change it to a subject of your own. Each build keeps a separate history. An existing file stays intact.
+- [Draw a cover](.agents/skills/study-plan/references/workbook.md#draw-a-cover) with lines, curves and a small palette. Reveal selected parts during a worked example. Keep the text answer available and check a fresh problem independently.
+- Try the original telescope and film projector covers in the downloaded astronomy and editing workbooks. Public demos follow the regular release.
+- Rehearse an edited first lesson from both archives. Carry forward v0.7.4’s improvements to restoring work, printing exercises and correcting a tutor.
+- Report [immediate check time](docs/learning-study.md#interpret-the-results) only when the clock recorded a check. Preserve unfinished sessions and the full time spent.
+- Test [eight new fictional histories](docs/transfer-trial.md). Neither writer passed the full teaching review on any of the eight. Keep the experimental writer out of the product and verify generated lessons.
+
+The preview includes the study and recovery tools. A supported v1.0 still needs independent installations, real-device checks and consented learning observations.
+
 ## 1.0.0-alpha.1 · Release rehearsal
 
 [What's ready and what's pending](docs/release-readiness.md) · [Test the packages](docs/release-testing.md#rehearse-the-packaged-workbook) · [Keep your original workbook](docs/workbook-recovery.md)
