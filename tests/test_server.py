@@ -102,6 +102,25 @@ class TutorServerTest(unittest.TestCase):
         self.assertEqual(409, self.post(version=2)[0])
         self.assertEqual(before, self.book.read_bytes())
 
+    def test_disconnected_tab_gets_no_second_response(self):
+        for writes in ((ConnectionResetError(),), (None, ConnectionAbortedError()),
+                       (None, BrokenPipeError())):
+            with self.subTest(disconnect=writes[-1]):
+                handler = Handler.__new__(Handler)
+                handler.server = self.server
+                handler.command = "GET"
+                handler.path = self.route
+                handler.request_version = "HTTP/1.1"
+                handler.requestline = "GET " + self.route + " HTTP/1.1"
+                handler.headers = Message()
+                handler.headers["Host"] = self.server.host
+                handler.close_connection = False
+                handler.wfile = Mock()
+                handler.wfile.write.side_effect = writes
+                handler.do_GET()
+                self.assertTrue(handler.close_connection)
+                self.assertEqual(handler.wfile.write.call_count, len(writes))
+
     def test_header_rejections_reply_before_discarding_a_small_post(self):
         # Model a client that sends the body separately. Closing with unread
         # bytes can reset the connection and hide the rejection on Windows.

@@ -136,8 +136,13 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         self.send_header("Content-Security-Policy", "frame-ancestors 'none'")
-        self.end_headers()
-        self.wfile.write(content)
+        try:
+            self.end_headers()
+            self.wfile.write(content)
+        except ConnectionError:
+            # The browser can leave during a large download. Do not mistake
+            # this for a file failure and attempt a second HTTP response.
+            self.close_connection = True
 
     def reject(self, status, data=None):
         """Reject from headers alone, before touching any submitted data."""
