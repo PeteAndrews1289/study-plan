@@ -23,7 +23,7 @@ The fixture preserves the exported course and progress, the original browser sto
 
 ### Repeat a browser check
 
-The [engine checks](../tests/engine_check.py) exercise the course request, editing a starter, supported layouts, printed answers, keyboard controls and recovery from a private copy. Run `python -m playwright install firefox` after installing the test tools, then `python -B tests/engine_check.py firefox`. Use `chromium` or `webkit` in both commands for another engine. Each run prints the engine and browser version. Manual and tag runs repeat these checks on Linux. An engine run cannot establish support for a physical phone or screen reader.
+The [engine checks](../tests/engine_check.py) exercise the course request, editing a starter, supported layouts, printed answers, keyboard controls and recovery from a private copy. They also try interrupted writes, competing edits, missing save receipts, denied storage, damaged exports, upgrades and a tutor reply that fails validation. Run `python -m playwright install firefox` after installing the test tools, then `python -B tests/engine_check.py firefox`. Use `chromium` or `webkit` in both commands for another engine. Each run prints the engine and browser version. Manual and tag runs repeat these checks on Linux. An engine run cannot establish support for a physical phone or screen reader.
 
 ## Check access on a real device
 

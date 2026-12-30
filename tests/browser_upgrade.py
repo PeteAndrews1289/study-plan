@@ -1,12 +1,13 @@
 """Resume the same v0.3.0 history from browser storage and a private backup."""
 import json
-import os
 from pathlib import Path
 import tempfile
 import threading
 import unittest
 
 from playwright.sync_api import sync_playwright
+
+from engine_check import launch
 
 from test_upgrade import ROOT, export, legacy
 from build_workbook import render
@@ -19,7 +20,7 @@ class UpgradeBrowserTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.play = sync_playwright().start()
-        cls.browser = cls.play.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+        cls.browser = launch(cls.play)
 
     @classmethod
     def tearDownClass(cls):

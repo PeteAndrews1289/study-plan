@@ -1,12 +1,13 @@
 """A damaged, nonempty file must never look like a new course."""
 from copy import deepcopy
 import json
-import os
 from pathlib import Path
 import tempfile
 import unittest
 
 from playwright.sync_api import sync_playwright
+
+from engine_check import launch
 
 from test_upgrade import legacy
 from tutor_server import _render, MARKER
@@ -16,7 +17,7 @@ class EmbeddedRecoveryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tool = sync_playwright().start()
-        cls.browser = cls.tool.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+        cls.browser = launch(cls.tool)
 
     @classmethod
     def tearDownClass(cls):

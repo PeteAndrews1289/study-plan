@@ -1,7 +1,6 @@
 """Rehearse a failed save, competing edits and a clean restart with real browser exports."""
 import json
 from datetime import datetime
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -12,6 +11,8 @@ from unittest.mock import patch
 
 from playwright.sync_api import sync_playwright
 
+from engine_check import launch
+
 from test_recovery import capture, next_write, rehearsal
 from tutor_server import _render, read_saved, save, WorkbookServer
 
@@ -20,7 +21,7 @@ class BrowserRecoveryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tool = sync_playwright().start()
-        cls.browser = cls.tool.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+        cls.browser = launch(cls.tool)
 
     @classmethod
     def tearDownClass(cls):

@@ -1,6 +1,5 @@
-"""Exercise delayed local save receipts and independent private backups in Chromium."""
+"""Exercise delayed local save receipts and independent private backups in a browser."""
 import json
-import os
 from pathlib import Path
 import tempfile
 import threading
@@ -8,6 +7,8 @@ import unittest
 from unittest.mock import patch
 
 from playwright.sync_api import sync_playwright
+
+from engine_check import launch
 
 from test_upgrade import legacy
 from revise_workbook import read_saved
@@ -18,7 +19,7 @@ class SaveStatusTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tool = sync_playwright().start()
-        cls.browser = cls.tool.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+        cls.browser = launch(cls.tool)
 
     @classmethod
     def tearDownClass(cls):

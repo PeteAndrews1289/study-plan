@@ -14,8 +14,10 @@
 - Rehearse an edited first lesson from both archives. Carry forward v0.7.6’s improvements to restoring work, printing exercises and correcting a tutor.
 - Try the [first-use guide](docs/learner-pilot.md#use-the-facilitator-guide) with a consenting volunteer. Time the first exercise, record directions separately from hints and print a blank observation sheet.
 - Keep session times and exclusion reasons private. Withhold uncommon score combinations and small changes in follow-up coverage in public drafts. If you tried a previous preview, keep any old report private and regenerate it before review.
+- Check each study stage against the timer before enrolling. The offline scoring sheet and the command line now agree on which answers fit the 5,000-character limit, including answers with extra space at the end.
 - Watch for a 15-second reminder before each time limit. Run `python tools/learning_study.py validate ../comparison` to check the records before preparing a scorer sheet.
 - Report [immediate check time](docs/learning-study.md#interpret-the-results) only when the clock recorded a check. Preserve unfinished sessions and the full time spent.
+- Run upgrade and save recovery checks in Chromium, Firefox and WebKit, including an interrupted write, a stale tab and a damaged export.
 - Test [eight new fictional histories](docs/transfer-trial.md). Neither writer passed the full teaching review on any of the eight. Keep the experimental writer out of the product and verify generated lessons.
 
 The preview includes the study and recovery tools. A supported v1.0 still needs independent installations, real-device checks and consented learning observations.
