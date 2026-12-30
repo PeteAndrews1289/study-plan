@@ -45,7 +45,7 @@ All text is plain text. Use one stable, unique `id` per course made of lowercase
 | `question`, `rhythm` | The question that clarified the goal and the schedule or stop rule. |
 | `objectives` | For new courses, a nonempty list of observable goals with stable IDs. Older workbooks without this list retain their original skill labels. |
 | `paths` | Nonempty array of project options. Each one holds a full plan and history. |
-| Optional `context`, `lessonNote`, `subject` | Array of short intake lines, activity reminder, and subject string. Use `"code"` for a programming cover and code traces. |
+| Optional `context`, `lessonNote`, `subject` | Array of short intake lines, activity reminder, and subject string. See [lesson presentation](#lesson-presentation) for subject choices and interactive examples. |
 
 For each path include `name` (project title), `detail` (purpose), `goal` (final performance), `omit` (scope and materials) and the following arrays.
 
@@ -62,6 +62,27 @@ Every step has `kind`, `label`, positive integer `minutes`, `title`, `prompt` an
 | `answer` | Array `answers` of acceptable strings, plus `hint`, `success`, `retry`. Optional `field` and `errors` pairs of wrong input and specific feedback. Matching trims edges and respects case. Optional `"spacing":"expression"` ignores spaces around parentheses and plus signs for simple expressions without quoted strings. |
 | `practice` | `criteria` array of visible, self-checkable results and a `hint`. Leave room to perform the task and compare. |
 | `reflect` | `rubric` describes a specific explanation or performance. The learner writes their account, self-assesses it and can log minutes. |
+
+## Lesson presentation
+
+Choose a `subject` for the type of practice. The same learner can study a subject in different ways. A history course centered on oral defenses can use `interview`. A course about historical sources can use the default reading layout. An unfamiliar or missing subject keeps the reading layout. All layouts use the same timing, grading and saved progress.
+
+| Subject | What the learner sees |
+|---|---|
+| `code` | Numbered code, the current line marked during a trace and the result so far. The browser displays authored code and never executes it. |
+| `language` | A phrasebook. Give each trace row as [phrase to say, explanation, meaning or cue]. **Hide phrase** leaves the cue visible. Keep the cue independent of the answer. |
+| `art` | A sequence of marks with the current instruction emphasized. |
+| `math` | Worked steps with the current calculation set apart. |
+| `interview` | The prompt is set as a spoken question. |
+| `story` | A passage built one line at a time, with the latest line in italics. |
+
+A trace can include one optional `figure`. Choose it only when the visual directly demonstrates the authored content. Keep the text sufficient on its own and count exploration inside the trace’s minutes.
+
+- `"figure": "coffee"` illustrates a café phrasebook. A different setting can use `language` with no figure.
+- `"figure": "mug-rim"` shows a mug with an adjustable viewing angle. Write exactly three rows for the width, the height and the oval through all four points.
+- `"figure": "text-times-number"` adds two sliders after the final line. It compares repetition of digit strings with multiplication of whole numbers, starting with 30 and 2. Use this for a matching example, such as Python string repetition.
+
+Keep a prediction in a separate step before revealing the model. Figures are built in. Supply only the listed names. The workbook saves the revealed step. Slider positions and phrase visibility are temporary and supply no assessment evidence. Existing tutor responses can use plain trace rows without new fields.
 
 ## Build a mock session
 

@@ -23,6 +23,16 @@ In the local v0.5 preview, open **Brief** to start or resume your next lesson. I
 
 Each example works offline. Short answers use prepared checks. For a spoken response or a sketch, you compare your work with visible criteria. The workbook records hints and retries, then chooses a prepared opening for the next session.
 
+### Try three lesson formats
+
+Use the v0.5 development examples. Each activity works offline and fits its original lesson time.
+
+- In [Spanish](../examples/spanish.html), start the first lesson and select **Hide phrase**. Say the greeting from its meaning, then reveal the wording and compare.
+- In [Drawing](../examples/drawing.html), predict what happens as you lower your eyes. Continue to the oval exercise and move **Eye height**. Compare the diagram with your mug.
+- In [Python](../examples/python-with-ai.html), predict the output, then reveal the example line by line. At the end of the trace, change **Copies** from 2 to 3. Explain why the text and number results differ.
+
+The workbook remembers the last line you reached. Exploring a slider or covering a phrase leaves your score alone. See [how to choose a format](../.agents/skills/study-plan/references/workbook.md#lesson-presentation).
+
 ### Try the adaptive opening
 
 Open [the market workbook](../examples/market.html) locally. Select **Lesson 1** and try the first price tag. Using a hint changes what comes next, even if you give the same answer. If the first answer is clear, a second task checks whether you can compare two offers. Choose **I’m new to this** to begin with a worked example. All routes fit the same 20-minute limit.

@@ -55,12 +55,14 @@ The versions below describe a proposed order of work. They carry no release date
 
 [Local practice examples](docs/setup.md#try-v05-practice) · [Updated workbook](examples/python-with-ai.html) · [Earlier layout studies](docs/design-preview.html)
 
-The Brief now opens with the next activity and its planned time. Ask learners to try it on their phones. Can they tell what fits today and pick up where they stopped? Next, try the focus layout while answering. In Progress, give the next action priority and wait for actual attempts before showing comparison charts.
+The Brief now opens with the next activity and its planned time. Ask learners to try it on their phones. Can they tell what fits today and pick up where they stopped? [Try the subject-specific lessons](docs/workbook-guide.md#try-three-lesson-formats) and check whether learners can explain what changed after experimenting. In Progress, give the next action priority and wait for actual attempts before showing comparison charts.
 
 - [x] **Mock exams and interviews.** [Try the local preview](docs/workbook-guide.md#try-a-mock-exam-or-interview). Timed or untimed attempts, prepared follow-ups, withheld feedback and a debrief with practice criteria are available for self-contained exercises.
-- [ ] **Interactive visuals.** Explore code traces with editable inputs, historical timelines and maps, math graphs, drawing references and business decisions with consequences.
+- [x] **First interactive visuals.** Compare text and numbers in the Python example and change the viewing angle on a mug.
+- [ ] **More interactive visuals.** Explore historical timelines and maps, math graphs and business decisions with consequences.
 - [ ] **Voice practice.** Support opt-in spoken answers for conversations and boards. Explain what can be assessed, where recordings go and how to delete them. Keep a text route for every task.
-- [ ] **Workbook themes.** Let the presentation fit the subject while keeping navigation, keyboard controls, readable contrast and print layouts consistent.
+- [x] **Lesson layouts.** Choose a [format for the practice](.agents/skills/study-plan/references/workbook.md#lesson-presentation) with a reading layout for unfamiliar subjects.
+- [ ] **Workbook themes.** Check visual continuity from Brief to Progress across subjects and test printed layouts and keyboard navigation with learners.
 - [ ] **Reusable exercises.** Document how to add an activity, score or review it, save its state and test it without modifying every workbook.
 
 **Ready when** contributors can add a new activity with an accessible alternative, a worked example and tests that survive a save and reload.
