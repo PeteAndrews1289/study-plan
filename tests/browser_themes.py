@@ -100,16 +100,82 @@ class WorkbookThemes(unittest.TestCase):
                             self.assertLessEqual(start["y"] + start["height"], 812)
 
     def test_print_plan_includes_each_session_without_future_keys_or_notes(self):
-        self.open("python-with-ai")
+        course = self.open("python-with-ai")
         p = self.page
         p.locator("#plan").click()
+        self.assertEqual(p.locator(".strip button").count(), 3)
+        self.assertTrue(p.locator(".section-name").is_hidden())
+        p.locator(".strip button").nth(1).press("Enter")
+        self.assertEqual(p.locator(".strip [aria-pressed=true] strong").inner_text(), "Connect the pieces")
+        self.assertTrue(p.get_by_role("button", name="Start lesson 1").is_visible())
         p.emulate_media(media="print")
         p.evaluate("window.dispatchEvent(new Event('beforeprint'))")
         self.assertEqual(p.locator(".day:visible").count(), 15)
+        self.assertEqual(p.locator(".section-name:visible").count(), 3)
+        text = p.locator("#planLessons").text_content()
+        for group in course["paths"][0]["groups"]:
+            for session in group["sessions"]:
+                self.assertNotIn(session[4], text)
+                self.assertNotIn(session[5], text)
         self.assertFalse(p.locator(".day .check:visible, header:visible, footer:visible").count())
         p.evaluate("window.dispatchEvent(new Event('afterprint'))")
         p.emulate_media(media="screen")
-        self.assertEqual(p.locator(".day .check:visible").count(), 5)
+        self.assertEqual(p.locator(".day").count(), 5)
+        self.assertEqual(p.locator(".day .check").count(), 0)
+        self.assertEqual(p.locator(".day h3").first.inner_text(), "Trace a loop")
+
+    def test_first_lesson_is_reachable_before_controls_without_exposing_checks(self):
+        p = self.page
+        p.set_viewport_size({"width": 390, "height": 844})
+        for name in ("drawing", "python-with-ai"):
+            course = self.open(name)
+            p.locator("#plan").click()
+            days = p.locator(".day")
+            self.assertEqual(p.locator(".strip").count(), int(name == "python-with-ai"))
+            start = days.first.get_by_role("button", name="Start lesson 1")
+            box = start.bounding_box()
+            self.assertLessEqual(box["y"] + box["height"], 844)
+            end = days.last.bounding_box()
+            for control in (p.locator("#calendarPanel"), p.locator("#scheduleSummary")):
+                self.assertGreaterEqual(control.bounding_box()["y"], end["y"] + end["height"])
+            for session in course["paths"][0]["groups"][0]["sessions"]:
+                self.assertNotIn(session[4], p.locator("#planLessons").text_content())
+                self.assertNotIn(session[5], p.locator("#planLessons").text_content())
+            start.press("Enter")
+            p.locator("#plan").click()
+            self.assertTrue(days.first.get_by_role("button", name="Resume lesson 1").is_visible())
+            self.assertNotIn(course["paths"][0]["groups"][0]["sessions"][0][5],
+                             p.locator("#planLessons").text_content())
+
+    def test_only_a_finished_session_can_reveal_its_check_on_screen(self):
+        course = self.open("ratios")
+        sessions = course["paths"][0]["groups"][0]["sessions"]
+        p = self.page
+        p.locator("#lesson").click()
+        p.get_by_role("button", name="Skip the explanation").click()
+        p.fill(".panel input", "49")
+        p.get_by_role("button", name="Check answer").click()
+        p.get_by_role("button", name="Continue").click()
+        p.fill(".panel textarea", "I found seven dollars per wristband.")
+        p.fill("#sessionMinutes", "7")
+        p.get_by_role("button", name="Compare my reasoning").click()
+        p.get_by_role("button", name="I can explain it").click()
+        p.locator("#plan").click()
+        self.assertIn(sessions[0][5], p.locator(".day .check").inner_text())
+        self.assertNotIn(sessions[1][5], p.locator("#planLessons").text_content())
+        self.assertIn("exceeds", p.locator(".plan-warnings").inner_text())
+        self.assertLess(p.locator(".plan-warnings").bounding_box()["y"],
+                        p.locator("#planLessons").bounding_box()["y"])
+        p.get_by_role("button", name="Check my schedule").press("Enter")
+        self.assertEqual(p.evaluate("document.activeElement.innerText"), "Replan remaining lessons")
+        p.keyboard.press("Enter")
+        p.get_by_role("button", name="Check my schedule").press("Enter")
+        self.assertEqual(p.evaluate("document.activeElement.id"), "scheduleDeadline")
+        p.get_by_role("button", name="Cancel").click()
+        p.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+        self.assertNotIn(sessions[0][5], p.locator("#planLessons").text_content())
+        p.evaluate("window.dispatchEvent(new Event('afterprint'))")
+        self.assertIn(sessions[0][5], p.locator(".day .check").inner_text())
 
     def test_print_leaves_room_for_a_fresh_answer(self):
         self.open("market")

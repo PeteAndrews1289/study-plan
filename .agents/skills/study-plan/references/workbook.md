@@ -50,6 +50,7 @@ All text is plain text. Use one stable, unique `id` per course made of lowercase
 For each path include `name` (project title), `detail` (purpose), `goal` (final performance), `omit` (scope and materials) and the following arrays.
 
 - `groups` contains objects with `label`, `title` and `sessions`. A session has six values such as `["Mon",30,25,"Read a graph","Describe a trend.","Give the peak and its units."]`. The numbers are available and planned minutes.
+- The Plan shows session names and step labels before practice. Use short, answer-free labels such as “Estimate”, “Draw” or “Explain”. Keep the solution out of titles, goals and all preview text, including the activity shown on the Brief. The full activity and check appear together on the timetable only after that lesson is complete.
 - `lessons` follows all sessions in order. Each lesson needs a nonempty `steps` array. From lesson 2, also include a positive integer `openingMinutes` and two strings, `review` for a supported retry of the previous lesson and `advance` for a fresh application. The opening plus step minutes must equal the matching planned duration.
 - Optional paired `source` and `run` on a lesson provide a reviewed, local Python 3 example and instructions. Include only side-effect-free examples you have verified. Leave both out for other subjects.
 

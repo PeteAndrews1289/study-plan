@@ -1609,31 +1609,52 @@ function brief(){
   evidenceNotes(left);
   focusTitle();
 }
-function printGroup(parent,g){
+function planOutline(unit){
+  // Activity prose can include worked answers. Use only the navigation labels
+  // until submission, and keep unseen mocks and diagnostic branches private.
+  if(unit.mock)return 'Mock '+unit.mock.kind;
+  if(unit.diagnostic)return 'Starting check · Practice chosen from your answers';
+  const labels=unit.steps.map(step=>step.label);
+  return labels.filter((label,i)=>label!==labels[i-1]).join('\u00a0· ');
+}
+function printGroup(parent,g,printing=false){
   const card=add(parent,'section','printgroup');
-  add(card,'h3','',g.label+' · '+g.title+' · '+duration(sum(g.sessions)));
+  const heading=add(card,'h2','section-name');
+  add(heading,'small','',g.label);
+  add(heading,'span','',g.title);
+  if(path.groups.length>1)add(heading,'small','',duration(sum(g.sessions)));
+  const rows=sessions(path),next=nextIndex();
+  const list=add(card,'ol','plan-lessons');
+  list.setAttribute('aria-label',g.label+' · '+g.title);
+  list.start=rows.indexOf(g.sessions[0])+1;
   g.sessions.forEach(([when,cap,minutes,name,activity,test],k)=>{
-    const item=add(card,'div','day');
-    const idx=sessions(path).indexOf(g.sessions[k]);
-    const booked=scheduledLabel(idx);
-    const tag=add(item,'div','minute',booked||when);
-    if(scheduledDate(idx))add(tag,'small','',scheduledDate(idx));
-    add(tag,'small','',booked||cap===minutes?minutes+' min':minutes+'/'+cap+'m');
-    const info=add(item,'div');
+    const item=add(list,'li','day');
+    const idx=list.start-1+k,entry=log()[idx];
+    if(idx===next)item.setAttribute('aria-current','step');
+    add(item,'span','lesson-number',pad(idx+1)).setAttribute('aria-hidden','true');
+    const info=add(item,'div','lesson-entry');
     add(info,'h3','',name);
-    if(log()[idx]?.finished)button(info,'✓ Review results',()=>finish(idx),'plain');
-    else if(idx===nextIndex())button(info,log()[idx]?'Resume lesson':'Start lesson',openNext,'plain');
-    const description=add(item,'p','',activity);
-    if(!log()[idx])mapPlanNote(description,idx);
-    if(idx===nextIndex()&&!log()[idx]){
+    const description=add(info,'p','',entry?.finished&&!printing?activity:planOutline(path.lessons[idx]));
+    if(!printing&&!entry)mapPlanNote(description,idx);
+    if(!printing&&idx===next&&!entry){
       const recall=plannedRecall(idx);
       if(recall)add(description,'span','map-plan','Spaced review · '+mapGoals.get(recall.objectiveId).label+' · within the opening');
       const teaching=nextTeaching();
       if(teaching)add(description,'span','map-plan','Suggested · '+teachingLabel(teaching.method,teaching.visualTrial?.format));
     }
-    const check=add(item,'p','check');
-    add(check,'b','','Check');
-    check.append(document.createTextNode(test));
+    if(entry?.finished&&!printing){
+      const check=add(info,'p','check');
+      add(check,'b','','Check');
+      check.append(document.createTextNode(' '+test));
+    }
+    const booked=scheduledLabel(idx);
+    const tag=add(item,'div','minute',booked||when);
+    if(scheduledDate(idx))add(tag,'small','',scheduledDate(idx));
+    add(tag,'small','',booked||cap===minutes?minutes+' min':minutes+'/'+cap+'m');
+    if(printing)return;
+    if(entry?.finished){
+      button(item,'Review results',()=>finish(idx),'plain').setAttribute('aria-label','Review results for lesson '+(idx+1));
+    }else if(idx===next)button(item,nextLabel(),openNext);
   });
 }
 function plan(){
@@ -1642,7 +1663,7 @@ function plan(){
   const used=sessionState().schedule?budget.used+budget.reserved+budget.needed:sum(rows);
   const grid=add(view,'section','overview');
   const intro=add(grid,'div');
-  add(intro,'div','label','Your plan   /   '+rows.length+(rows.length===1?' session':' sessions'));
+  add(intro,'div','label','Your plan   /   '+rows.length+(rows.length===1?' lesson':' lessons'));
   add(intro,'h1','',path.name);
   add(intro,'p','lead',path.goal);
   add(intro,'p','sub',path.omit);
@@ -1658,39 +1679,51 @@ function plan(){
   }
   showReadings(intro);
   evidenceNotes(intro);
-  const box=add(grid,'div','timebox');
-  add(box,'small','',sessionState().schedule?'Projected total':'Time planned');
-  add(box,'div').append(make('strong','',duration(used)));
-  add(box,'p','sub',used+' of '+course.limit+' minutes');
-  meter(box);
-  button(box,nextLabel(),openNext);
-  const schedulePanel=add(view,'div','schedule-panel');
-  budgetNote(schedulePanel);
-  scheduleSummary(schedulePanel);
-  calendarPanel(view);
-  const strip=add(view,'div','strip');
+  const box=add(grid,'aside','timebox');
+  const total=add(box,'div','plan-total');
+  add(total,'small','',sessionState().schedule?'Projected total':'Time planned');
+  add(total,'strong','',duration(used));
+  if(used!==course.limit)add(box,'p','sub','Study limit · '+duration(course.limit));
+  if(sessionState().schedule?.deadline)add(box,'p','plan-date','Finish by '+sessionState().schedule.deadline);
+  if(countDone())meter(box);
+  const links=add(box,'div','plan-links');
+  button(links,'View progress',historyPage,'plain');
+  button(links,'Print full plan',()=>window.print(),'plain');
+  const warnings=add(view,'div','plan-warnings');
+  budgetNote(warnings);
+  if(warnings.childElementCount&&log().includes(null)){
+    button(warnings,'Check my schedule',()=>view.querySelector('#scheduleSummary button,#scheduleDeadline')?.focus(),'plain');
+  }
+  const strip=path.groups.length>1?add(view,'div','strip'):null;
   const area=add(view,'div','schedule-pages');
+  area.id='planLessons';
   function pick(i){
-    sessionState().week=i;save();
-    Array.from(strip.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+    if(sessionState().week!==i){sessionState().week=i;save()}
+    if(strip)Array.from(strip.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
     area.replaceChildren();
     printGroup(area,path.groups[i]);
+    box.querySelector('.btn')?.remove();
+    const next=nextIndex();
+    if(next!==-1&&groupAt(next)!==i)button(box,nextLabel(),openNext);
   }
-  path.groups.forEach((g,i)=>{
-    const b=button(strip,'',()=>pick(i),'');
-    add(b,'small','',g.label);
-    add(b,'strong','',g.title);
-  });
+  if(strip){
+    strip.setAttribute('role','group');
+    strip.setAttribute('aria-label','Course sections');
+    path.groups.forEach((g,i)=>{
+      const b=button(strip,'',()=>pick(i),'');
+      b.setAttribute('aria-controls',area.id);
+      add(b,'small','',g.label+' · '+duration(sum(g.sessions)));
+      add(b,'strong','',g.title);
+    });
+  }
   pick(sessionState().week);
   window.onbeforeprint=()=>{
-    if(page==='plan'){area.replaceChildren();path.groups.forEach(g=>printGroup(area,g))}
+    if(page==='plan'){area.replaceChildren();path.groups.forEach(g=>printGroup(area,g,true))}
   };
   window.onafterprint=()=>{if(page==='plan')pick(sessionState().week)};
-  add(view,'div','break');
-  if(!sessionState().schedule)add(view,'p','sub',course.rhythm);
-  const actions=add(view,'div','actions');
-  button(actions,'View progress',historyPage);
-  button(actions,'Print full plan',()=>window.print(),'btn alt');
+  if(!sessionState().schedule)add(view,'p','sub plan-rhythm',course.rhythm);
+  scheduleSummary(add(view,'div','schedule-panel'));
+  calendarPanel(view);
   focusTitle();
 }
 function rail(container,steps,state){

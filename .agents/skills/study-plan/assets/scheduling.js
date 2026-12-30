@@ -153,7 +153,7 @@ function scheduleSummary(parent){
         w.minutes?'Free':'Missed');
       add(row,'span','',w.minutes?(w.used+w.reserved+w.needed)+' of '+w.minutes+' min':'0 min');
     }
-    add(summary,'p','sub','Finished lessons count for the minutes you logged. If you left the time blank, we use the planned duration. The sections below keep their original order.');
+    add(summary,'p','sub','Finished lessons count for the minutes you logged. If you left the time blank, we use the planned duration. Course sections keep their original order.');
   }
   if(!log().includes(null))return;
   const actions=add(summary,'div','actions');
