@@ -15,6 +15,10 @@ The [upgrade fixture](../tests/fixtures/v030-ratios.json) holds fictional work c
 
 The fixture preserves the exported course and progress, the original browser storage key and the pre-export revision. A portable copy has its own identifier and starts at revision zero. The [browser checks](../tests/browser_upgrade.py) exercise both storage paths. The [file tests](../tests/test_upgrade.py) check a save in the current format, preservation of the original, and rejection of invalid and stale writes. Keep a fixture from each supported release when changing the format.
 
+## Rehearse interrupted saves and long courses
+
+[Rebuild older exports on duplicates](workbook-recovery.md) and [measure a large workbook](workbook-limits.md). Confirm the last good file survives an interrupted write, a stale browser tab, an invalid response and a cancelled or blocked save. Check [review privacy](privacy.md) before using any model. Cross-platform transfer tests must use synthetic copies only.
+
 ## Check access on a real device
 
 These checks need a person. Record the exact build, operating system, browser, input method, assistive technology and observed result. Mark untested combinations as pending. Use fictional answers.

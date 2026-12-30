@@ -120,6 +120,8 @@ The script runs on review with your account permissions, environment and network
 
 ## Backups, updates and removal
 
+[Restore a saved workbook](workbook-recovery.md) · [Recover from a large review request](workbook-limits.md) · [Remove local copies](privacy.md#remove-your-copies)
+
 **Back up first.** Choose **Save a copy with progress** and keep the resulting file private. Browser-only progress can be lost if the browser clears its storage. Local workbook files contain plain-text answers and notes. Opening a downloaded backup directly creates a separate browser copy.
 
 **To move a workbook**, stop the launcher, keep the original and copy the latest `.private.html` file to a private destination. To connect an existing backup, give its local path to the skill or run the following from the repository with its actual path.

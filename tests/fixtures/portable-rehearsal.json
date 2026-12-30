@@ -1,0 +1,362 @@
+{
+  "course": {
+    "id": "one-take-rehearsal",
+    "title": "Say it in one take",
+    "subject": "speaking",
+    "request": "Ask a shopkeeper for an exchange in Spanish or defend a decision to a project board. In each case the listener changes the situation halfway through.",
+    "facts": [
+      "Two situations",
+      "Choose one",
+      "6 minutes"
+    ],
+    "limit": 6,
+    "question": "Who is listening?",
+    "rhythm": "Use two minutes per reply, including any replay. Leave two minutes to review the wording.",
+    "lessonNote": "Recording is optional. Audio stays in the current exercise. Only your written work and self-checks can reach a tutor. Use fictional details.",
+    "objectives": [
+      {
+        "id": "exchange",
+        "area": "Spanish",
+        "label": "Ask for an exchange",
+        "criterion": "Identify the item, describe the problem and ask for a specific replacement."
+      },
+      {
+        "id": "alternative",
+        "area": "Spanish",
+        "label": "Respond to an alternative",
+        "criterion": "Accept a different color while keeping the desired size."
+      },
+      {
+        "id": "decision",
+        "area": "Board briefing",
+        "label": "Make a recommendation",
+        "criterion": "Recommend a choice, quantify a tradeoff and specify a safeguard."
+      },
+      {
+        "id": "revision",
+        "area": "Board briefing",
+        "label": "Respond to a change",
+        "criterion": "Reconsider the choice when the original safeguard is no longer possible."
+      }
+    ],
+    "paths": [
+      {
+        "id": "spanish",
+        "name": "At the returns counter",
+        "detail": "Ask for a different size in Spanish and respond to a surprise.",
+        "goal": "Leave a busy shop with the right jacket after a short exchange in Spanish.",
+        "omit": "Focus on meaning. A listener would need to check pronunciation and clarity.",
+        "groups": [
+          {
+            "label": "Today",
+            "title": "The green jacket",
+            "sessions": [
+              [
+                "Now",
+                6,
+                6,
+                "A different size",
+                "Ask for an exchange, then answer a question.",
+                "Can the shopkeeper tell what you want and what you can compromise on?"
+              ]
+            ]
+          }
+        ],
+        "lessons": [
+          {
+            "steps": [
+              {
+                "kind": "practice",
+                "objectiveId": "exchange",
+                "label": "Ask",
+                "minutes": 2,
+                "title": "The sleeves barely reach your wrists",
+                "prompt": "You bought a green jacket in size M. It is too small. Greet the shopkeeper in Spanish and ask for the same jacket in L.",
+                "rehearsal": {
+                  "seconds": 25,
+                  "textPrompt": "You can write the two sentences you would say in Spanish."
+                },
+                "hint": "Try “Me queda pequeña” for the fit and “¿Puedo cambiarla por…?” for the request.",
+                "criteria": [
+                  "I identified the jacket.",
+                  "I explained that it was too small and asked for size L.",
+                  "I spoke the request aloud without reading a finished script."
+                ]
+              },
+              {
+                "kind": "practice",
+                "objectiveId": "alternative",
+                "label": "Respond",
+                "minutes": 2,
+                "title": "A different color",
+                "prompt": "The shopkeeper replies, “En verde solo nos queda la M. Tenemos la L en azul. ¿Le sirve?” Blue is fine, but you still need L. Answer in Spanish.",
+                "rehearsal": {
+                  "seconds": 20,
+                  "textPrompt": "You can write a reply that makes your choice clear."
+                },
+                "hint": "Use “Sí, me sirve” to accept, then confirm the size and color.",
+                "criteria": [
+                  "I accepted the blue jacket.",
+                  "I confirmed size L.",
+                  "I said the whole reply aloud."
+                ]
+              },
+              {
+                "kind": "reflect",
+                "label": "Review",
+                "minutes": 2,
+                "title": "One sentence to prevent a mistake",
+                "prompt": "Write the final request in Spanish so a second shopkeeper could pick out the right jacket. Which detail did you find hardest to say?",
+                "rubric": "“Sí, me llevo la chaqueta azul en talla L, gracias” gives both the color and size. Other clear wording works too. If you only wrote a reply, save the spoken check for another time."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "board",
+        "name": "The project board",
+        "detail": "Brief a fictional project board, then handle a challenge to your plan.",
+        "goal": "Give a concrete recommendation and adjust it when a key assumption changes.",
+        "omit": "The panel and figures are fictional. You are checking your reasoning. Listener confidence remains untested.",
+        "groups": [
+          {
+            "label": "Today",
+            "title": "One more screening",
+            "sessions": [
+              [
+                "Now",
+                6,
+                6,
+                "An extra screening",
+                "Brief the panel and answer one follow-up.",
+                "Can a listener identify your decision and the condition that changed it?"
+              ]
+            ]
+          }
+        ],
+        "lessons": [
+          {
+            "mock": {
+              "kind": "interview",
+              "brief": "A community cinema has 48 people on a waiting list. An extra screening seats 50 and costs $240. Each paid ticket brings in $6. The board wants to cover the extra cost.",
+              "followUps": [
+                2
+              ]
+            },
+            "steps": [
+              {
+                "kind": "practice",
+                "objectiveId": "decision",
+                "label": "Brief",
+                "minutes": 2,
+                "title": "The chair gives you 40 seconds",
+                "prompt": "The booking can be canceled for free until Friday. Ticket sales open Thursday. Recommend a decision for the extra screening, a threshold for paid ticket sales and what to do if sales fall short.",
+                "rehearsal": {
+                  "seconds": 40,
+                  "textPrompt": "Write the reply you want to submit. You may rehearse it aloud first."
+                },
+                "hint": "Divide the extra cost by the amount each ticket brings in.",
+                "criteria": [
+                  "I made a recommendation.",
+                  "I explained that 40 paid tickets cover $240.",
+                  "I proposed a decision before free cancellation ends.",
+                  "I actually delivered the briefing aloud."
+                ]
+              },
+              {
+                "kind": "practice",
+                "objectiveId": "revision",
+                "label": "Respond",
+                "minutes": 2,
+                "title": "The cancellation terms change",
+                "prompt": "The venue now requires an immediate, nonrefundable booking. No one has paid yet. How does this change your recommendation?",
+                "rehearsal": {
+                  "seconds": 35,
+                  "textPrompt": "Write your response to the chair. Address the new risk directly."
+                },
+                "hint": "A place on a waiting list is different from a paid ticket.",
+                "criteria": [
+                  "I addressed the loss of free cancellation.",
+                  "I distinguished interest from paid sales.",
+                  "I gave a next action and a reason.",
+                  "I spoke my reply aloud."
+                ]
+              },
+              {
+                "kind": "reflect",
+                "label": "Review",
+                "minutes": 2,
+                "title": "What should the board remember?",
+                "prompt": "Write the two sentences the chair should put in the minutes. What fact would make you reconsider?",
+                "rubric": "A clear summary explains that 40 sales cover the cost and that a waiting list does not guarantee those sales. One defensible choice is to wait for paid commitments or a refundable offer. Explain another choice with the same facts and a clear risk limit."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "captures": [
+    {
+      "version": "0.5.0",
+      "source": "ccf6df8e3d5d5a5d7604b64cec63f5c86eecfb45",
+      "progress": {
+        "format": 2,
+        "id": "one-take-rehearsal",
+        "version": 1,
+        "active": 0,
+        "page": "lesson",
+        "revision": 0,
+        "paths": [
+          {
+            "week": 0,
+            "log": [
+              {
+                "step": 0,
+                "unlocked": 0,
+                "notes": "",
+                "self": "",
+                "started": "2026-12-30T06:39:17.626Z",
+                "finished": null,
+                "actual": null,
+                "attempts": [
+                  {
+                    "input": "",
+                    "hint": true,
+                    "ok": false,
+                    "shown": false,
+                    "lines": 1,
+                    "selection": -1,
+                    "criteria": [],
+                    "tries": [],
+                    "message": "",
+                    "response": "Quisiera devolver esta camisa.",
+                    "hintAfter": 0
+                  },
+                  {
+                    "input": "",
+                    "hint": false,
+                    "ok": false,
+                    "shown": false,
+                    "lines": 1,
+                    "selection": -1,
+                    "criteria": [],
+                    "tries": [],
+                    "message": ""
+                  },
+                  {
+                    "input": "",
+                    "hint": false,
+                    "ok": false,
+                    "shown": false,
+                    "lines": 1,
+                    "selection": -1,
+                    "criteria": [],
+                    "tries": [],
+                    "message": ""
+                  }
+                ]
+              }
+            ],
+            "profile": {}
+          },
+          {
+            "week": 0,
+            "log": [
+              null
+            ]
+          }
+        ],
+        "current": 0,
+        "updated": "2026-12-30T06:39:17.709Z",
+        "copy": "my9rlhwu-y2ovtbr8sl"
+      }
+    },
+    {
+      "version": "0.6.0",
+      "source": "f0f59e7c5d5dcc63c9ecb3e13c17ac2d1db545e0",
+      "progress": {
+        "format": 2,
+        "id": "one-take-rehearsal",
+        "version": 1,
+        "active": 0,
+        "page": "result",
+        "revision": 0,
+        "paths": [
+          {
+            "week": 0,
+            "log": [
+              {
+                "step": 2,
+                "unlocked": 2,
+                "notes": "I rehearsed in writing. I have not checked my speech.",
+                "self": "ready",
+                "started": "2026-12-30T06:39:17.626Z",
+                "finished": "2026-12-30T06:39:18.324Z",
+                "actual": null,
+                "attempts": [
+                  {
+                    "input": "",
+                    "hint": true,
+                    "ok": true,
+                    "shown": false,
+                    "lines": 1,
+                    "selection": -1,
+                    "criteria": [
+                      true
+                    ],
+                    "tries": [],
+                    "message": "",
+                    "response": "Quisiera devolver esta camisa.",
+                    "hintAfter": 0,
+                    "compared": true,
+                    "beforeCriteria": "Quisiera devolver esta camisa."
+                  },
+                  {
+                    "input": "",
+                    "hint": false,
+                    "ok": true,
+                    "shown": false,
+                    "lines": 1,
+                    "selection": -1,
+                    "criteria": [
+                      true
+                    ],
+                    "tries": [],
+                    "message": "",
+                    "response": "¿Me puede dar un vale?",
+                    "compared": true,
+                    "beforeCriteria": "¿Me puede dar un vale?"
+                  },
+                  {
+                    "input": "",
+                    "hint": false,
+                    "ok": false,
+                    "shown": true,
+                    "lines": 1,
+                    "selection": -1,
+                    "criteria": [],
+                    "tries": [],
+                    "message": ""
+                  }
+                ],
+                "beforeRubric": "I rehearsed in writing. I have not checked my speech."
+              }
+            ],
+            "profile": {}
+          },
+          {
+            "week": 0,
+            "log": [
+              null
+            ]
+          }
+        ],
+        "current": 0,
+        "updated": "2026-12-30T06:39:18.324Z",
+        "copy": "my9rlief-jjzkugakaf"
+      }
+    }
+  ]
+}
