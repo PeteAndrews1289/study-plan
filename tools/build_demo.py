@@ -16,7 +16,7 @@ from build_workbook import render
 from build_visual_preview import sampler
 
 # Explicitly opt in to public courses. Never walk a folder that can contain backups.
-VISUAL_COURSES = ("atlas", "compare", "relations", "fieldbook", "rehearsal")
+VISUAL_COURSES = study.VISUAL_COURSES
 SAMPLERS = {"atlas": "maps", "relations": "explore", "fieldbook": "index"}
 
 

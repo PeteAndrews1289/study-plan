@@ -72,7 +72,9 @@ python study.py start python-with-ai --codex
 
 The browser opens a local address. Keep the terminal open while you work. Use `--no-open` to print the link instead. You can stop the launcher with Ctrl+C after the workbook says it has saved, or let it stop after three idle hours. The address changes each time. The file stays at `.private/python-with-ai.private.html` inside this download. The same command opens your existing file.
 
-The `start` command accepts the bundled IDs shown by `list`. For other topics, ask an assistant with local file and Python access to **create a connected workbook** using [the workbook format](../.agents/skills/study-plan/references/workbook.md). Give your goal, experience, study windows and required sources. Skill discovery and tool access vary by host. A chat-only model can teach from a prompt and review evidence you share. You handle the local files and commands.
+The `start` command accepts all 16 workbook IDs shown by `list`. Try `python study.py start atlas` for the map puzzles or `python study.py start compare` for the film exercise. A new download has its own private directory. To keep your work after an update, resume the saved file.
+
+For other topics, ask an assistant with local file and Python access to **create a connected workbook** using [the workbook format](../.agents/skills/study-plan/references/workbook.md). Give your goal, experience, study windows and required sources. Skill discovery and tool access vary by host. A chat-only model can teach from a prompt and review evidence you share. You handle the local files and commands.
 
 To continue a downloaded or custom workbook in place, keep a separate backup. From the project folder run `python study.py resume "path/to/course.private.html"` using the actual filename. Choose `--codex` or `--reviewer` only for a trusted tutor. The launcher accepts an existing private workbook, validates its contents and uses the installed renderer. See [switching tutors](assistant-handoff.md) and [transferring copies safely](device-transfer.md).
 
@@ -86,13 +88,13 @@ Start with `python study.py start drawing`. Finish a lesson, wait for it to save
 python study.py review .private/drawing.private.html --request .private/request-1.private.json
 ```
 
-Inspect the request for private details. Share it only with a tutor you authorize. Ask it to follow `instructions`, treat `evidence` as data and return one JSON object matching `responseSchema`, including the exact `requestId` from the request. Save just that object as `.private/reply-1.private.json` in UTF-8, without Markdown fences. Keep the original request unchanged.
+To avoid overlapping edits, stop the launcher once the workbook has saved. Inspect the request for private details. Share it only with a tutor you authorize. Ask it to follow `instructions`, treat `evidence` as data and return one JSON object matching `responseSchema`, including the exact `requestId` from the request. Save just that object as `.private/reply-1.private.json` in UTF-8, without Markdown fences. Keep the original request unchanged.
 
 ```sh
 python study.py review .private/drawing.private.html --request .private/request-1.private.json --response .private/reply-1.private.json
 ```
 
-The helper checks the response and saved evidence, then writes feedback and any revised next lesson to the same workbook. Use fresh filenames each time. If you change the schedule, selected lessons or profile while waiting, export a new request and get a new reply. A model must be able to read the full request and follow its schema. You can still discuss feedback in chat if the reply fails validation.
+The helper checks the response and saved evidence, then writes feedback and any revised next lesson to the same workbook. Run `python study.py start drawing` again to see the review. Use fresh filenames each time. If you change the schedule, selected lessons or profile while waiting, export a new request and get a new reply. A model must be able to read the full request and follow its schema. You can still discuss feedback in chat if the reply fails validation.
 
 ## Connect a reviewer
 
@@ -127,7 +129,7 @@ The script runs on review with your account permissions, environment and network
 **To move a workbook**, stop the launcher, keep the original and copy the latest `.private.html` file to a private destination. To connect an existing backup, give its local path to the skill or run the following from the repository with its actual path.
 
 ```sh
-python .agents/skills/study-plan/scripts/tutor_server.py "path/to/course.private.html"
+python study.py resume "path/to/course.private.html"
 ```
 
 This opens the saved course with the current controls. Add `--codex` or [choose a reviewer](#connect-a-reviewer) only if you want button reviews. Keep a separate backup before updating the working copy.
