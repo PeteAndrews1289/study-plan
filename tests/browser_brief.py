@@ -112,7 +112,13 @@ class WorkbookBrief(unittest.TestCase):
         self.page.get_by_role("button", name="I can explain it").click()
         self.page.locator("#brief").click()
         self.start.get_by_role("button", name="results").click()
-        self.assertTrue(self.page.get_by_role("button", name="View results").is_visible())
+        self.assertTrue(self.page.locator(".report").is_visible())
+        self.assertEqual(self.page.locator("nav [aria-current]").get_attribute("id"), "lesson")
+        self.assertIn("C is the shelf.", self.page.inner_text(".report"))
+        self.page.get_by_role("button", name="View course progress").click()
+        self.assertEqual(self.page.locator("nav [aria-current]").get_attribute("id"), "history")
+        self.page.get_by_role("button", name="View results").click()
+        self.assertIn("C is the shelf.", self.page.inner_text(".report"))
 
 
 if __name__ == "__main__":
