@@ -12,7 +12,7 @@ from engine_check import launch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from teaching_review import PROBE, PAIR, ReviewSet
+from teaching_review import LESSON, PAIR, PROBE, REPLAN, ReviewSet
 
 
 TEXT = '<img src="https://example.invalid/" onerror="bad()">\n</script> नमस्ते 🧭'
@@ -92,6 +92,34 @@ class TutorReview(unittest.TestCase):
     def rate(self, key, mark):
         group = self.page.get_by_role("group", name=key.capitalize(), exact=True)
         group.get_by_role("radio", name=mark, exact=True).check()
+
+    def test_lesson_cue_distinguishes_stored_answers_from_graded_checks(self):
+        ordinary = dict(ungraded=False, claimIssues={"other": "Unrelated issue"})
+        steps = [ordinary, dict(ungraded=True, claimIssues={"time": TEXT})]
+        lesson = dict(selectedOpening="Try this", evidence=dict(nextLesson=dict(steps=steps)),
+                      response={}, deliveredLesson=dict(steps=[{}, dict(kind="answer", answers=["2"])]))
+        graded = dict(lesson, evidence=dict(nextLesson=dict(steps=[ordinary, dict(ungraded="true")])))
+        replan = dict(lesson, selectedOpening=None, deliveredLesson=None)
+        items = [dict(id=f"{i:064x}", title=f"Case {i}", material=data, criteria=criteria)
+                 for i, (data, criteria) in enumerate([(lesson, LESSON), (graded, LESSON), (replan, REPLAN)], 1)]
+        self.load(dict(self.bundle, items=items + self.bundle["items"]))
+        cue = self.page.get_by_role("note")
+        expect(cue).to_be_visible()
+        expect(cue).to_contain_text("option feedback before reflection")
+        expect(cue).to_contain_text("cannot copy")
+        expect(cue).to_contain_text("step 2 stays ungraded")
+        expect(cue).to_contain_text("stored answer key")
+        issues = cue.get_by_role("list", name="Source issues")
+        self.assertIn(TEXT, issues.text_content())
+        self.assertNotIn("Unrelated issue", cue.text_content())
+        self.assertEqual(cue.locator("img, script").count(), 0)
+        self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+        self.button("Next case").click()
+        expect(cue).to_be_visible()
+        expect(cue).not_to_contain_text("ungraded")
+        for _ in range(3):  # Replan, reasoning case and pair.
+            self.button("Next case").click()
+            expect(cue).to_have_count(0)
 
     def test_mobile_draft_desktop_resume_and_score(self):
         self.load(self.bundle)

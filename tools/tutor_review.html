@@ -59,6 +59,10 @@ li::marker{font:var(--small);color:var(--green)}
 .exchange .probe{font:1.5rem/1.3 var(--serif);border-inline-start:3px solid var(--green);padding-inline-start:1rem}
 .exchange details,.prompt-notes{border-top:1px solid var(--rule);margin-block:.7rem}
 .exchange summary,.prompt-notes summary{font-weight:600;color:var(--green)}
+.lesson-cue{margin-top:1rem;padding-inline-start:.85rem;border-inline-start:3px solid var(--green)}
+.lesson-cue h3{margin:0 0 .3rem}
+.lesson-cue p+p{margin-top:.55rem}
+.lesson-cue ul{margin:.25rem 0 0;padding-inline-start:1.2rem}
 fieldset{border:0;padding:0;margin:1rem 0;min-width:0;border-bottom:1px solid var(--rule)}
 legend,label[for=note],.examples label{padding:0;font-weight:650}
 legend+p{margin-top:.15rem}
@@ -263,6 +267,36 @@ function notes(title, value) {
   detail.append(node('summary', title), material(value));
   return detail;
 }
+function lessonCue(evidence) {
+  const cue = node('div');
+  cue.className = 'lesson-cue hint';
+  cue.setAttribute('role', 'note');
+  const heading = node('h3', 'What learners see');
+  heading.className = 'eyebrow';
+  cue.append(heading, node('p', 'On graded checks, learners see success messages or option feedback before reflection. ' +
+    'Check that they cannot copy an explanation they should give independently.'));
+  const steps = evidence?.nextLesson?.steps;
+  if (!Array.isArray(steps)) return cue;
+  for (const [index, step] of steps.entries()) {
+    if (step?.ungraded !== true) continue;
+    cue.append(node('p', 'In the workbook, the retained check from step ' + (index + 1) +
+      ' stays ungraded even if a stored answer key appears below.'));
+    const issues = object(step.claimIssues) ? Object.values(step.claimIssues).filter(text) : [];
+    if (issues.length) {
+      const list = node('ul');
+      list.setAttribute('aria-label', 'Source issues');
+      for (const issue of issues) {
+        const entry = node('li', 'Source note · ');
+        const quote = node('q', issue);
+        quote.dir = 'auto';
+        entry.append(quote);
+        list.append(entry);
+      }
+      cue.append(list);
+    }
+  }
+  return cue;
+}
 function exchange(data) {
   const {evidence, response} = data;
   const box = node('section');
@@ -305,7 +339,7 @@ function material(value) {
     if (value.selectedOpening) group.append(material({selectedOpening:value.selectedOpening}));
     if (value.response?.feedback) group.append(material({feedback:value.response.feedback}));
     if (value.protectedRecall) group.append(notes('Protected recall task and key', value.protectedRecall));
-    if (value.deliveredLesson) group.append(notes('Lesson as delivered', value.deliveredLesson));
+    if (value.deliveredLesson) group.append(lessonCue(value.evidence), notes('Lesson as delivered', value.deliveredLesson));
     group.append(notes('Complete tutor response', value.response), notes('Review guidance', value.gradingGuidance));
     return group;
   }
