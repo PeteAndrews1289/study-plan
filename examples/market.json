@@ -1,5 +1,6 @@
 {
   "id": "market-labels",
+  "version": 2,
   "subject": "math",
   "illustration": "produce",
   "title": "Which stall costs less?",
@@ -189,7 +190,7 @@
                   "skill": "Check two claims",
                   "title": "Two signs, one claim",
                   "prompt": "Fran sells 5 pears for $3.15. Kit sells 8 for $4.96. Each claims to charge less than the other per pear. Calculate both prices, then multiply each back to check the sign. Whose claim holds?",
-                  "choices": ["Fran’s", "Kit’s", "Neither, because the unit prices match"],
+                  "choices": ["Fran charges less.", "Kit charges less.", "Their prices per pear match."],
                   "correct": 1,
                   "feedback": ["Fran’s smaller pack costs less in total. Compare 315 ÷ 5 with 496 ÷ 8.", "Kit charges 62 cents and Fran charges 63 per pear. The checks are 62 × 8 = 496 and 63 × 5 = 315.", "At Fran’s price of 63 cents, eight pears would cost 504 cents. Kit charges 496 cents for eight."]
                 },

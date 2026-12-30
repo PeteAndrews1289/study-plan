@@ -1,5 +1,6 @@
 {
   "id": "ang-cyber-board",
+  "version": 2,
   "title": "Air National Guard cyber board",
   "subject": "interview",
   "request": "Practice explaining the Guard’s mission, making decisions as an Airman and briefing a cyber concern to a nontechnical leader.",
@@ -182,18 +183,18 @@
               "kind": "choice",
               "label": "Decide",
               "minutes": 3,
-              "title": "Challenge a confident claim",
-              "prompt": "A candidate says, “An operation close to home has to be a state mission.” Which response best uses the handbook?",
+              "title": "Brief two teams at one shelter",
+              "prompt": "In a flood exercise, Cedar has a state assignment at Oak Shelter all day. Pine’s state shift there ends at noon and its federal assignment at Oak begins at 13:00. The shelter sign-in sheet still groups both teams under the morning shift. How should you brief their assignments at 13:30?",
               "choices": [
-                "The distance from home determines who is in charge.",
-                "Any use of a computer makes the mission federal.",
-                "Local effects can occur under different authorities. I would verify the tasking."
+                "Report both teams under state tasking as listed together on the shelter sheet.",
+                "Report Cedar as state and hold Pine’s status open until the sheet is updated.",
+                "Report Cedar as state and Pine as federal under the assignments in effect now."
               ],
               "correct": 2,
               "feedback": [
-                "Location alone cannot tell you how the team was tasked.",
-                "A technical task can support different missions.",
-                "Exactly. Identify the authority from verified information and explain what remains uncertain."
+                "The sign-in sheet describes the morning shift. Which assignment covers Pine at 13:30?",
+                "You spotted a discrepancy, but the assignment times already settle it. When did Pine’s federal assignment take effect?",
+                "Cedar’s assignment lasts all day. Pine switched to federal tasking at 13:00. The morning sign-in sheet is out of date."
               ],
               "skill": "Guard mission"
             },
@@ -202,7 +203,7 @@
               "label": "Rehearse",
               "minutes": 5,
               "title": "Connect cyber work to service",
-              "prompt": "A practice exercise uses a public list of community centers. People need to know which centers are open. Give a 60-second answer to “How could dependable information help in either role?” Replace one technical expression with a consequence that a family could understand. Repeat once without notes.",
+              "prompt": "In a fictional exercise, a public list shows which community centers are open. In 60 seconds, give one way a team on state duty could use the list and one way a team supporting a federal response could use it. Explain how an error could affect a family. Repeat once without notes.",
               "criteria": [
                 "I included distinct state and federal examples.",
                 "I named a practical consequence of unreliable information.",
@@ -254,18 +255,18 @@
               "kind": "choice",
               "label": "Decide",
               "minutes": 3,
-              "title": "What would you say first?",
-              "prompt": "You discover your own summary omitted that outstanding check. Which response demonstrates accountability?",
+              "title": "Correct a briefing before a decision",
+              "prompt": "You told the exercise lead both classrooms were ready. The setup log confirms Room A but leaves Room B blank. The lead assigns seats at 14:10. The coordinator can take your call at 14:20. What update gives the lead accurate information in time to assign seats?",
               "choices": [
-                "I’ll correct my previous update, explain what is outstanding and say when I can confirm it.",
-                "I’ll quietly change my draft and hope no one relied on the first version.",
-                "I’ll blame the person who sent the checklist before asking what happened."
+                "Correct my update now, confirm only A and follow up after the 14:20 call.",
+                "Verify both rooms on the 14:20 call and send the lead one complete correction.",
+                "Correct my update now, say B is being set up and follow up after the 14:20 call."
               ],
               "correct": 0,
               "feedback": [
-                "You owned the update and gave the audience a way to act.",
-                "A changed draft leaves earlier recipients with the wrong impression.",
-                "You can correct the record without assigning blame."
+                "The log confirms A and leaves B uncertain. The lead can use that distinction at 14:10 and expect another update after your call.",
+                "A single complete correction sounds efficient. What will the lead believe at 14:10 if the first correction arrives at 14:20?",
+                "A prompt correction helps. The blank entry leaves open whether setup has started, finished or is still waiting."
               ],
               "skill": "Air Force values"
             },
@@ -274,7 +275,7 @@
               "label": "Rehearse",
               "minutes": 6,
               "title": "Handle a peer’s objection",
-              "prompt": "A peer says, “Everyone knows it will pass. Why slow us down?” Answer privately in 30 seconds. Next give a supervisor a 30-second status update. Ask a listener what decision is still pending, or write it from memory. Repeat the less effective response.",
+              "prompt": "A peer says, “Room B is probably ready. Why slow us down?” Answer the peer privately in 30 seconds. Then brief the exercise lead in 30 seconds. Include one way to prevent this mistake next time and who should follow up. Name the decision that belongs to the lead. Repeat the less effective response.",
               "criteria": [
                 "I acknowledged the time pressure without overstating the facts.",
                 "I distinguished my role from the supervisor’s decision.",
@@ -407,18 +408,18 @@
               "kind": "choice",
               "label": "Decide",
               "minutes": 3,
-              "title": "Which statement fits the evidence?",
-              "prompt": "Two users report that a practice page is slow. The cause and scope are unknown. Which update is most useful?",
+              "title": "Hand off two reports",
+              "prompt": "Two people report a long pause after pressing Submit on a practice registration page. One received a confirmation number. The other closed the page during the pause. You have each person’s account of what happened. Which request helps support establish the status of each registration?",
               "choices": [
-                "A hostile actor has disrupted the whole service.",
-                "Two people reported delays. I would pass the report through the approved channel and clarify the impact.",
-                "I’ll wait for a confirmed cause before telling anyone."
+                "Can you verify the first registration and identify why the second submission failed?",
+                "Can you match the first confirmation to its entry and check whether the second was saved?",
+                "Can you verify the first registration and send a replacement receipt for the second?"
               ],
               "correct": 1,
               "feedback": [
-                "The reports establish neither a cause nor a service-wide issue.",
-                "You separated what was reported from what still needs review.",
-                "Uncertainty about the cause need not delay an appropriate report."
+                "Closing a page during a delay leaves the outcome unclear. What evidence would show that an entry was lost?",
+                "The confirmation number supports one person’s report. Asking support to check both entries leaves the second outcome open while the cause is still unknown.",
+                "A missing receipt is one possibility. Asking for a replacement assumes that the second registration went through."
               ],
               "skill": "Incident communication"
             },
@@ -427,7 +428,7 @@
               "label": "Rehearse",
               "minutes": 5,
               "title": "Prioritize a follow-up",
-              "prompt": "A fictional practice page now prevents several people from finishing registration. Speak for 45 seconds. What changed, why does it matter and which role should review the issue? A listener asks, “So is this definitely an attack?” Answer in a single sentence. Check RS.CO-02 and RS.CO-03 for the communication principle.",
+              "prompt": "The exercise organizer now confirms that several people cannot finish registration. In 45 seconds, brief the organizer on the change in impact, who should review it and how you’ll get an update. A listener asks, “So is this definitely an attack?” Answer in a single sentence. Check RS.CO-02 and RS.CO-03 for the communication principle.",
               "criteria": [
                 "I made the new impact clear without guessing the service-wide scope.",
                 "I identified an authorized handoff and a way to obtain a status update.",
@@ -504,7 +505,7 @@
               "label": "Rehearse",
               "minutes": 5,
               "title": "Change the facts",
-              "prompt": "Return to the conflicting start times. The event organizer confirms one version came from a previous session. Give a 30-second leader update, then a 30-second handoff to the person authorized to maintain the page. Name an Air Force value supporting a correction. Which claim from your first answer can you now retire?",
+              "prompt": "Two published start times disagree. The organizer confirms one came from a previous session. Give a 30-second update to the leader and a 30-second handoff to the page owner. Explain what you can now confirm and what remains uncertain. Name an Air Force value that supports your request for a correction.",
               "criteria": [
                 "I updated my explanation using the new evidence.",
                 "I kept both versions consistent and used a different level of detail for each listener.",
@@ -523,7 +524,7 @@
             }
           ],
           "openingMinutes": 3,
-          "review": "Name the two facts you would want in a report of slow registration. State what would remain uncertain even if both were confirmed.",
+          "review": "Name two facts you would want in a report of slow registration. State what would remain uncertain even if both were confirmed.",
           "advance": "Give a 20-second answer explaining why a report can be urgent before anyone knows the cause."
         },
         {

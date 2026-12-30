@@ -1182,17 +1182,17 @@
               "label": "Edit",
               "minutes": 6,
               "title": "Review a change",
-              "prompt": "AI suggests adding review = 5 as the first line inside the function instead of using a default in its header. What happens to an explicit 10?",
+                "prompt": "Compare two versions of make_plan. Version A uses review=5 in the header. Version B requires review and assigns review = 5 at the start of the body. A caller passes 10 to each version. Which review values reach the calculation, in A then B?",
               "choices": [
-                "The caller’s 10 is overwritten.",
-                "The function averages 5 and 10.",
-                "The caller’s 10 always wins."
+                  "A uses 10. B uses 5.",
+                  "A uses 5. B uses 5.",
+                  "A uses 10. B uses 10."
               ],
               "correct": 0,
               "feedback": [
-                "The body assigns 5 unconditionally. Also, leaving the original header unchanged still makes review required.",
-                "Assignment replaces a value. There is no averaging operation.",
-                "A later assignment in the function body can overwrite the caller’s value."
+                  "A uses the supplied 10 because the default applies only when the argument is missing. B receives 10 and then assigns 5 before the calculation.",
+                  "B does assign 5. For A, check whether a default replaces a value the caller supplied.",
+                  "Both versions receive 10. In B, trace the first line in the body before reading the value used by the calculation."
               ],
               "skill": "Default arguments · edit"
             },
@@ -1581,5 +1581,5 @@
     }
   ],
   "id": "python-with-ai",
-  "version": 2
+  "version": 3
 }

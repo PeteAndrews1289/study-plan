@@ -62,14 +62,14 @@
             {
               "kind": "reflect", "label": "Explain", "minutes": 1,
               "title": "One cue earlier",
-              "prompt": "If the bell rang just before Doe exited, which two puppets would share the light? Explain what changed.",
+              "prompt": "Start empty. Doe, Finch and Hare enter. Hare exits. This time the bell rings before Doe exits. Which two puppets share the light, and why?",
               "rubric": "Hare had already left. Doe and Finch would share the light because Doe was still on stage."
             }
           ]
         },
         {
           "openingMinutes": 1,
-          "review": "Start empty. Wren enters. Toad enters. Wren exits. Bell! List both names, cross off just the one that left and say where to aim the light.",
+          "review": "Start empty. Wren enters. Toad enters. Wren exits. Bell! Picture both puppets, remove the one that left and say where to aim the light.",
           "advance": "Start empty. Jay enters. Jay exits. Bat enters. Jay returns. Bat exits. Bell! Who gets the light? Explain how you handled the return.",
           "steps": [
             {
@@ -85,7 +85,7 @@
             {
               "kind": "reflect", "label": "Explain", "minutes": 1,
               "title": "A missing cue",
-              "prompt": "Cut the return from this scene. What would you see on stage at the bell, and why?",
+              "prompt": "Start empty. Ox and Bee enter. Ox exits. Ant enters. This time Ox never returns. Bee exits. Ant exits. Bell! What would you see on stage, and why?",
               "rubric": "The stage would be empty. Ox left earlier and never came back. Bee and Ant both exited."
             }
           ]

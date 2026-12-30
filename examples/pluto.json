@@ -1,5 +1,6 @@
 {
   "id": "pluto-label",
+  "version": 2,
   "title": "Why did Pluto’s label change?",
   "request": "An old exhibit calls Pluto the ninth planet. I want to explain the change to visitors at a fictional astronomy night.",
   "facts": ["Astronomy", "2 sessions", "12 minutes each"],
@@ -123,10 +124,10 @@
             },
             {
               "kind":"choice","label":"Interpret","minutes":3,"title":"A label dated 1995",
-              "prompt":"A visitor finds a label from 1995 that calls Pluto the ninth planet. Which revision best preserves its historical context?",
+              "prompt":"A 1995 exhibit calls Pluto the ninth planet. A visitor wonders why a newer guide says dwarf planet. Which caption explains the difference using the dated evidence?",
               "objectiveId":"history","claimIds":["classification"],
-              "choices":["Keep the date and explain that the IAU placed Pluto in a different category in 2006.","Remove the date and present the label as current.","Say the original writer made up the old classification."],"correct":0,
-              "feedback":["Yes. The date tells the reader which classification the writer used.","A reader would lose the clue about when the description applied.","Earlier accounts really did count Pluto among the planets."]
+              "choices":["The 1995 label used the category of its time. The 2006 vote changed the classification.","The 1995 label used an informal name. The 2006 vote confirmed an existing official category for Pluto.","The 1995 label used the category of its time. In 2006 Pluto’s orbit changed enough to move it into a new category."],"correct":0,
+              "feedback":["The historical account supports the old wording. The 2006 vote explains why a later guide uses a different category.","Check when the IAU classified Pluto as a dwarf planet. Did the 1995 label already have that decision to follow?","The resolution changed how the orbit is classified. It gives no evidence for a sudden change in the orbit itself."]
             },
             {
               "kind":"reflect","label":"Review","minutes":2,"title":"What did you check?",
