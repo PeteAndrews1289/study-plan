@@ -4,6 +4,8 @@
 
 Each person studies two comparable skills with the same model, once with Study Plan and once with an ordinary assistant. Both get the same time limit. The primary result is the difference in scores on fresh, unaided tasks for people with two eligible attempts. A second check a week later measures performance on new examples.
 
+[Facilitator script and consent questions](study-session.md)
+
 ## Rehearse in a few minutes
 
 Run these commands from the repository root with Python 3.8+. Use a new, private folder outside the checkout. The [local tool](../tools/learning_study.py) uses the standard library. It makes no network calls.
@@ -55,6 +57,12 @@ Change `publishAggregate` to `true` only with separate permission. To revoke pub
 
 Keep these files in a restricted local folder, outside version control, cloud sync and public sites. Keep scheduling details separate. Never enter names, contact information, raw chats, workbook exports, recordings or screenshots. Delete study files on the agreed date.
 
+## Time a session offline
+
+Open the downloaded [session timer](../tools/study_timer.html) in a browser. Use **First session** for each assigned lesson. Set teaching minutes to `immediateMinutes` minus `checkMinutes` and reserve `checkMinutes` for the fresh task. Start with setup, mark the first submitted practice attempt and count practice hints. Click **Start independent check** as you give the fresh task. If teaching ends without a check, choose **End without check**. Use **Week check** separately with `weekMinutes` at follow-up.
+
+The clock keeps running across tab switches and past each limit. Stop each part yourself. It rounds each part up to whole seconds and adds them for `seconds`. A short lesson never extends the check. Copy the displayed fields into the corresponding private record, add the remaining observations separately, then clear the timer. Nothing is saved or sent. Reloading or closing loses the readings. If the device clock changes, verify times independently. **Print blank sheet** gives you a paper alternative without any live observations.
+
 ## Record both sessions in the assigned order
 
 Follow the two `sessions` in that person's file. Change observation fields only. Time from setup through submission, including reading, waiting for the model, hints, retries, breaks and feedback. Stop teaching at the reserved check time. Present the check separately without the assistant, notes or answer key. Withhold feedback on both checks until the follow-up ends.
@@ -84,6 +92,10 @@ python tools/learning_study.py blind ../comparison ../comparison/scores.private.
 Review every prompt, rubric and answer for identifying details, teaching cues and names of planners. Correct the private source and create a new sheet if needed. Give only the scorer file to the agreed independent scorer through a private channel. It contains shuffled, coded, unaided responses, prompts and the rubric. It omits order, planner, timing and participant numbers. Writing style can still give clues. Record suspected loss of blinding.
 
 Ask the scorer to replace every `points` with the number of criteria met, an integer from zero to the rubric length, or `"skip"` for genuinely unscorable evidence. Preserve row order and all other fields. Keep the original. Use the returned filename below. Changed responses, missing rows and stale assignments require a new sheet. Never send the study folder or the protocol seed.
+
+**Score in a browser.** Open [the scoring desk](../tools/score_sheet.html) from the downloaded project in a local browser. Choose **Open scoring sheet** and select the organizer’s redacted `.private.json`. Award one point per criterion met. Zero means none were met. Use **Skip** only if you cannot judge the response.
+
+Edits stay in the tab until you download a copy. **Save draft** lets you reopen that copy at the first undecided response. Once every response has a decision, use **Save completed sheet**. Check the download before closing. Return only the completed file through the agreed private channel. Keep copies outside the repository and follow the agreed deletion schedule. The organizer should pass the returned filename to `report`, which checks the original codes, content and order.
 
 ```sh
 python tools/learning_study.py report ../comparison ../comparison/scored.private.json --scope internal
