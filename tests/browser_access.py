@@ -74,12 +74,28 @@ class KeyboardAccess(unittest.TestCase):
             expect(self.page.get_by_role("link", name=f"Open {subject} workbook")).to_be_visible()
         self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
 
+    def test_unzipped_gallery_reaches_the_exercises_and_returns_from_the_planner(self):
+        page = self.page
+        home = (ROOT / "site/index.html").as_uri()
+        page.goto(home)
+        links = page.locator('a[href*="examples/"]').evaluate_all("links => links.map(a => a.href)")
+        self.assertEqual(len(set(links)), 21)
+        for url in set(links):
+            self.assertTrue(url.startswith((ROOT / "examples").as_uri() + "/"))
+        page.get_by_role("link", name="Make my own course").click()
+        page.get_by_role("link", name="Lesson library").first.click()
+        self.assertEqual(page.url, home)
+        page.get_by_role("link", name="Try the market lesson").click()
+        self.assertTrue(page.locator(".hero-start .btn").is_visible())
+        page.go_back()
+        self.assertEqual(page.url, home)
+
     def test_gallery_budgets_match_the_first_session_of_each_path(self):
         self.page.goto((ROOT / "site/index.html").as_uri())
         entries = self.page.locator(".entry").all()
         self.assertTrue(entries)
         for link in entries:
-            source = (ROOT / link.get_attribute("href")).with_suffix(".json")
+            source = (ROOT / "site" / link.get_attribute("href")).resolve().with_suffix(".json")
             if source.name == "rate-changes.json":
                 # Standalone planner starts with Tuesday of the three-day example.
                 budgets = {15}

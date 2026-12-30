@@ -4,7 +4,7 @@
 
 **[Try the museum lesson](https://peteandrews1289.github.io/study-plan/examples/archive.html)** · [Make a course](https://peteandrews1289.github.io/study-plan/plan.html) · [All lessons](https://peteandrews1289.github.io/study-plan/) · [Compare four learners](https://peteandrews1289.github.io/study-plan/#tutor) · [Download v1.0.0-alpha.3](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.3/study-plan-v1.0.0-alpha.3.zip) · [Setup](docs/setup.md)
 
-Turn a goal and the time you have into a workbook you can keep. In the nine-minute museum lesson, examine an envelope and a notebook. Which date can you defend on a museum label?
+Build a workbook around your goal and schedule. **Offline**, extract the project and open `site/index.html`. In the nine-minute museum lesson, examine an envelope and a notebook. Which date can you defend on a museum label?
 
 An AI reviewer passed **16 of 20** first Codex drafts for fictional learners. Only **1 of 20** local drafts passed. [See every case](docs/tutor-trials.md) and the [earlier 13 of 15](docs/tutor-evaluation.md). Human learning outcomes remain unmeasured.
 

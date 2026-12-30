@@ -10,7 +10,7 @@ This is a rehearsal build. See the [tested routes and pending checks](release-re
 
 | I want to… | What I need | How to begin |
 | --- | --- | --- |
-| Try a sample offline | A browser | Open the extracted `examples/spanish.html`. |
+| Try a sample offline | A browser | Extract the full project and open `site/index.html`. Use Back to return to the gallery. |
 | Make a workbook about a new subject | Python and a browser | [Edit a short starter](make-a-course.md) with your assistant or by hand. |
 | Ask Codex for a plan | Codex | Open the repository folder in Codex and start a chat with `$study-plan`. |
 | Use the skill from other projects | Codex and Python 3.8+ for installation | Run `python study.py install`. |
