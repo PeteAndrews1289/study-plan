@@ -1,4 +1,4 @@
-"""Install Study Plan, launch a workbook or exchange a review with a tutor."""
+"""Install Study Plan, open or upgrade a workbook, or exchange a review with a tutor."""
 import argparse
 import json
 import os
@@ -7,6 +7,7 @@ import runpy
 import stat
 import sys
 import tempfile
+import uuid
 
 VERSION = "1.0.0-alpha.1"
 ROOT = Path(__file__).resolve().parent
@@ -170,6 +171,70 @@ def doctor(project):
     print("Use review for a file exchange or --reviewer for a trusted local adapter.")
 
 
+def private_path(path):
+    path = path.expanduser().absolute()
+    parts = path.relative_to(path.anchor)
+    if not path.name.endswith(".private.html") or path.drive.startswith("\\\\") or ":" in str(parts):
+        raise ValueError("Use local workbook filenames ending in .private.html")
+    return checked(Path(path.anchor), parts)
+
+
+def saved_bytes(source):
+    if not stat.S_ISREG(source.lstat().st_mode):
+        raise ValueError("Choose an existing, regular saved workbook.")
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+    with os.fdopen(os.open(source, flags), "rb") as handle:
+        if not os.path.samestat(os.fstat(handle.fileno()), source.lstat()):
+            raise ValueError("The source changed. Retry with a saved file.")
+        return handle.read()
+
+
+def upgrade(book, output):
+    """Rebuild only saved data. Never launch the old HTML or update it in place."""
+    source, target = private_path(book), private_path(output)
+    if not target.parent.is_dir():
+        raise ValueError("Choose an existing output folder.")
+    if os.path.lexists(target):
+        raise ValueError("Choose a new output filename. No files changed.")
+    bundle()
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(ROOT / SKILL / "scripts"))
+    from tutor_server import INVALID, _render, read_saved
+    original = saved_bytes(source)
+    try:
+        course, saved = read_saved(original.decode("utf-8-sig"))
+        revision = saved.get("revision", 0)
+        if (type(revision) is not int or not 0 <= revision < 2**53 or
+                "copy" in saved and not (isinstance(saved["copy"], str) and saved["copy"])):
+            raise ValueError("Invalid save identity")
+        state = dict(saved, copy=uuid.uuid4().hex, revision=0)
+        expected = json.dumps((course, state), sort_keys=True, allow_nan=False)
+        updated = _render(course, state)
+        if json.dumps(read_saved(updated), sort_keys=True, allow_nan=False) != expected:
+            raise ValueError("Round trip changed the workbook")
+        payload = updated.encode("utf-8")
+    except INVALID + (ArithmeticError,):
+        raise ValueError("Use a complete, compatible workbook saved with progress. Keep the original.") from None
+
+    # Publish only a complete file. Rename on Windows and link on POSIX both
+    # refuse an existing destination, even if it appeared while we were writing.
+    staged = tempfile.NamedTemporaryFile(dir=target.parent, suffix=".private.html", delete=False)
+    try:
+        with staged:
+            staged.write(payload)
+            staged.flush()
+            os.fsync(staged.fileno())
+        if saved_bytes(private_path(source)) != original:
+            raise ValueError("The source changed. Stop the launcher and retry with the latest saved file.")
+        publish = os.rename if os.name == "nt" else os.link
+        publish(staged.name, private_path(target))
+    except FileExistsError:
+        raise ValueError("Another file appeared. Choose a new output filename.") from None
+    finally:
+        Path(staged.name).unlink(missing_ok=True)
+    print("Created a new private workbook. Check your last answer before continuing. Keep the original.")
+
+
 def start(args):
     bundle()
     if args.action == "resume":
@@ -210,6 +275,9 @@ def main():
         cmd.add_argument("--project", type=Path, metavar="PATH",
                          help="Use an existing project instead of your home folder")
     commands.add_parser("list", help="Show the bundled workbooks")
+    cmd = commands.add_parser("upgrade", help="Rebuild saved work as a new offline copy")
+    cmd.add_argument("book", type=Path, help="Trusted .private.html file saved with progress")
+    cmd.add_argument("--output", type=Path, required=True, help="New .private.html file in a private folder")
     cmd = commands.add_parser("review", help="Export a private review request or apply its JSON reply")
     cmd.add_argument("book", type=Path, help="Path to a .private.html workbook")
     cmd.add_argument("--request", type=Path, required=True, help="Private request file ending in .private.json")
@@ -233,6 +301,11 @@ def main():
             install(args.project)
         elif args.action == "doctor":
             doctor(args.project)
+        elif args.action == "upgrade":
+            try:
+                upgrade(args.book, args.output)
+            except (OSError, RuntimeError):
+                parser.error("Cannot read or publish a private copy. Check the paths and folder permissions.")
         elif args.action == "review":
             bundle()
             sys.dont_write_bytecode = True

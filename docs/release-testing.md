@@ -49,4 +49,4 @@ Start in a clean checkout of the exact commit used to build the release. Follow 
 python -B tools/rehearse_release.py ../candidate
 ```
 
-The command verifies copies against the commit before running them. It installs the skill twice in a temporary home and project, completes a fictional drawing lesson in Chromium, edits a backup offline and resumes that draft through the launcher. It also applies a simulated tutor reply to the original and checks the revised lesson. No model or account is required. Record [physical device transfers](device-transfer.md) and real learner feedback separately.
+The command verifies copies against the commit before running them. It installs the skill twice in a temporary home and project, completes a fictional drawing lesson in Chromium, edits a backup offline, upgrades it into a new copy and resumes that draft through the launcher. It also applies a simulated tutor reply to the original and checks the revised lesson. No model or account is required. Record [physical device transfers](device-transfer.md) and real learner feedback separately.

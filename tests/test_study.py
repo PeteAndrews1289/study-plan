@@ -95,6 +95,36 @@ class StudyCommands(unittest.TestCase):
         self.assertIn("link", self.cli("install", "--project", str(self.project), ok=False))
         self.assertFalse((self.project / ".agents").exists())
 
+    def test_upgrade_uses_a_new_private_name_without_exposing_work_or_following_links(self):
+        from test_upgrade import export, legacy
+        original = self.project / "Mon cours 手描き.private.html"
+        upgraded = self.project / "New version.private.html"
+        before = export(legacy()).encode("utf-8")
+        original.write_bytes(before)
+
+        def run(book, output, ok=False):
+            message = self.cli("upgrade", str(book.relative_to(self.work)),
+                               "--output", str(output.relative_to(self.work)), ok=ok)
+            for secret in (str(self.work), original.name, upgraded.name, "learner-private"):
+                self.assertNotIn(secret, message)
+            return message
+
+        self.assertIn("Created", run(original, upgraded, ok=True))
+        saved = upgraded.read_bytes()
+        run(original, upgraded)
+        run(original, original)
+        run(original, self.project / "public.html")
+        run(self.project / "missing.private.html", self.home / upgraded.name)
+        self.link_directory(self.home / "linked", self.project)
+        self.assertIn("link", run(self.home / "linked" / original.name, self.home / upgraded.name))
+        self.assertIn("link", run(original, self.home / "linked" / "copy.private.html"))
+        self.assertEqual(original.read_bytes(), before)
+        self.assertEqual(upgraded.read_bytes(), saved)
+        self.assertEqual(set(self.project.iterdir()), {original, upgraded})
+        original.write_bytes(b"learner-private")
+        run(original, self.home / upgraded.name)
+        self.assertFalse((self.home / upgraded.name).exists())
+
     def test_doctor_list_and_version_do_not_install_or_show_personal_paths(self):
         version = self.cli("--version").strip()
         self.assertEqual(version, "Study Plan 1.0.0-alpha.1")

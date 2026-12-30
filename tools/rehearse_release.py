@@ -131,7 +131,7 @@ def click(page, name):
     page.get_by_role("button", name=name).first.click()
 
 
-def drawing(browser, project, env, folder):
+def drawing(browser, project, env, folder, cli):
     original = project / ".private/drawing.private.html"
     saved = folder / "Essai 1 私.private.html"
     changed = folder / "Essai 2 私.private.html"
@@ -168,11 +168,15 @@ def drawing(browser, project, env, folder):
         require(not page.locator(".checklist").is_visible(), "Criteria shown before comparison")
         backup(page, changed)
     require(saved.read_bytes() == snapshot, "The first backup changed")
-    with launch(project, env, "resume", changed) as url, workbook(browser, url) as page:
+    upgraded = folder / "Mise à jour 私.private.html"
+    draft = changed.read_bytes()
+    cli("upgrade", changed, "--output", upgraded)
+    require(changed.read_bytes() == draft, "Upgrade changed the saved draft")
+    with launch(project, env, "resume", upgraded) as url, workbook(browser, url) as page:
         require(page.get_by_role("textbox", name="Your attempt").input_value() == DRAFT,
                 "Resume lost the second lesson draft")
         require(not page.locator(".checklist").is_visible(), "Resume revealed the criteria")
-    print("Saved the first lesson, edited an offline copy and resumed the unfinished exercise.")
+    print("Saved the first lesson, edited offline and resumed the unfinished exercise in an upgraded copy.")
     return original
 
 
@@ -219,7 +223,7 @@ def rehearse(folder):
             browser = driver.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"), timeout=30000)
             try:
                 print("Rehearsing with Chromium", browser.version)
-                book = drawing(browser, project, env, folder_project)
+                book = drawing(browser, project, env, folder_project, cli)
                 review(cli, book)
                 with launch(project, env, "start", "drawing") as url, workbook(browser, url) as page:
                     require(REVIEW in page.inner_text("main"), "Review missing after reopening")

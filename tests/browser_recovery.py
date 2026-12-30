@@ -3,6 +3,8 @@ import json
 from datetime import datetime
 import os
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import threading
 import unittest
@@ -95,6 +97,25 @@ class BrowserRecoveryTests(unittest.TestCase):
             page.locator("#backup").click()
         _, state = read_saved(result.value.path().read_text(encoding="utf-8"))
         self.assertEqual(state["paths"][0]["log"], capture("v070-archive")["progress"]["paths"][0]["log"])
+
+    def test_upgrade_restores_the_saved_draft_with_separate_browser_storage(self):
+        original = self.book.read_bytes()
+        page = self.open_book(self.book)
+        key = page.evaluate("storageKey")
+        self.answer(page).fill("Newer change only in the browser")
+        updated = self.root / "Nouvelle copie.private.html"
+        subprocess.run([sys.executable, "-B", str(Path(__file__).resolve().parents[1] / "study.py"),
+                        "upgrade", self.book.name, "--output", updated.name], cwd=self.root,
+                       check=True, capture_output=True, timeout=12)
+        page.goto(updated.as_uri())
+        self.assertNotEqual(key, page.evaluate("storageKey"))
+        self.assertEqual(self.answer(page).input_value(), "Quisiera devolver esta camisa.")
+        self.answer(page).fill("Revised copy only")
+        page.reload()
+        self.assertEqual(self.answer(page).input_value(), "Revised copy only")
+        page.goto(self.book.as_uri())
+        self.assertEqual(self.answer(page).input_value(), "Newer change only in the browser")
+        self.assertEqual(self.book.read_bytes(), original)
 
     def answer(self, page):
         return page.locator(".panel textarea").first

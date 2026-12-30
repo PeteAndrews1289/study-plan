@@ -4,14 +4,23 @@ Keep the working tab open if it has an answer you cannot find in a file. Choose 
 
 ## Upgrade on a duplicate
 
-1. Use only a trusted workbook. Its HTML contains executable code and readable personal details. Duplicate the latest working `.private.html` file and leave the original untouched.
-2. Extract a [current project download](setup.md) and run the following beside `study.py`. Supply your duplicate’s actual path.
+Start with a trusted workbook saved with progress. If your newest answer is only in a browser, choose **Save a copy with progress** first. If you use the launcher, wait for the save to finish and stop it before upgrading. The command reads the selected file only. It cannot recover browser storage.
+
+Extract the [current project](setup.md). Run this beside `study.py` with the actual names of your saved file and a **new** file in an existing private folder. Use local paths without shortcuts or symbolic links. On macOS and Linux, the destination must support hard links. If it does not, use a different local folder or resume a manual duplicate.
 
 ```sh
-python study.py resume "my working copy.private.html"
+python study.py upgrade "my course.private.html" --output "new copy.private.html"
 ```
 
-3. Check your last response, hints and corrections. The launcher renders the saved data using the installed templates. Opening alone leaves the file unchanged. After your next edit, wait for **Saved to your private workbook**, stop the session and reopen the duplicate. Verify that edit and the earlier work. Adding new activities still requires an author to prepare them.
+The command reads saved course and progress data, rebuilds the workbook with the current controls and checks the result before creating the new file. It leaves the original alone. The course edition and lesson history stay the same. The copy gets a fresh storage identity and starts at revision zero. Keep both files private. If you want a tutor to review the new copy, generate a fresh request.
+
+Open the new file offline and check your latest answer, hints and corrections. To continue with the launcher, run the following instead.
+
+```sh
+python study.py resume "new copy.private.html"
+```
+
+You can also use `resume` on a manual duplicate. Opening alone leaves it unchanged. After your next edit, wait for **Saved to your private workbook**, stop the session and reopen the duplicate. Verify that edit and the earlier work. Adding new activities still requires an author to prepare them.
 
 | Symptom | Recovery |
 | --- | --- |
