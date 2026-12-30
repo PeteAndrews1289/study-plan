@@ -1,17 +1,27 @@
 """Optional illustrations keep the standard trace and scoring contract."""
+import json
 from pathlib import Path
 import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/study-plan/scripts"))
-from build_workbook import validate_step
+from build_workbook import validate, validate_step
 
 
 class LessonFigures(unittest.TestCase):
     def setUp(self):
         self.trace = dict(kind="trace", title="Observe", prompt="Look carefully.",
                           minutes=3, label="Look", lines=[["Action", "Why", "Result"]] * 3)
+
+    def test_cover_art_accepts_only_builtin_names_on_any_subject(self):
+        course = json.loads((ROOT / "examples/market.json").read_text(encoding="utf-8"))
+        for name in ("art", "code", "language", "math", "interview", "story", "reading", "produce", "postcard"):
+            with self.subTest(name=name):
+                validate(dict(course, subject="unfamiliar", illustration=name))
+        for bad in ("<svg/>", "https://example.org/logo.svg", "other", None, [], {}):
+            with self.subTest(value=bad), self.assertRaisesRegex(ValueError, "illustration"):
+                validate(dict(course, illustration=bad))
 
     def test_plain_and_illustrated_traces(self):
         validate_step(self.trace)

@@ -1,6 +1,7 @@
 {
   "id": "market-labels",
   "subject": "math",
+  "illustration": "produce",
   "title": "Which stall costs less?",
   "request": "Two stalls sell the same produce in different pack sizes. I want to compare the prices quickly and explain my choice to a friend.",
   "facts": ["Everyday arithmetic", "2 visits", "20 minutes each"],

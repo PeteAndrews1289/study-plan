@@ -45,7 +45,7 @@ All text is plain text. Use one stable, unique `id` per course made of lowercase
 | `question`, `rhythm` | The question that clarified the goal and the schedule or stop rule. |
 | `objectives` | For new courses, a nonempty list of observable goals with stable IDs. Older workbooks without this list retain their original skill labels. |
 | `paths` | Nonempty array of project options. Each one holds a full plan and history. |
-| Optional `context`, `lessonNote`, `subject` | Array of short intake lines, activity reminder, and subject string. See [lesson presentation](#lesson-presentation) for subject choices and interactive examples. |
+| Optional `context`, `lessonNote`, `subject`, `illustration` | Intake lines, activity reminder, subject and cover drawing. See [lesson presentation](#lesson-presentation) for subject choices and interactive examples. |
 
 For each path include `name` (project title), `detail` (purpose), `goal` (final performance), `omit` (scope and materials) and the following arrays.
 
@@ -65,6 +65,8 @@ Every step has `kind`, `label`, positive integer `minutes`, `title`, `prompt` an
 | `reflect` | `rubric` is a string describing a specific explanation or performance. The learner writes their account, self-assesses it and can log minutes. |
 
 ## Lesson presentation
+
+For a cover drawing, optionally set `illustration` on the course. Choose `produce` for a plate of fruit or `postcard` for a photograph and letter. You can also use `art`, `code`, `language`, `math`, `interview`, `story` or `reading`. Any drawing works with any subject and leaves the lesson layout and scoring unchanged. Omit the field to keep the subject’s default. Only these built-in names are accepted.
 
 Choose a `subject` for the type of practice. The same learner can study a subject in different ways. A history course centered on oral defenses can use `interview`. A course about historical sources can use the default reading layout. An unfamiliar or missing subject keeps the reading layout. All layouts use the same timing, grading and saved progress.
 

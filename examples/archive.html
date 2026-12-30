@@ -1000,6 +1000,95 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
       <path d="m277 57 48-43h53l-75 65Z" fill="currentColor"/>
       <path d="m287 54 21 18m-16-23 21 18m-13-20 31-27" stroke="var(--page)" stroke-width="2"/>
     </g>
+    <!-- A fruit stall's saucer and its folded paper tag. -->
+    <g data-plate="produce">
+      <defs>
+        <pattern id="plate-cloth" patternUnits="userSpaceOnUse" width="21" height="21">
+          <path d="M4 0v21M0 4h21" stroke-width="8" stroke-opacity=".16"/>
+          <path d="M11 0v21M0 11h21" stroke-width="1" stroke-opacity=".38"/>
+        </pattern>
+        <pattern id="plate-fuzz" patternUnits="userSpaceOnUse" width="5" height="5">
+          <path d="M1 1h.1M3.5 3.5h.1" stroke-width="1.3"/>
+        </pattern>
+        <g id="plate-peach">
+          <path class="plate-paper" d="M0-27C-28-42-49 2-18 24L-4 32Q-1 34 3 32C46 19 39-42 0-27Z"/>
+          <path class="plate-wash" d="M4-25C37-35 45 18 0 32Q-19 24-25 11C5 24 13-9 4-25Z"/>
+          <path d="M10-25C38-26 41 20 0 32L-17 23C10 27 24 0 10-25Z" fill="url(#plate-fuzz)" stroke="none"/>
+          <path d="M-1 31Q23 18 29-1Q27 21-1 31Z" fill="url(#plate-hatch)" stroke="none"/>
+          <path d="M-7-26Q-2-22 5-24M2-23Q13-10 7 7M0-25Q-4-32 0-40"/>
+          <path d="M-23 2Q-25-15-10-22M-19-4Q-17-11-13-13M18-22Q25-18 26-10M-5 28l3 2" stroke-width="1.1"/>
+        </g>
+        <g id="plate-leaf">
+          <path d="M0 0Q-24-25-53-7Q-31 8 0 0Z" fill="currentColor"/>
+          <path d="M-44-7Q-24-8-3-1M-19-5l-8-6m-2 5-6 4" stroke="var(--page)" stroke-width="1.2"/>
+        </g>
+      </defs>
+      <path d="M37 119H405m-326 6h40m215 3h42" stroke-width="1"/>
+      <path d="M54 103 111 28l287 30-67 85Z" fill="url(#plate-cloth)" stroke-width=".9" stroke-opacity=".6"/>
+      <ellipse cx="225" cy="106" rx="145" ry="29" fill="url(#plate-hatch)" stroke="none"/>
+      <path class="plate-paper" d="M61 84q10 50 142 50T345 84Z"/>
+      <path d="M73 102q34 21 123 22t144-24M141 125q61 10 107 2" stroke-width="1"/>
+      <ellipse class="plate-paper" cx="203" cy="84" rx="142" ry="42"/>
+      <ellipse cx="203" cy="84" rx="135" ry="37" stroke-width="1.1"/>
+      <ellipse cx="203" cy="83" rx="118" ry="31" class="plate-wash"/>
+      <ellipse cx="221" cy="91" rx="107" ry="22" fill="url(#plate-hatch)" stroke="none"/>
+      <use href="#plate-peach" transform="translate(170 53) rotate(-18)"/>
+      <use href="#plate-leaf" transform="translate(159 21) rotate(-10)"/>
+      <use href="#plate-peach" transform="translate(237 51) rotate(16)"/>
+      <use href="#plate-leaf" transform="translate(247 18) scale(-1 1) rotate(-27)"/>
+      <use href="#plate-peach" transform="translate(129 79) rotate(-54) scale(.96)"/>
+      <use href="#plate-leaf" transform="translate(102 59) rotate(37) scale(.74)"/>
+      <use href="#plate-peach" transform="translate(213 84) rotate(27) scale(1.08)"/>
+      <use href="#plate-leaf" transform="translate(232 51) rotate(-22) scale(.89)"/>
+      <path d="M313 89q-25-4-36-24t22-10q19 7 2 17t9 19" stroke-width="1.2"/>
+      <g transform="translate(285 78) rotate(10)">
+        <path d="m6 26 16-18h81v43H22Z" fill="url(#plate-hatch)" stroke="none"/>
+        <path class="plate-paper" d="M0 22 18 0h79v44H18Z"/>
+        <circle cx="15" cy="22" r="4"/>
+        <path d="M15 22q-13-1-26-18m39 9h56m-56 6h31m-31 12h43" stroke-width="1.2"/>
+        <path d="M90 0v44" stroke-dasharray="2 3" stroke-width="1"/>
+      </g>
+    </g>
+    <!-- The envelope, cancellation mark and a silver print of a ferry landing. -->
+    <g data-plate="postcard">
+      <path d="M35 120h364m-291 8h106m127-80h53m-38 6h30" stroke-width="1"/>
+      <g transform="translate(68 43) rotate(-10)">
+        <path d="M5 6h185v100H5Z" fill="url(#plate-hatch)" stroke="none"/>
+        <path d="M0 0h185v100H0Z" class="plate-paper"/>
+        <path d="M9 12h33m-33 4h43M28 47h105m-105 15h90m-90 15h91" stroke-width=".8" opacity=".6"/>
+        <path d="M30 44q9-16 15-13t-9 7q-8 9-1 4t18-10q3 0-8 12 19-12 13-5t6 1q9-7 3 1t10-2m-46 17q25-10 14-2t6 0q8-6 4 0t12-1m5 1h18M37 71l15-3m-9 6q21-9 12-4t13 0l11-1" stroke-width="1.4"/>
+        <g transform="translate(127 10)">
+          <path d="M0 0h43v36H0Z" stroke-width="3" stroke-dasharray="1.5 3.2"/>
+          <path d="M4 4h35v28H4Z" fill="url(#plate-hatch)"/>
+          <ellipse class="plate-paper" cx="21" cy="18" rx="10" ry="12"/>
+          <path d="m13 22 9-14v10h-9m9-7 7 8h-7m-9 2h16l-3 4h-9Z" fill="currentColor"/>
+        </g>
+        <circle cx="109" cy="24" r="18"/>
+        <circle cx="109" cy="24" r="14" stroke-width=".9"/>
+        <path d="M94 20h30m-30 9h30m-23-4h15M126 20q7-4 14 0t14 0m-28 6q7-4 14 0t14 0m-28 6q7-4 14 0t14 0" stroke-width="1.1"/>
+      </g>
+      <g transform="translate(193 16) rotate(6)">
+        <path d="M6 6h168v106H6Z" fill="url(#plate-hatch)" stroke="none"/>
+        <path d="M0 0h168v106H0Z" class="plate-paper"/>
+        <path d="M8 8h152v83H8Z" class="plate-wash"/>
+        <circle cx="122" cy="32" r="13" class="plate-paper" stroke="none"/>
+        <path d="M8 42q19-3 30 4l8-2q18-1 39 9l24-6 12 1q18-8 39-10v53H8Z" fill="url(#plate-hatch)" stroke-width=".9"/>
+        <path d="M8 56h152v35H8Z" class="plate-paper" stroke-width="1"/>
+        <path d="M97 66h20m-8 5h44m-30-6h28m-124 6h40m20 5h8m7 2h38m-30 5h13m5 0h19m-89 2h43m-65-5h23m-44 0h9m4 5h13M23 27h23m-16-4h25m29 6h13" stroke-width="1"/>
+        <path d="m12 41 11-8 11 8v13H12Zm30 1 8-5 10 5v12H42Z" class="plate-paper"/>
+        <path d="M9 41h28l-14-9Zm29 1h25l-13-6ZM21 46h4v8h-4Zm22-2h5v10h-5z" fill="currentColor"/>
+        <path d="M65 50 68 28h9l3 22Z" class="plate-paper"/>
+        <path d="M67 35h11l1 6H66Zm-2-12 8-6 7 6Zm-1 5h17" fill="currentColor"/>
+        <path d="M68 28v-5h9v5M73 17v-4M8 53h80v3H8Z"/>
+        <path d="M79 57h23v-6h23v6h5v5H79Z" class="plate-paper"/>
+        <path d="M69 62h68l-9 6H79ZM87 57V45h6v12m5 4V36m6 14h20m-39 10h16m7-5h4m4 0h4" fill="currentColor"/>
+        <path d="M8 60h57v5H8Z" fill="currentColor"/>
+        <path d="M16 66v11m6-11v9m27-9v7m6-7v4M8 65l15 11 24-11" stroke-width="2"/>
+        <path d="M40 60V48m-2 3h4M11 60V48m-2 3h4" stroke-width="2"/>
+        <path d="M8 8h152v83H8Z" stroke-width="1.4"/>
+      </g>
+      <path d="M208 18v-2a8 8 0 0 1 16 0v28a5 5 0 0 1-10 0V24a2 2 0 0 1 4 0v17" stroke-width="2.4"/>
+    </g>
     <!-- The same open volume covers every subject without a specialist plate. -->
     <g data-plate="reading">
       <circle class="plate-wash" cx="218" cy="75" r="62"/>
@@ -1037,7 +1126,7 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
   </svg>
 </template>
 <script id="progress" type="application/json">null</script>
-<script id="data" type="application/json">{"id":"archive-caption","subject":"history","title":"A date in the margin","request":"I want to write a short museum label without turning a guess into a fact.","facts":["Museum desk","9 min today","3 min next week"],"limit":12,"question":"A photograph turns up inside a letter from 1934. How much can you say about when the picture was taken?","rhythm":"Take nine minutes today. If you want to check what stayed with you, keep three minutes for a new object seven days later.","lessonNote":"The collection and all of its records are fictional. Read each note as evidence about one event.","objectives":[{"id":"caption","area":"Reading evidence","label":"Write a defensible caption","criterion":"Match a date to the event the record actually names. Leave the date of a different event open."}],"paths":[{"name":"At the cataloguing desk","detail":"Read an accession slip, choose a caption and mark what the records leave open.","goal":"Choose a caption you can defend from the record alone, then name what you still need to find out.","omit":"Assume each record is genuine. We’ll leave the work of authenticating it for later.","groups":[{"title":"The new arrivals","label":"Today","sessions":[["Today",9,9,"The glass plate","Work from an envelope and a register. Choose one line for the exhibition label.","Explain which event the date records and why the date of the other event is still open."]]}],"lessons":[{"steps":[{"kind":"trace","label":"Read","minutes":3,"title":"The envelope","prompt":"Read the two notes in order. Before opening the second, decide which date you would put on the museum label.","lines":[["Envelope, postmarked 12 May 1934. Inside, a print of the town square.","The mark dates the trip through the post. Even if the print travelled in that envelope, the camera could have clicked years earlier.","The postmark dates the envelope."],["Artist’s notebook, 4 April 1931. ‘Photographed the square from the clock tower today.’","The note dates a photograph. We still need a way to connect this particular print to that entry. A matching negative number would help.","Check the link to this object."]]},{"kind":"choice","objectiveId":"caption","label":"Choose","minutes":3,"title":"One line for the wall","prompt":"The register says ‘Glass plate 82. View of the ferry landing. Donated by M. Bell on 9 June 1922.’ The plate itself has no date. Which caption stays within the evidence?","choices":["Ferry landing, photographed by M. Bell in 1922.","Ferry landing. Glass plate donated by M. Bell in 1922. Date of photograph unknown.","Ferry landing, taken on 9 June 1922. Photographer unknown."],"correct":1,"feedback":["The register identifies the donor. It leaves both the photographer and exposure date open.","The register dates the donation. This caption names the donor and leaves the exposure date open.","The day is recorded precisely, but it belongs to the donation. There is no dated exposure note."]},{"kind":"reflect","label":"Defend","minutes":3,"title":"A visitor asks","prompt":"A visitor says the date is right there in the register. Explain why you chose your wording, then suggest one record that could settle the missing date.","rubric":"Identify the donation as the dated event. Explain that taking the photograph was a different event. Suggest an exposure log tied to plate 82, or another dated record that identifies the exact image."}]}],"followUp":{"afterDays":7,"task":{"kind":"choice","objectiveId":"caption","label":"Catalogue","minutes":3,"title":"The travel diary","prompt":"A binder’s invoice dated 18 March 1908 says ‘Rebound the green travel diary, volume 4, today.’ The entries in the diary carry no dates. Which statement can you put in the catalogue?","choices":["Volume 4 was rebound on 18 March 1908. The dates of the entries are unknown.","The last journey in volume 4 ended in March 1908.","The traveller wrote volume 4 on 18 March 1908."],"correct":0,"feedback":["The invoice establishes a binding date. It does not date the writing or journey.","No record here ties the invoice to the date a journey ended.","The invoice gives a day for the binding work. It gives no day for the writing."]}}}]}</script>
+<script id="data" type="application/json">{"id":"archive-caption","subject":"history","illustration":"postcard","title":"A date in the margin","request":"I want to write a short museum label without turning a guess into a fact.","facts":["Museum desk","9 min today","3 min next week"],"limit":12,"question":"A photograph turns up inside a letter from 1934. How much can you say about when the picture was taken?","rhythm":"Take nine minutes today. If you want to check what stayed with you, keep three minutes for a new object seven days later.","lessonNote":"The collection and all of its records are fictional. Read each note as evidence about one event.","objectives":[{"id":"caption","area":"Reading evidence","label":"Write a defensible caption","criterion":"Match a date to the event the record actually names. Leave the date of a different event open."}],"paths":[{"name":"At the cataloguing desk","detail":"Read an accession slip, choose a caption and mark what the records leave open.","goal":"Choose a caption you can defend from the record alone, then name what you still need to find out.","omit":"Assume each record is genuine. We’ll leave the work of authenticating it for later.","groups":[{"title":"The new arrivals","label":"Today","sessions":[["Today",9,9,"The glass plate","Work from an envelope and a register. Choose one line for the exhibition label.","Explain which event the date records and why the date of the other event is still open."]]}],"lessons":[{"steps":[{"kind":"trace","label":"Read","minutes":3,"title":"The envelope","prompt":"Read the two notes in order. Before opening the second, decide which date you would put on the museum label.","lines":[["Envelope, postmarked 12 May 1934. Inside, a print of the town square.","The mark dates the trip through the post. Even if the print travelled in that envelope, the camera could have clicked years earlier.","The postmark dates the envelope."],["Artist’s notebook, 4 April 1931. ‘Photographed the square from the clock tower today.’","The note dates a photograph. We still need a way to connect this particular print to that entry. A matching negative number would help.","Check the link to this object."]]},{"kind":"choice","objectiveId":"caption","label":"Choose","minutes":3,"title":"One line for the wall","prompt":"The register says ‘Glass plate 82. View of the ferry landing. Donated by M. Bell on 9 June 1922.’ The plate itself has no date. Which caption stays within the evidence?","choices":["Ferry landing, photographed by M. Bell in 1922.","Ferry landing. Glass plate donated by M. Bell in 1922. Date of photograph unknown.","Ferry landing, taken on 9 June 1922. Photographer unknown."],"correct":1,"feedback":["The register identifies the donor. It leaves both the photographer and exposure date open.","The register dates the donation. This caption names the donor and leaves the exposure date open.","The day is recorded precisely, but it belongs to the donation. There is no dated exposure note."]},{"kind":"reflect","label":"Defend","minutes":3,"title":"A visitor asks","prompt":"A visitor says the date is right there in the register. Explain why you chose your wording, then suggest one record that could settle the missing date.","rubric":"Identify the donation as the dated event. Explain that taking the photograph was a different event. Suggest an exposure log tied to plate 82, or another dated record that identifies the exact image."}]}],"followUp":{"afterDays":7,"task":{"kind":"choice","objectiveId":"caption","label":"Catalogue","minutes":3,"title":"The travel diary","prompt":"A binder’s invoice dated 18 March 1908 says ‘Rebound the green travel diary, volume 4, today.’ The entries in the diary carry no dates. Which statement can you put in the catalogue?","choices":["Volume 4 was rebound on 18 March 1908. The dates of the entries are unknown.","The last journey in volume 4 ended in March 1908.","The traveller wrote volume 4 on 18 March 1908."],"correct":0,"feedback":["The invoice establishes a binding date. It does not date the writing or journey.","No record here ties the invoice to the date a journey ended.","The invoice gives a day for the binding work. It gives no day for the writing."]}}}]}</script>
 <script id="visuals" type="application/json">[]</script>
 <script>
 'use strict';
@@ -4833,9 +4922,10 @@ function tutorPanel(parent,i){
 function showBookplate(parent){
   // The plate is decorative. It never reads a future question or a learner's answers.
   const plate=byId('cover-plate').content.cloneNode(true);
-  for(const drawing of plate.querySelectorAll('[data-plate]')){
-    if(drawing.dataset.plate!==document.body.dataset.study)drawing.remove();
-  }
+  const drawings=[...plate.querySelectorAll('[data-plate]')];
+  const selected=drawings.find(item=>item.dataset.plate===course.illustration)||
+    drawings.find(item=>item.dataset.plate===document.body.dataset.study);
+  for(const drawing of drawings)if(drawing!==selected)drawing.remove();
   parent.append(plate);
 }
 function sessionPreview(parent){

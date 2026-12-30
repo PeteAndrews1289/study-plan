@@ -568,6 +568,10 @@ def validate(course, *, visuals=None):
     if visuals is None:
         visuals = VisualBook()
     strings(course, "title request question rhythm", "subject lessonNote")
+    if "illustration" in course:
+        require(course["illustration"] in ("produce", "postcard", "art", "code", "language", "math",
+                                            "interview", "story", "reading"),
+                "Choose a built-in illustration name or omit illustration")
     identifier(course.get("id"))
     require(positive(course.get("version", 1)), "Version must be a positive integer")
     require(positive(course.get("limit")), "Specify a positive total minute limit")

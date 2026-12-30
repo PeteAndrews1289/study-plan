@@ -53,7 +53,7 @@ class WorkbookThemes(unittest.TestCase):
 
     def test_cover_is_decorative_and_ink_follows_the_lesson(self):
         for name, subject in [("spanish", "language"), ("drawing", "art"), ("python-with-ai", "code"),
-                              ("market", "math"), ("mock-interview", "interview"), ("storytelling", "story"),
+                              ("ratios", "math"), ("mock-interview", "interview"), ("storytelling", "story"),
                               ("pluto", "reading")]:
             with self.subTest(subject=subject):
                 self.open(name, "another-field" if subject == "reading" else None)
@@ -66,6 +66,22 @@ class WorkbookThemes(unittest.TestCase):
                     self.assertEqual(self.page.locator("nav [aria-current]").get_attribute("id"), view)
                     self.assertEqual(self.page.evaluate("getComputedStyle(document.body).getPropertyValue('--green')"), ink)
                     self.fits()
+
+    def test_preset_is_independent_of_the_subject_and_survives_a_backup(self):
+        for name, subject, preset in (("market", "story", "produce"), ("archive", "art", "postcard")):
+            with self.subTest(name=name):
+                self.open(name, subject)
+                self.page.set_viewport_size({"width": 390, "height": 844})
+                with self.page.expect_download() as saved:
+                    self.page.locator("#backup").click()
+                copy = self.directory / (name + ".private.html")
+                saved.value.save_as(copy)
+                self.page.goto(copy.as_uri())
+                self.assertEqual(self.page.locator("body").get_attribute("data-study"), subject)
+                self.assertEqual(self.page.locator(".bookplate [data-plate]").get_attribute("data-plate"), preset)
+                self.assertTrue(self.page.locator(".bookplate").is_visible())
+                self.assertEqual(self.page.locator(".bookplate").get_attribute("aria-hidden"), "true")
+                self.fits()
 
     def test_keyboard_opens_lesson_and_reaches_review(self):
         self.open("market")
