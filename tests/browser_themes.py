@@ -112,8 +112,14 @@ class WorkbookThemes(unittest.TestCase):
             self.assertEqual(plate.locator("[data-plate] path").count(), len(drawing["layers"]))
             self.fits()
             self.page.set_viewport_size({"width": 320, "height": 568})
-            self.assertTrue(self.page.locator(".hero-start .btn").evaluate(
-                "button => button.getBoundingClientRect().bottom <= innerHeight"))
+            bounds = self.page.locator(".hero-start .btn").evaluate("""button => ({
+                bottom: button.getBoundingClientRect().bottom,
+                picture: document.querySelector(".hero-start .bookplate").getBoundingClientRect().top,
+                height: innerHeight,
+                font: getComputedStyle(document.querySelector(".cover-copy h1")).fontFamily
+            })""")
+            self.assertLessEqual(bounds["bottom"], bounds["height"], (name, bounds))
+            self.assertLess(bounds["bottom"], bounds["picture"], (name, bounds))
             self.fits()
             self.page.emulate_media(media="print")
             self.assertFalse(plate.is_visible())

@@ -67,7 +67,8 @@ class LessonTools(unittest.TestCase):
             selection.selectAllChildren(e);
             return selection.toString();
         }""")
-        self.assertEqual(selected, source)
+        # Firefox on Windows may serialize a selection with CRLF.
+        self.assertEqual(selected.replace("\r\n", "\n"), source)
         self.assert_unchanged()
 
     def test_lab_waits_for_disclosure_and_tracks_both_controls(self):

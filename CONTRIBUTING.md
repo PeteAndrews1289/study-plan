@@ -92,7 +92,7 @@ python -B tools/build_demo.py .private/site-preview
 python -m http.server 8000 --bind 127.0.0.1 --directory .private/site-preview
 ```
 
-Visit `http://127.0.0.1:8000/`. Open a lesson, return with **All lessons** and try a backup offline. Stop the server with Ctrl+C. The [Pages workflow](.github/workflows/pages.yml) publishes just the [gallery](site/index.html), the clean workbooks named in [the example list](study.py), the rate-change example and the [allowlisted visual lessons and previews](tools/build_demo.py). It checks the generated pages against the public course sources. Keep personal data out of every example. Run `python -B tests/test_demo.py` to verify the publication rules.
+Visit `http://127.0.0.1:8000/`. Open a lesson, return with **All lessons** and try a backup offline. Stop the server with Ctrl+C. The [Pages workflow](.github/workflows/pages.yml) publishes the [gallery](site/index.html), the [local request form](site/plan.html), the clean workbooks named in [the example list](study.py), the rate-change example and the [allowlisted visual lessons and previews](tools/build_demo.py). It checks the generated pages against the public course sources. Keep personal data out of every example. Run `python -B tests/test_demo.py` to verify the publication rules.
 
 ## Open a pull request
 
