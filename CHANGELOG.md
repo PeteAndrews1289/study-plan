@@ -61,6 +61,7 @@ This preview includes research tools in the full project. No one has been enroll
 - Follow one [Python review](docs/setup.md#review-with-another-model) from the first lesson to the next. Keep full backups private and inspect requests before sharing them.
 - Keep a draft when you arrive from a different experiment. You can stay where you are or switch. Private copies ignore path links.
 - Compare the time for each path on the cover. Look for new illustrations of a train and compass, a pot and a photograph, a stopwatch and a microphone. On phones the start control comes before the picture.
+- Print a blank course worksheet. Print all the records in a timeline, all the readings on a graph or a clean set of scenario choices after experimenting.
 - Read Plan and Progress together. Skills outside the selected plan no longer look like unfinished work. The map still includes relevant prerequisites and keeps past evidence.
 
 ## 0.7.5 · Make your own course

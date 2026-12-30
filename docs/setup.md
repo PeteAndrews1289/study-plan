@@ -35,7 +35,7 @@ Open `examples/mock-exam.html` or `examples/mock-interview.html` locally. You ca
 
 ## Try v0.4.0 locally
 
-The v0.5 release includes the v0.4 scheduling and retention work. Open a fresh workbook in a browser or run `python study.py start spanish` for local file saving.
+The current download includes the scheduling and retention tools. Open a fresh workbook in a browser or run `python study.py start spanish` for local file saving.
 
 - **Try a shorter lesson.** In `examples/spanish.html`, open **Plan → Replan remaining lessons**. Give the first day 9 minutes and the second 12. You can skip the model conversation if you already know how to greet and thank the server. The final exchange still takes 12 minutes. Only courses with prepared alternatives offer shorter lessons.
 - **Try a deadline.** Set a finish date and enter a date for each available window in order, up to and including that day. Missed windows can stay undated. Leave the deadline blank to plan by minutes alone.

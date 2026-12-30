@@ -2,7 +2,7 @@
 
 [Try a lesson](#try-a-lesson) · [Interactive lessons](#try-a-graph-timeline-or-scenario) · [Maps](#try-an-interactive-map) · [Mock practice](#try-a-mock-exam-or-interview) · [Retention](#see-what-lasted) · [Spaced review](#check-what-you-remember) · [Replanning](#move-lessons-after-a-missed-day) · [Deadlines](#fit-a-shorter-deadline) · [Calendar](#export-a-calendar-file) · [Knowledge map](#find-a-gap-with-the-knowledge-map) · [Teaching approaches](#see-which-explanations-help) · [Profile corrections](#correct-the-tutors-assumptions) · [Course memory](#choose-what-carries-over) · [Sources](#find-current-resources) · [Tutor reviews](#enable-tutor-reviews)
 
-For retention, replanning and calendar export, use [the v0.4.0 examples in this checkout](setup.md#try-v040-locally). These are included in the v0.5 release.
+The full download includes [practice and scheduling examples](setup.md#try-v040-locally). Open `site/index.html` for the complete library. Print `site/plan.html` for a blank course worksheet. Your typed request stays off the printed page.
 
 To move your progress, [export a private copy](device-transfer.md). The [assistant handoff guide](assistant-handoff.md) explains what travels with it and how to continue the same lesson with another tutor.
 
@@ -32,7 +32,9 @@ Each example works offline. Short answers use prepared checks. For a spoken resp
 
 ### Try a graph, timeline or scenario
 
-Open [the interactive preview](../examples/visuals/explore.html) from the downloaded v0.5 checkout. Each case uses fictional data. Choose **Open workbook** to [practice a new case](../examples/visuals/relations.html) and save progress. Each path takes eight minutes, including a separate question and reflection.
+Open [the interactive preview](../examples/visuals/explore.html) from the extracted project. Each case uses fictional data. Choose **Open workbook** to [practice a new case](../examples/visuals/relations.html) and save progress. Each path takes eight minutes, including a separate question and reflection.
+
+For a paper copy, open the first exercise in the workbook and print from the browser. The race includes the graph and the measured distances. The postcard includes the full archive. The theatre gives you a place to mark the seating arrangement and work out how much space remains. These handouts leave out your current selections.
 
 | In the preview | Try this |
 |---|---|
@@ -44,7 +46,7 @@ These controls are for exploration. The workbook saves your place in the lesson.
 
 ### Try an interactive map
 
-Open the [field atlas](../examples/visuals/maps.html) in your local v0.5 folder. Choose **Pacific atlas**. A printer put Suva and Apia on opposite edges of a sheet. Predict which is closer to Suva, Apia or Auckland, before you check the distances. In **Train game**, change **Distance from** to see how the best depot changes. In **Travel journal**, match an unsigned sketch to its artist using two coordinates.
+Open the [field atlas](../examples/visuals/maps.html) in the extracted project. Choose **Pacific atlas**. A printer put Suva and Apia on opposite edges of a sheet. Predict which is closer to Suva, Apia or Auckland, before you check the distances. In **Train game**, change **Distance from** to see how the best depot changes. In **Travel journal**, match an unsigned sketch to its artist using two coordinates.
 
 - Select a place on the map or in the numbered list. Zoom in, drag the map or focus it and use the arrow keys to pan. **Fit** shows every place. **Reset** restores the starting selection too.
 - Open **Map source & text description** for a text version, source IDs and measurement limits. The [offline atlas](atlas.md) uses representative place locations and generalized land outlines. Distances are approximate straight-line comparisons along the globe. The stories are fictional.
@@ -54,7 +56,7 @@ To make a lesson, give your assistant the [map authoring guide](../.agents/skill
 
 ## Try an interactive diagram
 
-Open [the visual fieldbook](../examples/visuals/index.html) from a local v0.5 checkout. Select **Pottery** and predict what depth will keep the capacity constant if you double the radius. Move **Inside radius** from 3 to 6 cm, then select **See the explanation**. The base area quadruples, so the depth falls from 16 to 4 cm. Try a shadow, a weaving pattern or a sheet of prints with the same controls.
+Open [the visual fieldbook](../examples/visuals/index.html) from the extracted project. Select **Pottery** and predict what depth will keep the capacity constant if you double the radius. Move **Inside radius** from 3 to 6 cm, then select **See the explanation**. The base area quadruples, so the depth falls from 16 to 4 cm. Try a shadow, a weaving pattern or a sheet of prints with the same controls.
 
 Select **Open workbook** to choose a [complete experiment](../examples/visuals/fieldbook.html) with an independent check. Use the arrow keys on a slider or drag it. **Reset inputs** restores the starting settings. The workbook remembers the step you reached. Slider positions are temporary. Your answer to a separate check supplies evidence for future lessons.
 
@@ -74,7 +76,7 @@ python tools/build_visual_preview.py
 
 ## Try three lesson formats
 
-Use the v0.5 development examples. Each activity works offline and fits its original lesson time.
+Open the downloaded examples. Each activity works offline and fits its original lesson time.
 
 - In [Spanish](../examples/spanish.html), start the first lesson and select **Hide phrase**. Say the greeting from its meaning, then reveal the wording and compare.
 - In [Drawing](../examples/drawing.html), predict what happens as you lower your eyes. Continue to the oval exercise and move **Eye height**. Compare the diagram with your mug.
@@ -165,7 +167,7 @@ This runs offline using your device clock. A private backup includes the questio
 
 ## Move lessons after a missed day
 
-Use a workbook built with v0.4.0. Earlier versions keep their original features.
+Use a workbook built with v0.4.0 or later. Earlier versions keep their original features.
 
 In the [neighborhood fair workbook](../examples/ratios.html), try missing the second day.
 
@@ -210,7 +212,7 @@ The workbook uses the prerequisites defined for each course. It can check prepar
 
 ### Try adaptive visual teaching
 
-Open [Cut a day in town](../examples/visuals/compare.html) from the local v0.5 download. Work out how long a film will run when neighboring clips overlap. The six sessions take 35 minutes in total.
+Open [Cut a day in town](../examples/visuals/compare.html) from the extracted project. Work out how long a film will run when neighboring clips overlap. The six sessions take 35 minutes in total.
 
 1. Start the first lesson and choose **Interactive diagram**, or select **Show me** to follow the suggested worked example. If you choose the diagram, predict how a longer overlap will change the runtime, then move the slider.
 2. Select **Try it on my own**. The example disappears. Work out the runtime of a different cut. After a difficult first try with a written example, look for a diagram in the next recommendation. You can always choose another approach or skip the example.

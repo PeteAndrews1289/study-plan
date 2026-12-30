@@ -103,8 +103,16 @@ class CourseBrief(unittest.TestCase):
         p.click("#copy")
         self.assertEqual(p.evaluate("writes"), [p.input_value("#prompt")])
         self.assertNotIn("jacaranda", p.input_value("#prompt"))
+        self.assertTrue(p.locator(".worksheet").is_hidden())
         p.emulate_media(media="print")
         self.assertFalse(p.is_visible("#result"))
+        self.assertFalse(p.is_visible("#draft"))
+        self.assertTrue(p.locator(".worksheet").is_visible())
+        self.assertIn("study-plan/plan.html", p.inner_text(".worksheet"))
+        self.assertEqual(p.locator(".worksheet tbody tr").count(), 3)
+        self.assertNotIn("Shade the leaves", p.inner_text("body"))
+        p.emulate_media(media="screen")
+        self.assertIn("Shade the leaves", p.input_value("#prompt"))
 
     def test_only_whole_positive_minutes_and_counts_can_be_scheduled(self):
         p = self.page

@@ -142,6 +142,58 @@ class FieldbookLinks(unittest.TestCase):
         self.assertEqual(page.locator(".panel input").input_value(), "7")
         self.assertTrue(page.locator("#saveAlert").is_hidden())
 
+    def test_print_gives_everyone_the_same_evidence_after_exploring(self):
+        paths = self.paths("relations")
+        for index, control in enumerate((".graph-control input", ".time-event", ".cause-option")):
+            with self.subTest(path=paths[index]["name"]):
+                page = self.fresh_page()
+                page.goto((self.books / "relations.html").as_uri() + f"#path={index + 1}")
+                page.locator(".hero-start .btn").click()
+                data = paths[index]["lessons"][0]["steps"][0]["visual"]
+                self.assertTrue(page.locator(".explorer-paper").is_hidden())
+                page.emulate_media(media="print")
+                before = page.inner_text(".explorer")
+                page.emulate_media(media="screen")
+                field = page.locator(control).last
+                if index == 0:
+                    field.press("End")
+                    page.locator(".graph-data summary").click()
+                else:
+                    field.click()
+                    if index == 2:
+                        page.locator(".cause-start summary").click()
+                page.emulate_media(media="print")
+                self.assertEqual(page.inner_text(".explorer"), before)
+                paper = page.locator(".explorer-paper")
+                self.assertTrue(paper.is_visible())
+                if index == 0:
+                    self.assertEqual(paper.locator("tbody tr").count(), len(data["x"]["points"]))
+                    self.assertIn("1260", paper.inner_text())
+                    self.assertTrue(page.locator(".graph-cursor").is_hidden())
+                    self.assertTrue(page.locator(".graph-control").is_hidden())
+                elif index == 1:
+                    records = paper.locator("li")
+                    self.assertEqual(records.count(), len(data["events"]))
+                    for row, event in enumerate(data["events"]):
+                        for key in ("label", "title", "detail"):
+                            self.assertIn(event[key], records.nth(row).inner_text())
+                    self.assertTrue(page.locator(".time-note").is_hidden())
+                else:
+                    self.assertIn(data["assumption"], before)
+                    for factor in data["factors"]:
+                        self.assertIn(factor["label"], paper.inner_text())
+                        for option in factor["options"]:
+                            self.assertIn(option, paper.inner_text())
+                    self.assertTrue(page.locator(".cause-flow").is_hidden())
+                    self.assertTrue(page.locator(".cause-start").is_hidden())
+                page.emulate_media(media="screen")
+                if not index:
+                    self.assertEqual(field.input_value(), str(len(data["x"]["points"]) - 1))
+                    self.assertTrue(page.locator(".graph-table").is_visible())
+                else:
+                    self.assertEqual(field.get_attribute("aria-pressed"), "true")
+                page.close()
+
     def test_invalid_route_stays_on_the_default_path(self):
         paths = self.paths("fieldbook")
         for value in ("0", "-1", str(len(paths) + 1), "2.5", "2extra"):

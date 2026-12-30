@@ -106,8 +106,22 @@
   .graph-legend>div{gap:4px 9px;flex-basis:116px}
   .graph-legend b{font-size:18px}
 }
+.explorer-paper{display:none}
 @media print{
-  .explorer .visual-reset,.explorer-summary{display:none}
-  .time-list,.graph-table{max-height:none;overflow:visible}
-  .explorer{print-color-adjust:exact}
+  .explorer :is(.visual-reset,.explorer-summary,.time-scale,.time-layout,.cause-choices,.cause-flow,.cause-start,.graph-control,.graph-data,.graph-cursor,.graph-legend b){display:none}
+  .explorer{print-color-adjust:exact;font-size:10.5pt;line-height:1.35}
+  .explorer-paper{display:block;margin:0;padding:0}
+  .explorer-body .graph-dot.is-current{width:8px;height:8px;background:var(--epaper);box-shadow:none;z-index:auto}
+  .graph-legend{padding:6pt 0}
+  .graph-plot{height:135pt}
+  .graph-paper table{width:100%;border-collapse:collapse;text-align:right;font-size:10pt}
+  .graph-paper :is(th,td){border-bottom:1px solid var(--line);padding:1pt 4pt}
+  .graph-paper caption{text-align:left;margin:5pt 0;font-weight:700}
+  .time-records li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,4fr);gap:9pt;padding:7pt 0;border-bottom:1px solid var(--line);break-inside:avoid}
+  .time-records small{display:block;font-variant-numeric:tabular-nums}
+  .time-records li:last-child{border:0}
+  .cause-paper>div{margin:8pt 0;break-inside:avoid}
+  .cause-paper span{display:inline-block;margin-left:12pt;max-width:95%}
+  .cause-paper span::before{content:"";display:inline-block;width:8pt;height:8pt;border:1px solid;margin-right:5pt}
+  .cause-paper p{margin:12pt 0;border-bottom:1px solid var(--line);padding-bottom:10pt}
 }
