@@ -29,8 +29,11 @@ python -B tools/evaluate_tutor.py score .private/practice/run --assistant sample
 | Does the tutor respond to the learner's reasoning? | `--suite reasoning` | 18 individual decisions and 9 paired comparisons. Includes revised answers, requests to stop, a Spanish task, creative interpretations, a style control and two different experimental mistakes. |
 | Can the tutor teach a useful next lesson? | `--suite all` | The historical 20 fictional histories. Use `--rubric teaching` when scoring. |
 | Can it transfer that judgment to unrelated tasks? | `--suite transfer` | Eight additional histories with distinct expectations. Use `--rubric teaching` when scoring. |
+| How does it handle a new subject or a learner’s specific request? | `--suite lesson-check` | Four [additional lessons](../tests/lesson_holdout_cases.py) on AI engineering, a fictional access policy, beadwork and rainwater accounting. Use `--rubric teaching`. |
 
-The three cohorts measure different things. Keep their scores separate. The older three-criterion lesson trial is still available [with the original commands](evaluating-tutors.md). A detailed scorecard always uses the teaching rubric. Use the same rubric throughout a run.
+Keep scores for the different cohorts separate. The older three-criterion lesson trial is still available [with the original commands](evaluating-tutors.md). A detailed scorecard always uses the teaching rubric. Use the same rubric throughout a run.
+
+For a [complete lesson comparison](live-lesson-trial.md), score what the learner sees. Read the chosen opening, each worked example, the exact success and retry messages, and the final reflection in that order. Try answering the reflection by copying the success message. A useful explanation can still spoil the next check. A retained step with a disputed source stays ungraded when the evidence marks it as such, even if the stored task includes a key.
 
 ## Collect the tutor’s first replies
 
@@ -78,6 +81,18 @@ Report passes out of **all planned cases**. Show missing, invalid, failed and un
 For reasoning, compare stops, probes, subjects, first turns and follow-ups separately. A missing or invalid member leaves the pair incomplete. Compare tutors on the same cases and report every run. Avoid ranking assistants on a handful of items. Explain which decision failed and how a better lesson would change it.
 
 Save any permitted revisions in `repairs/` without changing the first attempt. Repeat both scoring commands with `--round repairs`, fresh output paths and a new review. A repair needs a first attempt. Both sides must be resubmitted to evaluate a repaired pair. Ratings are bound to the requests, replies, case guidance, rubric, assistant alias and round. Keep the checkout and run files unchanged.
+
+## Retest a change to the skill
+
+When the tutor’s instructions change, export new requests in a new folder. Use the same fictional histories and verify that only the instructions changed. To save time, choose specific lesson IDs before collecting the new replies.
+
+```sh
+python -B tools/evaluate_tutor.py export .private/targeted --suite all --only Ben --only Cleo
+```
+
+Collect and score as above using `--rubric teaching`. The scorecard identifies the two selected cases and the size of the full suite. Compare the same two IDs before and after. A selected sample of earlier failures can show which problems remain. It cannot estimate performance across the full suite. Keep a separate set of new cases for that purpose. A second attempt on the identical request belongs in `repairs/`.
+
+Use complete pairs for reasoning trials. The `--only` option applies to lesson suites.
 
 ## Add a subject without editing code
 

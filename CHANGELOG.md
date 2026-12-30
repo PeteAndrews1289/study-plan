@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Review complete lessons across subjects](docs/live-lesson-trial.md). The tutor checks whether feedback gives away a later answer and whether the learner’s mistake would change the result. Evaluation reports now show subject totals, selected retests and source checks withheld from grading.
+
 - Give feedback once a learner has justified the answer. Reserve follow-up questions for a specific unresolved step. See the [live Codex and Claude comparison](docs/live-reasoning-trial.md) and the eight new regression cases.
 
 - [Evaluate a tutor’s teaching](docs/teaching-evaluation.md) on 18 fictional learners in matched pairs or apply the detailed rubric to 28 existing lesson histories. Try the offline review desk with four sample replies, add cases for a new subject and inspect failures alongside missing work.
