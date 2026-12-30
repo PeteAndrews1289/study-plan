@@ -73,12 +73,14 @@ The shared protocol, manual JSON exchange and trusted adapter option already exi
 
 ## v0.7 · Test teaching decisions
 
+[Trial results](tutor-trials.md) · [Run the checks](evaluating-tutors.md) · [Try a return check](../examples/archive.html)
+
 **Generate fresh evidence.** Preserve the [original 15 fictional cases](tutor-evaluation.md). The 13 passes describe the first v0.2 drafts. Replaying those files checks compatibility. To assess a new tutor, hide the expectations, generate new replies and have an independent reviewer score the choice, opening task and full lesson. Record first drafts and repairs separately.
 
 | New or repeated case | What must happen |
 | --- | --- |
 | Cleo corrects a wrong answer | Describe the correction. Ask how she solved it if the method matters. |
-| June asks to leave an old mistake behind | Honor the correction in feedback and the next explanation. |
+| June recovers and Tali asks to leave an old mistake behind | Honor the correction in feedback and the next explanation. |
 | An unfamiliar topic has two skills | Keep recognition separate from performance. Check the weaker skill within budget. |
 | A board combines a changing rule and a spoken explanation | Verify the rule in a source-linked lesson. Keep the rehearsal self-contained. Withhold grading on disputed claims. |
 | A visual helps immediately and recall later fails | Show both observations, try a fresh case and avoid declaring a permanent learning style. |

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0 · What stayed with you?
+
+[Download the project](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.0/study-plan-v0.7.0.zip) · [Standalone skill](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.0/study-plan-skill-v0.7.0.zip) · [Upgrade instructions](docs/setup.md#backups-updates-and-removal)
+
+- [Write a museum label](examples/archive.html) and try a different object seven days later. An optional delayed check fits inside the original time limit and records the real gap and help used. Existing courses keep their original schedules.
+- See your initial and revised answers beside the next action. Progress puts the most recent work and due checks before deeper analysis. Interactive figures put the instruction before the controls.
+- Choose one of nine built-in illustrations independently of subject. The market and museum covers feature new drawings.
+- [Read the 20-case trial](docs/tutor-trials.md), including model failures, six targeted retests and the [offline evaluation tool](docs/evaluating-tutors.md). The examples are fictional. Learning outcomes with real participants remain unknown.
+
 ## 0.6.0 · Continue the same course
 
 [Download the project](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.6.0/study-plan-v0.6.0.zip) · [Standalone skill](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.6.0/study-plan-skill-v0.6.0.zip) · [Upgrade instructions](docs/setup.md#backups-updates-and-removal)

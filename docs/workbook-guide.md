@@ -8,10 +8,11 @@ To move your progress, [export a private copy](device-transfer.md). The [assista
 
 ## Try a lesson
 
-[Try the examples online](https://peteandrews1289.github.io/study-plan/) or [download the ZIP](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.6.0/study-plan-v0.6.0.zip) and extract the whole folder. Open `examples/spanish.html` in your browser, choose **See my plan**, then **Start lesson 1**. GitHub's file viewer shows the HTML source, so open the downloaded file locally.
+[Try the examples online](https://peteandrews1289.github.io/study-plan/) or [download the ZIP](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.0/study-plan-v0.7.0.zip) and extract the whole folder. Open `examples/spanish.html` in your browser, choose **See my plan**, then **Start lesson 1**. GitHub's file viewer shows the HTML source, so open the downloaded file locally.
 
 | Workbook | Study time | What you’ll try |
 | --- | --- | --- |
+| [A date in the margin](../examples/archive.html) | 9 minutes now, 3 next week | Choose a museum label from fictional records. Return to the same workbook seven days after finishing to check a different object. |
 | [Run the neighborhood fair](../examples/ratios.html) | 7 sessions, 41 min total | Compare diagrams and worked examples as you scale orders, recipes and schedules. |
 | [Why did Pluto’s label change?](../examples/pluto.html) | 2 × 12 min | Check an old exhibit against the IAU’s definition, then practice a visitor’s question. |
 | [Which stall costs less?](../examples/market.html) | 2 × 20 min | Use a price tag to find your starting point. Compare two packs, then explain your choice. |

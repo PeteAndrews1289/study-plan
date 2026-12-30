@@ -6,9 +6,9 @@
 
 ## Where we are
 
-**v0.6.0 adds assistant handoff and recovery for offline copies.** [Try the lessons](https://peteandrews1289.github.io/study-plan/) or [upgrade a copy of your workbook](docs/setup.md#backups-updates-and-removal). The [changelog](CHANGELOG.md) lists the contents of the cumulative release.
+**v0.7.0 adds a delayed check and a 20-case evaluation.** [Try the lessons](https://peteandrews1289.github.io/study-plan/) or [upgrade a copy of your workbook](docs/setup.md#backups-updates-and-removal). The [changelog](CHANGELOG.md) lists the contents of the cumulative release.
 
-**Next up** — test teaching decisions on fresh fictional cases and save time for an optional delayed check. Further milestones have no fixed dates.
+**Next up** — test learning under an equal time budget with consenting participants. Prepare the recovery checks alongside the study.
 
 | Milestone | Learner outcome | What would demonstrate it |
 | --- | --- | --- |
@@ -49,8 +49,8 @@
 
 ## v0.7 · Check the tutor’s judgment
 
-- [ ] Repeat the [fictional learner evaluation](docs/tutor-evaluation.md) on fresh responses. Test the two previous misses, unfamiliar subjects, mixed objectives and interrupted schedules.
-- [ ] Prepare an optional delayed task that fits the agreed study time. Show when retention is unknown or a source needs to be checked again.
+- [x] [Evaluate fresh replies](docs/tutor-trials.md) on 20 fictional histories. Preserve the failed lessons and score targeted retries separately.
+- [x] [Reserve time for a delayed check](examples/archive.html) and distinguish help, uncertain answers, missing work and sources due for review.
 
 ## v0.8 · Test learning with people
 
