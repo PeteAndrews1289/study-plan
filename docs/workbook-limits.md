@@ -48,7 +48,7 @@ The browser runs offline in fresh profiles. Each round verifies the generated co
 
 ## Recovery preview results
 
-The v0.9.0-beta.1 development build used Windows, Python 3.14.8 and Chromium 159.0.8154.113 on 30 December 2026. We also ran the command above with `--lessons 512`. All 20 offline round trips preserved the fictional history and the unfinished answer. The figures below are medians of five rounds per size. File sizes use the last round.
+The [v0.9.0-beta.1 rehearsal build](https://github.com/PeteAndrews1289/study-plan/tree/c7b4bcb) used Windows, Python 3.14.8 and Chromium 159.0.8154.113 on 30 December 2026. We also ran the command above with `--lessons 512`. All 20 offline round trips preserved the fictional history and the unfinished answer. The figures below are medians of five rounds per size. File sizes use the last round.
 
 | Lessons | HTML bytes | Last backup bytes | Evidence bytes | Open ms | Autosave ms | Export ms | Reopen ms |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

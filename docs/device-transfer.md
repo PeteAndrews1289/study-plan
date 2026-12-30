@@ -30,6 +30,18 @@ Keep a recent copy somewhere private. Browser storage can disappear when you cle
 
 The [cross-platform check](../.github/workflows/tests.yml) uses a synthetic v0.3 history with a partial answer. Windows Chromium edits and downloads the workbook. Separate Linux jobs open that exact file in Chromium, Firefox and WebKit. They finish the exercise offline, save a new copy and check the original result and new independent attempt. This is a transfer check. Linux WebKit does not establish compatibility with Safari or iOS. Only that generated fictional file goes into a one-day CI artifact. Never put a real workbook into the public workflow.
 
+### Recorded transfers
+
+[Automated run on 30 December 2026](https://github.com/PeteAndrews1289/study-plan/actions/runs/52701379021) at `00db69b`. Each Linux job received the same fictional file. All three completed the exercise and reopened the new export.
+
+| Export on Windows | Resume on Ubuntu 24.04 | Result |
+| --- | --- | --- |
+| Chromium 161.0.8219.4 | Chromium 161.0.8219.4 | Passed |
+| Chromium 161.0.8219.4 | Firefox 162.0.1 | Passed |
+| Chromium 161.0.8219.4 | WebKit 27.2 | Passed |
+
+On a separate Windows installation with Python 3.14.8 and Chrome 159.0.8154.113, an automated rehearsal at the same revision extracted both archives in folders with spaces, accented letters and Chinese characters. It installed twice, compared the 59 standalone files, completed the first drawing lesson with the launcher, saved an offline copy, edited the second lesson, reconnected and found the draft. A simulated manual tutor reply revised the next lesson in the original. Nobody was asked to study. This checks the software on one machine.
+
 ### Physical device check · pending
 
 This test still needs two real devices. Use synthetic answers only.

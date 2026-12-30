@@ -4,6 +4,7 @@
 
 [Restore a workbook](docs/workbook-recovery.md) · [Large courses](docs/workbook-limits.md) · [Privacy](docs/privacy.md) · [Device checklist](docs/device-transfer.md)
 
+- Use `python study.py list` and `python study.py start atlas` to launch any of the 16 workbooks, including the five visual courses.
 - Replay fictional work saved by eight builds, from the v0.1 drawing exercise to the v0.8 preview. Check the next save against the original course and lesson history.
 - Keep practice notes and feedback questions editable after moving a connected workbook offline. A half-written answer stays separate from the criteria until you open them.
 - Exercise interrupted writes, conflicting tabs and denied storage. Avoid a second server response when someone closes a tab during a download.
