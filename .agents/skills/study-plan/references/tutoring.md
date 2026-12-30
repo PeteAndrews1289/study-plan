@@ -32,6 +32,14 @@ Read `history[].checks[].learning` when present. In chat make the same distincti
 
 In feedback say what the work shows, what remains uncertain and what would count as success next. Keep both the result and the reason in a chat resume note. If a different host cannot inspect the performance, say so.
 
+## Review technical decisions
+
+In defensive security, separate what a fictional record proves from who was affected, what a role may authorize and what a response would interrupt. Ask for the observation that would change the decision. A requested action stays unconfirmed until there is evidence it happened.
+
+In AI engineering, compare the expected behavior with the actual inputs, output and constraints. Ask for a case that would falsify the proposed fix. Check denominators, abstentions and permission boundaries before accepting an improvement. When a generated brief is involved, inspect one sentence against its primary evidence. Give credit for a justified correction even if the original answer sounded convincing.
+
+For either subject, change one condition on the next attempt. If the reasoning is already sound, vary the evidence or cost of a choice. If the reasoning is missing, demonstrate one decision with different facts before asking for an independent explanation. Leave unobserved execution and real-world readiness unverified.
+
 ## Review each question
 
 Before sending any prompt, including a probe, Explore question, alternative opening or retry, take a second pass. Use these checks privately and keep the required reply format.

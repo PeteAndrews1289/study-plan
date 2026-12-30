@@ -26,6 +26,9 @@ class StudyCommands(unittest.TestCase):
         shutil.copytree(ROOT / SKILL, self.repo / SKILL, ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copy2(ROOT / "study.py", self.repo)
         (self.repo / "examples/visuals").mkdir(parents=True)
+        (self.repo / "docs/labs").mkdir(parents=True)
+        for source in (ROOT / "docs/labs").glob("*.json"):
+            shutil.copy2(source, self.repo / "docs/labs")
         for source in (ROOT / "examples/visuals").glob("*.json"):
             shutil.copy2(source, self.repo / "examples/visuals")
         for name in ("drawing", "ang-cyber-board", "python-with-ai", "spanish", "market", "storytelling", "pluto", "ratios",
@@ -208,6 +211,8 @@ class StudyCommands(unittest.TestCase):
             self.assertIn(word, report)
         self.assertNotIn(str(self.work), report)
         listing = self.cli("list")
+        self.assertIn("defensive-cyber", listing)
+        self.assertIn("ai-engineering", listing)
         for name in ("drawing", "ang-cyber-board", "python-with-ai", "spanish", "market", "storytelling", "pluto", "ratios",
                      "mock-exam", "mock-interview", "archive", "press"):
             self.assertIn(name, listing)

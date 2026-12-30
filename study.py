@@ -16,12 +16,15 @@ EXAMPLES = ("python-with-ai", "drawing", "spanish", "ang-cyber-board", "market",
             "mock-exam", "mock-interview", "archive", "press")
 
 VISUAL_COURSES = ("atlas", "compare", "relations", "fieldbook", "rehearsal")
-STARTERS = EXAMPLES + VISUAL_COURSES
+LABS = ("ai-engineering", "defensive-cyber")
+STARTERS = EXAMPLES + VISUAL_COURSES + LABS
 
 
 def example_source(name):
     if name not in STARTERS:
         raise ValueError("Use a course ID from study.py list")
+    if name in LABS:
+        return checked(ROOT, "docs/labs/" + name + ".json")
     folder = "examples/visuals/" if name in VISUAL_COURSES else "examples/"
     return checked(ROOT, folder + name + ".json")
 
@@ -62,6 +65,8 @@ FILES = (
     "references/starter.json",
     "references/local-tutor.md",
     "references/source-guide.md",
+    "references/ai-engineering.md",
+    "references/defensive-cyber.md",
     "references/tutoring.md",
     "references/question-review.md",
     "references/workbook.md",

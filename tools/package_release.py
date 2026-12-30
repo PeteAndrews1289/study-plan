@@ -109,6 +109,7 @@ def test_extracted(work, source, standalone):
     require(tree(installed) == tree(standalone), "Project install and standalone archive differ")
     examples = sorted((source / "examples").rglob("*.json"))
     require(examples, "No examples found in the release")
+    examples.extend(source / "docs/labs" / (name + ".json") for name in study.LABS)
     for index, spec in enumerate(examples):
         output = work / f"exercise-{index}.html"
         run(standalone / "scripts/build_workbook.py", spec, output, "--public-example")

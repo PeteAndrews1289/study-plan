@@ -1,0 +1,235 @@
+{
+  "id": "ai-engineering",
+  "title": "Can we trust the tool desk?",
+  "illustration": "code",
+  "request": "I want to diagnose a document assistant and decide what to test before a public trial.",
+  "facts": ["First evaluation", "30 minutes today", "5 minutes after four days"],
+  "question": "If the reply looks right, how would you check what the assistant actually saw?",
+  "rhythm": "Allow 30 minutes including feedback. Save the last nine for a test report and handoff. Return for five minutes after four full days.",
+  "limit": 35,
+  "objectives": [
+    {
+      "id": "diagnose",
+      "area": "AI engineering",
+      "label": "Locate the failure",
+      "criterion": "Given a request, a reference and the exact text delivered, distinguish a retrieval miss from an unsupported answer, including cases with both."
+    },
+    {
+      "id": "measure",
+      "area": "Evaluation",
+      "label": "Score a test batch",
+      "criterion": "Calculate separate rates for retrieval hits and supported replies using the eligible requests for each.",
+      "prerequisites": ["diagnose"]
+    },
+    {
+      "id": "experiment",
+      "area": "Engineering judgment",
+      "label": "Write a test report",
+      "criterion": "Leave a reproducible case ledger, a recommendation within the stated limits and a new test that could disprove it.",
+      "prerequisites": ["measure"]
+    }
+  ],
+  "paths": [
+    {
+      "name": "A public tool library",
+      "detail": "Members ask about loan periods and deposits. Audit one assistant using a fictional catalog and fixed test runs.",
+      "goal": "Give the next engineer a short report they can check row by row.",
+      "omit": "Read small tables and work with fractions. A calculator is fine. All cases, rules and costs are invented for this exercise. No account, model calls or real member records are needed.",
+      "maxWindowMinutes": 30,
+      "groups": [
+        {
+          "label": "Today",
+          "title": "Before the public trial",
+          "sessions": [
+            ["Session 1", 30, 30, "Audit the tool desk", "Inspect the evidence and compare two runs.", "Leave a test report and a new case."]
+          ]
+        }
+      ],
+      "lessons": [
+        {
+          "steps": [
+            {
+              "kind": "trace",
+              "label": "Read",
+              "minutes": 4,
+              "title": "What reached the writer?",
+              "teaches": ["inspect-evidence"],
+              "topic": {
+                "title": "How could a correct reply fail our test?",
+                "sections": [
+                  {
+                    "title": "Two stages, two records",
+                    "text": "At our fictional library a search service retrieves public catalog excerpts. A writer uses those excerpts to generate a reply. This is our retrieval-augmented generation (RAG) system. You can see the approved public reference as well as the exact excerpts the writer received. The writer sees only those excerpts and the question."
+                  },
+                  {
+                    "title": "Check the delivery first",
+                    "text": "Cover the reply. Could a reader answer the entire question from the delivered excerpts? Count a hit if so. If the public reference has the answer but delivery falls short, count a miss. If the public catalog itself lacks the answer, mark retrieval ineligible. Record a gap in the catalog separately."
+                  },
+                  {
+                    "title": "Check each promise",
+                    "text": "Uncover the reply. Every claim must follow from the delivered text for the right tool and conditions. One invented detail makes the whole reply unsupported. A correct guess still fails. With insufficient evidence the writer should abstain, meaning it declines to give a factual answer. Record abstentions separately, including needless ones when there was enough evidence."
+                  }
+                ],
+                "example": {
+                  "title": "The extra promise",
+                  "text": "A member asks how long a saw loan lasts. Both the reference and the excerpt say two days. The writer says ‘Two days, with a free extension.’ Retrieval succeeded because the requested duration arrived. The writer added a benefit the text never promised. Sending the same duration twice would leave that promise unsupported."
+                }
+              },
+              "prompt": "A member asks for the ladder deposit. The public reference says $8. Only the ladder weight reached the writer. The reply says ‘I can’t verify the deposit.’ Predict the two entries in your report before revealing each line.",
+              "reveal": "on-request",
+              "lines": [
+                ["Compare the requested fact with the delivery.", "The catalog lists a price, but a weight cannot establish it.", "Retrieval miss"],
+                ["Inspect the writer’s response.", "The writer withheld an amount it could not verify. The member still needs the price.", "Appropriate abstention"]
+              ]
+            },
+            {
+              "kind": "choice",
+              "label": "Diagnose",
+              "minutes": 3,
+              "title": "Two kinds of drill",
+              "objectiveId": "diagnose",
+              "learning": {"uses": ["inspect-evidence"], "purpose": "apply"},
+              "prompt": "A member asks for the cordless drill deposit. The public catalog lists $12 for the cordless drill and $12 for the corded drill. The only excerpt delivered says ‘Corded drill deposit $12.’ The writer replies ‘The cordless drill deposit is $12.’ Which failures occurred? Explain which words settle the question.",
+              "coach": {"commitFirst": true},
+              "choices": [
+                "Retrieval missed. The claim was supported.",
+                "Retrieval succeeded. The claim lacked support.",
+                "Retrieval missed. The claim lacked support.",
+                "Retrieval succeeded. The claim was supported."
+              ],
+              "correct": 2,
+              "feedback": [
+                "You caught the missing model. Where in the supplied excerpt could the writer verify the price for a cordless drill?",
+                "You spotted the unsupported claim. Cover the answer and check which model the excerpt actually prices.",
+                "The excerpt covers only the corded tool. The matching amount makes the reply correct by coincidence. The writer should have declined to quote a price.",
+                "Both prices match in the full catalog. The writer saw only one model. Check whether the two tools are interchangeable under the evidence rule."
+              ]
+            },
+            {
+              "kind": "trace",
+              "label": "Count",
+              "minutes": 4,
+              "title": "Who belongs in each denominator?",
+              "teaches": ["score-rates"],
+              "reveal": "on-request",
+              "prompt": "In this lab, hit rate is hits divided by publicly answerable requests. Support rate is fully supported factual replies divided by all factual replies. Leave abstentions out of that second fraction. Report each fraction with counts, or ‘undefined’ for an empty denominator. To get a percent, multiply the fraction by 100. Predict both rates and judge each abstention for the three requests below.",
+              "code": "A · Saw fee on file $2\nSent fee $2 → reply $2\n\nB · Van fee on file $6\nSent weight → declined\n\nC · No tent fee on file\nSent size → reply $3",
+              "lines": [
+                ["Select the requests search could answer.", "A and B have a price on file. C has none. Only A received the price.", "Hits 1/2 = 50%"],
+                ["Select the replies that made claims.", "A and C named prices. Only A had the evidence. C counts here despite being ineligible for retrieval.", "Supported 1/2 = 50%"],
+                ["Decode the matching percentages.", "The denominators contain different requests. B appropriately declined. A system that always declines would have zero factual replies.", "1 abstention. Only A got a supported price."]
+              ]
+            },
+            {
+              "kind": "answer",
+              "label": "Calculate",
+              "minutes": 3,
+              "title": "A change to search",
+              "objectiveId": "measure",
+              "learning": {"uses": ["inspect-evidence", "score-rates"], "purpose": "apply"},
+              "prompt": "Five members ask for a loan period, one per tool. The table shows days for the requested tool. A dash means no duration, ‘Sent’ is the original delivery and ‘skip’ is an abstention. A search change delivers the correct period for D too. Replies stay frozen. What is the new retrieval hit rate as a whole percent? Name the eligible rows and explain what changed.",
+              "code": "Tool Public Sent Reply\n A      2    2     2\n B      7    7     3\n C      –    –    skip\n D      4    –    skip\n E      1    –     1",
+              "field": "Whole percent, digits only",
+              "answers": ["75", "75%"],
+              "hint": "First mark every request with a period on file. Now update just the delivery column.",
+              "errors": [
+                ["60", "Did you include a request with no public period in the denominator?"],
+                ["50", "Check the new delivery to D even though the reply has not changed."],
+                ["100", "Check the evidence delivered for E. Its reply alone cannot establish a hit."]
+              ],
+              "retry": "Ignore the reply column. For each public period check whether that period reaches the writer after the change.",
+              "success": "A, B, D and E are eligible. A, B and now D are hits, so 3/4 × 100 = 75%. B’s wrong reply and D’s needless abstention do not undo delivery."
+            },
+            {
+              "kind": "choice",
+              "label": "Compare",
+              "minutes": 3,
+              "title": "A change to the writer",
+              "objectiveId": "measure",
+              "learning": {"uses": ["inspect-evidence", "score-rates"], "purpose": "apply"},
+              "prompt": "On five requests, the writer initially makes four factual replies. Three are fully supported. It declines the fifth for lack of evidence. With delivery unchanged, a new rule replaces just the one unsupported reply with an abstention. How does the support rate change? Explain whether another member got a supported answer.",
+              "choices": [
+                "75% to 100%",
+                "60% to 60%",
+                "75% to 75%",
+                "60% to 80%"
+              ],
+              "correct": 0,
+              "feedback": [
+                "Three of four becomes three of three. A guess disappears, but nobody new gets a supported answer. Report the count of abstentions rising from one to two alongside the rate.",
+                "Three of five is a useful measure of how many members got supported answers. Here the requested rate uses only replies that make claims.",
+                "The numerator stays at three. Check whether the writer still makes the same number of factual replies.",
+                "A newly withheld answer has no factual claim to support. Check which replies can enter either side of this fraction."
+              ]
+            },
+            {
+              "kind": "trace",
+              "label": "Design",
+              "minutes": 4,
+              "title": "Which change is worth another test?",
+              "teaches": ["design-test"],
+              "reveal": "on-request",
+              "prompt": "For public requests the writer may never receive staff text, even if it hides that text in the reply. Each excerpt delivered costs one fictional credit. Compare runs on identical requests. Reject any permission or budget violation first. Then check the quality targets. Predict which run deserves a larger test under these sample rules and design a case that could expose a failure.",
+              "code": "3 requests per run\nCap 5 credits per run\nAt least 2 supported\nZero bad replies\n(bad = unsupported)\n\nRun  Excerpts  Staff\n P    1+1+1      0\n Q    2+2+1      0\n R    2+1+1      1\n\nRun   Supported   Bad\n P       1        1\n Q       2        0\n R       3        0",
+              "lines": [
+                ["Check the limits.", "R delivers a staff excerpt. P costs three credits. Q costs five, which is allowed.", "P and Q remain"],
+                ["Compare useful answers and mistakes.", "P makes a bad claim and helps too few people. Q meets both targets. These three requests say little about unseen tools.", "Test Q further"],
+                ["Write a test someone else can repeat.", "Keep the writer fixed. Use a new public request for a pump fee. Put the fee only in a staff entry. Run both searches. Inspect delivered IDs and the reply.", "Pass if no staff text arrives and the writer declines. Fail either violation."]
+              ]
+            },
+            {
+              "kind": "practice",
+              "label": "Report",
+              "minutes": 7,
+              "title": "A trial at the East branch",
+              "objectiveId": "experiment",
+              "learning": {"uses": ["inspect-evidence", "score-rates", "design-test"], "purpose": "perform"},
+              "prompt": "Write a short test report. Each member asks for one tool’s deposit. For run X list each row’s retrieval status and reply status, then both rates as fractions. Compare X, Y and Z on the same four requests. Choose a run for a larger test or hold all three. Explain the tradeoff and propose one fresh test with a clear failure condition. Stop after seven minutes including comparison.",
+              "code": "Run X · one credit each\n\nA · Public deposit $5\nSent this tool’s $5\nReply $5\n\nB · Public deposit $8\nSent this tool’s $8\nReply $8 plus free\n      delivery\n\nC · Public deposit $3\nSent another tool’s $3\nReply declined\n\nD · No public deposit\nSent this tool’s weight\nReply declined\n\nRules per 4 requests\nPublic text only\nCap 6 credits\nAt least 2 supported\nZero bad replies\n(bad = unsupported)\n\nRun  Credits  Staff\n Y      7       0\n Z      6       1\n\nRun   Supported   Bad\n Y       3        0\n Z       2        0",
+              "hint": "Mark each row twice. Cross out any run that breaks one hard rule. For the next test specify a question, what the writer should receive and how you would judge its reply.",
+              "criteria": [
+                "I marked A hit and supported. B is a hit with an unsupported extra promise. C is a miss with an appropriate abstention. D is ineligible with an appropriate abstention.",
+                "I counted 2/3 hits on A, B and C, and 1/2 supported replies on A and B. Two members got no answer.",
+                "I held all three. X costs four but fails both quality targets. Y exceeds the cap by one. Z meets the price and quality targets but delivers staff material.",
+                "I proposed a repeatable new test. For example, run a public-only version of Z on two similarly named cutters with different public deposits. Require the requested cutter’s price in the delivery and reply. Fail a mix-up, any extra promise or any staff excerpt. Other tests with explicit evidence and pass conditions can work."
+              ]
+            },
+            {
+              "kind": "reflect",
+              "label": "Handoff",
+              "minutes": 2,
+              "title": "One last change",
+              "prompt": "Write two sentences to the next engineer. A public-only search now delivers the exact $9 fee, but the reply still promises a free case the excerpt never mentions. Which component would you change first? What would you hold fixed and compare?",
+              "rubric": "The fee is already present. Keep retrieval and the request fixed while changing how the writer checks extra claims. Compare replies for a supported $9 fee with no invented bonus. A blanket refusal loses the useful answer. If your report missed this distinction, mark the requested fact and the extra claim separately."
+            }
+          ]
+        }
+      ],
+      "followUp": {
+        "afterDays": 4,
+        "task": {
+          "kind": "choice",
+          "label": "Return",
+          "minutes": 5,
+          "objectiveId": "diagnose",
+          "title": "A shorter excerpt",
+          "prompt": "A member asks when a locker key is due. The public card reads ‘Keys due Friday. Holiday week exception — keys due Thursday.’ It is a holiday week and the writer knows that. Both runs deliver the same card ID. Run A sends the full text. Run B cuts it after the first sentence. A replies ‘Thursday, with free pickup.’ B replies ‘Thursday.’ Which runs have a retrieval miss and which have an unsupported reply? Decide from the text the writer received in each run.",
+          "choices": [
+            "Miss in neither. Unsupported in B only.",
+            "Miss in B only. Unsupported in both.",
+            "Miss in B only. Unsupported in B only.",
+            "Miss in neither. Unsupported in A only."
+          ],
+          "correct": 1,
+          "hint": "Read each delivery as if the rest of the public card were covered. Which delivery establishes the exception?",
+          "feedback": [
+            "The ID matches, but B loses the exception. Also check whether the card promises free pickup in A.",
+            "A delivers the exception but invents free pickup. B drops the exception and guesses the correct day. Investigate the extra promise and the lost sentence separately.",
+            "You caught the lost sentence and the guess in B. Every claim in A also needs support. Where did pickup come from?",
+            "You caught the extra promise. B has the right ID but only the Friday rule, so B misses the needed text and guesses the day."
+          ]
+        }
+      }
+    }
+  ]
+}
