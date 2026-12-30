@@ -18,6 +18,12 @@ A useful first question might be “If someone says ‘Friday could work’ and 
 
 If the assistant can create files and run Python, it can handle the following steps for you. If it can only chat, ask for the first exercise in chat or give it the starter and request a complete edited JSON file. The model needs access to the relevant instructions and any source material. The workbook works offline once built.
 
+## Give the learner a way in
+
+Before a new task, teach one idea and work through an example with different facts. Offer one missing prerequisite at the point where it matters. Someone who knows the material can try the exercise straight away. A learner who misunderstood the wording can ask for a rephrase without affecting the result.
+
+The [workbook format](../.agents/skills/study-plan/references/workbook.md#teach-inside-an-exercise) includes a complete example of the optional `coach` block. Try [Spanish](../examples/spanish.json), [Python](../examples/python-with-ai.json) or [board preparation](../examples/ang-cyber-board.json) for different uses. A browser can compare a selection or a short answer with a key. It can also show a worked comparison for an explanation. Ask a tutor to review the reasoning itself.
+
 ## Make a working copy
 
 Use the [full project ZIP](setup.md), extract it, and run these commands beside `study.py`. A browser and Python 3.8 or later are enough. The starter is a short fictional puppet show with one skill, two four-minute lessons and a different second opening after a retry.

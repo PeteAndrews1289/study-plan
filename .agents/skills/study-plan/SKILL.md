@@ -70,6 +70,12 @@ python scripts/check_time.py --slots 15 35 20 --blocks 2+4+6+3 5+15+5 3+12+5 --t
 
 Each block sums the activities for one slot in order. Use 0 for an unused slot. Omit `--total` when there is no separate cap. Check capped weeks individually as well as the whole plan. The script checks minute sums only. Verify dates, overlaps, task feasibility and the match to the final text separately. Without Python, add the same sums manually. Fix overruns by cutting or replacing work and recheck. Show planned versus available minutes, including any gap between the sum of windows and a tighter cap.
 
+## Teach the missing step first
+
+For every new skill, identify what the learner must already know and what evidence you have. Treat missing evidence as uncertainty. Give a short, usable reading in the lesson itself, a worked example that shows the reasoning, and a different task. Let experienced learners try first. When the learner needs a term, rule or technique, lend just that prerequisite and return to the task. Rephrase confusing instructions without counting that as help with the answer. Follow [the teaching flow](references/tutoring.md) in chat and [the workbook format](references/workbook.md#teach-inside-an-exercise) for files.
+
+Give specific feedback for both success and difficulty. Choose one useful follow-up or explain directly. Save an unassisted check for a different case. Distinguish supported work, a correct choice, self-assessment and reasoning you actually reviewed. Use observed time to improve estimates, never to award credit.
+
 ## Review each question before delivery
 
 Apply [the same question review](references/tutoring.md#review-each-question) in every subject, language and host. Cover all routes, including Explore, recall and new tutor prompts. Try each task from the learner’s position. Fix ambiguity, unsupported keys, giveaways and implausible alternatives before showing it. A learner asking what a question means deserves a clearer prompt without a penalty.

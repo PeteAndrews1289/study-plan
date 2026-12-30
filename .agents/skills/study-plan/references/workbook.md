@@ -66,6 +66,50 @@ Every step has `kind`, `label`, positive integer `minutes`, `title`, `prompt` an
 | `practice` | `criteria` array of visible, self-checkable results and a `hint`. Leave room to perform the task and compare. |
 | `reflect` | `rubric` is a string describing a specific explanation or performance. The learner writes their account, self-assesses it and can log minutes. |
 
+## Teach inside an exercise
+
+Plan the explanation before writing the question. For each unfamiliar idea, give a reading and a worked example here or in a preceding walkthrough. Include the method, why it works, and any needed terms. Build a short path back to practice if the learner already knows it. Cover every route a beginner could reach, including a shorter lesson. Never require hunting through links for the actual instruction.
+
+For a first encounter, put `coach` with just the `reading` block below on an ungraded `trace`. The reading opens above the exercise. Set `"reveal": "on-request"` on a plain trace to keep the practice solution closed. Give the learner a real decision with enough information to make it. A topic heading followed by “predict the answer” leaves the question undefined.
+
+Ordinary `choice`, `answer` and `practice` steps can include a `coach` object for help on demand. It uses plain text and the same source claims as its parent. All fields are optional. Omit unused fields in course JSON. For example, a theatre exercise asks who remains on stage after several entries and exits.
+
+```json
+{
+  "coach": {
+    "reading": {
+      "title": "Keep a running cast list",
+      "text": "Begin with an empty stage. Write down each arrival. When someone leaves, cross off that name and leave the others alone.",
+      "example": "Lark enters, then Bear enters. Both are on the list. Lark exits, so only Bear remains. The last cue named Lark because Lark was leaving."
+    },
+    "prerequisite": {
+      "title": "What is a cue?",
+      "text": "A cue tells you when something happens on stage. Read the cues in order, one at a time."
+    },
+    "rephrase": "At the bell, whose name is still on your list?",
+    "commitFirst": true,
+    "probe": {
+      "prompt": "What did the last cue ask that character to do?",
+      "comparison": "An exit removes a character from the list. Naming a character in the last cue alone cannot decide who remains."
+    },
+    "transfer": {
+      "prompt": "Hare enters, leaves and returns. If the bell moves from just before the return to just after it, what changes?",
+      "comparison": "The stage goes from empty to occupied. A return adds Hare to the list again."
+    }
+  }
+}
+```
+
+- **Read first** offers the explanation and a distinct worked case. **Need a refresher?** supplies one missing prerequisite. Both record help on this attempt, even after closing the text. A rephrase preserves the task and changes only its wording. Keep titles answer-free, up to 100 characters, and each other field within 2,000 characters. Prefer a few sentences. Keep factual examples within the step’s verified claims. Withheld steps also withhold coaching.
+- Use `commitFirst` only on an important choice where selecting from a list could hide a guess. The learner can pass. Showing options locks the first thought and optional confidence. The ordinary checked selection remains a separate event.
+- For a choice or short answer, write outcome-specific feedback first. An optional `probe` follows the first unsupported miss. Its comparison stays hidden until the original task is resolved. Keep the prompt useful across likely mistakes. For open practice give observable criteria and a sample or explanation the learner can compare against. A self-check cannot certify correctness.
+- A `transfer` is an optional new application after the exercise. Change a condition or require a decision in a different situation. The learner may compare a written reason to a worked explanation. A tutor must read it before making any claim about the reasoning. Include this time in the step budget. Keep a fresh independent check separate.
+- Leave coaching off diagnostics, prerequisite checks, spaced checks, delayed follow-ups, teaching comparisons and mocks. After assisted success, remove the cue on a fresh attempt. Bring it back during instruction if needed.
+
+Step minutes reserve time for the whole activity. They are not an estimate of how long an answer must take. The workbook saves optional whole seconds for completed exercises, including feedback. It omits background time and unreliable samples such as a mid-step reload or prolonged inactivity. After three comparable samples it can show a rough range. Use the learner’s own total for planning. Never count a fast answer as proof.
+
+Draft writing stays in workbook saves. Explicitly showing choices or comparing a response locks that writing for review. Tutor requests may include those submitted responses, help used, self-checks and active seconds. Use non-sensitive examples. Older workbooks need authored material to display readings. Preserve existing records when adding it.
+
 ## Lesson presentation
 
 For a cover drawing, optionally set `illustration` on the course. Choose `produce` for a plate of fruit or `postcard` for a photograph and letter. You can also use `art`, `code`, `language`, `math`, `interview`, `story` or `reading`. Any drawing works with any subject and leaves the lesson layout and scoring unchanged. Omit the field to keep the subject’s default. For an original image, [draw a cover](#draw-a-cover) with a small set of paper inks.

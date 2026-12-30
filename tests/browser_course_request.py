@@ -62,6 +62,8 @@ class CourseBrief(unittest.TestCase):
                        "Before lunch", "Saturday", "95 minutes"):
             self.assertIn(phrase, brief)
         self.assertNotIn("$study-plan", brief)
+        self.assertIn("a short reading and a worked example", brief)
+        self.assertIn("missing prerequisite", brief)
         p.click("#edit")
         self.rows.last.locator(".remove").click()
         self.assertEqual(self.rows.count(), 1)
@@ -69,6 +71,7 @@ class CourseBrief(unittest.TestCase):
         p.click("#compose")
         revised = p.input_value("#prompt")
         self.assertIn("$study-plan", revised)
+        self.assertIn("one follow-up", revised)
         self.assertIn("75 minutes", revised)
         self.assertNotIn("Saturday", revised)
 

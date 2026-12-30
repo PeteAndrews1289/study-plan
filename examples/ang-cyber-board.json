@@ -146,7 +146,19 @@
               "label": "Rehearse",
               "minutes": 3,
               "title": "Take an opening question",
-              "prompt": "A new teammate asks, “If the Air National Guard helps communities after storms, why does it also train with the rest of the Air Force?” Give a 45-second answer without notes. Jot down your first sentence before using the checklist.",
+              "coach": {
+                "reading": {
+                  "title": "Why the same team trains for two roles",
+                  "text": "Under state authority the Air National Guard can help civil authorities meet community needs. Its federal role includes keeping trained people ready to mobilize for national needs. In either role, people need information they can act on.",
+                  "example": "A state relief team uses a list of open assistance centers to direct visitors. A team preparing to mobilize needs a reliable reporting time. In both cases, a stale schedule could send people to the right place at the wrong time."
+                },
+                "prerequisite": {
+                  "title": "What is mobilization?",
+                  "text": "Here, mobilizing means bringing trained people into service for an assigned need. Keeping people ready for that call is work they do before it comes."
+                },
+                "rephrase": "Explain why training for national needs makes sense even for Airmen who help a state after a storm. Give your teammate one example of a skill both jobs use."
+              },
+              "prompt": "A new teammate asks, “If the Air National Guard helps communities after storms, why does it also train with the rest of the Air Force?” If this is new, read the example first. Then look away and answer in about 45 seconds. Jot down your first sentence before using the checklist.",
               "criteria": [
                 "I described the community role.",
                 "I explained a federal responsibility.",
@@ -184,6 +196,22 @@
               "label": "Decide",
               "minutes": 3,
               "title": "Brief two teams at one shelter",
+              "coach": {
+                "prerequisite": {
+                  "title": "What is tasking?",
+                  "text": "Tasking is the assignment a team has been given. An attendance record can tell you who arrived together. The assignment tells you the role each team was given and when it applies."
+                },
+                "rephrase": "For each team, say which assignment is in effect at 13:30. If the records disagree, explain which record supports your answer.",
+                "commitFirst": true,
+                "probe": {
+                  "prompt": "What can you learn from the morning sheet about Pine’s assignment later that day?",
+                  "comparison": "It puts Pine on the morning shift. To identify Pine’s later role, you need an assignment that covers the time of the briefing."
+                },
+                "transfer": {
+                  "prompt": "Move the briefing to 12:30. Cedar still has the all-day state assignment. Pine’s state shift ended at noon and its federal assignment starts at 13:00. How would you brief the two teams now?",
+                  "comparison": "Cedar is on state tasking. Neither listed assignment covers Pine at 12:30. I’d ask for confirmation of that interval before assigning Pine a role."
+                }
+              },
               "prompt": "In a flood exercise, Cedar has a state assignment at Oak Shelter all day. Pine’s state shift there ends at noon and its federal assignment at Oak begins at 13:00. The shelter sign-in sheet still groups both teams under the morning shift. How should you brief their assignments at 13:30?",
               "choices": [
                 "Report both teams under state tasking as listed together on the shelter sheet.",
@@ -256,6 +284,26 @@
               "label": "Decide",
               "minutes": 3,
               "title": "Correct a briefing before a decision",
+              "coach": {
+                "reading": {
+                  "title": "A correction someone can use",
+                  "text": "Integrity First matters when your earlier statement will shape someone else’s decision. Tell the person what you can confirm now, specify the uncertainty and take responsibility for the next update. Pick the timing with their decision in mind.",
+                  "example": "I told the organizer both buses had arrived. I can confirm only one. Before riders line up, I’ll tell the organizer how many seats we can count on and check with the second driver."
+                },
+                "prerequisite": {
+                  "title": "What counts as evidence?",
+                  "text": "An entry in a completed checklist supports a particular claim. A blank entry leaves room for several explanations, including a missed update."
+                },
+                "rephrase": "At 14:10 the lead needs to seat people. Decide what to correct, when to say it and what you can promise after speaking to the coordinator.",
+                "probe": {
+                  "prompt": "What could the lead decide at 14:10 if they still believed your first report?",
+                  "comparison": "They might put people in a room whose readiness is uncertain. A correction that reaches them before seat assignments can change that decision."
+                },
+                "transfer": {
+                  "prompt": "The coordinator calls early and confirms both rooms at 14:05. Give the lead one sentence before seats are assigned.",
+                  "comparison": "“I’ve now confirmed with the coordinator that both rooms are ready for the 14:10 assignments.” The new evidence justifies a definite update."
+                }
+              },
               "prompt": "You told the exercise lead both classrooms were ready. The setup log confirms Room A but leaves Room B blank. The lead assigns seats at 14:10. The coordinator can take your call at 14:20. What update gives the lead accurate information in time to assign seats?",
               "choices": [
                 "Correct my update now, confirm only A and follow up after the 14:20 call.",
@@ -331,6 +379,26 @@
               "label": "Recall",
               "minutes": 3,
               "title": "Separate trust from access",
+              "coach": {
+                "reading": {
+                  "title": "Three ways a record can fail people",
+                  "text": "Confidentiality protects who may see the record. Integrity protects it from improper changes. Availability means people can get to it reliably when they need it. One problem can involve several of these, so match each claim to a specific fact.",
+                  "example": "A desk clerk can open a booking list and every entry is accurate. Someone sent a copy to an unauthorized reader. The copy compromises confidentiality even though the clerk can still use the list."
+                },
+                "prerequisite": {
+                  "title": "Air Force values and security objectives",
+                  "text": "An Airman shows personal integrity by reporting honestly. When discussing information, ask whether someone has improperly changed the record."
+                },
+                "rephrase": "Which of the three security objectives covers the problem shown by the unauthorized change to the start time? Give just its name.",
+                "probe": {
+                  "prompt": "If a user opens the schedule exactly when needed, what could still go wrong with their plans?",
+                  "comparison": "A user might turn up at the wrong time because the entry changed. Opening the page tells you little about what happened to its contents."
+                },
+                "transfer": {
+                  "prompt": "Now the correct schedule is unchanged, but nobody can open it before the event. Name the objective affected and explain the consequence.",
+                  "comparison": "Availability. People cannot check the start time when they need it, even if every entry is accurate."
+                }
+              },
               "prompt": "The schedule opens normally, but an unauthorized edit moved the start time. Which single security objective is directly affected? Type one word.",
               "answers": [
                 "integrity",
@@ -409,6 +477,27 @@
               "label": "Decide",
               "minutes": 3,
               "title": "Hand off two reports",
+              "coach": {
+                "reading": {
+                  "title": "Ask for the fact that would change your next step",
+                  "text": "A report describes someone’s experience. The person handling it may still need to check what the service recorded. Explain the effect, identify what remains uncertain and ask the authorized team to check it. The organization sets the criteria for declaring an incident.",
+                  "example": "A clerk saw a blank calendar. The clerk cannot tell visitors when to arrive. I’d ask the calendar owner to confirm which appointments are on file before recommending that anyone rebook."
+                },
+                "prerequisite": {
+                  "title": "What does triage mean here?",
+                  "text": "Triage means sorting out what needs attention and how urgently. An organizer waiting on a decision can make a report time-sensitive even while the cause is unclear."
+                },
+                "commitFirst": true,
+                "rephrase": "Make a request that lets support check both registrations. What do you still need to find out about each one?",
+                "probe": {
+                  "prompt": "Could two different registration outcomes look the same to the person who closed the page?",
+                  "comparison": "Yes. The service could have saved the entry or failed to save it. The person closed the page before learning which happened."
+                },
+                "transfer": {
+                  "prompt": "Support finds the second entry but no matching record for the first confirmation number. What would you tell the organizer, and what would you ask support to check next?",
+                  "comparison": "The second entry is on file. Support has yet to match the first person’s confirmation to a record. I’d ask support to resolve that mismatch before advising the first person to register again."
+                }
+              },
               "prompt": "Two people report a long pause after pressing Submit on a practice registration page. One received a confirmation number. The other closed the page during the pause. You have each person’s account of what happened. Which request helps support establish the status of each registration?",
               "choices": [
                 "Can you verify the first registration and identify why the second submission failed?",
@@ -505,6 +594,18 @@
               "label": "Rehearse",
               "minutes": 5,
               "title": "Change the facts",
+              "coach": {
+                "reading": {
+                  "title": "One finding, two decisions",
+                  "text": "A leader needs to decide what to tell people. A page owner needs enough detail to find and correct a problem. Carry the same facts and limits into both messages, then change the request to suit the listener.",
+                  "example": "The organizer confirms the entrance on an old flyer has closed. I’d ask the leader to direct visitors to the confirmed entrance. I’d ask the publisher to update the old flyer and confirm when the change is visible."
+                },
+                "prerequisite": {
+                  "title": "What belongs in a handoff?",
+                  "text": "Name what changed, who is affected and what you need the recipient to do. Make it clear how you’ll learn whether the request is complete."
+                },
+                "rephrase": "The organizer traced one listing to a previous session. What should the leader tell visitors? What exactly should the owner check or change? Name the value behind your request."
+              },
               "prompt": "Two published start times disagree. The organizer confirms one came from a previous session. Give a 30-second update to the leader and a 30-second handoff to the page owner. Explain what you can now confirm and what remains uncertain. Name an Air Force value that supports your request for a correction.",
               "criteria": [
                 "I updated my explanation using the new evidence.",

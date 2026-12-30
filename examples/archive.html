@@ -1127,6 +1127,33 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
   body[data-study] :is(textarea,input:not([type=range])){visibility:hidden}
   body[data-study] label:has(textarea),body[data-study] label:has(input:not([type])){border-bottom:1px solid #999}
 }
+.coach-aid,.coach-follow,.coach-rephrase{max-width:65ch;overflow-wrap:anywhere}
+.coach-aid{margin:18px 0}
+.coach-shelf{border-block-start:1px solid var(--line)}
+.coach-shelf:last-child{border-block-end:1px solid var(--line)}
+.coach-toggle{display:grid;width:100%;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:1em;padding:13px 0;text-align:left;border-radius:0;color:var(--ink)}
+.coach-toggle span,.coach-example strong{font-size:.89rem;letter-spacing:.02em;color:var(--green);font-weight:650}
+.coach-toggle::after{content:'+';font-size:1.2em}
+.coach-toggle[aria-expanded=true]::after{content:'−'}
+.coach-toggle:hover strong{text-decoration:underline;text-underline-offset:4px}
+.coach-reading,.coach-case{padding:0 0 12px;max-width:62ch}
+.lesson .coach-intro{margin:18px 0;padding:14px 0 4px;border-block:1px solid var(--line);overflow-wrap:anywhere}
+.coach-intro summary{font-size:1.1rem;font-weight:650;color:var(--green);min-height:36px}
+.coach-reading p,.coach-case p,.coach-rephrase{white-space:pre-wrap;line-height:1.6}
+.coach-example{padding:4px 0 1px 18px;border-inline-start:3px solid var(--mark,var(--green));margin:18px 0}
+.coach-example p{margin:6px 0 10px}
+.coach-rephrase .plain,.coach-reading .plain,.coach-case .plain{padding:4px 0;text-decoration:underline;text-underline-offset:4px;min-height:42px}
+.coach-case h3{margin-top:22px}
+.coach-options{margin-block:12px}
+.coach-follow:empty{display:none}
+@media print{
+  .coach-aid,.coach-follow,.coach-rephrase,.coach-private,.coach-commit{display:none!important}
+}
+@media(max-width:560px){
+  .coach-toggle{grid-template-columns:minmax(0,1fr) auto;gap:3px 12px}
+  .coach-toggle strong{grid-column:1;grid-row:2}
+  .coach-toggle::after{grid-row:1/3;grid-column:2;align-self:center}
+}
 
 </style>
 </head>
@@ -1690,6 +1717,8 @@ function compatible(x){
             entry.step<count&&entry.unlocked>=entry.step&&entry.unlocked<count&&
             Array.isArray(entry.attempts)&&entry.attempts.length===count&&
             entry.attempts.every(a=>a&&Array.isArray(a.tries)&&Array.isArray(a.criteria)&&
+              (!Object.hasOwn(a,'activeSeconds')||(Number.isInteger(a.activeSeconds)&&a.activeSeconds>=3&&a.activeSeconds<=3600))&&
+              (!Object.hasOwn(a,'coach')||validCoachState(a))&&
               (a.confidence==null||['guessing','unsure','confident'].includes(a.confidence)))&&
             validMock(p.lessons[j],entry);
         });
@@ -1974,7 +2003,7 @@ function outcomes(i){
     const unanswered=!!record.mock&&mockValue(task,a)===null;
     const label=unanswered?'Unanswered':practical?met+' / '+task.criteria.length+' criteria met · self-check':
       a.shown?'Solution viewed':!a.ok?(record.mock?'Incorrect':'In progress'):independent?'First try':
-      a.hint?'With a hint':'After feedback';
+      a.coach?.borrowed?'With prerequisite help':a.coach?.read?'With the reading':a.hint?'With a hint':'After feedback';
     return [{task,a,independent,label,practical,unanswered}];
   });
 }
@@ -1993,7 +2022,7 @@ function verdict(i){
     reason=gap.unanswered?'You left “'+gap.task.title+'” unanswered.':
       log()[i].mock&&!gap.practical?'Review your answer to “'+gap.task.title+'”.':
       missing?'Revisit this self-check from lesson '+(i+1)+' — '+missing:
-      (gap.a.shown?'You viewed the solution to “':gap.a.hint?'You used a hint for “':'You retried “')+gap.task.title+'”';
+      (gap.a.shown?'You viewed the solution to “':gap.a.coach?.borrowed||gap.a.coach?.read?'Try a fresh case without help for “':gap.a.hint?'You used a hint for “':'You retried “')+gap.task.title+'”';
   }else if(slower)reason='You asked for smaller steps. Begin with a short review.';
   else if(!advance)reason='You asked for another try with your explanation.';
   else reason=ev.some(x=>x.practical)?'You reported meeting the assessed criteria without hints and checked your explanation.':
@@ -4917,6 +4946,298 @@ function drawEllipseStudy(parent,shown){
   draw();
 }
 
+// All explanations and comparisons are authored with the course. The page never grades prose.
+function showReading(content,block){
+  add(content,'p','',block.text).dir='auto';
+  if(block.example){
+    const example=add(content,'div','coach-example');
+    add(example,'strong','','Worked example');
+    add(example,'p','',block.example).dir='auto';
+  }
+}
+function openingReading(panel,block,a){
+  // The ungraded walkthrough teaches up front. Its case solution stays on request.
+  const note=details(panel,block.title);
+  note.className='coach-reading coach-intro';
+  note.open=a.lines===1;
+  showReading(note,block);
+}
+function validCoachState(a){
+  const c=a.coach;
+  if(!c||typeof c!=='object'||Array.isArray(c))return false;
+  const flags=['read','skippedReading','borrowed','rephrased','options','comparedProbe','comparedTransfer'];
+  return Object.entries(c).every(([key,value])=>{
+    if(flags.includes(key))return value===true;
+    if(key==='commitConfidence')return ['guessing','unsure','confident'].includes(value);
+    return ['commit','probe','transfer'].includes(key)&&typeof value==='string'&&value.length<=2000;
+  })&&(!(c.read||c.borrowed)||a.hint);
+}
+function coachSummary(parent,c){
+  const used=[c.read?'Opened reading':'',c.borrowed?'Used prerequisite':'',c.rephrased?'Reworded question':''];
+  if(used.some(Boolean))add(parent,'p','sub',used.filter(Boolean).join(' · '));
+  for(const [key,locked,name] of [['commit',c.options,'Before choices'],['probe',c.comparedProbe,'Reasoning'],['transfer',c.comparedTransfer,'New case']]){
+    if(!locked||!c[key]?.trim())continue;
+    const note=details(parent,name+' · written response, ungraded');
+    note.className='coach-private';
+    add(note,'p','output',c[key]);
+    if(key==='commit'&&c.commitConfidence)add(note,'p','sub','Initial confidence · '+c.commitConfidence);
+  }
+}
+function lessonCoach(panel,task,a,lockPrediction){
+  const spec=task.coach,c=a.coach||{};
+  const update=values=>{Object.assign(c,values);a.coach=c;save()};
+  const aid=add(panel,'div','coach-aid');
+  let clarification;
+  function jump(node){
+    node.tabIndex=-1;node.focus({preventScroll:true});node.scrollIntoView({block:'nearest'});
+  }
+  function teach(key,flag,label){
+    const block=spec[key];
+    if(!block||a.ok&&!c[flag])return;
+    const shelf=add(aid,'div','coach-shelf');
+    const toggle=button(shelf,'',()=>{
+      if(!c[flag]){
+        if(a.ok)return;
+        lockPrediction();
+        if(!a.hint)a.hintAfter=a.tries.length;
+        a.hint=true;
+        update({[flag]:true});
+        retireProbe();
+      }
+      display(content.hidden);
+    },'coach-toggle');
+    add(toggle,'span','',label);
+    add(toggle,'strong','',block.title);
+    const content=add(shelf,'section','coach-reading');
+    content.id='coach-'+key;
+    toggle.setAttribute('aria-controls',content.id);
+    function display(open){
+      toggle.setAttribute('aria-expanded',String(open));
+      content.hidden=!open;
+      // Keep closed help out of the reading order and print output.
+      content.replaceChildren();
+      if(!open)return;
+      showReading(content,block);
+      add(content,'p','sub','Help recorded for this attempt. You can try a fresh case later.');
+      button(content,'Back to the question',()=>{
+        display(false);jump(panel.querySelector('.lead'));
+      },'plain');
+    }
+    display(false);
+  }
+  teach('reading','read','Read first');
+  teach('prerequisite','borrowed','Need a refresher?');
+  if(!aid.childElementCount)aid.remove();
+  function clarify(){
+    if(!spec.rephrase||a.ok&&!c.rephrased)return;
+    const note=add(panel,'p','coach-rephrase');
+    clarification=note;
+    const show=()=>{note.replaceChildren();add(note,'strong','','In other words · ');note.append(spec.rephrase)};
+    if(c.rephrased)show();
+    else button(note,'Rephrase the question',()=>{update({rephrased:true});show();jump(note)},'plain');
+  }
+  function write(parent,key,caption){
+    const label=add(parent,'label','',caption);
+    const field=add(label,'textarea','personal');
+    field.rows=2;field.maxLength=2000;field.value=c[key]||'';
+    field.oninput=()=>update({[key]:field.value});
+    return field;
+  }
+  function beforeChoices(body,reopen){
+    if(!spec.commitFirst)return false;
+    if(c.options||a.ok||a.tries.length||a.selection>=0){
+      if(c.options&&c.commit?.trim()){
+        const saved=details(panel,'Your first thought · ungraded');
+        saved.className='coach-private';
+        add(saved,'p','output',c.commit);
+        if(c.commitConfidence)add(saved,'p','sub','Before choices · '+c.commitConfidence);
+        panel.insertBefore(saved,body);
+      }
+      return false;
+    }
+    body.className='coach-commit';
+    const field=write(body,'commit','What would you say before seeing the choices?');
+    field.placeholder='A rough answer is enough. You can also pass.';
+    const confidence=add(body,'fieldset','confidence');
+    add(confidence,'legend','','How sure are you? · optional');
+    for(const value of ['guessing','unsure','confident']){
+      const control=button(confidence,value[0].toUpperCase()+value.slice(1),()=>{
+        if(c.commitConfidence===value)delete c.commitConfidence;
+        else c.commitConfidence=value;
+        for(const b of confidence.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===control&&!!c.commitConfidence));
+        update({});
+      },'');
+      control.setAttribute('aria-pressed',String(c.commitConfidence===value));
+    }
+    add(body,'p','sub','Seeing the choices locks this first thought for review. It earns no score.');
+    const open=button(body,'Show choices',()=>{
+      const flags={options:true};
+      if(spec.reading&&!c.read)flags.skippedReading=true;
+      update(flags);reopen();
+      const first=panel.ownerDocument.querySelector('.lesson .panel .choice');
+      if(first)first.focus();
+    });
+    open.classList.add('coach-options');
+    return true;
+  }
+  function compare(parent,key,locked){
+    const part=spec[key],probe=key==='probe';
+    const section=add(parent,'section','coach-case');
+    add(section,'h3','',probe?'Check your reasoning':'Try a different case');
+    add(section,'p','',part.prompt);
+    if(probe&&c.probe?.trim())add(section,'p','output',c.probe);
+    const field=probe?null:write(section,key,'Your reasoning · optional');
+    const reveal=()=>{
+      if(field)field.readOnly=true;
+      compareButton.hidden=true;
+      const example=add(section,'div','coach-example');
+      add(example,'strong','','One way to reason it through');
+      add(example,'p','',part.comparison);
+      add(example,'p','sub','Compare the deciding detail. Your response has not been graded.');
+      return example;
+    };
+    const compareButton=button(section,'Compare reasoning',()=>{
+      update({[locked]:true});
+      jump(reveal());
+    },'plain');
+    if(c[locked])reveal();
+  }
+  let probeArea;
+  function retireProbe(){
+    if(probeArea)probeArea.remove();
+  }
+  function miss(parent){
+    if(a.tries.length!==1||a.hint)retireProbe();
+    if(!spec.probe||a.tries.length!==1||c.borrowed||c.read||a.hint||parent.childElementCount)return;
+    const section=add(parent,'section','coach-case');
+    probeArea=section;
+    add(section,'h3','','Before you retry');
+    add(section,'p','',spec.probe.prompt);
+    write(section,'probe','Your reasoning · optional');
+    add(section,'p','sub','You can also retry directly or ask for an explanation.');
+  }
+  function after(parent){
+    parent.replaceChildren();
+    if(!c.rephrased)clarification?.remove();
+    // Looking at a card after solving must never change first-attempt evidence.
+    for(const shelf of aid.children){
+      const read=shelf.querySelector('section').id==='coach-reading'?c.read:c.borrowed;
+      if(!read)shelf.hidden=true;
+    }
+    if(c.read||c.borrowed)add(parent,'p','sub','Completed with help · a fresh attempt will show what you remember.');
+    if(spec.probe&&c.probe?.trim())compare(parent,'probe','comparedProbe');
+    if(spec.transfer){
+      const more=details(parent,'Optional challenge · a new case without choices');
+      more.open=!!c.transfer||!!c.comparedTransfer;
+      compare(more,'transfer','comparedTransfer');
+    }
+  }
+  return {clarify,beforeChoices,miss,after,retireProbe};
+}
+
+// Keep the clock out of the grading path. Save only completed, whole-second
+// measurements, never a stream of events, timestamps or a running timer.
+const studyPace=(()=>{
+  const clocks=new WeakMap();
+  let active=null;
+  // A partially completed step restored from disk has an unknown start time.
+  for(const state of snapshot.paths){
+    const entry=state.log.find(row=>row&&!row.finished);
+    if(entry&&(!entry.diagnostic||entry.diagnostic.route))
+      clocks.set(entry.attempts[entry.unlocked],null);
+  }
+  function tick(pause=false){
+    if(!active)return;
+    const now=performance.now();
+    if(active.since!==null){
+      const gap=now-active.since;
+      // Silent reading, working off screen and an abandoned tab can look
+      // identical. Omit uncertain samples instead of reporting a short time.
+      if(gap<0||gap>90000)active.valid=false;
+      else active.elapsed+=gap;
+    }
+    active.since=pause||document.hidden||!document.hasFocus()?null:now;
+  }
+  for(const event of ['pointerdown','keydown','input','wheel','touchmove'])
+    document.addEventListener(event,()=>tick(),{passive:true,capture:true});
+  document.addEventListener('visibilitychange',()=>tick());
+  for(const event of ['blur','pagehide'])window.addEventListener(event,()=>tick(true));
+  for(const event of ['focus','pageshow'])window.addEventListener(event,()=>tick());
+  function leave(){
+    tick(true);
+    active=null;
+  }
+  function complete(){
+    const clock=active;
+    leave();
+    if(!clock?.valid)return;
+    const {task,result}=clock,seconds=Math.round(clock.elapsed/1000);
+    if(seconds>=3&&seconds<=3600&&result.ok&&!result.shown&&!result.skipped&&
+        !result.ungraded&&!sourceIssue(task))result.activeSeconds=seconds;
+  }
+  function comparable(task,other,a,reading){
+    if(task.kind!==other.kind||!Number.isInteger(a.activeSeconds)||a.activeSeconds<3||
+       a.activeSeconds>3600||!a.ok||a.skipped||a.shown||a.ungraded||sourceIssue(other))return false;
+    if((a.hint&&!a.coach?.read)||a.coach?.borrowed||a.coach?.probe||a.coach?.comparedProbe)return false;
+    if(Math.max(task.minutes,other.minutes)>1.5*Math.min(task.minutes,other.minutes))return false;
+    return !!task.rehearsal===!!other.rehearsal&&
+      !!task.coach?.commitFirst===!!other.coach?.commitFirst&&
+      !!task.coach?.transfer===!!other.coach?.transfer&&
+      reading===!!a.coach?.read&&
+      !!task.teaching===!!a.teaching?.seen?.length;
+  }
+  function forecast(panel,task,index,reading=!!task.coach?.reading){
+    const times=[],entries=log(),first=sessionState().personalization?.clearedThrough||0;
+    for(let i=current;i>=first&&times.length<7;i--){
+      const row=entries[i];
+      if(!row||path.lessons[i].mock)continue;
+      const steps=resolvedSteps(i),offset=i?1:0;
+      for(let j=(i===current?index-offset:steps.length)-1;j>=0&&times.length<7;j--){
+        const a=row.attempts[j+offset];
+        if(comparable(task,steps[j],a,reading))times.push(a.activeSeconds);
+      }
+    }
+    if(times.length<3){
+      if(reading)forecast(panel,task,index,false);
+      return;
+    }
+    // A rough typical range, robust to a single unusually fast or slow task.
+    const median=values=>{
+      values.sort((a,b)=>a-b);
+      const mid=Math.floor(values.length/2);
+      return values.length%2?values[mid]:(values[mid]+values[mid-1])/2;
+    };
+    const center=median(times);
+    const spread=Math.max(2,center*.2,median(times.map(t=>Math.abs(t-center))));
+    if(spread>center/2)return;
+    const unit=center<90?1:60,step=center<15?1:center<90?5:30;
+    const low=Math.max(1,Math.floor((center-spread)/step)*step)/unit;
+    const high=Math.ceil((center+spread)/step)*step/unit;
+    const learning=reading?' including reading':task.coach?.reading?' without reading':task.teaching?' including the example':'';
+    add(panel,'p','sub study-pace','Estimate · '+low+'–'+high+(unit===1?' sec':' min')+
+      learning+' from '+times.length+' similar steps.');
+  }
+  function begin(panel,task,result,index,state){
+    if(state.mock||path.lessons[current].mock||state.finished)return;
+    if(task.kind==='reflect'){
+      const samples=state.attempts.filter(a=>Number.isInteger(a.activeSeconds));
+      if(!samples.length)return;
+      const seconds=samples.reduce((sum,a)=>sum+a.activeSeconds,0);
+      const total=seconds<90?seconds+' sec':Math.round(seconds/60)+' min';
+      add(panel,'p','sub study-pace','About '+total+' across '+samples.length+
+        (samples.length===1?' timed check.':' timed checks.')+' Include other study time in your lesson total.');
+      return;
+    }
+    if(index!==state.unlocked||current>0&&index===0||result.skipped||result.ungraded||
+       !['choice','answer','practice'].includes(task.kind)||sourceIssue(task))return;
+    forecast(panel,task,index);
+    if(!clocks.has(result))clocks.set(result,{task,result,since:null,elapsed:0,valid:true});
+    active=clocks.get(result);
+    tick();
+  }
+  return {begin,complete,leave};
+})();
+
 // A mock reuses the ordinary attempts array. Drafts do not count as tries.
 // The preparation screen, optional earlier warm-up and reflection are untimed.
 function mockMinutes(unit){
@@ -5314,6 +5635,7 @@ function meter(parent){
 }
 document.title=course.title+' · Study Plan';
 function screen(name,tab=name){
+  studyPace.leave();
   voicePractice?.leave();
   if(!hydrating)document.querySelector('.path-notice')?.remove();
   clearInterval(mockTimer);
@@ -5916,7 +6238,7 @@ function prediction(parent,a){
     return lock;
   }
   const confidence=add(slot,'fieldset','confidence');
-  add(confidence,'legend','','How sure are you? · optional');
+  add(confidence,'legend','',a.coach?.options?'How sure are you after seeing the choices? · optional':'How sure are you? · optional');
   for(const [value,label] of [['guessing','Guessing'],['unsure','Unsure'],['confident','Confident']]){
     const b=button(confidence,label,()=>{
       a.confidence=a.confidence===value?null:value;
@@ -6049,7 +6371,8 @@ function lesson(index=log()[current].step){
   const panel=add(box,'article','panel');
   const task=steps[index], result=state.attempts[index];
   const start=checkMinutes(current)+steps.slice(0,index).reduce((a,x)=>a+x.minutes,0);
-  add(panel,'div','label','Step '+(index+1)+' of '+steps.length+'   /   '+start+'–'+(start+task.minutes)+' min');
+  add(panel,'div','label','Step '+(index+1)+' of '+steps.length+'   /   Budget · '+start+'–'+(start+task.minutes)+' min');
+  studyPace.begin(panel,task,result,index,state);
   if(task.teaching&&!result.teaching?.done&&!result.ungraded&&!sourceIssue(task))
     return explainBeforeCheck(panel,task,result,index);
   const h=add(panel,'h1','',task.title);
@@ -6065,8 +6388,13 @@ function lesson(index=log()[current].step){
     const left=task.minutes-(result.teaching.seen.length?task.teaching.minutes:0);
     add(panel,'p','sub','Fresh task · up to '+left+' min. Try it on your own first.');
   }
+  const teachingAllowed=task.coach&&!state.mock&&!sourceIssue(task)&&!result.ungraded;
+  if(teachingAllowed&&task.kind==='trace')openingReading(panel,task.coach.reading,result);
+  const coached=teachingAllowed&&task.kind!=='trace';
+  const coach=coached?lessonCoach(panel,task,result,()=>lockPrediction()):null;
   add(panel,'p','lead',task.prompt);
   if(task.code)lessonCode(panel,task.code);
+  coach?.clarify();
   if(!sourceIssue(task)&&!result.ungraded){
     watchEvidence(panel,task);
     if(task.claimIds?.length){
@@ -6077,11 +6405,13 @@ function lesson(index=log()[current].step){
   }
   const body=add(panel,'div');
   const openingCheck=index===0&&(state.mapOpening?.quickCheck||state.recallOpening);
-  const lockPrediction=task.objectiveId&&!sourceIssue(task)&&!result.ungraded&&!result.skipped&&
+  const commit=coach?.beforeChoices(body,()=>lesson(index));
+  const lockPrediction=!commit&&task.objectiveId&&!sourceIssue(task)&&!result.ungraded&&!result.skipped&&
       ['answer','choice','practice'].includes(task.kind)?prediction(panel,result):()=>{};
   const message=add(panel,'div','feedback');
   message.hidden=true;
   message.setAttribute('role','status');
+  const follow=coach?add(panel,'div','coach-follow'):null;
   const actions=add(panel,'div','actions');
   const below=add(panel,'div','actions');
   if(index>0&&!state.mock)button(below,'← Previous step',()=>lesson(index-1),'plain');
@@ -6099,6 +6429,7 @@ function lesson(index=log()[current].step){
     message.scrollIntoView({block:'nearest'});
   }
   function next(){
+    studyPace.complete();
     if(index+1===steps.length){
       state.finished=new Date().toISOString();
       if(current+1<path.lessons.length)sessionState().week=groupAt(current+1);
@@ -6110,6 +6441,7 @@ function lesson(index=log()[current].step){
   }
   function proceed(){
     actions.replaceChildren();
+    if(coach&&result.ok)coach.after(follow);
     button(actions,'Continue  →',next);
   }
   if(openingCheck&&!result.skipped&&!result.ok&&!result.tries.length){
@@ -6126,6 +6458,7 @@ function lesson(index=log()[current].step){
     panel.addEventListener('keydown',update);
     update();
   }
+  if(commit){focusTitle();return}
   if(openingCheck&&result.skipped){
     add(body,'p','sub','You skipped this check. Your earlier evidence stays on the map.');
     proceed();
@@ -6204,8 +6537,9 @@ function lesson(index=log()[current].step){
       }
       if(result.shown)say('Solution shown. '+task.feedback[result.selection]);
       else if(tried){
-        const cue=!result.ok?'Try a different answer':result.tries.length>1?'Correct after feedback':'';
+        const cue=!result.ok?'Try a different answer':result.tries.length>1?'Correct after feedback':coach?'Correct choice':'';
         say(task.feedback[result.selection],!result.ok,cue);
+        if(!result.ok)coach?.miss(follow);
       }
       else message.hidden=true;
       if(result.ok)proceed();
@@ -6252,7 +6586,7 @@ function lesson(index=log()[current].step){
     const normalize=text=>normalizeAnswer(task,text);
     function solved(){
       input.disabled=true;
-      const cue=!result.shown&&!result.hint&&result.tries.length>1?'Correct after feedback':'';
+      const cue=!result.shown&&!result.hint&&result.tries.length>1?'Correct after feedback':coach&&!result.shown?'Correct answer':'';
       say((result.shown?'Worked solution shown. ':'')+task.success,false,cue);
       proceed();
     }
@@ -6269,6 +6603,7 @@ function lesson(index=log()[current].step){
         const specific=(task.errors||[]).find(row=>normalize(row[0])===normalize(value));
         result.message=specific?specific[1]:task.retry;
         say(result.message,true);
+        coach?.miss(follow);
         offerKey();
       }
       save();
@@ -6282,9 +6617,9 @@ function lesson(index=log()[current].step){
     if(result.ok)solved();
     else{
       button(actions,'Check answer',check);
-      button(actions,'Hint',()=>{lockPrediction();if(!result.hint)result.hintAfter=result.tries.length;result.hint=true;result.message=task.hint;save();say(task.hint,true);offerKey()},'plain');
+      button(actions,'Hint',()=>{lockPrediction();coach?.retireProbe();if(!result.hint)result.hintAfter=result.tries.length;result.hint=true;result.message=task.hint;save();say(task.hint,true);offerKey()},'plain');
       input.onkeydown=event=>{if(event.key==='Enter')check()};
-      if(result.message){say(result.message,true);offerKey()}
+      if(result.message){say(result.message,true);offerKey();coach?.miss(follow)}
     }
   }else if(task.kind==='practice'){
     if(task.rehearsal)voicePractice?.offer(body,task.rehearsal);
@@ -6313,9 +6648,27 @@ function lesson(index=log()[current].step){
       label.append(document.createTextNode(criterion));
       checkbox.onchange=()=>{result.criteria[k]=checkbox.checked;save()};
     });
-    if(result.hint)say(task.hint,true);
-    button(checklist,'Record my self-check  →',()=>{result.ok=true;next()});
-    button(actions,'Hint',()=>{lockPrediction();if(!result.hint)result.hintAfter=result.tries.length;result.hint=true;save();say(task.hint,true)},'plain');
+    if(result.hint&&!result.coach?.borrowed&&!result.coach?.read)say(task.hint,true);
+    function selfFeedback(){
+      const gap=task.criteria.find((_,j)=>!result.criteria[j]);
+      const cue=gap?.length>240?'Compare your work with point '+(task.criteria.indexOf(gap)+1)+'. What detail would you add?':
+        'Compare your work with this point first. '+gap;
+      say(gap?cue:
+        'You marked each point. Try explaining the hardest one from memory.',
+        !!gap,'Self-check · your work has not been graded');
+    }
+    if(coach)list.addEventListener('change',selfFeedback);
+    const record=button(checklist,'Record my self-check  →',()=>{
+      result.ok=true;
+      if(!coach)return next();
+      save();finishSelfCheck();focusFeedback();
+    });
+    function finishSelfCheck(){
+      record.hidden=true;
+      selfFeedback();proceed();
+    }
+    if(coach&&result.ok)finishSelfCheck();
+    else button(actions,'Hint',()=>{lockPrediction();if(!result.hint)result.hintAfter=result.tries.length;result.hint=true;save();say(task.hint,true)},'plain');
   }else{
     const label=add(body,'label','','Explain it in your own words');
     const text=add(label,'textarea');
@@ -6382,7 +6735,8 @@ function showEvidence(panel,i){
     const line=add(panel,'div','worked');
     add(line,'strong','',course.objectives?.find(o=>o.id===task.objectiveId)?.label||task.skill||task.label);
     const text=add(line,'div');
-    add(text,'p','',label+(a.hint&&!label.includes('hint')?' · hint used':''));
+    add(text,'p','',label+(a.hint&&!a.coach?.read&&!a.coach?.borrowed&&!label.includes('hint')?' · hint used':''));
+    if(a.coach)coachSummary(text,a.coach);
     if(state.mock&&(unanswered||!practical&&!a.ok)){
       mockCorrection(text,task,a);
       continue;

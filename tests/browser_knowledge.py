@@ -197,6 +197,8 @@ class KnowledgeBrowserTest(unittest.TestCase):
         self.answer("por favor")
         self.click("Continue")
         self.perform("Un té, por favor.")
+        self.assertIn("Self-check", p.locator(".panel .feedback").last.inner_text())
+        self.click("Continue")
         self.reflect("I kept the polite ending when I changed my order.")
         before = self.export()
         self.assertEqual(before["openingGap"]["status"], "reported")

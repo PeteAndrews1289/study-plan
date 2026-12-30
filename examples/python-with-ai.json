@@ -193,6 +193,13 @@
               "label": "Trace",
               "minutes": 6,
               "title": "How did 30 become 3030?",
+              "coach": {
+                "reading": {
+                  "title": "How to read an assignment",
+                  "text": "Start on the right of the equals sign. Python works out that value, then gives it the name on the left. Quotation marks tell Python to keep the characters as text, even when they look like a number.",
+                  "example": "With room = \"07\", the name room holds two characters. The zero matters on a door sign. With seats = 7, the name seats holds a number you can use to count places."
+                }
+              },
               "reveal": "on-request",
               "figure": "text-times-number",
               "prompt": "Imagine the learner typed 30 into a form. The program receives text, shown here in quotes. Before revealing each line, guess what Python will store or display.",
@@ -234,6 +241,22 @@
               "label": "Review",
               "minutes": 6,
               "title": "Which edit would you accept?",
+              "coach": {
+                "reading": {
+                  "title": "When digits are still text",
+                  "text": "Python reads digits in quotes as text. Multiplying text by a whole number repeats the characters. Converting a string of digits with int gives you a number you can use in arithmetic. Read the expression inside the parentheses first.",
+                  "example": "An order form sends \"4\" for the number of boxes. Doubling \"4\" gives the text \"44\". Doubling int(\"4\") gives 8 boxes. Converting \"44\" afterward would leave you counting 44 boxes."
+                },
+                "prerequisite": {
+                  "title": "What does a name store?",
+                  "text": "After price = \"6\", reading price gives you the text \"6\". The quotes mark the type of value. They stay out of the characters you see when you print it."
+                },
+                "rephrase": "Replace only the line that sets total. Which version calculates minutes for any whole number of days when entry is a string of digits?",
+                "probe": {
+                  "prompt": "At the instant the star operates, what type of value is on its left in your version?",
+                  "comparison": "For a duration, the star needs a number on its left. If the value is still text, the star repeats it before a later conversion can help."
+                }
+              },
               "revisit": "Compare int(\"7\" * 2) with int(\"7\") * 2. Circle the part Python evaluates first in each one. One answer is 77 and the other is 14. Explain which version you would keep for a planner.",
               "prompt": "AI offers three replacements for the last line. You need the total as a number, even when a session lasts only 5 minutes. Choose the edit and explain your reasoning aloud.",
               "code": "entry = \"5\"\ndays = 3\ntotal = entry * days",
@@ -383,6 +406,18 @@
               "label": "Edit",
               "minutes": 6,
               "title": "Review a change",
+              "coach": {
+                "reading": {
+                  "title": "A second input can rule out a lucky result",
+                  "text": "A fixed answer and a formula can print the same number. Change a single input and work out the new answer by hand. If the output stays fixed when it should change, look for a value typed directly into the calculation.",
+                  "example": "Two tickets at 8 each cost 16. Printing 16 passes that case. Three tickets should cost 24, so the same printed constant now fails."
+                },
+                "prerequisite": {
+                  "title": "How does int work?",
+                  "text": "int(\"21\") produces the number 21. If there is a calculation inside the parentheses, Python finishes that calculation before int receives the result."
+                },
+                "rephrase": "The starting inputs are minutes_text = \"12\" and days = 5. Which calculation still gives the right number of minutes when either input changes?"
+              },
               "prompt": "A teammate gets 1212121212 instead of 60. Which calculation would you keep for other inputs as well?",
               "choices": [
                 "int(minutes_text * days)",
@@ -464,6 +499,26 @@
               "label": "Edit",
               "minutes": 6,
               "title": "Review a change",
+              "coach": {
+                "reading": {
+                  "title": "Who needs the result?",
+                  "text": "A function is a named set of instructions. When you call it, return hands a value back to the line that made the call. Printing shows something on the screen. A later calculation needs a value it can actually use.",
+                  "example": "A function called double ends with return n * 2. After tickets = double(4), tickets holds 8 and tickets + 1 gives 9. No printing was needed to pass that 8 back."
+                },
+                "prerequisite": {
+                  "title": "How to read a function call",
+                  "text": "Inside total_minutes(\"20\", 3), the name text holds \"20\" and days holds 3. The first value is a string of digits and the second a whole number."
+                },
+                "rephrase": "Choose the line inside total_minutes(text, days) that lets base = total_minutes(\"20\", 3) supply a number for base + 10. The same line must work for other session lengths.",
+                "probe": {
+                  "prompt": "Which value would the caller receive if the only line inside the function printed the answer?",
+                  "comparison": "The caller would receive None. A printed number can look right while the caller still lacks a number to add to."
+                },
+                "transfer": {
+                  "prompt": "A function ends with return int(text) + 2. You call it with \"6\" and multiply the returned value by 3. What number do you get?",
+                  "comparison": "The function returns 8, so the caller gets 8 × 3 = 24."
+                }
+              },
               "prompt": "AI offers three versions of the indented line. Which allows base + 10 to work for other inputs?",
               "choices": [
                 "print(int(text) * days)",
@@ -550,6 +605,23 @@
               "label": "Edit",
               "minutes": 6,
               "title": "Review a change",
+              "coach": {
+                "reading": {
+                  "title": "Make two rules disagree",
+                  "text": "An assertion compares a program’s result with what you expect. To test a particular mistake, predict what both the right rule and the mistaken rule would do. Choose inputs that make the results different, then assert the result the user actually needs.",
+                  "example": "A shop should double an order, but the program adds two. Both rules turn 2 into 4. For 5, doubling gives 10 and adding two gives 7. Checking for 10 catches the mistake."
+                },
+                "prerequisite": {
+                  "title": "One equals sign or two?",
+                  "text": "An assignment such as minutes = 8 stores a value. The expression minutes == 8 asks whether the value is 8. A failed assertion stops this exercise so you can inspect the difference."
+                },
+                "rephrase": "Find a test that passes when the function multiplies minutes by days and fails when it adds them. Check the expected number in the test too.",
+                "commitFirst": true,
+                "transfer": {
+                  "prompt": "A function should multiply two whole numbers but adds them instead. Write a pair other than 2 and 2 that lets this mistake slip through. Zero is allowed.",
+                  "comparison": "With 0 and 0, both addition and multiplication produce 0. Add a second case such as 4 and 3, where the correct 12 differs from 7."
+                }
+              },
               "prompt": "Which test will catch the specific mistake of adding the two numbers instead of multiplying?",
               "choices": [
                 "assert total_minutes(\"2\", 2) == 4",
@@ -641,6 +713,18 @@
               "label": "Edit",
               "minutes": 6,
               "title": "Review a change",
+              "coach": {
+                "reading": {
+                  "title": "Count items, then count minutes",
+                  "text": "A Python list holds separate items. len counts the items, including repeated ones. A comma between two quoted strings separates the items. A comma inside one quoted string is part of its text.",
+                  "example": "A list of names [\"Jo, Sam\"] has one item. In [\"Jo\", \"Sam\"], the comma sits between the strings, so len returns 2."
+                },
+                "prerequisite": {
+                  "title": "Why did the call change?",
+                  "text": "Today the second input to total_minutes is the list of session labels. The function gets the number of sessions from that list. The first input is still the duration as text."
+                },
+                "rephrase": "Pick the assertion that passes a list containing a separate label for each of two days and checks the correct total for 15 minutes per session."
+              },
               "prompt": "A teammate updates the function but keeps an old test. Which line checks two 15-minute sessions with the new input format?",
               "choices": [
                 "assert total_minutes(\"15\", 2) == 30",
@@ -727,6 +811,22 @@
               "label": "Edit",
               "minutes": 6,
               "title": "Review a change",
+              "coach": {
+                "reading": {
+                  "title": "Follow the running total across two passes",
+                  "text": "Look at the spaces at the start of each line. Code indented under for runs once for each item. A value set before the loop can carry from one pass into the next. A value set at the top of every pass starts fresh each time.",
+                  "example": "Start a counter at 1. On the first pass add 3 and it becomes 4. The next pass should carry in 4 and reach 7. If it starts from 1 again, you will see 4 twice."
+                },
+                "prerequisite": {
+                  "title": "What does total = total + 20 do?",
+                  "text": "Python reads the old value on the right, adds 20, then stores the new value under the same name on the left."
+                },
+                "rephrase": "The planner adds 20 for each of three days. It prints all three labels, but the total stays at 20. Which change explains both the number of printed lines and their values?",
+                "probe": {
+                  "prompt": "What number must have been in total just before the addition on Wednesday to leave 20 afterward?",
+                  "comparison": "It must have been 0. If Monday’s 20 had carried forward, Wednesday’s addition would have produced 40."
+                }
+              },
               "prompt": "The screen now shows Mon 20, Wed 20 and Fri 20. Which edit would explain all three lines?",
               "choices": [
                 "Reset total to 0 at the start of each pass.",
@@ -813,6 +913,18 @@
               "label": "Edit",
               "minutes": 6,
               "title": "Review a change",
+              "coach": {
+                "reading": {
+                  "title": "Choose a test close to the limit",
+                  "text": "When a rule switches at a boundary, compare inputs just below it, exactly on it and just above it. A shortcut might agree with the protected version on two of those cases. Look for the third.",
+                  "example": "A voucher takes 6 off a price, with a minimum charge of zero. For prices of 5, 6 and 7, the charges are 0, 0 and 1. Subtracting 6 directly would turn the first charge into −1."
+                },
+                "prerequisite": {
+                  "title": "Where does the helper stop?",
+                  "text": "In the lesson’s helper, <= means less than or equal to. As soon as Python reaches a return, the current function call ends."
+                },
+                "rephrase": "For which session length would simple subtraction give a different result from the helper that keeps practice time at zero or above?"
+              },
               "prompt": "AI offers to simplify the helper to return minutes - review. Which input exposes the missing protection?",
               "choices": [
                 "30 minutes with 5 for review",
@@ -909,6 +1021,18 @@
               "label": "Edit",
               "minutes": 6,
               "title": "Review a change",
+              "coach": {
+                "reading": {
+                  "title": "A dictionary keeps each result under a name",
+                  "text": "A dictionary pairs each key with a value. To use a value, put its exact key in square brackets after the dictionary name. Check which keys the function actually returns before relying on the spelling.",
+                  "example": "A bill stores {\"food\": 12, \"delivery\": 3}. The expression bill[\"delivery\"] gives 3. The key tells Python which value to look up."
+                },
+                "prerequisite": {
+                  "title": "What goes into the plan?",
+                  "text": "The example tracks the full session time and the part left after daily review. Read the return line of make_plan to see how it labels those quantities."
+                },
+                "rephrase": "The plan has a total entry and a practice entry. Which lookup gives only the time remaining after daily review?"
+              },
               "prompt": "Which expression retrieves only the minutes left for practice?",
               "choices": [
                 "plan[\"practice\"]",
@@ -1000,6 +1124,18 @@
               "label": "Edit",
               "minutes": 6,
               "title": "Review a change",
+              "coach": {
+                "reading": {
+                  "title": "A label and a lookup do different jobs",
+                  "text": "A printed line may contain both text that a reader sees and a key that the program uses. Trace each quoted phrase through the line. A key in square brackets retrieves a stored value. A label passed directly to print appears on screen.",
+                  "example": "In print(\"Delivery cost\", bill[\"delivery\"]), the reader sees Delivery cost followed by a number. Changing the words to Shipping fee leaves the lookup untouched."
+                },
+                "prerequisite": {
+                  "title": "Where is the value stored?",
+                  "text": "make_plan calculates and returns a dictionary of numbers. show_plan receives that dictionary and prints a label beside each value."
+                },
+                "rephrase": "Change the displayed heading to “Time to practice” while keeping the same number. Which part of the program controls that wording?"
+              },
               "prompt": "The label should become “Time to practice”. Which part of show_plan should change?",
               "choices": [
                 "The key inside plan[\"practice\"]",
@@ -1091,6 +1227,22 @@
               "label": "Edit",
               "minutes": 6,
               "title": "Review a change",
+              "coach": {
+                "reading": {
+                  "title": "Find the smallest decision that changed",
+                  "text": "Follow one example through the program. Locate the point where the new requirement would first change a result. Start the edit there, then check whether the callers still receive what they need.",
+                  "example": "A shop changes how it rounds the price of one item. A separate function adds the item prices and another prints the receipt. The first changed number should appear in the single-item calculation."
+                },
+                "prerequisite": {
+                  "title": "What is a helper?",
+                  "text": "A helper is a function another function calls to handle part of a job. In this program make_plan calls a helper while it works out practice time for the full schedule."
+                },
+                "rephrase": "The new rule affects the minutes left after review in a single short session. Which part of the program calculates that amount?",
+                "transfer": {
+                  "prompt": "The review rule stays the same, but a learner wants a new heading on the printed report. Which function should you inspect, and what should stay unchanged?",
+                  "comparison": "Inspect show_plan. The stored totals in the dictionary from make_plan should stay unchanged."
+                }
+              },
               "prompt": "A new requirement changes the one-day review rule for short sessions. Where should you look first?",
               "choices": [
                 "show_plan",
@@ -1182,6 +1334,22 @@
               "label": "Edit",
               "minutes": 6,
               "title": "Review a change",
+              "coach": {
+                "reading": {
+                  "title": "Omitted and supplied inputs",
+                  "text": "A default in a function header supplies a value when the caller leaves that input out. A statement in the function body runs when execution reaches it, even if the caller already supplied the value.",
+                  "example": "A function with copies=2 in its header uses 2 when called without a count. Passing 4 lets you order four copies. A later line that sets copies = 2 would replace that 4."
+                },
+                "prerequisite": {
+                  "title": "Which part is the header?",
+                  "text": "The line starting with def gives the function name and inputs. The indented instructions below it form the body."
+                },
+                "rephrase": "Track the value of review from the call through the first instruction in each version. When the caller supplies 10, what does each version use?",
+                "probe": {
+                  "prompt": "When the first indented instruction assigns review a new value, what happens to the caller’s value inside that function?",
+                  "comparison": "The new assignment replaces the value held under review for that call. The calculation then uses the newly assigned value."
+                }
+              },
                 "prompt": "Compare two versions of make_plan. Version A uses review=5 in the header. Version B requires review and assigns review = 5 at the start of the body. A caller passes 10 to each version. Which review values reach the calculation, in A then B?",
               "choices": [
                   "A uses 10. B uses 5.",
@@ -1273,6 +1441,19 @@
               "label": "Edit",
               "minutes": 6,
               "title": "Review a change",
+              "coach": {
+                "reading": {
+                  "title": "Does the deduction happen once or every time?",
+                  "text": "Write the cost beside each day before adding the days together. A single deduction can match repeated deductions if there is just one day or the deduction is zero. Choose data that expose how often the rule runs.",
+                  "example": "A venue allows 8 minutes per speaker, including 2 minutes for setup. Two speakers get 6 minutes each to talk, making 12 minutes. Subtracting setup only once from 16 gives 14 minutes."
+                },
+                "prerequisite": {
+                  "title": "What do the two versions do?",
+                  "text": "The planner reserves review time inside every session. The proposed shortcut starts from total time across all sessions and takes review out once."
+                },
+                "rephrase": "Which schedule gives different practice totals when review is deducted daily compared with deducting it once for the entire plan?",
+                "commitFirst": true
+              },
               "prompt": "Which test is most useful for distinguishing these two rules?",
               "choices": [
                 "One 30-minute day with five minutes of review",
@@ -1359,6 +1540,18 @@
               "label": "Edit",
               "minutes": 6,
               "title": "Review a change",
+              "coach": {
+                "reading": {
+                  "title": "Which side owns the boundary?",
+                  "text": "Start with a value you know is allowed and another you know is forbidden. A condition guarding an error must be true for the forbidden value and false for the allowed one. Test the boundary itself before choosing.",
+                  "example": "A booking can use at most 4 seats. An error check of seats > 4 lets 4 through and stops 5. Using >= would also stop a valid request for 4."
+                },
+                "prerequisite": {
+                  "title": "What happens when the check is true?",
+                  "text": "The indented line raises ValueError and stops the current calculation. If the condition is false, Python skips that line and continues."
+                },
+                "rephrase": "Which condition triggers ValueError for −1 and every smaller integer while allowing 0 and positive durations?"
+              },
               "prompt": "Which condition accepts zero while catching negative whole numbers?",
               "choices": [
                 "if minutes <= 0:",
@@ -1445,6 +1638,18 @@
               "label": "Edit",
               "minutes": 6,
               "title": "Review a change",
+              "coach": {
+                "reading": {
+                  "title": "Use the fact the program already has",
+                  "text": "A derived value depends on every assumption in its formula. Check whether the formula works for every allowed input. If the program already holds the items you want to count, compare the result with that count.",
+                  "example": "A shop can give away three free tickets. Its receipts total zero. Dividing the receipts by the price per ticket would divide by zero, even though the list of tickets still has three entries."
+                },
+                "prerequisite": {
+                  "title": "Which durations are allowed?",
+                  "text": "The planner accepts zero minutes as well as positive whole numbers. A session can still appear on the schedule when its duration is zero."
+                },
+                "rephrase": "For which valid schedule does dividing the total by the daily duration fail to give a usable count?"
+              },
               "prompt": "AI suggests deriving the count from total divided by daily minutes. Which valid input would expose a problem?",
               "choices": [
                 "Two sessions at zero minutes each",
@@ -1536,6 +1741,22 @@
               "label": "Edit",
               "minutes": 6,
               "title": "Review a change",
+              "coach": {
+                "reading": {
+                  "title": "Keep a test for the behavior that should stay the same",
+                  "text": "Before accepting an edit, check the new behavior and one older promise to callers. Hold the session schedule fixed and change only whether the caller supplies a review value. Record what each call should return before reading the output.",
+                  "example": "A printer’s default changes from two copies to three. A request with no count should produce three copies. A request for one copy should still produce one. Getting three both times breaks the explicit request."
+                },
+                "prerequisite": {
+                  "title": "How are the two calls different?",
+                  "text": "Both calls use three 25-minute sessions. The first omits review and should use the new 10-minute default. The second requests five minutes of review each day."
+                },
+                "rephrase": "The calculation leaves 45 minutes of practice both when review is omitted and when the caller asks for five minutes per day. Which edit would explain both results?",
+                "transfer": {
+                  "prompt": "Try two 12-minute sessions with the new 10-minute default, then explicitly request zero review. Which two practice totals would you expect, and why?",
+                  "comparison": "The default leaves 2 minutes each day, giving 4 in total. Zero review leaves all 12 minutes each day, giving 24. An explicit zero is a supplied value."
+                }
+              },
               "prompt": "A proposed edit gets 45 practice minutes for both calls. Which instruction could cause that failure?",
               "choices": [
                 "Leave the old default at 5.",
