@@ -664,9 +664,13 @@ const sum=rows=>rows.reduce((a,r)=>a+r[2],0);
 const duration=m=>m>=60?Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':''):m+' min';
 // Retain a clean template for an explicit portable save. Never serialize a live form.
 const original=document.documentElement.cloneNode(true);
-const seed=JSON.parse(byId('progress').textContent);
+// null alone means a new course. A damaged backup cannot start a fresh history.
+let seed;
+try{
+  if(document.querySelectorAll('#progress').length===1)seed=JSON.parse(byId('progress').textContent);
+}catch{ /* Show the same recovery guidance as an unsupported format. */ }
 const edition=course.version||1;
-const storageKey='study-plan:v2:'+course.id+':'+edition+':'+(seed?.copy||'local');
+const storageKey='study-plan:v2:'+course.id+':'+edition+':'+(typeof seed?.copy==='string'&&seed.copy||'local');
 const fresh=()=>({format:2,id:course.id,version:edition,active:0,page:'brief',revision:0,
   paths:course.paths.map(p=>({week:0,log:p.lessons.map(()=>null)}))});
 // Keep the decision rule in sync with scripts/diagnostics.py. Each check gets one submission.
@@ -760,6 +764,8 @@ function routeSummary(parent,i){
 }
 function compatible(x){
   return x?.format===2&&x.id===course.id&&x.version===edition&&
+    (!Object.hasOwn(x,'revision')||Number.isSafeInteger(x.revision)&&x.revision>=0)&&
+    (!Object.hasOwn(x,'copy')||typeof x.copy==='string'&&x.copy.length>0)&&
     Number.isInteger(x.active)&&!!course.paths[x.active]&&Array.isArray(x.paths)&&
     x.paths.length===course.paths.length&&x.paths.every((s,i)=>{
       if(!validScope(sourcePaths[i],s))return false;
@@ -786,9 +792,15 @@ function warning(text){
   saveStatus.textContent='In this tab only · save a copy before leaving';
   saveStatus.className='unsaved';
 }
-let canStore=true,snapshot=compatible(seed)?seed:fresh();
+let unreadable=seed!==null;
+if(unreadable){
+  try{unreadable=!compatible(seed)}catch{ /* A nested record was damaged. */ }
+}
+let canStore=!unreadable,snapshot=unreadable||seed===null?fresh():seed;
+// Older exports can omit the revision. Match tutor_server._read on first save.
+if(!Object.hasOwn(snapshot,'revision'))snapshot.revision=0;
 // The launcher supplies an unguessable loopback path. Offline copies never make requests.
-const linked=location.protocol==='http:'&&location.hostname==='127.0.0.1'&&
+const linked=!unreadable&&location.protocol==='http:'&&location.hostname==='127.0.0.1'&&
   /^\/[A-Za-z0-9_-]{32,}\/$/.test(location.pathname);
 let pending=false,writing=false,hydrating=true,saveTimer,checkRunning=false;
 let connectedLabel='';
@@ -907,7 +919,7 @@ function anotherTab(){
   button(actions,'Save this tab separately',backup,'btn alt');
   button(actions,'Reload browser progress',()=>location.reload(),'plain');
 }
-if(!linked){
+if(!linked&&!unreadable){
   try{
     storedText=localStorage.getItem(storageKey);
     if(storedText!==null){
@@ -2482,6 +2494,15 @@ function historyPage(){
   button(add(info,'div','actions'),'Save a copy with progress',backup,'btn alt');
   focusTitle();
 }
+if(unreadable){
+  // Leave both file and browser storage intact. Never offer to export a blank replacement.
+  document.querySelectorAll('nav button,#backup').forEach(b=>{b.disabled=true});
+  document.querySelector('footer').hidden=true;
+  add(view,'h1','','This copy could not be opened');
+  const alert=byId('saveAlert');
+  alert.textContent='The saved progress is damaged or uses a different format. Keep this file. Open a separate backup or try the version that created it. Your browser history has not been changed.';
+  alert.hidden=false;
+}else{
 byId('brief').onclick=brief;
 byId('plan').onclick=plan;
 byId('lesson').onclick=openNext;
@@ -2492,6 +2513,7 @@ else if(page==='history')historyPage();
 else if(page==='profile')profilePage();
 else if(page==='plan')plan();
 else brief();
+}
 hydrating=false;
 </script>
 </body>

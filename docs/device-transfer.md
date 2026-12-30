@@ -18,6 +18,8 @@ Browser autosave belongs to that browser and copy. It does not update the downlo
 - **Another tab changed the workbook.** Autosave stops in the stale tab. Choose **Save this tab separately**, verify the download, then choose **I have my copy** and **Reload browser progress**. Use one editing tab at a time. Browser storage cannot lock out exactly simultaneous writes.
 - **Storage is unavailable or full.** You can keep working in the tab. Save a private copy and verify it before closing. A blocked or cancelled download gives you no backup. A later edit needs another download.
 
+If you see **This copy could not be opened**, keep the affected file. Use a separate backup with the version that created it. An unsupported or damaged progress record blocks editing before browser storage is read or written. A missing revision in an older export defaults to zero.
+
 Keep a recent copy somewhere private. Browser storage can disappear when you clear site data, use private browsing or move a file.
 
 ## Verification
