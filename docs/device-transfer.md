@@ -11,6 +11,8 @@ A private copy is a complete HTML workbook frozen at the moment you save it. It 
 
 A newer workbook keeps partially written practice answers visible offline. In the reflection, choose **Edit saved notes for a later review** to find work, questions and pace preferences saved in the launcher. If an older offline file hides those fields, [upgrade a duplicate](setup.md#backups-updates-and-removal) before you edit it.
 
+If **Autosave paused** appears, choose **Save this tab separately** beside the warning. Check the file in your downloads before confirming. A cancelled download leaves no backup. Save again after any further edits.
+
 Browser autosave belongs to that browser and copy. It does not update the downloaded file. Sending the same file again, reopening the public demo or signing into another browser will not transfer later answers. There is no automatic sync or merging. If you use the local tutor, let it finish saving before exporting. Opening the download by itself resumes offline practice.
 
 ## When two copies differ

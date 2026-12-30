@@ -169,7 +169,7 @@ nav{gap:4px}nav button{padding:9px 13px}
 #copyChoice .copySummary strong{display:inline-block;margin-right:8px}
 #copyChoice time{display:inline-block;font-variant-numeric:tabular-nums}
 #copyReceipt{color:var(--green);margin-top:10px}
-#copyReceipt .plain{display:block;margin-top:6px}
+#copyReceipt .plain{display:block;min-height:44px}
 @media print{#copyChoice{display:none}}
 .checklist label{display:flex;align-items:flex-start;gap:12px;font-weight:500;cursor:pointer;padding:10px 12px;border-radius:6px;background:#f1f5ed;margin-top:8px}
 .checklist input{accent-color:var(--green);margin:2px 0;width:19px;height:19px;flex-shrink:0}
@@ -222,7 +222,17 @@ section,p,h3,summary,label,.trace strong,.feedback{overflow-wrap:anywhere}
 .report summary{overflow-wrap:anywhere}
 .reviewnote{margin:8px 0 14px;font-weight:500;color:var(--muted)}
 .trace strong{font-family:inherit}
-#saveAlert{width:min(1100px,91%);margin:14px auto 0;padding:13px;background:#ffebc8;border-radius:8px}
+#saveAlert{width:min(1100px,91%);margin:14px auto 0;padding:12px 16px;background:#fff1d8;color:#402c1a;
+  border-left:4px solid #a04018;font-size:15px;line-height:1.45}
+#saveAlert:not([hidden]){display:flex;align-items:center;gap:10px 26px;flex-wrap:wrap}
+#saveAlert .save-reason{flex:1 1 26em}
+#saveAlert strong{display:block;font-size:16px}
+#saveAlert .actions{margin:0;gap:8px 15px}
+#saveAlert .plain{color:inherit;font-size:15px;min-height:44px}
+#saveAlert .save-now{background:#6d331d;color:white;border:1px solid #6d331d;padding:8px 13px;min-height:44px;font-size:15px}
+#saveAlert .save-now:hover{text-decoration:underline;text-underline-offset:3px}
+#saveAlert+#copyReceipt{width:min(1100px,91%);margin:0 auto;padding:12px 16px;border-left:4px solid #a04018;background:#fff9ec;color:#402c1a}
+@media print{#saveAlert:not([hidden]),#copyReceipt{display:none}}
 .worked{display:grid;grid-template-columns:170px 1fr;gap:18px;border-top:1px solid var(--line);padding:12px 0;font-size:15px}
 .worked p{white-space:pre-wrap}
 .rail .plain{padding-left:0;color:var(--green);font-size:14px}
@@ -1061,7 +1071,7 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
 <div class="brand"><svg width="32" height="30" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" viewBox="0 0 35 31" fill="currentColor"><path fill-rule="evenodd" d="M1 7H9V30H1ZM2.5 10.1H7.5V11.9H2.5ZM11 1H19V30H11ZM12.5 5.1H17.5V6.9H12.5ZM12.5 23.1H17.5V24.9H12.5ZM21 7L28 5 35 28 28 30ZM24 12L28.6 10.7 29.1 12.4 24.5 13.7ZM27.3 23.4L32 22.1 32.5 23.8 27.8 25.1Z"/></svg>Study Plan</div>
 <nav aria-label="Workbook"><button id="brief"><b>01</b>Brief</button><button id="plan"><b>02</b>Plan</button><button id="lesson"><b>03</b>Learn</button><button id="history"><b>04</b>Progress</button></nav>
 </header>
-<p role="status" id="saveAlert" hidden></p>
+<div role="status" id="saveAlert" hidden></div>
 <section id="copyChoice" aria-label="Two versions of your progress" hidden></section>
 <p id="liveStatus" hidden>Local tutor &nbsp; · &nbsp; <span class="sync-status"></span></p>
 <main id="view"></main>
@@ -1494,10 +1504,17 @@ function compatible(x){
 const saveStatus=byId('saveStatus');
 function warning(text){
   const alert=byId('saveAlert');
+  alert.replaceChildren();
+  const reason=add(alert,'div','save-reason');
+  add(reason,'strong','','Autosave paused');
+  add(reason,'span','',text);
+  const actions=add(alert,'div','actions');
+  button(actions,'Save this tab separately',backup,'btn save-now');
   alert.hidden=false;
-  alert.textContent=text;
   saveStatus.textContent='In this tab only · save a copy before leaving';
   saveStatus.className='unsaved';
+  byId('localInfo').textContent='Save a new private copy after each change you want to keep. Check your downloads before closing. Copies include your answers and notes.';
+  return actions;
 }
 let unreadable=seed!==null;
 if(unreadable){
@@ -1626,9 +1643,7 @@ function anotherTab(){
   canStore=false;
   localDraft=true;
   byId('copyChoice').hidden=true;
-  warning('Browser progress changed in another tab or was removed. Save this tab as a separate copy before reloading.');
-  const actions=add(byId('saveAlert'),'span','actions');
-  button(actions,'Save this tab separately',backup,'btn alt');
+  const actions=warning('Browser progress changed in another tab or was removed. Keep this tab’s work before reloading.');
   button(actions,'Reload browser progress',()=>location.reload(),'plain');
 }
 if(!linked&&!unreadable){
@@ -1648,7 +1663,7 @@ if(!linked&&!unreadable){
     saveStatus.textContent='Autosave on · this browser';
   }catch(err){
     canStore=false;
-    warning('Browser storage is unavailable or incompatible. You can keep working. Save a copy with progress before closing this tab.');
+    warning('Browser storage is unavailable or incompatible. Keep working here and save a copy before closing.');
   }
   window.addEventListener('storage',event=>{
     if(!canStore||(event.key!==null&&event.key!==storageKey))return;
@@ -1694,9 +1709,13 @@ function downloadCopy(state,label){
   download(name,'<!doctype html>\n'+clone.outerHTML);
   return name;
 }
-function backup(){
+function backup(event){
   const name=downloadCopy(snapshot,'backup');
   const receipt=byId('copyReceipt');
+  // Keep the confirmation beside the control used, even on a long lesson.
+  const control=event?.currentTarget;
+  const near=control?.closest('#saveAlert');
+  (near||byId('localInfo')).after(receipt);
   receipt.hidden=false;
   receipt.textContent='Check your downloads for '+name+' before closing. Keep the old file until you have opened the new one.';
   // A browser can block or cancel the download after we request it.
@@ -1704,7 +1723,7 @@ function backup(){
     const verified=button(receipt,'I have my copy',()=>{
       localDraft=false;
       verified.remove();
-      byId('backup').focus();
+      (control?.isConnected?control:byId('backup')).focus();
     },'plain');
     verified.focus();
   }
@@ -6267,7 +6286,8 @@ function historyPage(){
   const info=details(view,'How saving and feedback work');
   if(course.objectives)add(info,'p','','You can mark a prediction before checking your work. It locks when you see help or feedback. Open an objective to compare predictions with first attempts across lessons. Skipping a prediction is fine.');
   add(info,'p','','Objective checks compare with prepared answers. Hints, retries, shown solutions and any criteria you leave unchecked select a review for the next opening. Your explanations and practical work are self-assessed.');
-  if(linked)add(info,'p','','The local tutor saves to your private workbook file. Request a review after completing a lesson. Use the review button when enabled or ask in your study chat. The tutor receives your saved evidence on request.');
+  if(!canStore)add(info,'p','','Autosave is paused. Save a fresh copy after each change. Check the new file before closing this tab.');
+  else if(linked)add(info,'p','','The local tutor saves to your private workbook file. Request a review after completing a lesson. Use the review button when enabled or ask in your study chat. The tutor receives your saved evidence on request.');
   else add(info,'p','','This browser saves your place, attempts and notes when storage is available. A private copy includes the whole workbook and your current history. It is a snapshot, so save again after making progress on another device.');
   if(!linked)add(info,'p','','To request a newly written lesson, share that copy with $study-plan and say what needs to change. No answers are sent automatically.');
   button(add(info,'div','actions'),'Save a copy with progress',backup,'btn alt');
