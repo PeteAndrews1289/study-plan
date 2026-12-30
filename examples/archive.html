@@ -121,6 +121,10 @@ pre{padding:19px 21px;background:var(--ink);color:#f0f8f0;border-radius:9px;line
 .choice span{font:650 14px monospace;color:var(--green);margin-right:14px}
 .feedback,.trace{background:var(--pale);border-left:4px solid var(--green);margin:16px 0 10px;padding:15px 18px;border-radius:5px}
 .feedback.warm{background:#fff1d7;border-color:#c98028}
+.feedback .retry-cue{display:block;margin-bottom:4px}
+.feedback:has(.retry-cue){scroll-margin-block-end:100px}
+.retry-choices:focus{outline:2px solid var(--green);outline-offset:4px}
+@media print{.prediction-record{display:none}}
 [hidden]{display:none!important}
 .trace{background:#f0f5ed}
 .trace strong{display:block;margin-bottom:4px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -5676,7 +5680,12 @@ function prediction(parent,a){
   const slot=add(parent,'div');
   function lock(){
     slot.replaceChildren();
-    if(a.confidence)add(slot,'p','sub hintline','Your prediction · '+a.confidence);
+    if(!a.confidence)return;
+    // A draft selection can already be different. Only a checked choice
+    // stores a numeric index, and a shown solution may have no first try.
+    const first=a.tries?.[0];
+    const label=Number.isInteger(first)?'First try · '+String.fromCharCode(65+first):'Initial prediction';
+    add(slot,'p','sub hintline prediction-record',label+' · '+a.confidence);
   }
   if(a.hint||a.shown||a.ok||a.compared||a.tries?.length||a.criteria?.length){
     lock();
@@ -5852,9 +5861,11 @@ function lesson(index=log()[current].step){
   const actions=add(panel,'div','actions');
   const below=add(panel,'div','actions');
   if(index>0&&!state.mock)button(below,'← Previous step',()=>lesson(index-1),'plain');
-  function say(text,warm=false){
+  function say(text,warm=false,cue=''){
     message.hidden=false;
-    message.textContent=text;
+    message.replaceChildren();
+    if(cue)add(message,'strong','retry-cue',cue);
+    message.append(document.createTextNode(text));
     message.classList.toggle('warm',warm);
   }
   // Only move focus when an explicit check replaces or disables its control.
@@ -5937,10 +5948,18 @@ function lesson(index=log()[current].step){
     // Objective courses let learners read all options before predicting.
     // Older courses keep one-click answers.
     const check=task.objectiveId?button(actions,'Check my answer',submit):null;
+    const retry=check&&button(actions,'Choose again',()=>{
+      // Focus the group, without suggesting a particular choice or changing the draft.
+      body.className='retry-choices';
+      body.setAttribute('role','group');
+      body.setAttribute('aria-label','Answer choices');
+      body.tabIndex=-1;
+      body.focus();
+    });
     function submit(){
       if(result.selection<0||result.ok)return;
-      lockPrediction();
       result.tries.push(result.selection);
+      lockPrediction();
       result.ok=result.selection===task.correct;
       save();show();focusFeedback();
     }
@@ -5951,8 +5970,16 @@ function lesson(index=log()[current].step){
         el.disabled=result.ok;
       });
       const tried=result.tries[result.tries.length-1]===result.selection;
-      if(check)check.disabled=result.selection<0||tried;
-      if(result.shown||tried)say((result.shown?'Solution shown. ':'')+task.feedback[result.selection],!result.ok);
+      if(check){
+        check.disabled=result.selection<0||tried;
+        check.hidden=tried;
+        retry.hidden=!tried||result.ok;
+      }
+      if(result.shown)say('Solution shown. '+task.feedback[result.selection]);
+      else if(tried){
+        const cue=!result.ok?'Try a different answer':result.tries.length>1?'Correct after feedback':'';
+        say(task.feedback[result.selection],!result.ok,cue);
+      }
       else message.hidden=true;
       if(result.ok)proceed();
     }
@@ -5998,7 +6025,8 @@ function lesson(index=log()[current].step){
     const normalize=text=>normalizeAnswer(task,text);
     function solved(){
       input.disabled=true;
-      say((result.shown?'Worked solution shown. ':'')+task.success);
+      const cue=!result.shown&&!result.hint&&result.tries.length>1?'Correct after feedback':'';
+      say((result.shown?'Worked solution shown. ':'')+task.success,false,cue);
       proceed();
     }
     function check(){
