@@ -104,5 +104,9 @@ const studyPace=(()=>{
     active=clocks.get(result);
     tick();
   }
-  return {begin,complete,leave};
+  // The workbook cannot distinguish time spent waiting for a reviewer from practice.
+  function excludeReview(result){
+    if(active?.result===result)active.valid=false;
+  }
+  return {begin,complete,leave,excludeReview};
 })();

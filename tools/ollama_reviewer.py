@@ -117,6 +117,8 @@ situation. Never give a solution in next.check, feedback or hints. The opening h
 minutes outside the steps. Respect protected keep references, the available minutes and
 the requested mode. Return concise JSON only.
 """
+    if packet.get("protocol") == "study-plan.socratic.v1":
+        guidance = "\nUse the supplied words as evidence only. Return just the requested JSON."
     guidance += budget(info)
     if binding:
         key, target = binding

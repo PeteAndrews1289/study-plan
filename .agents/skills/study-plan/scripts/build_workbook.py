@@ -885,6 +885,8 @@ def visual_assets(visuals):
 
 
 def render(course):
+    from socratic import packet
+
     visuals = VisualBook()
     validate(course, visuals=visuals)
     template = Path(__file__).resolve().parents[1] / "assets" / "workbook.html"
@@ -916,6 +918,7 @@ def render(course):
     page = page.replace("/*__CALENDAR_CODE__*/", calendar)
     for marker, filename in (("/*__LESSON_DESIGN__*/", "lesson-design.js"),
                              ("/*__COACH_CODE__*/", "coach.js"),
+                             ("/*__SOCRATIC_CODE__*/", "socratic.js"),
                              ("/*__PACE_CODE__*/", "study-pace.js"),
                              ("/*__COACH_CSS__*/", "coach.css"),
                              ("/*__LESSON_CSS__*/", "lesson-design.css"),
@@ -944,8 +947,9 @@ def render(course):
     js, css = visual_assets(visuals)
     page = page.replace("/*__VISUAL_ENGINE__*/", js).replace("/*__VISUAL_CSS__*/", css)
     tables = json.dumps(visuals.plans, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
-    payloads = {"__COURSE_DATA__": data, "__VISUAL_DATA__": tables}
-    return re.sub("__COURSE_DATA__|__VISUAL_DATA__",
+    payloads = {"__COURSE_DATA__": data, "__VISUAL_DATA__": tables,
+                "__SOCRATIC_PACKET__": json.dumps(packet({}), separators=(",", ":"))}
+    return re.sub("__COURSE_DATA__|__VISUAL_DATA__|__SOCRATIC_PACKET__",
                   lambda match: payloads[match[0]].replace("<", "\\u003c"), page)
 
 

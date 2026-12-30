@@ -22,6 +22,18 @@ class LocalReviewerTests(unittest.TestCase):
         _, course, progress, _, _ = next(x for x in cases() if x[0] == "Ben")
         self.packet = request(evidence(course, progress))
 
+    def test_socratic_turn_receives_one_question_instead_of_lesson_instructions(self):
+        from socratic import packet
+        turn = packet(dict(prompt="Which room fits?", reasoning="We all fit.", previous=[]))
+        result = dict(done=True, done_reason="stop", prompt_eval_count=400,
+                      message=dict(content='{"focus":"done","quote":"","question":""}'))
+        with patch.object(local, "post", side_effect=[META, result]) as post:
+            self.assertEqual(json.loads(local.review(turn, "test"))["focus"], "done")
+        _, body = post.call_args.args
+        self.assertEqual(body["format"], turn["responseSchema"])
+        self.assertNotIn("next.steps", str(body["messages"]))
+        self.assertIn(turn["evidence"]["reasoning"], body["messages"][1]["content"])
+
     def test_no_fallback_or_cloud_selection(self):
         for name in ("", "  ", "remote:Cloud"):
             with patch.object(local, "post") as post, self.assertRaises(ValueError):

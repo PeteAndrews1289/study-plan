@@ -18,7 +18,7 @@ import webbrowser
 
 from build_workbook import MARKER, embed_progress, render, render_new, require
 from follow_up import preserve_follow_up
-from revise_workbook import preserve_case_decisions, read_json_element, read_saved
+from revise_workbook import preserve_case_decisions, preserve_dialogues, read_json_element, read_saved
 
 
 INVALID = (ValueError, KeyError, TypeError, AttributeError, IndexError, RecursionError)
@@ -171,17 +171,21 @@ def save(path, request, *, expected=None):
         read_saved(updated)
         preserve_follow_up(previous, progress)
         preserve_case_decisions(previous, progress)
+        preserve_dialogues(previous, progress)
         atomic_write(path, updated)
         if expected is not None:
             expected.accepts(course, progress)
         return dict(version=status["version"], revision=revision)
 
 
-def review_request(pairs):
+def review_request(pairs, socratic=False):
     """Only accept the exact numeric identifiers. Never accept prompts, paths or commands."""
+    keys = {"version", "revision", "path", "lesson", "step"} if socratic else {"version", "revision", "number"}
     data = dict(pairs)
-    require(len(pairs) == 3 and set(data) == {"version", "revision", "number"}
-            and all(type(x) is int for x in data.values()), "Invalid request")
+    if socratic and data.get("revised") == 1:
+        keys.add("revised")
+    require(len(pairs) == len(keys) and set(data) == keys
+            and all(type(x) is int and x >= 0 for x in data.values()), "Invalid request")
     return data
 
 
@@ -278,30 +282,37 @@ class Handler(BaseHTTPRequestHandler):
         if not self.allowed(writing=True):
             return
         review = self.path == self.server.route + "review"
-        if not review and self.path != self.server.route + "save":
+        socratic = self.path == self.server.route + "socratic"
+        if not review and not socratic and self.path != self.server.route + "save":
             return self.reject(404)
         if (self.headers.get_content_type() != "application/json"
                 or "Transfer-Encoding" in self.headers):
             return self.reject(415)
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if length > (512 if review else MAX_BODY):
+            if length > (512 if review or socratic else MAX_BODY):
                 return self.reject(413)
             require(length > 0, "Empty body")
             body = self.rfile.read(length)
             require(len(body) == length, "Incomplete body")
-            if review:
-                request = json.loads(body, object_pairs_hook=review_request)
+            if review or socratic:
+                request = json.loads(body, object_pairs_hook=lambda pairs: review_request(pairs, socratic))
                 require(isinstance(request, dict), "Invalid request")
+                if socratic:
+                    return self.reply(*self.server.ask_question(request))
                 return self.reply(*self.server.start_review(request))
             status = save(self.server.book, json.loads(body), expected=self.server.open_book)
         except INVALID:
+            if socratic:
+                return self.reply(409, {"error": "Check the saved step and your draft before asking again."})
             if review:
                 return self.reply(409, dict(state="failed", message=(
                     "Check that your latest lesson is finished, saved and awaiting review. "
                     "Refresh the workbook before trying again.")))
             return self.reply(409, {"error": "Stale or invalid progress"})
         except OSError:
+            if socratic:
+                return self.reply(503, {"error": "Could not read your workbook."})
             if review:
                 return self.reply(503, dict(state="failed", message="Could not read your workbook."))
             return self.reply(503, {"error": "Could not save workbook"})
@@ -334,31 +345,77 @@ class WorkbookServer(ThreadingHTTPServer):
         self.reviewer = reviewer
         self.provider = provider
         self.review_gate = threading.Lock()
+        self.asking = False
         self.review_status = (dict(state="ready", message="Ready for review.") if reviewer else
                               dict(state="off", message="No reviewer connected. Use study.py review to prepare a private request, "
                                                         "or share a selected excerpt in chat."))
+
+    def _reserve_reviewer(self, stack):
+        """Called under review_gate. Both kinds of model call share one lease per book."""
+        if self.reviewer is None:
+            return 503, self.review_status
+        if self.review_status["state"] == "running":
+            return 409, self.review_status
+        if self.asking:
+            return 409, dict(state="failed", provider=self.provider, message=(
+                "Your tutor is preparing a question. Try review again when it finishes."))
+        review_file = self.book.with_name("review." + self.book.name)
+        try:
+            stack.enter_context(book_lock(review_file, blocking=False))
+        except OSError as error:
+            if error.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
+                raise
+            return 409, dict(state="failed", provider=self.provider, message=(
+                "The tutor is busy in another session. Try review again when it finishes."))
+
+    def _snapshot(self, request):
+        """Read and check the exact saved revision under book_lock."""
+        course, progress, status = _read(self.book)
+        require(progress and self.open_book.accepts(course, progress)
+                and all(request[k] == value for k, value in status.items()), "Stale workbook")
+        return course, progress
+
+    def ask_question(self, request):
+        """Ask about one saved draft. Only the browser can add the turn to its own work."""
+        from socratic import turn_info, validate_reply
+        with ExitStack() as stack:
+            with self.review_gate:
+                blocked = self._reserve_reviewer(stack)
+                if blocked:
+                    return blocked[0], {"error": "The tutor is busy or unavailable."}
+                with book_lock(self.book):
+                    course, progress = self._snapshot(request)
+                    path, lesson = progress["active"], progress["current"]
+                    require(path == request["path"] and lesson == request["lesson"]
+                            and progress["paths"][path]["log"][lesson]["step"] == request["step"],
+                            "Choose the current lesson step")
+                    info = turn_info(course, progress, revised="revised" in request)
+                self.asking = True
+            try:
+                try:
+                    # A read-only question may take time. Allow saves, never replay a request.
+                    reply = self.reviewer(info)
+                    validate_reply(info["socratic"], reply)
+                except Exception:
+                    # An adapter exception or invalid output may contain private learner text.
+                    return 502, {"error": "The tutor could not provide a question. Your draft is unchanged."}
+                with book_lock(self.book):
+                    self._snapshot(request)
+                return 200, reply
+            finally:
+                with self.review_gate:
+                    self.asking = False
+                    self.last_use = time.monotonic()
 
     def start_review(self, request):
         """Reserve one review per workbook, without blocking browser saves during generation."""
         from tutor_review import evidence
         with self.review_gate, ExitStack() as stack:
-            if self.reviewer is None:
-                return 503, self.review_status
-            if self.review_status["state"] == "running":
-                return 409, self.review_status
-            # A second launcher for the same book must not start another model call.
-            review_file = self.book.with_name("review." + self.book.name)
-            try:
-                stack.enter_context(book_lock(review_file, blocking=False))
-            except OSError as error:
-                if error.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
-                    raise
-                return 409, dict(state="running", message="A review is running in another session.")
+            blocked = self._reserve_reviewer(stack)
+            if blocked:
+                return blocked
             with book_lock(self.book):
-                course, progress, status = _read(self.book)
-                require(progress and self.open_book.accepts(course, progress)
-                        and all(request[k] == value for k, value in status.items()),
-                        "Stale workbook")
+                course, progress = self._snapshot(request)
                 info = evidence(course, progress)
                 require(info["number"] == request["number"]
                         and not course["paths"][progress["active"]]["lessons"][info["number"] - 1].get("tutor"),
@@ -401,7 +458,7 @@ class WorkbookServer(ThreadingHTTPServer):
 
     def active(self, idle_seconds):
         with self.review_gate:
-            return (self.review_status["state"] == "running"
+            return (self.asking or self.review_status["state"] == "running"
                     or time.monotonic() - self.last_use < idle_seconds)
 
 

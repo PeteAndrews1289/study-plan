@@ -19,6 +19,7 @@ from follow_up import follow_up_report, validate_follow_up_record
 from recall import spaced_review, timeline
 from retention import retention_report
 from scheduling import effective_path, schedule_report, scheduled_rows, scope_report, validate_schedule
+from socratic import browser_text as _browser_text, submitted, validate_dialogue
 from source_check import claim_issues
 from teaching import teaching_report, validate_teaching
 
@@ -60,13 +61,6 @@ def validate_coach_attempt(task, attempt):
     if "transfer" in saved or "comparedTransfer" in saved:
         require(attempt.get("ok") or task["kind"] == "practice" and attempt.get("compared"),
                 "Try the exercise before the transfer case")
-
-
-def _browser_text(value, limit):
-    """Match HTML maxlength in UTF-16 units, rejecting isolated surrogate halves."""
-    return (isinstance(value, str) and len(value) <= limit
-            and not any("\ud800" <= c <= "\udfff" for c in value)
-            and len(value.encode("utf-16-le")) <= 2 * limit)
 
 
 def validate_case_attempt(task, attempt, unlocked, advanced):
@@ -115,6 +109,22 @@ def preserve_case_decisions(previous, updated):
                     keys.extend(("compared", "beforeCriteria"))
                 require(index < len(attempts) and all(saved.get(k) == attempts[index].get(k) for k in keys),
                         "Preserve the recorded case decisions")
+
+
+def preserve_dialogues(previous, updated):
+    """Retain all prompts and submitted replies. Only the live reply is editable."""
+    for old, new in zip((previous or {}).get("paths", []), updated["paths"]):
+        for before, after in zip(old["log"], new["log"]):
+            for index, saved in enumerate((before or {}).get("attempts", [])):
+                old_turns = saved.get("dialogue", [])
+                attempts = (after or {}).get("attempts", [])
+                turns = attempts[index].get("dialogue", []) if index < len(attempts) else []
+                if submitted(saved):
+                    require(turns == old_turns, "Preserve submitted reasoning work")
+                elif old_turns:
+                    require(len(turns) >= len(old_turns) and turns[:len(old_turns)-1] == old_turns[:-1]
+                            and all(turns[len(old_turns)-1][key] == value for key, value in old_turns[-1].items()
+                                    if key != "reply"), "Preserve the questions and earlier reasoning")
 
 
 def validate_lesson_feedback(value):
@@ -185,17 +195,19 @@ def read_saved(page):
                     require(type(attempt["hintAfter"]) is int
                             and 0 <= attempt["hintAfter"] <= len(attempt["tries"]),
                             "Invalid hint timing")
-                if {"coach", "activeSeconds", "reasoning", "revisited"}.intersection(attempt):
+                if {"coach", "activeSeconds", "reasoning", "revisited", "dialogue"}.intersection(attempt):
                     require(j >= 0 and index <= entry["unlocked"] and "mock" not in unit and steps[j]["kind"] in CHECKS
                             and ("diagnostic" not in entry or entry["diagnostic"]["route"]),
                             "Coaching and timing are for ordinary exercises only")
+                    if "dialogue" in attempt:
+                        validate_dialogue(steps[j], attempt)
                     if "coach" in attempt:
                         validate_coach_attempt(steps[j], attempt)
                     if "reasoning" in attempt:
-                        require(steps[j].get("learning", {}).get("purpose") == "apply"
+                        require(steps[j].get("learning", {}).get("purpose") != "recall"
                                 and steps[j]["kind"] in ("choice", "answer")
-                                and isinstance(attempt["reasoning"], str) and len(attempt["reasoning"]) <= 1800,
-                                "Invalid written reasoning for an application")
+                                and _browser_text(attempt["reasoning"], 1800),
+                                "Invalid written reasoning for a lesson check")
                     if "revisited" in attempt:
                         uses = steps[j].get("learning", {}).get("uses", [])
                         require(attempt["revisited"] is True and attempt.get("hint") is True
@@ -353,10 +365,21 @@ def check_evidence(task, attempt, issues):
                     status="unknown" if withheld else check_status(task, attempt))
     if "hintAfter" in attempt:
         item["attemptsBeforeHint"] = attempt["hintAfter"]
+    if "dialogue" in attempt and (withheld or not submitted(attempt)):
+        # The main answer can repeat the same private text as the dialogue.
+        return item
     if not withheld:
+        if "dialogue" in attempt:
+            item.update(prompt=task["prompt"], dialogue=attempt["dialogue"])
+            if "code" in task:
+                item["code"] = task["code"]
+            if task["kind"] == "choice":
+                item["choices"] = task["choices"]
         if "learning" in task and (responses or attempt["ok"] or attempt.get("compared")):
             item["learning"] = learning_evidence(task, attempt)
             item["prompt"] = task["prompt"]
+        elif responses and attempt.get("reasoning", "").strip():
+            item.update(prompt=task["prompt"], beforeFeedback=attempt["reasoning"])
         if "coach" in attempt:
             coach = coach_evidence(task, attempt)
             if coach:

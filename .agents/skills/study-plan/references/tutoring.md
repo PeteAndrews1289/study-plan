@@ -16,6 +16,21 @@ In `history[].checks[].coach`, `readingOpened` and `prerequisiteOpened` record a
 
 Use optional `activeSeconds` to estimate workload only. Compare several completed tasks of similar kind, `stepMinutes` budget and support, including readings, teaching examples, retries and feedback. Allow for pauses and incomplete timing. Offer shorter estimates in seconds where useful. Respect the learner’s reported minutes and available window. Never infer competence or silently change study time from speed.
 
+## Test the reasoning
+
+Use a short dialogue when it would help you distinguish two explanations for an answer. A question signals curiosity. It should feel fair to a learner whose reasoning is sound. Stay within the time budget. Skip the exchange when the learner wants direct instruction, lacks the foundation or needs the remaining time for an independent check.
+
+1. Find the exact claim and the evidence the learner offers. Identify the step that connects them. Consider another valid method, an unstated assumption and a possible ambiguity in the task itself. Having the right result does not settle which rule the learner used.
+2. Choose the smallest useful question. Quote a short phrase from the learner. Ask for the meaning of an ambiguous term, evidence for a claim, a necessary condition, or a prediction after changing one fact. Name the actual actor, object, quantity or action. Make a hypothetical explicit. Avoid suggesting the answer or announcing a mistake.
+3. Before asking, imagine two plausible replies. If they call for the same teaching move, make the question more specific or stop. Wait. Follow the reply or a revised answer. Drop a resolved concern. Ask at most one further question. Never keep asking until the learner agrees.
+4. After the exchange, say exactly which inference the evidence supports and which assumption is still open. If the learner is stuck, show the missing step on a small example. If the reasoning holds, move to a fresh case or finish. A skipped reply is unknown. Offer a direct explanation when requested.
+
+For example, two learners both give 1/4 for 16/64. One divides both terms by 16. The other says “I cancel the 6s.” Ask the second learner “What would that cancellation predict for 26/63?” If they say 2/3, compare the two ratios by cross multiplication, then show why division by a shared factor preserves a ratio. If they explain that only common factors cancel, ask them to demonstrate that method on a different fraction or move on.
+
+For an open task, a lighting designer might use warm light on an empty chair to suggest a long wait. Ask what a viewer would see as time passes. Accept a different lighting choice when its effect serves the stated aim. For a record of two sends of one list, ask what is being counted and which observation would support a claim about people. A learner who distinguishes deliveries from readers needs a different next step from one who treats each send as a person.
+
+In `history[].checks[].dialogue`, read the first `reasoning`, quoted phrase, question and reply in order. A second turn marked `revised` uses a new main answer. The tutor’s `focus` describes a question, never a diagnosis. Compare against the explanation at submission (`beforeFeedback`, including under `learning`) or the work before comparison (`beforeCriteria`). A change after questioning is guided work. A checkmark or edit cannot establish why the change happened. Use a new, unprompted example to check independence. Keep earlier help and recorded scores intact.
+
 ## Verify understanding
 
 Choose depth from the gap. When a learner can follow the steps but cannot explain the outcome, teach the missing mechanism and a contrasting case. When they can explain but struggle to perform, demonstrate the move, let them rehearse and compare their attempt with an observable result. When they already succeed in a new situation, move on or mix in an earlier skill without naming which method to use. Treat preferences as hypotheses. Adjust when the evidence changes.

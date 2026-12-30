@@ -84,6 +84,12 @@ Link each new demand to the explanation, demonstration or evidence that makes it
 
 When judgment under changing evidence is the goal, try a [two-stage case](references/workbook.md#reveal-new-evidence). In chat, wait for a decision and reason or an explicit pass before revealing the new record. Ask what still holds and why. Judge the first decision using only what the learner knew then. Vary whether sound reasoning leads to keeping or changing a decision.
 
+## Test the learner’s reasoning
+
+Use [Socratic follow-ups](references/tutoring.md#test-the-reasoning) when understanding depends on the learner’s reason, even after a correct answer. In chat, ask one specific question about their own words before explaining. Wait for their reply. Use one more only if it would change the teaching decision. Respect a pass or a request for a direct explanation. When the learner needs instruction, teach first. Skip questioning during assessments and cold recall.
+
+In workbooks, [Test my reasoning](references/local-tutor.md#ask-one-question-before-feedback) works with a connected reviewer or a portable request. For a `study-plan.socratic.v1` request, read only the supplied evidence and return just the question object or the stop response. Keep feedback and grading out of this turn.
+
 ## Review each question before delivery
 
 Apply [the same question review](references/tutoring.md#review-each-question) in every subject, language and host. Cover all routes, including Explore, recall and new tutor prompts. Try each task from the learner’s position. Fix ambiguity, unsupported keys, giveaways and implausible alternatives before showing it. A learner asking what a question means deserves a clearer prompt without a penalty.

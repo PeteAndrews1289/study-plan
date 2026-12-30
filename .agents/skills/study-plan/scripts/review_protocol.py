@@ -185,6 +185,8 @@ def instructions(info):
                 "Choose what to defer": "replan",
                 "Respect revised study windows": "schedule"}
     skip = {heading for heading, key in features.items() if key not in info}
+    if not any(check.get("dialogue") for row in info.get("history", []) for check in row.get("checks", [])):
+        skip.add("Test the reasoning")
     has_mock = any("mock" in row for row in info.get("history", []))
     if not has_mock and "nextMock" not in info:
         skip.add("Run a mock")
@@ -582,6 +584,9 @@ def _response_schema(info):
 
 def request(info):
     """Generate one JSON-compatible request from a locally built review report."""
+    if "socratic" in info:
+        from socratic import packet
+        return packet(info["socratic"])
     return dict(protocol=PROTOCOL, instructions=instructions(info),
                 evidence={k: v for k, v in info.items() if k != "basis"},
                 responseSchema=_response_schema(info))
@@ -632,6 +637,12 @@ def decode_response(info, raw, *, request_id=None):
         draft = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=_unique)
         if request_id is not None and (not isinstance(draft, dict) or draft.pop("requestId", None) != request_id):
             raise ValueError("The response does not match this file request")
+        if "socratic" in info:
+            from socratic import validate_reply
+            if not _matches(draft, request(info)["responseSchema"]):
+                raise ValueError("The question does not match the requested schema")
+            validate_reply(info["socratic"], draft)
+            return draft
         if not _matches(draft, _response_schema(info)):
             raise ValueError("The response does not match the requested review schema")
         # Only the local compiler can check every reachable visual state.
