@@ -107,10 +107,12 @@ class ReturnBrowserTests(unittest.TestCase):
         self.assertNotIn("tarts", page.inner_text("main"))
         page.locator(".result-next .btn").press("Enter")
         self.assertTrue(self.panel.locator("h2:focus").count())
+        self.assertGreaterEqual(self.panel.locator(".label").bounding_box()["y"], 0)
         self.assertFalse(self.panel.locator("input").count())
         self.time(DUE)
         self.click("Check availability")
         page.locator("#brief").click()
+        self.assertIn("1 of 1 lesson complete", page.inner_text(".hero-start"))
         self.assertIn("is ready", page.inner_text(".hero-start"))
         self.assertNotIn("tarts", page.inner_text("main"))
         # A ready preview is not permission to start early after a clock change.
@@ -132,6 +134,12 @@ class ReturnBrowserTests(unittest.TestCase):
         page.locator("#brief").click()
         self.assertEqual(self.saved("resume")["status"], "open")
         self.assertIn("Continue check", page.inner_text(".hero-start"))
+        self.time("2026-01-08T09:03:59.999Z")
+        page.reload()
+        self.assertIn("device clock", page.inner_text(".hero-start"))
+        self.assertNotIn("Continue check", page.inner_text(".hero-start"))
+        self.time(DUE)
+        page.reload()
         page.locator(".hero-start .btn").press("Enter")
         self.assertEqual(self.panel.locator("input").input_value(), "144")
         self.click("I guessed")
@@ -247,6 +255,7 @@ class ReturnBrowserTests(unittest.TestCase):
         self.assertEqual(self.panel.locator("button").count(), 0)
         self.page.locator("#lesson").click()
         self.assertIn("Return check unavailable", self.page.inner_text(".result-next"))
+        self.assertIn("remaining minutes", self.page.inner_text(".result-next"))
 
 
 if __name__ == "__main__":

@@ -72,20 +72,29 @@ function returnDate(result){
   return new Date(result.dueAt).toLocaleString(undefined,
     {weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})+' local time';
 }
+function returnReason(reason){
+  return {
+    clock:'Check your device clock. We need reliable dates to measure the gap.',
+    deadline:'The full delay won’t fit before your deadline. No extra session was added.',
+    time:'The remaining minutes won’t cover this check. Ask before adding study time.',
+    source:'A linked source needs checking. Ask your tutor to verify it before using this result.',
+    baseline:'There is no comparable attempt from the final lesson.'
+  }[reason];
+}
 // Brief and Results point to the same check in Progress. Only opening the task
 // there ends the gap, even if its availability changed since this page was drawn.
 function returnPreview(parent){
   const result=followUpReport(),status=result.status;
   const pending=['waiting','ready','open'].includes(status);
   add(parent,'div','label','Optional return'+(pending?' · '+duration(result.minutes):''));
-  const [heading,note,action]={
-    waiting:['Come back after the break',status==='waiting'?'Available from '+returnDate(result)+'.':'','View check details'],
+  const [heading,note,action]=status==='waiting'?
+    ['One more check after the break','Available from '+returnDate(result)+'.','View check details']:{
     ready:['Your return check is ready',result.late?'You can still try it. The longer break will be recorded.':'Try one fresh task from memory. You choose when to begin.','View check details'],
     open:['Pick up where you left off','Your return check is open. You haven’t submitted an answer yet.','Continue check'],
     complete:['Return check complete','See how your response compares with your final lesson.','View comparison'],
     declined:['Return check declined','No score recorded. Your lessons stay complete.','View course progress'],
     missed:['Return check missed','No score recorded. Your lessons stay complete.','View course progress'],
-    unavailable:['Return check unavailable','Your lessons stay complete. See why this check is unavailable in Progress.','View details']
+    unavailable:['Return check unavailable',returnReason(result.reason),'View details']
   }[status];
   add(parent,'h2','',heading);
   add(parent,'p','sub',note);
@@ -93,10 +102,10 @@ function returnPreview(parent){
 }
 function viewReturn(){
   historyPage();
-  const title=byId('followUp').querySelector('h2');
+  const panel=byId('followUp'),title=panel.querySelector('h2');
   title.tabIndex=-1;
   title.focus({preventScroll:true});
-  title.scrollIntoView({block:'start'});
+  panel.scrollIntoView({block:'start'});
 }
 function followUpPanel(parent){
   const panel=add(parent,'section','recall-panel');
@@ -122,13 +131,7 @@ function followUpPanel(parent){
       return;
     }
     if(status==='unavailable'){
-      add(panel,'p','feedback warm',{
-        clock:'Check your device clock. We need reliable dates to measure the gap.',
-        deadline:'The full delay won’t fit before your deadline. No extra session was added.',
-        time:'The remaining minutes won’t cover this check. Ask before adding study time.',
-        source:'A linked source needs checking. Ask your tutor to verify it before using this result.',
-        baseline:'There is no comparable attempt from the final lesson.'
-      }[result.reason]);
+      add(panel,'p','feedback warm',returnReason(result.reason));
       add(panel,'p','sub','Retention unknown. No credit or penalty.');
       return;
     }

@@ -1457,7 +1457,8 @@ function nextLabel(){
   return (log()[i]?'Resume':'Start')+' lesson '+(i+1)+'  →';
 }
 function meter(parent){
-  const text=countDone()+' of '+path.lessons.length+' lessons complete';
+  const total=path.lessons.length;
+  const text=countDone()+' of '+total+(total===1?' lesson':' lessons')+' complete';
   add(parent,'p','sub',text);
   const bar=add(parent,'div','meter');
   add(bar,'span').style.width=(100*countDone()/path.lessons.length)+'%';
@@ -2610,7 +2611,7 @@ function finish(i){
     else if(blanks)add(panel,'p','sub',blanks+' unanswered');
   }
   else if(!scores.length)stats.push(['—','Ungraded']);
-  else if(!practical.length||!checked.length)stats.push([scores.filter(x=>x.a.hint||x.a.shown).length,'Tasks with help']);
+  else if(!practical.length||!checked.length)stats.push([scores.filter(x=>x.a.hint||x.a.shown).length,'Hints or solutions']);
   stats.push([state.actual!==null?duration(state.actual):duration(allMinutes(i)),state.actual!==null?'Time logged':'Planned time']);
   budgetNote(panel);
   const track=add(panel,'section','result-next');
