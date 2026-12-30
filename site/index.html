@@ -7,76 +7,121 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Study Plan · The lesson library</title>
 <style>
-:root{--ink:#173934;--paper:#faf8f0;--line:#b0bdb1;--rust:#a0391f;--green:#075848;--quiet:#455e55}
+:root{--ink:#183731;--paper:#fbf8ee;--line:#b6bfae;--rust:#9e371e;--green:#075848;--quiet:#435d56;--book:Georgia,'Times New Roman',serif}
 *{box-sizing:border-box}
 body{background:var(--paper);color:var(--ink);margin:auto;max-width:1190px;width:89%;font:16px/1.55 system-ui,sans-serif}
 a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px}
 a:focus-visible{outline:3px solid var(--rust);outline-offset:4px}
-header,.brand,nav,footer,.hero,.bar,.entry{display:flex;align-items:center;justify-content:space-between}
-header{padding:23px 0 19px;border-bottom:2px solid var(--ink)}
-.brand{font-family:Georgia,serif;font-weight:700;font-size:24px;letter-spacing:-1px;gap:10px}
-.brand svg{fill:var(--green);width:30px}
-nav{gap:25px;font-size:15px;font-weight:570}
+header,.brand,nav,footer,.hero,.bar,.entry,.begin{display:flex;align-items:center;justify-content:space-between}
+header{padding:19px 0 15px;border-bottom:2px solid var(--ink)}
+.brand{font:700 25px/1 var(--book);letter-spacing:-.05em;gap:10px}
+.brand svg{color:var(--green);width:1.16em}
+nav{gap:26px;font-size:15px;font-weight:560}
+nav a,footer a{display:flex;align-items:center;min-height:44px}
 nav a{text-decoration:none}
 nav a:hover,footer a:hover,.entry:hover h3,.plate a:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
-.hero{padding:clamp(34px,4vw,60px) 0;gap:6%}
+.hero{padding:clamp(32px,4vw,58px) 0;gap:5%}
 .copy{flex:1 1 48%}
-.kicker,.plate .label,.number{font:600 13px/1.5 Consolas,ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--rust)}
+.kicker,.plate .label,.shelf{font:600 13px/1.5 Consolas,ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--rust)}
+.kicker{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.kicker::before{content:"";width:25px;border-top:2px solid currentColor}
 h1,h2,h3,p{margin:0}
-h1,h2,h3{font:400 1em/1.06 Georgia,serif;letter-spacing:-.035em;text-wrap:balance}
-h1{font-size:clamp(53px,6.65vw,94px);line-height:.98;letter-spacing:-.058em;margin:18px 0 22px}
-h1 em{font-weight:400;color:var(--green)}
-.hero p{font-size:clamp(17px,1.45vw,20px);max-width:43ch;line-height:1.5}
-.begin{display:flex;align-items:center;flex-wrap:wrap;gap:12px 19px;margin-top:25px}
-.begin a{background:var(--green);color:var(--paper);border-radius:3px;padding:13px 20px;text-decoration:none;font-weight:600;display:flex;gap:27px}
+h1,h2,h3{font:400 1em/1.08 var(--book);letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(53px,6.65vw,94px);line-height:.98;letter-spacing:-.058em;margin:16px 0 27px}
+h1 em{font-weight:400;color:var(--green);position:relative;white-space:nowrap}
+h1 svg{position:absolute;left:1%;bottom:-.08em;width:99%;height:.15em;color:var(--rust)}
+.hero p{font-size:clamp(17px,1.45vw,20px);max-width:43ch;line-height:1.5;text-wrap:pretty}
+.begin{justify-content:flex-start;flex-wrap:wrap;gap:12px 20px;margin-top:25px}
+.begin a{background:var(--green);color:var(--paper);border-radius:2px;padding:13px 20px;text-decoration:none;font-weight:600;display:flex;align-items:center;gap:25px;min-height:50px}
 .begin a:hover{background:var(--ink)}
 .begin small,.bar span,footer,.time,aside{color:var(--quiet)}
+.begin small{font-size:14px;line-height:1.45}
+.begin strong{display:block;color:var(--ink);font-weight:630}
 .art{width:47%;height:auto}
-.bar{border-top:2px solid var(--ink);padding:20px 0 22px;gap:10px;align-items:baseline;flex-wrap:wrap}
+.bar{border-top:2px solid var(--ink);padding:22px 0;gap:10px;align-items:baseline;flex-wrap:wrap}
 h2{font-size:clamp(33px,3.1vw,45px)}
 .bar span,footer{font-size:15px}
-.plates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3.5%;margin-bottom:50px}
+.plates,.catalogue{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:3.5%}
+.plates{margin-bottom:38px}
 .plate svg{width:100%;height:auto;display:block}
 .plate .label{display:block;margin-top:15px;font-size:12px}
 .plate a{color:inherit;text-decoration:none;display:block}
-.plate h3{font-size:clamp(24px,2.25vw,33px);margin:6px 0 10px}
-.plate a:last-child{color:var(--green);text-decoration:underline;padding:5px 0;width:fit-content;font-size:15px}
+.plate h3{font-size:clamp(25px,2.15vw,32px);margin-top:6px}
+.plate h3 span{color:var(--green);font-size:.86em}
+.plate a:last-child{color:var(--green);text-decoration:underline;display:flex;align-items:center;min-height:44px;width:fit-content;font-size:15px}
 .plate a:hover h3,.entry:hover{color:var(--green)}
-ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4%}
-li{display:flex;border-top:1px solid var(--line)}
-.entry{flex:1;gap:19px;padding:20px 0;text-decoration:none;color:var(--ink);justify-content:flex-start}
-.number{font-weight:400;align-self:baseline;margin-top:6px}
-.time{font-size:14px;margin-top:6px}
-h3{font-size:clamp(23px,2vw,28px)}
-.arrow{margin-left:auto;font-size:21px;color:var(--green)}
-aside{margin:28px 0 0;border-block:1px solid var(--line);padding:22px 0}
-aside strong{color:var(--ink)}
-footer{padding:18px 0 46px;gap:14px;flex-wrap:wrap}
-@media(max-width:850px){
-  body{width:91%}.hero{gap:3%}.art{width:43%}nav{gap:16px}.entry{gap:11px}ul{display:block}
+.catalogue{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:6%}
+.shelf{padding-bottom:10px}
+ul{margin:0;padding:0;list-style:none}
+li{border-top:1px solid var(--line)}
+.entry{gap:16px;padding:18px 0;text-decoration:none;color:var(--ink);align-items:baseline}
+.time{font-size:15px;margin-top:5px}
+.entry h3{letter-spacing:-.022em}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+h3{font-size:clamp(23px,1.83vw,27px)}
+.minutes{flex:none;font:italic 19px/1.3 var(--book);color:var(--green);white-space:nowrap}
+aside{margin:24px 0 0;border-block:1px solid var(--line);padding:22px 0;display:grid;grid-template-columns:1fr 3.7fr;gap:22px}
+aside strong{font:400 23px/1.3 var(--book);letter-spacing:-.03em;color:var(--ink)}
+aside p{max-width:89ch}
+footer{padding:13px 0 34px;gap:8px;flex-wrap:wrap}
+@media(max-width:950px){
+  body{width:91%}.hero{gap:3%}.art{width:43%}nav{gap:16px}.entry{gap:10px}
+  .catalogue{column-gap:4%}.minutes{font-size:17px}
+  .begin{gap:10px 13px}.begin a{padding:12px 15px;gap:14px;font-size:15px}
+  .plates{column-gap:2.6%}.plate a:last-child{font-size:14px}
+}
+@media(max-width:760px){
+  .catalogue{display:block}.catalogue>div+div{margin-top:20px}
+  .bar{display:block;padding:20px 0}.bar span{display:block;margin-top:7px}
+  aside{display:block}aside strong{display:block;margin-bottom:8px}
 }
 @media(max-width:670px){
-  header{padding:16px 0}.brand{font-size:19px;gap:7px}.brand svg{width:25px}nav{font-size:14px;gap:12px}nav a:first-child{display:none}
-  .hero{flex-direction:column-reverse;align-items:stretch;gap:17px;padding:17px 0 32px}.art{width:min(100%,332px);margin:auto}
-  h1{font-size:clamp(45px,11.7vw,62px);line-height:1;margin:10px 0 14px}h1 br{display:none}.hero p{font-size:17px}
-  .begin{margin-top:20px}.begin a{font-size:15px;gap:17px;padding:13px 17px}.bar{gap:6px;padding:18px 0}
-  .plates{display:block;margin-bottom:28px}.plate{margin-bottom:22px}.plate .label{margin-top:10px}.plate h3{font-size:28px;margin:3px 0 5px}
-  .entry{padding:16px 0;gap:12px}.kicker{font-size:12px}aside,footer{font-size:14px}
+  header{padding:8px 0}.brand{font-size:20px;gap:7px}nav{font-size:14px;gap:13px}nav a:first-child{display:none}
+  .hero{flex-direction:column-reverse;align-items:stretch;gap:12px;padding:12px 0 28px}.art{width:min(93%,315px);margin:auto}
+  h1{font-size:clamp(45px,12.4vw,62px);line-height:1;margin:8px 0 17px}h1 br{display:none}.hero p{font-size:17px}
+  .begin{margin-top:17px}.begin small{font-size:13px}.bar{padding:18px 0}
+  .plates{display:block;margin-bottom:19px}.plate{margin-bottom:18px}.plate .label{margin-top:10px}.plate h3{font-size:28px;margin-top:3px}
+  .entry{padding:16px 0;gap:12px}.kicker,.shelf{font-size:12px}aside,footer,.time{font-size:14px}
+}
+@media(max-width:374px){
+  .brand{font-size:18px}
+  .begin strong{display:inline}.begin strong::after{content:" · ";font-weight:400}
+  .art{width:86%}
+}
+@media(forced-colors:active){
+  .begin a{border:1px solid LinkText}.brand svg{color:CanvasText}
+  .art,.plate svg{forced-color-adjust:none}
+  a:focus-visible{outline-color:Highlight}
+}
+@media print{
+  body{width:100%;color:black;background:white;font-size:11pt}
+  header{padding:0 0 8pt}nav,footer,aside,.plate svg,.kicker,h1 svg{display:none}
+  .hero{display:flex;flex-direction:row;padding:12pt 0}
+  .art{width:24%;margin:auto;print-color-adjust:exact}
+  h1{font-size:31pt;margin:0 0 5pt}h1 br{display:none}.hero p,.begin a,.bar span{font-size:10pt}
+  .begin{margin-top:6pt}.begin a,.begin a:hover{color:inherit;background:none;padding:0;min-height:0}
+  .begin small,.begin strong{font-size:9pt;display:inline}.begin strong::after{content:" · "}
+  .bar{display:flex;padding:8pt 0}h2{font-size:20pt}
+  .plates,.catalogue{display:grid;gap:12pt}.plates{margin-bottom:8pt}
+  .plate,li{margin:0;break-inside:avoid}.plate h3,h3{font-size:14pt}
+  .plate .label,.plate a:last-child,.time,.minutes,.shelf{font-size:9pt;min-height:0}
+  .plate .label,.catalogue>div+div{margin-top:0}
+  .entry{padding:5pt 0}.shelf{padding-bottom:4pt}
 }
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><svg aria-hidden="true" viewBox="0 0 34 30"><rect x="0" y="17" width="8" height="13" rx="1"/><rect x="12" y="9" width="8" height="21" rx="1"/><rect x="24" width="8" height="30" rx="1"/></svg>Study Plan</div>
+  <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" viewBox="0 0 35 31" fill="currentColor"><path fill-rule="evenodd" d="M1 7H9V30H1ZM2.5 10.1H7.5V11.9H2.5ZM11 1H19V30H11ZM12.5 5.1H17.5V6.9H12.5ZM12.5 23.1H17.5V24.9H12.5ZM21 7L28 5 35 28 28 30ZM24 12L28.6 10.7 29.1 12.4 24.5 13.7ZM27.3 23.4L32 22.1 32.5 23.8 27.8 25.1Z"/></svg>Study Plan</div>
   <nav aria-label="Main"><a href="#fieldbooks">Fieldbooks</a><a href="#lessons">Lessons</a><a href="https://github.com/PeteAndrews1289/study-plan">GitHub ↗</a></nav>
 </header>
 <main>
   <section class="hero" aria-labelledby="featured">
     <div class="copy">
-      <div class="kicker">At the market &nbsp; / &nbsp; Everyday math</div>
-      <h1 id="featured">Which stall <br>costs <em>less?</em></h1>
-      <p>Four peaches cost $3.20. What would you pay for one? Try it on your own or take a hint and see how your next exercise changes.</p>
-      <div class="begin"><a href="examples/market.html">Try the market lesson <span aria-hidden="true">→</span></a><small>1 min to start</small></div>
+      <div class="kicker">Everyday math at the market</div>
+      <h1 id="featured">Which stall <br>costs <em>less?<svg aria-hidden="true" viewBox="0 0 176 14" fill="none" preserveAspectRatio="none"><path d="M3 10Q64-2 173 5Q88 4 27 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></em></h1>
+      <p>Four peaches cost $3.20. What would you pay for one? Try it on your own or ask for a hint. See how that changes the next exercise.</p>
+      <div class="begin"><a href="examples/market.html">Try the market lesson <span aria-hidden="true">→</span></a><small><strong>1 min to start</strong>Two 20-minute visits</small></div>
     </div>
     <svg class="art" viewBox="0 -25 520 399" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
       <defs>
@@ -117,7 +162,7 @@ footer{padding:18px 0 46px;gap:14px;flex-wrap:wrap}
     </svg>
   </section>
   <section id="fieldbooks" aria-labelledby="fields">
-    <div class="bar"><h2 id="fields">Interactive fieldbooks</h2><span>Explore an idea or try a full lesson</span></div>
+    <div class="bar"><h2 id="fields">Interactive fieldbooks</h2><span>Try an experiment or open the full workbook</span></div>
     <div class="plates">
       <div class="plate">
         <a href="examples/visuals/maps.html">
@@ -130,9 +175,9 @@ footer{padding:18px 0 46px;gap:14px;flex-wrap:wrap}
             <g fill="#a13d23" stroke="#fff9e5" stroke-width="2"><circle cx="39" cy="39" r="7"/><circle cx="220" cy="42" r="7"/></g>
             <path fill="#163a35" d="M303 9L294 42 303 35 312 42Z"/>
           </svg>
-          <span class="label">01 &nbsp; Map reading</span><h3>Three puzzles in an atlas</h3>
+          <span class="label">Map reading · 5 min</span><h3>Three puzzles in an atlas&nbsp;<span aria-hidden="true">→</span></h3>
         </a>
-        <a href="examples/visuals/atlas.html">Open map workbook · 8 min →</a>
+        <a href="examples/visuals/atlas.html">Open map workbook · 8 min</a>
       </div>
       <div class="plate">
         <a href="examples/visuals/index.html">
@@ -145,9 +190,9 @@ footer{padding:18px 0 46px;gap:14px;flex-wrap:wrap}
             <path d="M85 95Q149 119 220 90M84 91Q153 112 219 86M92 72Q154 94 210 71" fill="none" stroke="#ffcd8c" stroke-width="3"/>
             <g stroke="#2b4c44" stroke-width="1.5" fill="none"><path d="M225 42H266 M225 135H266 M256 42V135 M252 49L256 42 260 49M252 128L256 135 260 128"/></g>
           </svg>
-          <span class="label">02 &nbsp; Shape and volume</span><h3>Four changes you can see</h3>
+          <span class="label">Shape and volume · 3–5 min</span><h3>Four changes you can see&nbsp;<span aria-hidden="true">→</span></h3>
         </a>
-        <a href="examples/visuals/fieldbook.html">Open shape workbook · 7–10 min →</a>
+        <a href="examples/visuals/fieldbook.html">Open shape workbook · 7–10 min</a>
       </div>
       <div class="plate">
         <a href="examples/visuals/explore.html">
@@ -160,32 +205,42 @@ footer{padding:18px 0 46px;gap:14px;flex-wrap:wrap}
             <path d="M155 45H209M152 76H182M182 107H228" stroke="#fae882" stroke-width="5" stroke-linecap="round"/>
             <g fill="#163c34" stroke="#fff5dc" stroke-width="2"><circle cx="209" cy="45" r="8"/><circle cx="182" cy="76" r="8"/><circle cx="228" cy="107" r="8"/></g>
           </svg>
-          <span class="label">03 &nbsp; Reading a graph</span><h3>Who takes the lead twice?</h3>
+          <span class="label">Reading a graph · 5 min</span><h3>Who takes the lead twice?&nbsp;<span aria-hidden="true">→</span></h3>
         </a>
-        <a href="examples/visuals/relations.html">Open graph workbook · 8 min →</a>
+        <a href="examples/visuals/relations.html">Open graph workbook · 8 min</a>
       </div>
     </div>
   </section>
   <section id="lessons" aria-labelledby="other">
-    <div class="bar"><h2 id="other">More lessons to try</h2><span>Open in your browser · No sign-in</span></div>
-    <ul>
-      <li><a class="entry" href="examples/visuals/rehearsal.html"><span class="number" aria-hidden="true">01</span><div><h3>Say it in one take</h3><div class="time">Spanish or a board briefing · 6 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="examples/visuals/compare.html"><span class="number" aria-hidden="true">02</span><div><h3>Cut a day in town</h3><div class="time">Film editing · 6 sessions, 35 min total</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="examples/spanish.html"><span class="number" aria-hidden="true">03</span><div><h3>Order in Spanish</h3><div class="time">Conversation · 2 × 12 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="examples/drawing.html"><span class="number" aria-hidden="true">04</span><div><h3>Draw a mug from life</h3><div class="time">Observation · 3 × 20 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="examples/storytelling.html"><span class="number" aria-hidden="true">05</span><div><h3>Tell a one-minute story</h3><div class="time">Speaking · 12 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="examples/ratios.html"><span class="number" aria-hidden="true">06</span><div><h3>Run the neighborhood fair</h3><div class="time">Proportions · 7 sessions, 41 min total</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="examples/python-with-ai.html"><span class="number" aria-hidden="true">07</span><div><h3>Read Python written by AI</h3><div class="time">Programming · 15 × 30 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="examples/pluto.html"><span class="number" aria-hidden="true">08</span><div><h3>Why did Pluto’s label change?</h3><div class="time">Astronomy · 2 × 12 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="examples/ang-cyber-board.html"><span class="number" aria-hidden="true">09</span><div><h3>Air National Guard cyber board</h3><div class="time">Fictional board practice · 6 × 20 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="examples/rate-changes.html"><span class="number" aria-hidden="true">10</span><div><h3>Did the rate really rise by 5%?</h3><div class="time">Interactive planning example · 1 hour budget</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="examples/mock-exam.html"><span class="number" aria-hidden="true">11</span><div><h3>Plan a community book swap</h3><div class="time">Mock exam · 5 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="examples/mock-interview.html"><span class="number" aria-hidden="true">12</span><div><h3>Lead the opening shift</h3><div class="time">Mock interview · 6 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="examples/archive.html"><span class="number" aria-hidden="true">13</span><div><h3>A date in the margin</h3><div class="time">Museum records · 9 min today, 3 min next week</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
-    </ul>
+    <div class="bar"><h2 id="other">More lessons to try</h2><span>Choose by the length of your first session</span></div>
+    <div class="catalogue">
+      <div>
+        <p class="shelf" id="shorter">Under ten minutes</p>
+        <ul aria-labelledby="shorter">
+          <li><a class="entry" href="examples/mock-exam.html"><div><h3>Plan a community book swap</h3><div class="time">Mock exam</div></div><time class="minutes" datetime="PT5M"><span class="sr-only">First session </span>5 min</time></a></li>
+          <li><a class="entry" href="examples/visuals/compare.html"><div><h3>Cut a day in town</h3><div class="time">Film editing · 6 sessions, 35 min total</div></div><time class="minutes" datetime="PT5M"><span class="sr-only">First session </span>5 min</time></a></li>
+          <li><a class="entry" href="examples/ratios.html"><div><h3>Run the neighborhood fair</h3><div class="time">Proportions · 7 sessions, 41 min total</div></div><time class="minutes" datetime="PT5M"><span class="sr-only">First session </span>5 min</time></a></li>
+          <li><a class="entry" href="examples/visuals/rehearsal.html"><div><h3>Say it in one take</h3><div class="time">Spanish or a board briefing</div></div><time class="minutes" datetime="PT6M"><span class="sr-only">First session </span>6 min</time></a></li>
+          <li><a class="entry" href="examples/mock-interview.html"><div><h3>Lead the opening shift</h3><div class="time">Mock interview</div></div><time class="minutes" datetime="PT6M"><span class="sr-only">First session </span>6 min</time></a></li>
+          <li><a class="entry" href="examples/archive.html"><div><h3>A date in the margin</h3><div class="time">Museum records · 3 min next week</div></div><time class="minutes" datetime="PT9M"><span class="sr-only">First session </span>9 min</time></a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="shelf" id="longer">Ten to thirty minutes</p>
+        <ul aria-labelledby="longer">
+          <li><a class="entry" href="examples/storytelling.html"><div><h3>Tell a one-minute story</h3><div class="time">Speaking</div></div><time class="minutes" datetime="PT12M"><span class="sr-only">First session </span>12 min</time></a></li>
+          <li><a class="entry" href="examples/spanish.html"><div><h3>Order in Spanish</h3><div class="time">Conversation · 2 sessions, 24 min total</div></div><time class="minutes" datetime="PT12M"><span class="sr-only">First session </span>12 min</time></a></li>
+          <li><a class="entry" href="examples/pluto.html"><div><h3>Why did Pluto’s label change?</h3><div class="time">Astronomy · 2 sessions, 24 min total</div></div><time class="minutes" datetime="PT12M"><span class="sr-only">First session </span>12 min</time></a></li>
+          <li><a class="entry" href="examples/rate-changes.html"><div><h3>Did the rate really rise by 5%?</h3><div class="time">Planning example · 3 days, 60 min total</div></div><time class="minutes" datetime="PT15M"><span class="sr-only">First session </span>15 min</time></a></li>
+          <li><a class="entry" href="examples/drawing.html"><div><h3>Draw a mug from life</h3><div class="time">Observation · 3 sessions, 60 min total</div></div><time class="minutes" datetime="PT20M"><span class="sr-only">First session </span>20 min</time></a></li>
+          <li><a class="entry" href="examples/ang-cyber-board.html"><div><h3>Air National Guard cyber board</h3><div class="time">Fictional board practice · 6 sessions, 2 hours total</div></div><time class="minutes" datetime="PT20M"><span class="sr-only">First session </span>20 min</time></a></li>
+          <li><a class="entry" href="examples/python-with-ai.html"><div><h3>Read Python written by AI</h3><div class="time">Programming · 15 weekdays, 7½ hours total</div></div><time class="minutes" datetime="PT30M"><span class="sr-only">First session </span>30 min</time></a></li>
+        </ul>
+      </div>
+    </div>
   </section>
-  <aside><strong>Where your work goes.</strong> The example workbooks can save answers in this browser. Try fictional details on a shared device. The optional voice recorder keeps audio in this tab until you discard it or leave the task. These demos use prepared feedback and make no AI calls. For your own course or an AI review, <a href="https://github.com/PeteAndrews1289/study-plan/blob/main/docs/setup.md">see the setup guide</a>.</aside>
+  <aside><strong>Where your work goes</strong><p>The examples open without signing in. Workbooks can save answers in this browser. Try fictional details on a shared device. The optional voice recorder keeps audio in this tab until you discard it or leave the task. These demos use prepared feedback and make no AI calls. For your own course or an AI review, <a href="https://github.com/PeteAndrews1289/study-plan/blob/main/docs/setup.md">see the setup guide</a>.</p></aside>
 </main>
-<footer><span>Study Plan · Open source under the MIT license</span><a href="https://github.com/PeteAndrews1289/study-plan/blob/main/docs/tutor-evaluation.md">How we tested the tutor ↗</a></footer>
+<footer><span>Study Plan · Open source under the MIT license</span><a href="https://github.com/PeteAndrews1289/study-plan/blob/main/docs/tutor-trials.md">How we tested the tutor ↗</a></footer>
 </body>
 </html>

@@ -1,4 +1,5 @@
 """Exercise keyboard focus and print privacy in the actual offline demos."""
+import json
 import os
 from pathlib import Path
 import unittest
@@ -45,6 +46,42 @@ class KeyboardAccess(unittest.TestCase):
             expect(self.page.get_by_role("link", name=f"Open {subject} workbook")).to_be_visible()
         self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
 
+    def test_gallery_budgets_match_the_first_session_of_each_path(self):
+        self.page.goto((ROOT / "site/index.html").as_uri())
+        entries = self.page.locator(".entry").all()
+        self.assertTrue(entries)
+        for link in entries:
+            source = (ROOT / link.get_attribute("href")).with_suffix(".json")
+            if source.name == "rate-changes.json":
+                # Standalone planner starts with Tuesday of the three-day example.
+                budgets = {15}
+            else:
+                paths = json.loads(source.read_text(encoding="utf8"))["paths"]
+                budgets = {path["groups"][0]["sessions"][0][1] for path in paths}
+            with self.subTest(course=source.stem):
+                self.assertEqual(len(budgets), 1)
+                minutes = budgets.pop()
+                time = link.locator("time")
+                self.assertEqual(time.get_attribute("datetime"), f"PT{minutes}M")
+                expect(time).to_have_text(f"First session {minutes} min")
+
+    def test_fieldbook_step_precedes_controls_and_returns_after_advancing(self):
+        p = self.page
+        p.emulate_media(reduced_motion="reduce")
+        p.goto((ROOT / "examples/visuals/maps.html").as_uri())
+        action = p.locator("#action")
+        self.assertLess(action.bounding_box()["y"], p.locator("#demo").bounding_box()["y"])
+        p.locator("#next").press("Enter")
+        expect(action).to_be_focused()
+        expect(action).to_be_in_viewport()
+        p.locator("#why summary").press("Enter")
+        p.locator("#source summary").press("Enter")
+        p.emulate_media(media="print")
+        expect(action).to_be_visible()
+        expect(p.locator(".atlas-surface")).to_be_visible()
+        expect(p.locator("#source")).to_be_hidden()
+        expect(p.locator("#why")).to_be_hidden()
+
     def test_hint_returns_to_the_answer(self):
         self.lesson("market")
         self.button("Hint").press("Enter")
@@ -63,6 +100,12 @@ class KeyboardAccess(unittest.TestCase):
         self.lesson("archive")
         p = self.page
         self.button("Next step").press("Enter")
+        expect(p.get_by_role("heading", level=1)).to_be_focused()
+        p.keyboard.press("Tab")
+        expect(p.locator(".reveal-note summary")).to_be_focused()
+        p.keyboard.press("Tab")
+        expect(p.locator(".prior-records>summary")).to_be_focused()
+        p.keyboard.press("Tab")
         expect(self.button("Continue")).to_be_focused()
         p.keyboard.press("Enter")
         p.keyboard.press("Tab")

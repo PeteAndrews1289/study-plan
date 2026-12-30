@@ -9,7 +9,7 @@ __LICENSE__
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Visual fieldbook · Study Plan</title>
 <style>
-:root{--page:#f8f7f0;--ink:#183633;--muted:#52665f;--green:#096853;--line:#bdcfc6;--accent:#ad4622}
+:root{--page:#fbf8ee;--ink:#183731;--muted:#435d56;--green:#075848;--line:#b6bfae;--accent:#9e371e;--book:Georgia,'Times New Roman',serif}
 *{box-sizing:border-box}
 body{margin:0 auto;width:min(1170px,90%);background:var(--page);color:var(--ink);font:16px/1.52 system-ui,sans-serif}
 h1,h2,p{margin:0}
@@ -17,88 +17,124 @@ button,a,input{font:inherit;color:inherit}
 button,summary{background:none;border:0;padding:0;cursor:pointer}
 button:hover,a:hover,summary:hover{color:var(--green)}
 button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
-a,summary{font-weight:600;font-size:15px;text-underline-offset:5px}
-header,.brand,.spread,.turn,footer,.footnote{display:flex;align-items:center;gap:14px}
-header,footer,.footnote{justify-content:space-between;flex-wrap:wrap}
-header{padding:24px 0 20px;border-bottom:2px solid var(--ink)}
-.brand{font-weight:720;font-size:21px;letter-spacing:-.045em;gap:10px}
-.brand svg{width:29px;fill:var(--green)}
-.brand em{font:italic 22px Georgia,serif;padding-left:14px;margin-left:5px;border-left:1px solid var(--line)}
-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-nav button{display:flex;align-items:baseline;gap:13px;padding:16px 4px;border-bottom:1px solid var(--line);color:var(--muted);font-weight:550;text-align:left}
-nav button[aria-pressed=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 -3px var(--green);border-color:var(--green)}
+a,summary{font-weight:600;font-size:15px;text-underline-offset:5px;text-decoration-thickness:1px}
+header,.brand,.turn,footer,.footnote{display:flex;align-items:center;gap:14px}
+footer,.footnote{justify-content:space-between;flex-wrap:wrap}
+header{padding:19px 0 15px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+header a,footer a{display:flex;align-items:center;min-height:44px;color:var(--green)}
+header>a:last-child{margin-left:auto}
+.brand{font:700 25px/1 var(--book);letter-spacing:-.05em;gap:10px;min-height:44px;text-decoration:none}
+a.brand:hover{text-decoration:underline}
+.brand svg{width:1.16em;color:var(--green)}
+header em{font:italic 20px var(--book);color:var(--muted);padding-left:20px;margin-left:6px;border-left:1px solid var(--line)}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 22px}
+nav.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+nav button{display:flex;align-items:baseline;gap:12px;padding:15px 0 13px;border-bottom:1px solid var(--line);color:var(--muted);font-weight:540;text-align:left;min-height:44px}
+nav button[aria-pressed=false]:hover{text-decoration:underline;text-underline-offset:4px}
+nav button[aria-pressed=true]{color:var(--ink);font-weight:680;box-shadow:inset 0 -2px var(--accent);border-color:var(--accent)}
+nav span{font:italic 19px var(--book)}
 nav button[aria-pressed=true] span,.kicker{color:var(--accent)}
-nav span,.kicker,.index{font:650 13px/1.45 ui-monospace,Consolas,monospace;letter-spacing:.065em;text-transform:uppercase}
-.spread{align-items:stretch;gap:5%;padding:clamp(34px,4vw,62px) 0 40px}
-article{flex:0 0 32%;display:flex;flex-direction:column;align-items:flex-start}
-h1{font:400 clamp(40px,4.1vw,61px)/1.02 Georgia,serif;letter-spacing:-.045em;text-wrap:balance;margin:14px 0 20px}
-#prompt{font-size:17px;line-height:1.55}
-#demo{flex:1;min-width:0}
-.turn{margin-top:20px;gap:18px}
-.turn button,.download{font-size:15px;font-weight:650;border:1px solid var(--green);background:var(--green);color:white;padding:11px 18px;border-radius:4px}
-.turn button:hover,.download:hover{background:var(--ink)}
-.turn button:first-child{padding:11px 0;background:none;border:0;color:var(--green);text-decoration:underline;text-underline-offset:5px}
-button:disabled{opacity:.45;cursor:default}
-aside{margin-top:auto;padding-top:28px;width:100%}
+.kicker,.index{font:650 13px/1.45 Consolas,ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}
+.spread{display:grid;grid-template-columns:minmax(0,34fr) minmax(0,61fr);grid-template-rows:auto 1fr;column-gap:5%;padding:clamp(34px,3.2vw,51px) 0 36px}
+h1{font:400 clamp(40px,3.9vw,58px)/1.04 var(--book);letter-spacing:-.045em;text-wrap:balance;margin:12px 0 17px}
+#prompt{font-size:17px;line-height:1.55;text-wrap:pretty}
+#demo{grid-area:1 / 2 / 3 / 3;min-width:0}
+.instruction{border-top:1px solid var(--line);padding-top:19px;margin-top:24px}
 .index{color:var(--green);margin-bottom:8px}
-#action{font:400 23px/1.24 Georgia,serif;letter-spacing:-.025em}
-details{margin-top:14px}
-details p{margin:8px 0 0}
-#source{padding:18px 0 16px;border-block:1px solid var(--line);margin:0}
-#source summary{font-size:16px}
-footer{padding:16px 0 32px;font-size:14px;color:var(--muted)}
-.footnote{margin:16px 0}
+#action{font:400 clamp(23px,1.85vw,26px)/1.26 var(--book);letter-spacing:-.025em;text-wrap:pretty;scroll-margin-top:50px}
+#action:focus-visible{outline:2px solid var(--green);outline-offset:4px}
+.turn{margin-top:17px;gap:22px;flex-wrap:wrap}
+#next,.download{font-size:15px;font-weight:650;background:var(--green);color:var(--page);padding:12px 20px;border-radius:2px;min-height:46px}
+#next:hover,.download:hover{background:var(--ink)}
+#prev{padding:11px 0;color:var(--green);text-decoration:underline;text-underline-offset:5px}
+button:disabled{opacity:.5;cursor:default}
+#prev:disabled{visibility:hidden}
+#why{margin-top:13px}
+#why summary,#source summary{text-decoration:underline;min-height:44px;padding:10px 0;color:var(--green)}
+details p{margin:6px 0 0}
+#source{padding:7px 0;border-block:1px solid var(--line)}
+footer{padding:12px 0 30px;font-size:14px;color:var(--muted)}
+.footnote{margin:12px 0}
 .footnote p{max-width:70ch}
 pre{background:#17332f;color:#e9f3e9;max-height:420px;padding:20px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 Consolas,monospace}
 [hidden]{display:none!important}
 /*__CSS__*/
-#demo .visual-study{margin:0;grid-template-columns:minmax(0,1fr);border-bottom:0}
+#demo .explorer,#demo .visual-study{margin:0}
+#demo .visual-study{grid-template-columns:minmax(0,1fr);border-bottom:0}
 #demo .visual-heading{grid-column:1}
 #demo .visual-plot{grid-column:1;margin:0;padding-block:14px}
 #demo .visual-panel{grid-column:1;width:100%;display:flex;align-items:center;flex-wrap:wrap;padding:18px 0 0;gap:14px 28px}
 #demo .visual-control{flex:1 1 215px}
 #demo .visual-readouts{flex:1.1 1 200px;border:none;padding:0}
-#demo .visual-readouts strong{font-size:20px}
-#demo .visual-readouts>div:only-child strong{font-size:25px}
+#demo .visual-readouts strong{font:400 25px/1.2 var(--book);font-variant-numeric:tabular-nums}
+#demo .visual-readouts>div:only-child strong{font-size:31px}
 #demo .visual-readouts>div:only-child{align-items:center}
 @media(max-width:900px){
-  .spread{display:block;padding:25px 0}
-  article{display:contents}
-  .spread{display:flex;flex-direction:column;gap:0}
+  .spread{display:block;padding:25px 0 28px}
   #demo{margin-top:18px}
-  aside{order:2;padding-top:18px;margin-top:15px;border-top:1px solid var(--line)}
+  .instruction{padding:0 0 0 13px;margin-top:18px;border:0;border-left:3px solid var(--green)}
+  #action{font:600 1rem/1.45 system-ui,sans-serif;letter-spacing:normal}
+  .index{margin-bottom:4px;font-size:12px}
   h1{margin:8px 0 12px}
   #demo .visual-plot{padding-block:0}
   #demo .visual-panel{gap:8px 24px;padding-top:12px}
+  .turn{margin-top:7px}
+  footer{display:block;padding-bottom:20px}
 }
-@media(max-width:600px){
-  body{width:91%}header{padding:14px 0}.brand{font-size:18px;gap:6px}.brand svg{width:23px}
-  header a{font-size:14px}.brand em{display:none}
-  nav{grid-template-columns:1fr 1fr}nav button{padding:10px 0;font-size:15px;gap:10px}
-  h1{font-size:36px}#prompt{font-size:16px}
-}
-nav.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:600px){
-  nav.trio{grid-template-columns:1fr 1.15fr 1.65fr}
-  nav.trio button{padding:12px 0;font-size:14px;justify-content:center}
+@media(max-width:650px){
+  body{width:91%}header{padding:8px 0}.brand{font-size:20px;gap:7px}
+  header a{font-size:14px}header em{display:none}
+  nav{grid-template-columns:1fr 1fr;column-gap:15px}
+  nav button{padding:10px 0;font-size:15px;gap:9px}
+  nav span{font-size:17px}
+  nav.trio{grid-template-columns:1fr 1.15fr 1.65fr;column-gap:6px}
+  nav.trio button{font-size:14px;justify-content:center}
   nav.trio span{display:none}
-}
-#demo .explorer{margin:0}
-@media(min-width:901px){
-  .spread:has(.atlas) article{align-self:flex-start;position:sticky;top:26px}
-  .spread:has(.atlas) aside{margin-top:26px;border-top:1px solid var(--line)}
-}
-@media(max-width:600px){
   body:has(.atlas) nav.trio{grid-template-columns:1fr 1.2fr 1.05fr}
+  .spread{padding-top:20px}
+  h1{font-size:clamp(32px,9.1vw,40px)}
+  #prompt{font-size:16px}
+}
+@media(max-width:374px){
+  .brand{font-size:18px}
+  nav.trio button{font-size:13px}
+}
+@media(forced-colors:active){
+  nav button[aria-pressed=true]{border-bottom:3px solid Highlight}
+  #next,.download{border:1px solid ButtonText}
+  :focus-visible{outline-color:Highlight}
+  #demo button[aria-pressed=true]{text-decoration:underline}
+  .graph-dot.is-current{background:CanvasText}
+  .atlas-surface svg,.graph-plot svg,.visual-plot{forced-color-adjust:none}
+}
+@media print{
+  body{width:auto;background:white;color:black;font-size:11pt}
+  header{padding:0 0 6pt}.brand{font-size:14pt;min-height:0}
+  nav,header>a:last-child,.turn,#why,#source,footer{display:none}
+  .spread{display:block;padding:8pt 0 0}
+  h1{font-size:22pt;margin:4pt 0 6pt}#prompt,#action{font-size:11pt}
+  .instruction{padding:0;border:0;margin-top:8pt}
+  #demo{margin-top:8pt}
+  #demo .visual-plot svg{max-height:190pt}
+  #demo .visual-panel{padding-top:8pt}
+  #demo .explorer,#demo .visual-study{break-inside:auto}
+  #demo .atlas{max-width:6.2in;margin-inline:auto}
+  .atlas .atlas-info{padding-block:7px}
+  .atlas .atlas-compare span:first-child{display:none}
+  .atlas .atlas-compare,.atlas .atlas-row{padding-block:3px}
+  .atlas .atlas-compare{min-height:0}
+  .explorer details:not([open]){display:none}
+  .atlas-surface,.atlas-row,.visual-plot,.graph-chart,.cause-flow{break-inside:avoid}
 }
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
-    <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="19" width="8" height="13" rx="2"/><rect x="13" y="11" width="8" height="21" rx="2"/><rect x="25" y="2" width="8" height="30" rx="2"/></svg>
-    Study Plan <em>Visual fieldbook</em>
+    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" viewBox="0 0 35 31" fill="currentColor"><path fill-rule="evenodd" d="M1 7H9V30H1ZM2.5 10.1H7.5V11.9H2.5ZM11 1H19V30H11ZM12.5 5.1H17.5V6.9H12.5ZM12.5 23.1H17.5V24.9H12.5ZM21 7L28 5 35 28 28 30ZM24 12L28.6 10.7 29.1 12.4 24.5 13.7ZM27.3 23.4L32 22.1 32.5 23.8 27.8 25.1Z"/></svg>
+    Study Plan
   </div>
+  <em>Visual fieldbook</em>
   <a href="__WORKBOOK__">Open workbook ↗</a>
 </header>
 <nav aria-label="Choose an experiment"></nav>
@@ -108,13 +144,16 @@ nav.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
       <p class="kicker" id="plate"></p>
       <h1 id="title"></h1>
       <p id="prompt"></p>
-      <aside>
-        <div aria-live="polite"><p class="index" id="counter"></p><h2 id="action"></h2></div>
-        <details id="why"><summary>See the explanation</summary><p id="explain"></p></details>
-        <div class="turn"><button id="prev">Back</button><button id="next">Next step →</button></div>
-      </aside>
+      <div class="instruction" aria-live="polite" aria-atomic="true">
+        <p class="index" id="counter"></p>
+        <h2 id="action" tabindex="-1"></h2>
+      </div>
     </article>
     <div id="demo"></div>
+    <aside>
+      <details id="why"><summary>See the explanation</summary><p id="explain"></p></details>
+      <div class="turn"><button id="next">Next step →</button><button id="prev">Back</button></div>
+    </aside>
   </section>
   <details id="source">
     <summary>See the JSON behind this visual</summary>
@@ -122,7 +161,7 @@ nav.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
     <pre tabindex="0" aria-label="Visual JSON"></pre>
   </details>
 </main>
-<footer><span>Study Plan &nbsp; / &nbsp; Interactive fieldbook</span>__RELATED__</footer>
+<footer><span>Explore here. Open the workbook to save your answers.</span>__RELATED__</footer>
 <script id="visuals" type="application/json">__VISUALS__</script>
 <script id="samples" type="application/json">__SAMPLES__</script>
 <script>
@@ -154,14 +193,14 @@ function update(){
   tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(active===i)));
   const [name,task]=samples[active];
   const [action,explain,value]=task.lines[step];
-  get('plate').textContent=(task.visual.type?name:'Experiment '+num(active))+'  /  '+task.minutes+' min';
+  get('plate').textContent=(task.visual.type?name:'Experiment '+num(active))+' · '+task.minutes+' min to explore';
   get('title').textContent=task.title;
   get('prompt').textContent=task.prompt;
   get('counter').textContent='Step '+(step+1)+' of '+task.lines.length;
   get('action').textContent=action;
   get('explain').textContent=explain+' '+value;
   get('why').open=false;
-  if(!step&&get('prev').matches(':focus-visible'))get('next').focus();
+  if(!step&&document.activeElement===get('prev'))get('next').focus();
   get('prev').disabled=!step;
   get('next').textContent=step+1===task.lines.length?'Start again ↺':'Next step →';
   document.querySelector('pre').textContent=JSON.stringify(task.visual,null,2);
@@ -169,7 +208,16 @@ function update(){
   renderVisual(get('demo'),task.visual,step+1,task.lines.length);
 }
 get('prev').onclick=()=>{if(step)step--;update()};
-get('next').onclick=()=>{step=(step+1)%samples[active][1].lines.length;update()};
+get('next').onclick=()=>{
+  step=(step+1)%samples[active][1].lines.length;
+  update();
+  // On a narrow screen the next instruction can be a whole map above the button.
+  const action=get('action');
+  if(action.getBoundingClientRect().top<30){
+    action.focus({preventScroll:true});
+    action.scrollIntoView({block:'start'});
+  }
+};
 document.querySelector('.download').onclick=()=>{
   const link=document.createElement('a');
   const data=document.querySelector('pre').textContent+'\n';
