@@ -56,14 +56,23 @@ class VisibleDrafts(unittest.TestCase):
         return path
 
     def open_offline(self):
-        self.page.locator("#saveStatus", has_text="Saved to your private workbook").wait_for()
+        # The launcher may queue another disk write while we are filling the form.
+        # Surface a real save failure immediately and check the original against the export.
+        status = self.page.locator("#saveStatus")
+        status.filter(has_text="Saved to your private workbook").or_(
+            self.page.locator("#saveAlert:visible")
+        ).first.wait_for(timeout=10000)
+        self.assertEqual(status.inner_text(), "Saved to your private workbook")
+        original = read_saved(self.book.read_text(encoding="utf-8"))[1]["paths"][0]["log"][0]
         path = self.backup("copy")
         self.page.close()
         self.page = self.browser.new_page(offline=True, viewport={"width": 320, "height": 640})
         self.addCleanup(self.page.close)
         self.page.set_default_timeout(3500)
         self.page.goto(path.as_uri())
-        return read_saved(path.read_text(encoding="utf-8"))[1]["paths"][0]["log"][0]
+        saved = read_saved(path.read_text(encoding="utf-8"))[1]["paths"][0]["log"][0]
+        self.assertEqual(saved, original)
+        return saved
 
     def text(self, name):
         return self.page.get_by_role("textbox", name=name)
