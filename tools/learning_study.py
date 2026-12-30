@@ -1,5 +1,6 @@
 """Prepare an offline equal-time study, blind its checks and summarize paired scores."""
 import argparse
+from collections import Counter
 import hashlib
 import json
 import os
@@ -252,22 +253,12 @@ def report(plan, people, ratings, public):
     n = len(people)
     require(n, "Enroll participants first.")
 
-    def sparse(size, total):
-        return public and 0 < min(size, total - size) < MIN_PUBLIC
+    def small(size):
+        return 0 < size < MIN_PUBLIC
 
-    def count(value):
-        # Hide small counts and their complements, including denominators of means.
-        if sparse(value, n):
-            return None
-        return value
-
-    def mean(values, divisor=1, activity=False):
+    def mean(values, divisor=1):
         found = [x for x in values if x is not None]
-        size = count(len(found))
-        # For example, a fraction of 0.12 across eight records reveals one event.
-        if activity and sparse(sum(x > 0 for x in found), len(found)):
-            return dict(n=size, mean=None)
-        return dict(n=size, mean=round(statistics.mean(found) / divisor, 2) if size else None)
+        return dict(n=len(found), mean=round(statistics.mean(found) / divisor, 2) if found else None)
 
     summary = dict(scope="public_draft" if public else "private", fictional=plan["fictional"],
                    participants=n, maxPoints=len(plan["rubric"]))
@@ -285,34 +276,37 @@ def report(plan, people, ratings, public):
     for phase in PHASES:
         limit = plan[phase + "Minutes"]
         result = summary[phase] = dict(limitMinutes=limit)
+        if phase == "immediate":
+            result["checkLimitMinutes"] = plan["checkMinutes"]
         paired = {}
         for arm in ARMS:
             rows = [(slot, s) for slot, p in people.items() for s in p["sessions"] if s["planner"] == arm]
             checks = [s[phase] for _, s in rows]
             started = [c for c in checks if c["seconds"] is not None]
-            metrics = result[arm] = dict(
-                missing=count(n - len(started)), incomplete=count(sum(c["answer"] is None for c in started)),
-                assisted=count(sum(c["helped"] is True for c in checks)),
-                overTime=count(sum(c["seconds"] > 60 * limit for c in started)),
-                minutes=mean([c["seconds"] for c in started], 60))
-            if phase == "immediate":
-                result["checkLimitMinutes"] = plan["checkMinutes"]
-                metrics.update(
-                    teachingOver=count(sum(c["teachingSeconds"] > teach_limit for c in started)),
-                    checkOver=count(sum(c["seconds"] - c["teachingSeconds"] > check_limit for c in started)),
-                    teachingMinutes=mean([c["teachingSeconds"] for c in started], 60),
-                    checkMinutes=mean([c["seconds"] - c["teachingSeconds"] for c in started
-                                       if c["seconds"] > c["teachingSeconds"]], 60),
-                    differentSetup=count(sum(s["sameSetup"] is False for _, s in rows)),
-                    firstAttemptMinutes=mean([c["firstAttemptSeconds"] for c in started], 60),
-                    practiceHints=mean([c["hints"] for c in started], activity=True),
-                    errorsAfterFeedback=mean([c["errorsAfterFeedback"] for c in started], activity=True),
-                    resumedFraction=mean([c["resumed"] for c in started], activity=True))
-            else:
-                metrics.update(gapHours=mean([c["gapHours"] for c in started]),
-                               outsideWindow=count(sum(not 144 <= c["gapHours"] <= 192 for c in started)),
-                               practiced=count(sum(c["practiced"] is True for c in started)),
-                               practiceUnknown=count(sum(c["practiced"] is None for c in started)))
+            # Never combine exclusion counts or component times in a public draft.
+            if not public:
+                metrics = result[arm] = dict(
+                    missing=n - len(started), incomplete=sum(c["answer"] is None for c in started),
+                    assisted=sum(c["helped"] is True for c in checks),
+                    overTime=sum(c["seconds"] > 60 * limit for c in started),
+                    minutes=mean([c["seconds"] for c in started], 60))
+                if phase == "immediate":
+                    metrics.update(
+                        teachingOver=sum(c["teachingSeconds"] > teach_limit for c in started),
+                        checkOver=sum(c["seconds"] - c["teachingSeconds"] > check_limit for c in started),
+                        teachingMinutes=mean([c["teachingSeconds"] for c in started], 60),
+                        checkMinutes=mean([c["seconds"] - c["teachingSeconds"] for c in started
+                                           if c["seconds"] > c["teachingSeconds"]], 60),
+                        differentSetup=sum(s["sameSetup"] is False for _, s in rows),
+                        firstAttemptMinutes=mean([c["firstAttemptSeconds"] for c in started], 60),
+                        practiceHints=mean([c["hints"] for c in started]),
+                        errorsAfterFeedback=mean([c["errorsAfterFeedback"] for c in started]),
+                        resumedFraction=mean([c["resumed"] for c in started]))
+                else:
+                    metrics.update(gapHours=mean([c["gapHours"] for c in started]),
+                                   outsideWindow=sum(not 144 <= c["gapHours"] <= 192 for c in started),
+                                   practiced=sum(c["practiced"] is True for c in started),
+                                   practiceUnknown=sum(c["practiced"] is None for c in started))
             unaided, eligible = [], {}
             for slot, session in rows:
                 check = session[phase]
@@ -326,8 +320,8 @@ def report(plan, people, ratings, public):
                 if phase == "week" and (not 144 <= check["gapHours"] <= 192 or check["practiced"] is not False):
                     continue
                 eligible[slot] = points
-            metrics["unscored"] = count(unaided.count(None))
             if not public:
+                metrics["unscored"] = unaided.count(None)
                 metrics.update(allUnaidedPoints=mean(unaided), eligiblePoints=mean(eligible.values()))
             paired[arm] = eligible
         def comparison(slots):
@@ -335,16 +329,20 @@ def report(plan, people, ratings, public):
             values["studyMinusPlain"] = [
                 paired["study_plan"][slot] - paired["plain"][slot] for slot in slots]
             stats = {key: mean(scores) for key, scores in values.items()}
-            # Two released means can reconstruct the third. Withhold all three
-            # if one score extreme or direction of difference is too sparse.
             if public:
-                groups = [row.count(edge) for arm, row in values.items() if arm in ARMS
-                          for edge in (0, len(plan["rubric"]))]
-                diffs = values["studyMinusPlain"]
-                groups.extend((sum(d > 0 for d in diffs), sum(d < 0 for d in diffs)))
-                if any(sparse(size, len(slots)) for size in groups):
+                # A rare middle score or tie can leak even when each endpoint is common.
+                cells = Counter((paired["study_plan"][i], paired["plain"][i]) for i in slots)
+                hide_size = small(len(slots)) or small(n - len(slots))
+                if phase == "week":
+                    previous = immediate["study_plan"].keys() & immediate["plain"].keys()
+                    # Do not let subtraction isolate a small change in coverage.
+                    hide_size |= any(small(len(group)) for group in
+                                     (slots - previous, previous - slots, slots & previous))
+                if hide_size or any(small(size) for size in cells.values()):
                     for metric in stats.values():
                         metric["mean"] = None
+                        if hide_size:
+                            metric["n"] = None
             return stats
 
         common = paired["study_plan"].keys() & paired["plain"].keys()

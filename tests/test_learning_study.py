@@ -175,8 +175,8 @@ class LearningStudyTests(unittest.TestCase):
         people[2]["sessions"][0]["immediate"].update(seconds=10000)
         result = study.report(plan, people, ratings, True)
         self.assertEqual(result["participants"], 11)
-        self.assertEqual(result["immediate"]["plain"]["minutes"]["mean"], 19)
-        self.assertIsNone(result["week"]["plain"]["missing"])
+        self.assertEqual(result["immediate"]["paired"]["plain"]["n"], 11)
+        self.assertNotIn("plain", result["week"])
         self.assertIsNone(result["week"]["paired"]["studyMinusPlain"]["mean"])
         self.assertNotIn("byBaseline", result["immediate"])
         for private in ("Example model", "$2", "Unit rates", "answer", "seed", "session-", "baseline"):
@@ -222,9 +222,9 @@ class LearningStudyTests(unittest.TestCase):
                         session["immediate"].update(resumed=slot <= active, hints=int(slot <= active),
                                                     errorsAfterFeedback=int(slot <= active))
                 internal = study.report(plan, people, ratings, False)["immediate"]["plain"]
-                public = study.report(plan, people, ratings, True)["immediate"]["plain"]
+                public = json.dumps(study.report(plan, people, ratings, True))
                 for key in ("resumedFraction", "practiceHints", "errorsAfterFeedback"):
-                    self.assertIsNone(public[key]["mean"])
+                    self.assertNotIn(key, public)
                     self.assertEqual(internal[key], {"n": 8, "mean": round(active / 8, 2)})
         people[1]["consent"] = False
         with self.assertRaisesRegex(ValueError, "withdrawn"):
@@ -262,8 +262,66 @@ class LearningStudyTests(unittest.TestCase):
         self.assertEqual(result["minutes"], {"n": 5, "mean": 16.2})
         self.assertEqual(result["teachingMinutes"], {"n": 5, "mean": 15})
         self.assertEqual(result["incomplete"], 4)
-        public = study.report(plan, people, ratings, True)["immediate"][arm]
-        self.assertEqual(public["checkMinutes"], {"n": None, "mean": None})
+        public = study.report(plan, people, ratings, True)["immediate"]
+        self.assertNotIn(arm, public)
+        self.assertNotIn("checkMinutes", json.dumps(public))
+
+    def test_public_draft_has_no_times_to_subtract_or_exclusions_to_combine(self):
+        plan, people, ratings = self.dataset(20)
+        for timed, checked in ((10, 1), (10, 9), (10, 5), (20, 19)):
+            with self.subTest(timed=timed, checked=checked):
+                for slot, person in people.items():
+                    for session in person["sessions"]:
+                        if slot > timed:
+                            session.update(immediate=study.blank("immediate"), week=study.blank("week"),
+                                           sameSetup=None)
+                        else:
+                            session["sameSetup"] = True
+                            session["immediate"] = dict(
+                                seconds=1140 if slot <= checked else 900, teachingSeconds=900,
+                                firstAttemptSeconds=120, hints=1, errorsAfterFeedback=0, resumed=False,
+                                answer="Synthetic" if slot <= checked else None,
+                                helped=False if slot <= checked else None)
+                public = study.report(plan, people, ratings, True)
+                self.assertEqual(set(public), {"participants", "fictional", "scope", "maxPoints",
+                                               "immediate", "week"})
+                self.assertEqual(set(public["immediate"]), {"limitMinutes", "checkLimitMinutes", "paired"})
+                self.assertEqual(set(public["week"]), {"limitMinutes", "paired"})
+                internal = study.report(plan, people, ratings, False)["immediate"]["plain"]
+                self.assertEqual(internal["checkMinutes"], {"n": checked, "mean": 4})
+                self.assertEqual(internal["teachingMinutes"], {"n": timed, "mean": 15})
+
+    def test_hide_uncommon_score_pairs_including_a_middle_score_or_single_tie(self):
+        plan, people, ratings = self.dataset()
+        plan["rubric"] = ["One", "Two", "Three"]
+        for slot in people:
+            ratings[slot, "plain", "week"] = 1
+            ratings[slot, "study_plan", "week"] = 1 if slot <= 5 else 2
+        ratings[1, "plain", "week"] = 2
+        internal = study.report(plan, people, ratings, False)
+        self.assertIsNotNone(internal["week"]["paired"]["study_plan"]["mean"])
+        result = study.report(plan, people, ratings, True)
+        for metric in result["week"]["paired"].values():
+            self.assertEqual(metric, {"n": 12, "mean": None})
+        for slot in people:
+            ratings[slot, "plain", "week"] = int(5 < slot <= 11)
+            ratings[slot, "study_plan", "week"] = int(slot <= 5)
+        result = study.report(plan, people, ratings, True)
+        for metric in result["week"]["paired"].values():
+            self.assertIsNone(metric["mean"])
+
+    def test_overlapping_phase_counts_cannot_expose_one_missing_followup(self):
+        plan, people, ratings = self.dataset(20)
+        for slot in range(1, 11):
+            people[slot]["sessions"][0]["immediate"]["helped"] = True
+            people[slot]["sessions"][0]["week"] = study.blank("week")
+        people[11]["sessions"][0]["week"]["practiced"] = True
+        internal = study.report(plan, people, ratings, False)
+        self.assertEqual(internal["immediate"]["paired"]["plain"]["n"], 10)
+        self.assertEqual(internal["week"]["paired"]["plain"]["n"], 9)
+        result = study.report(plan, people, ratings, True)
+        for metric in result["week"]["paired"].values():
+            self.assertEqual(metric, {"n": None, "mean": None})
 
     def test_time_saved_on_one_stage_cannot_be_spent_on_the_other(self):
         plan, people, ratings = self.dataset(6)

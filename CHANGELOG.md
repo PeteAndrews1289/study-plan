@@ -11,6 +11,7 @@
 - Predict the next adjustment in the [five-minute print shop](examples/press.html). The same illustration format now works for a changing cast and a two-color proof.
 - Try the original telescope and film projector covers in the downloaded astronomy and editing workbooks. Public demos follow the regular release.
 - Rehearse an edited first lesson from both archives. Carry forward v0.7.5’s improvements to restoring work, printing exercises and correcting a tutor.
+- Keep session times and exclusion reasons private. Withhold uncommon score combinations and small changes in follow-up coverage in public drafts. If you tried a previous preview, keep any old report private and regenerate it before review.
 - Report [immediate check time](docs/learning-study.md#interpret-the-results) only when the clock recorded a check. Preserve unfinished sessions and the full time spent.
 - Test [eight new fictional histories](docs/transfer-trial.md). Neither writer passed the full teaching review on any of the eight. Keep the experimental writer out of the product and verify generated lessons.
 
