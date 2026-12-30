@@ -2244,6 +2244,12 @@ function lesson(index=log()[current].step){
       if(result.lines>1)button(actions,'Start again',()=>{result.lines=1;save();reveal(true)},'plain');
       if(restoreFocus){
         if(task.documents){focusTitle();return}
+        const note=body.querySelector('.reveal-note>summary');
+        if(note){
+          note.focus({preventScroll:true});
+          note.scrollIntoView({block:'center'});
+          return;
+        }
         actions.firstElementChild.focus({preventScroll:true});
         actions.scrollIntoView({block:'nearest'});
       }

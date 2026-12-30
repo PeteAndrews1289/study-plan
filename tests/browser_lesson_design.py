@@ -71,6 +71,19 @@ class LessonDesign(unittest.TestCase):
             self.assertNotEqual(controls.nth(1).evaluate(style), "underline")
         self.assert_fits()
 
+    def test_each_market_record_has_its_price_in_reach_on_short_screens(self):
+        self.page.set_viewport_size({"width": 320, "height": 568})
+        self.start("market")
+        self.click("Skip this check")
+        title = self.panel.locator("h1")
+        for index, doc in enumerate(self.steps[0]["documents"]):
+            if index:
+                self.panel.get_by_role("button", name="Next step").press("Enter")
+            self.assertTrue(title.evaluate("el => el === document.activeElement"))
+            self.assertTrue(title.evaluate("el => {const b=el.getBoundingClientRect();return b.top>=0 && b.bottom<=innerHeight}"))
+            self.assertIn(doc["caption"], self.page.locator("#" + title.get_attribute("aria-describedby")).inner_text())
+            self.assert_fits()
+
     def test_records_hide_the_interpretation_across_reveal_backup_and_print(self):
         self.start("archive")
         p = self.page
@@ -131,7 +144,10 @@ class LessonDesign(unittest.TestCase):
             self.assertIn(line, program.inner_text())
             self.assertFalse(self.panel.locator(".trace").is_visible())
             self.assertFalse(lab.is_visible())
-            self.panel.locator("summary", has_text="Trace this line").click()
+            note = self.panel.locator("summary", has_text="Trace this line")
+            if i:
+                self.assertTrue(note.evaluate("el => el === document.activeElement"))
+            note.press("Enter")
             self.assertIn(value, self.panel.inner_text())
             self.assert_fits()
             if i + 1 < len(lines):
@@ -145,7 +161,8 @@ class LessonDesign(unittest.TestCase):
         self.assertIn("3030", lab.inner_text())
         self.assertRegex(lab.inner_text(), r"\b60\b")
         before = self.page.evaluate("log()")
-        sliders.first.focus()
+        self.page.keyboard.press("Tab")
+        self.assertTrue(sliders.first.evaluate("el => el === document.activeElement"))
         self.page.keyboard.press("Tab")
         self.assertTrue(sliders.last.evaluate("el => el === document.activeElement"))
         self.page.keyboard.press("ArrowRight")

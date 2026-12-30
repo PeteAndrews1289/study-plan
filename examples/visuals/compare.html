@@ -910,7 +910,7 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
 .lesson.folio .start-note>summary{cursor:pointer;color:var(--green);font-weight:600;min-height:32px}
 .lesson.folio .start-note>p{margin-block:4px}
 .lesson.folio .start-note>details{margin:6px 0 0}
-.lesson .source-print figcaption{display:flex;gap:14px;align-items:baseline;margin-top:10px;font:italic 16px/1.45 Georgia,serif}
+.lesson .source-print figcaption{overflow-wrap:anywhere;display:flex;gap:14px;align-items:baseline;margin-top:10px;font:italic 16px/1.45 Georgia,serif}
 .source-print figcaption span{flex:none;color:var(--mark,#973921);font:600 13px/1.45 Consolas,monospace;text-transform:uppercase;letter-spacing:.05em}
 @media screen{
   .lesson.folio{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(22px,4vw,56px)}
@@ -1027,6 +1027,8 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
   .visual-plot{grid-column:1;margin-bottom:18px}
   .visual-panel{width:clamp(228px,34cqw,300px);padding:0 0 18px 22px;grid-column:2}
 }
+/* Preserve the paired inks and paper only inside the plot. Controls follow the OS. */
+@media (forced-colors:active){.visual-plot,.visual-plot svg{forced-color-adjust:none;background:#fffdf6}}
 @media print{.visual-reset,.visual-control input[type=range]{display:none}.visual-plot{print-color-adjust:exact}}
 
 </style>
@@ -4239,6 +4241,7 @@ function showDocument(parent,task,shown){
   const art=byId('document-'+doc.art);
   if(art)figure.append(art.content.cloneNode(true));
   const caption=add(figure,'figcaption');
+  caption.id='record-caption';
   add(caption,'span','','Fig. '+shown.length);
   add(caption,'em','',doc.caption).dir='auto';
   panel.before(figure);
@@ -4251,6 +4254,7 @@ function showDocument(parent,task,shown){
     if(mark.getComputedTextLength()>max[doc.art])mark.textContent='';
   }
   panel.querySelector('h1').textContent=doc.title;
+  panel.querySelector('h1').setAttribute('aria-describedby',caption.id);
   const label=panel.querySelector('.label');
   label.textContent='Record '+shown.length+' of '+task.documents.length+'   /   '+duration(task.minutes)+' total';
   const record=add(parent,'div','reading-desk');
@@ -5655,6 +5659,12 @@ function lesson(index=log()[current].step){
       if(result.lines>1)button(actions,'Start again',()=>{result.lines=1;save();reveal(true)},'plain');
       if(restoreFocus){
         if(task.documents){focusTitle();return}
+        const note=body.querySelector('.reveal-note>summary');
+        if(note){
+          note.focus({preventScroll:true});
+          note.scrollIntoView({block:'center'});
+          return;
+        }
         actions.firstElementChild.focus({preventScroll:true});
         actions.scrollIntoView({block:'nearest'});
       }

@@ -115,6 +115,7 @@ function showDocument(parent,task,shown){
   const art=byId('document-'+doc.art);
   if(art)figure.append(art.content.cloneNode(true));
   const caption=add(figure,'figcaption');
+  caption.id='record-caption';
   add(caption,'span','','Fig. '+shown.length);
   add(caption,'em','',doc.caption).dir='auto';
   panel.before(figure);
@@ -127,6 +128,7 @@ function showDocument(parent,task,shown){
     if(mark.getComputedTextLength()>max[doc.art])mark.textContent='';
   }
   panel.querySelector('h1').textContent=doc.title;
+  panel.querySelector('h1').setAttribute('aria-describedby',caption.id);
   const label=panel.querySelector('.label');
   label.textContent='Record '+shown.length+' of '+task.documents.length+'   /   '+duration(task.minutes)+' total';
   const record=add(parent,'div','reading-desk');
