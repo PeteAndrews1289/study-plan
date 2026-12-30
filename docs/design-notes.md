@@ -12,6 +12,12 @@ Brief puts the next task, its duration and the start or resume control together.
 
 Use the course's existing [lesson presentation](../.agents/skills/study-plan/references/workbook.md#lesson-presentation) setting. The code and interview layouts have sans-serif headings. The art, language, math, story and general reading layouts use a book face. Each has a small, original cover illustration. An unfamiliar subject gets an open book. The artwork carries no instructions, question content, personal information or assessment evidence. On narrow screens with several starting choices, those choices take precedence over the illustration.
 
+## Follow an experiment into a lesson
+
+Select **Pottery** in the [diagram fieldbook](../examples/visuals/index.html) and choose **Open workbook**. The experiment link supplies a one-based path number. A new public workbook opens the selected path. If an answer is in progress on a different path, show it first and offer the switch. A private backup or a connected workbook always opens its own saved place.
+
+The cover names each path and shows its study time. The selected path supplies the full description. On phones the start button comes before the illustration and the general introduction. Check the atlas, the diagrams, the graph and timeline experiments and the voice rehearsal at 320 × 568. The same layout accepts longer titles and more choices by wrapping and scrolling.
+
 ## Give an unfamiliar subject a cover
 
 A [paper theatre](../.agents/skills/study-plan/references/starter.json), [film projector](../examples/visuals/compare.json) and [telescope](../examples/pluto.json) use the same [drawing instructions](../.agents/skills/study-plan/references/workbook.md#draw-a-cover). The author supplies lines, curves and ink names. The workbook has no subject rule for these pictures. The cover disappears in print. On short phones the start button comes before the picture. The theatre [uses the drawing again](../.agents/skills/study-plan/references/workbook.md#reveal-the-result-in-a-picture) when the learner opens each explanation. The text still gives the whole result and the next problem uses a new cast.

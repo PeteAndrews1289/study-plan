@@ -8,9 +8,11 @@ To move your progress, [export a private copy](device-transfer.md). The [assista
 
 ## Try a lesson
 
-[Try the examples online](https://peteandrews1289.github.io/study-plan/) or [download the ZIP](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.5/study-plan-v0.7.5.zip) and extract the whole folder. Open `examples/spanish.html` in your browser, choose **See my plan**, then **Start lesson 1**. GitHub's file viewer shows the HTML source, so open the downloaded file locally.
+[Try the examples online](https://peteandrews1289.github.io/study-plan/) or [download the ZIP](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.6/study-plan-v0.7.6.zip) and extract the whole folder. Open `examples/spanish.html` in your browser, choose **See my plan**, then **Start lesson 1**. GitHub's file viewer shows the HTML source, so open the downloaded file locally.
 
 In **Plan**, a bookmark marks your next lesson. When it sits below earlier lessons in the same group, **Find lesson** moves to it without starting the clock or opening a new exercise. **Progress** shows why a warm-up was selected and when spaced review becomes available.
+
+If there are several paths, choose one on **Brief**. The time beside each name covers that path. **Open workbook** from an experiment starts with your selection. If you already have work in another path, the workbook offers a switch and keeps both histories separate. **Outside this plan** marks an objective you do not need to finish on this path.
 
 | Workbook | Study time | What you’ll try |
 | --- | --- | --- |

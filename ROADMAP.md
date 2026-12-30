@@ -6,9 +6,9 @@
 
 ## Where we are
 
-**v0.7.5 lets you [prepare a course request](https://peteandrews1289.github.io/study-plan/plan.html) or [edit a working example](docs/make-a-course.md).** [Try the lessons](https://peteandrews1289.github.io/study-plan/) or [upgrade a copy of your workbook](docs/setup.md#backups-updates-and-removal). The [changelog](CHANGELOG.md) lists the contents of the cumulative release.
+**v0.7.6 opens the [experiment you chose](https://peteandrews1289.github.io/study-plan/examples/visuals/index.html) and keeps each draft with its own path.** [Prepare a course request](https://peteandrews1289.github.io/study-plan/plan.html) or [edit a working example](docs/make-a-course.md). [Try the lessons](https://peteandrews1289.github.io/study-plan/) or [upgrade a copy of your workbook](docs/setup.md#backups-updates-and-removal). The [changelog](CHANGELOG.md) lists the contents of the cumulative release.
 
-The [combined preview](https://github.com/PeteAndrews1289/study-plan/releases/tag/v1.0.0-alpha.1) includes the earlier [learning pilot](https://github.com/PeteAndrews1289/study-plan/releases/tag/v0.8.0-beta.1) and [recovery tools](https://github.com/PeteAndrews1289/study-plan/releases/tag/v0.9.0-beta.1). The [release checklist](https://github.com/PeteAndrews1289/study-plan/blob/preview/v1.0-field-test/docs/release-readiness.md) tracks what still needs testing. Independent installation, device and accessibility checks and a study with people returning a week later remain open.
+The [combined preview](https://github.com/PeteAndrews1289/study-plan/tree/preview/v1.0-field-guide) includes the study and recovery tools. Keep draft reports from older previews private. The [updated study guide](https://github.com/PeteAndrews1289/study-plan/blob/preview/v1.0-field-guide/docs/learning-study.md#interpret-the-results) explains the new limits on sharing. [Independent installation, real devices and a study with a week-later check](https://github.com/PeteAndrews1289/study-plan/blob/preview/v1.0-field-guide/docs/release-readiness.md) remain open.
 
 | Milestone | Learner outcome | What would demonstrate it |
 | --- | --- | --- |

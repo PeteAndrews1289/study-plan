@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.6 · Open the experiment you chose
+
+[Download the project](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.6/study-plan-v0.7.6.zip) · [Standalone skill](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.6/study-plan-skill-v0.7.6.zip) · [Update a copy](docs/setup.md#backups-updates-and-removal)
+
+- Choose [Pottery](https://peteandrews1289.github.io/study-plan/examples/visuals/fieldbook.html#path=4), the [Pacific atlas](https://peteandrews1289.github.io/study-plan/examples/visuals/atlas.html#path=3) or another experiment. **Open workbook** takes you to the exercise you were exploring. Previously seven of the ten choices led to the wrong lesson.
+- Keep a draft when you arrive from a different experiment. You can stay where you are or switch. Private copies ignore path links.
+- Compare the time for each path on the cover. Look for new illustrations of a train and compass, a pot and a photograph, a stopwatch and a microphone. On phones the start control comes before the picture.
+- Read Plan and Progress together. Skills outside the selected plan no longer look like unfinished work. The map still includes relevant prerequisites and keeps past evidence.
+
 ## 0.7.5 · Make your own course
 
 [Download the project](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.5/study-plan-v0.7.5.zip) · [Standalone skill](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.5/study-plan-skill-v0.7.5.zip) · [Update a copy](docs/setup.md#backups-updates-and-removal)
