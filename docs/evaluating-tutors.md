@@ -1,10 +1,12 @@
 # Evaluate a tutor on fictional learner histories
 
-[Latest trial results and limitations](tutor-trials.md)
+[Earlier trial results](tutor-trials.md) · [Eight new cases and their limitations](transfer-trial.md)
 
 Can a tutor turn the evidence into a useful next lesson? Run the same cases through any assistant that accepts a structured prompt. [The evaluation tool](../tools/evaluate_tutor.py) prepares the requests and tests replies in memory. It uses Python’s standard library, requires no credentials and makes no model or network calls.
 
 The [original 15 cases](../tests/learner_cases.py) preserve the histories behind the [v0.2 evaluation](tutor-evaluation.md). The published 13/15 describes those particular first drafts. Replaying them tests compatibility. A new teaching result needs new replies and an independent review.
+
+To try eight unrelated subjects, use `python tools/evaluate_tutor.py export .private/transfer --suite transfer`. These have their own grading notes. The default remains the original 15 plus five additional histories. Check the intervention against the learner's request. The action recorded in the exported evidence comes from the workbook.
 
 ## Five additional cases
 

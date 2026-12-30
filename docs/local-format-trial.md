@@ -2,7 +2,7 @@
 
 **We kept the existing adapter.** In a paired development trial on 30 December 2026, the usual format produced one response that passed all three teaching checks. The smaller format produced none. Neither setup was reliable enough to recommend for unsupervised teaching.
 
-[Earlier trials](tutor-trials.md) · [Scoring rubric](evaluating-tutors.md) · [Assistant options](assistant-handoff.md)
+[Follow-up on eight new subjects](transfer-trial.md) · [Earlier trials](tutor-trials.md) · [Scoring rubric](evaluating-tutors.md) · [Assistant options](assistant-handoff.md)
 
 ## The teaching problem
 
