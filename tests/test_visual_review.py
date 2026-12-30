@@ -46,15 +46,29 @@ class VisualReviewTest(unittest.TestCase):
         variants = packet["responseSchema"]["properties"]["next"]["properties"]["steps"]["items"]["anyOf"]
         traces = [v for v in variants if v["properties"]["kind"]["enum"] == ["trace"]]
         extensions = ("visual", "documents", "reveal", "coach", "topic")
-        self.assertCountEqual([tuple(key for key in extensions if key in v["required"]) for v in traces],
-                              [(), ("visual",), ("documents",), ("reveal",), ("reveal", "coach")] +
-                              [("reveal", "topic")] * (2 if self.info.get("objectives") else 1))
+        for linked in (True, False):
+            self.assertCountEqual([tuple(key for key in extensions if key in v["required"]) for v in traces
+                                   if ("teaches" in v["required"]) == linked],
+                                  [(), ("visual",), ("documents",), ("reveal",), ("reveal", "coach")] +
+                                  [("reveal", "topic")] * (2 if self.info.get("objectives") else 1))
         self.assertIn("Omit visual", packet["instructions"])
         self.assertIn("stage", packet["instructions"])
         self.assertNotIn("Visual version", request({})["instructions"])
         del self.trace["visual"]
         reply = decode_response(self.info, json.dumps(self.draft))
         self.assertEqual(reply["next"]["lesson"]["steps"][0], self.trace)
+
+    def test_a_portable_reviewer_can_link_a_new_visual_to_a_changed_decision(self):
+        self.trace["teaches"] = ["batch-size"]
+        self.draft["next"]["steps"][1]["learning"] = dict(uses=["batch-size"], purpose="apply")
+        reply = decode_response(self.info, json.dumps(self.draft))
+        course, progress = read_saved(revised_page(self.page, reply))
+        steps = course["paths"][0]["lessons"][1]["steps"]
+        self.assertEqual(steps[0]["teaches"], steps[1]["learning"]["uses"])
+        self.assertEqual(progress["paths"], self.progress["paths"])
+        reply["next"]["lesson"]["steps"][1]["learning"]["uses"] = ["unknown"]
+        with self.assertRaisesRegex(ValueError, "earlier teaching"):
+            revised_page(self.page, reply)
 
     def test_upfront_reading_can_precede_a_hidden_case_in_a_portable_review(self):
         del self.trace["visual"]

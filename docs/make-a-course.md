@@ -24,6 +24,18 @@ Before a new task, teach one idea and work through an example with different fac
 
 The [workbook format](../.agents/skills/study-plan/references/workbook.md#teach-inside-an-exercise) includes a complete example of the optional `coach` block. Try [Spanish](../examples/spanish.json), [Python](../examples/python-with-ai.json) or [board preparation](../examples/ang-cyber-board.json) for different uses. A browser can compare a selection or a short answer with a key. It can also show a worked comparison for an explanation. Ask a tutor to review the reasoning itself.
 
+## Choose what counts as evidence
+
+A lesson on meeting minutes might teach how a proposal becomes an agreement. A suggestion can sound confident even when everyone else is silent. Show a conversation where someone says “Friday works for me” and the group leaves the date open. In the next example, the group explicitly settles on Friday but leaves the venue undecided. Ask the learner to record the agreement and identify the open issue. Then ask what they would remove from their notes if the group had only agreed to check availability.
+
+Use a [teaching link](../.agents/skills/study-plan/references/workbook.md#link-practice-to-teaching) so each new task points to a specific earlier explanation or demonstration. Choose the check that fits the goal.
+
+- For **recall**, test the convention again from memory after a delay. A fresh prompt can ask for the same fact.
+- For **application**, change a deciding detail. A tempting shortcut should fail. Give the learner a chance to explain before feedback.
+- For **performance**, have the learner do the work and show how they checked it. Allow multiple successful approaches. Someone who got it right the first time should be able to explain what they verified.
+
+The offline workbook records answers, returns to linked examples and self-checks. Ask a tutor to inspect the original explanation or work. If someone gets a familiar question right and misses a changed one, teach the distinction that mattered. See [the small pilot](learning-study.md#try-two-lesson-designs) for a way to test that change.
+
 ## Make a working copy
 
 Use the [full project ZIP](setup.md), extract it, and run these commands beside `study.py`. A browser and Python 3.8 or later are enough. The starter is a short fictional puppet show with one skill, two four-minute lessons and a different second opening after a retry.

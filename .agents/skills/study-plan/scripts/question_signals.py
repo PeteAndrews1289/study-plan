@@ -8,6 +8,14 @@ def _display(value):
     return " ".join(unicodedata.normalize("NFC", value).split()) if isinstance(value, str) else ""
 
 
+def number_pattern(task):
+    """Compare numbered prompts without treating changed code as mere arithmetic."""
+    if task.get("code"):
+        return None
+    parts = re.split(r"\d+", _display(task["prompt"]).casefold())
+    return tuple(parts) if len(parts) > 1 else None
+
+
 def _prose(value):
     # Exclude numeric labels, formulas and common code delimiters. No word boundaries
     # or language-specific dictionary are needed for the remaining comparisons.
@@ -17,14 +25,50 @@ def _prose(value):
     )
 
 
+def _passages(block):
+    for key in ("title", "text", "explanation", "purpose"):
+        if key in block:
+            yield block[key]
+    for section in block.get("sections", ()):
+        yield section["title"]
+        yield section["text"]
+    example = block.get("example")
+    if isinstance(example, dict):
+        yield example["title"]
+        yield example["text"]
+    elif example:
+        yield example
+
+
 def _previews(task):
     # Keep mutually exclusive methods separate. Do not count later comparisons
     # or feedback as words a learner could have seen before choosing.
     coach = task.get("coach", {})
-    yield coach.get("reading", {}).get("example")
+    yield task.get("title")
+    yield from _passages(coach.get("reading", {}))
+    yield from _passages(coach.get("prerequisite", {}))
     yield coach.get("rephrase")
     for option in task.get("teaching", {}).get("options", ()):
-        yield option["example"]
+        yield from _passages(option)
+
+
+def _teaching(source):
+    yield from _previews(source)
+    if source["kind"] == "trace":
+        yield source["prompt"]
+        yield from _passages(source.get("topic", {}))
+        for line in source.get("lines", ()):
+            yield from line
+
+
+def _copied_phrase(bodies, passages):
+    """One substantial option is copied from a heading or teaching passage."""
+    for passage in passages:
+        text = _display(passage).casefold()
+        matches = [body for body in bodies if body and body in text]
+        if len(matches) == 1 and sum(c.isalpha() for c in matches[0]) >= 12:
+            return True
+    return False
 
 
 def _unique_repeat(bodies, passages):
@@ -86,17 +130,28 @@ def _options(choices, prompt, hint, examples):
             "Only one choice repeats a passage from the prompt or hint. "
             "Check whether matching words can replace reasoning."
         )
+    elif _copied_phrase(bodies, examples):
+        yield "option-copy", (
+            "One choice appears verbatim in a heading or teaching passage. "
+            "Try choosing by copying alone. For independent work, change the deciding facts."
+        )
 
 
-def signals(task, *, earlier_example=None):
+def signals(task, *, earlier_example=None, sources=()):
     """Return (code, message) pairs about visible patterns, never correctness."""
     notes = []
     prompt = _display(task["prompt"]).casefold()
     hint = _display(task.get("hint") or "").casefold()
+    previews = (earlier_example, *_previews(task),
+                *(passage for source in sources for passage in _teaching(source)))
+    if (task.get("learning", {}).get("purpose") == "apply"
+            and prompt and any(prompt in _display(text).casefold() for text in previews)):
+        notes.append(("case-copy", "The application prompt appears in a heading or teaching passage. "
+                      "Test a new decision that cannot be answered by replaying the example."))
     if task["kind"] == "choice":
         choices = task["choices"]
         if not task.get("code") and all(c == c.lstrip() and "\n" not in c for c in choices):
-            notes.extend(_options(choices, prompt, hint, (earlier_example, *_previews(task))))
+            notes.extend(_options(choices, prompt, hint, previews))
         answers = choices
         feedback = task["feedback"]
     else:

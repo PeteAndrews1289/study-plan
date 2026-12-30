@@ -11,7 +11,7 @@ SKILL = ROOT / ".agents/skills/study-plan"
 sys.path.insert(0, str(SKILL / "scripts"))
 from build_workbook import validate
 from diagnostics import validate_answer_fields, validate_lesson_answers
-from question_review import findings, items, teaching_gaps, verify, worksheet
+from question_review import findings, items, teaching_gaps, transfer_templates, verify, worksheet
 from test_diagnostics import catalog_course
 from test_source_check import sample
 from tutor_server import initialize
@@ -34,6 +34,158 @@ def reviews(course):
 
 
 class QuestionReview(unittest.TestCase):
+    def test_performance_review_accepts_multiple_valid_outcomes_without_a_rule_change(self):
+        course = draft()
+        trace, task, _ = course["paths"][0]["lessons"][0]["steps"]
+        trace["teaches"] = ["entrances"]
+        task.update(kind="practice", learning=dict(uses=["entrances"], purpose="perform"),
+                    criteria=["The spotlight follows the cast."], hint="Check who stayed.")
+        validate(course)
+        sheet = reviews(course)
+        row = next(row for row in sheet["items"] if "challenge" in row)
+        challenge = row["challenge"]
+        for route in challenge["taught"]:
+            challenge["taught"][route] = "Count arrivals and departures."
+        challenge.update(nearMiss="The light follows the last arrival.", alternative="Call the cue aloud.")
+        with self.assertRaisesRegex(ValueError, "observable"):
+            verify(course, sheet)
+        challenge["observable"] = "At the bell only Finch is lit."
+        self.assertEqual(verify(course, sheet), ("fresh", None))
+
+    def test_application_checks_a_concrete_near_miss_and_alternative(self):
+        course = draft()
+        trace, task, _ = course["paths"][0]["lessons"][0]["steps"]
+        trace["teaches"] = ["stage-arrivals"]
+        task["learning"] = dict(uses=["stage-arrivals"], purpose="apply")
+        validate(course)
+        sheet = reviews(course)
+        self.assertNotIn("stage-arrivals", repr(sheet))
+        check = next(row for row in sheet["items"] if "challenge" in row)
+        trial = check["challenge"]
+        self.assertEqual(check["view"]["purpose"], "apply")
+        first = "paths[0].lessons[0].steps[0]"
+        self.assertEqual(trial["taught"], {first: ""})
+        with self.assertRaisesRegex(ValueError, "prerequisite"):
+            verify(course, sheet)
+        trial["taught"][first] = "Entering adds a name and leaving takes one away."
+        trial.update(nearMiss="Hare", changedFact="The last arrival leaves before the bell.",
+                     alternative="Start at the bell and read back to each animal's last cue.")
+        self.assertEqual(verify(course, sheet), ("fresh", None))
+        for field in ("nearMiss", "changedFact", "alternative"):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "near miss"):
+                check["challenge"] = dict(trial, **{field: " \u200b"})
+                verify(course, sheet)
+        for wrong in ("Finch", "Fox"):
+            with self.subTest(wrong=wrong), self.assertRaisesRegex(ValueError, "wrong choice"):
+                check["challenge"] = dict(trial, nearMiss=wrong)
+                verify(course, sheet)
+        del check["challenge"]
+        with self.assertRaisesRegex(ValueError, "prerequisite"):
+            verify(course, sheet)
+
+    def test_reject_a_near_miss_the_checker_would_accept_or_an_identical_performance(self):
+        course = draft()
+        trace, task, _ = course["paths"][0]["lessons"][0]["steps"]
+        trace["teaches"] = ["action"]
+        for key in ("choices", "correct", "feedback"):
+            del task[key]
+        task.update(learning=dict(uses=["action"], purpose="apply"), hint="Watch the last cue.")
+        for kind in ("answer", "practice"):
+            if kind == "answer":
+                task.update(kind=kind, answers=["Finch", "finch"], success="Finch stays.", retry="Trace the exit.")
+            else:
+                for key in ("answers", "success", "retry"):
+                    del task[key]
+                task.update(kind=kind, criteria=["I moved the light to Finch."])
+            sheet = reviews(course)
+            row = next(row for row in sheet["items"] if "challenge" in row)
+            row["response"] = "Finch" if kind == "answer" else "I lit Finch."
+            trial = row["challenge"]
+            trial["taught"][next(iter(trial["taught"]))] = "Track each animal."
+            trial.update(nearMiss="finch" if kind == "answer" else row["response"],
+                         changedFact="Last arrival leaves.", alternative="Eliminate the departures first.")
+            with self.subTest(kind=kind), self.assertRaisesRegex(ValueError, "near miss"):
+                verify(course, sheet)
+            trial["nearMiss"] = "Hare"
+            self.assertEqual(verify(course, sheet), ("fresh", None))
+
+    def test_practice_reviews_every_independent_explanation_and_the_shortened_route(self):
+        course = draft()
+        lesson = course["paths"][0]["lessons"][0]
+        trace, task, _ = lesson["steps"]
+        task.update(teaches=["exits"], learning=dict(uses=["exits"], purpose="practice"),
+                    teaching=dict(level="first", minutes=1, options=[
+                        dict(method="worked", title="Count", explanation="Track the cast.", example="Fox exits."),
+                        dict(method="contrast", title="Check", explanation="Compare exits.", example="Fox stays.")]))
+        validate(course)
+        sheet = reviews(course)
+        check = next(row for row in sheet["items"] if "challenge" in row)
+        routes = check["challenge"]["taught"]
+        self.assertEqual(list(routes), [check["id"] + f".teaching.options[{i}]" for i in (0, 1)])
+        self.assertEqual(set(check["challenge"]), {"taught"})
+        routes[next(iter(routes))] = "The list changes on exit."
+        with self.assertRaisesRegex(ValueError, "every linked"):
+            verify(course, sheet)
+        routes[list(routes)[1]] = "The cast differs by whoever left."
+        self.assertEqual(verify(course, sheet), ("fresh", None))
+        del task["teaching"], task["teaches"]
+        trace["teaches"] = ["exits"]
+        task["coach"] = dict(prerequisite=dict(title="Cast", text="Remove only the animal that leaves."))
+        lesson["flex"] = dict(steps=[1], activity="Try without a model.", tradeoff="No rehearsal.")
+        validate(course)
+        row = next(row for row in worksheet(course)["items"] if "challenge" in row)
+        self.assertIn(row["id"] + ".coach.prerequisite", row["challenge"]["taught"])
+
+    def test_linked_demonstrations_never_cross_diagnostic_routes(self):
+        course = catalog_course()
+        lesson = course["paths"][0]["lessons"][0]
+        for route in (lesson, lesson["diagnostic"]["practice"], lesson["diagnostic"]["challenge"]):
+            check = route["steps"][0]
+            check.update(minutes=3, learning=dict(uses=["code"], purpose="apply"))
+            cue = check["prompt"] if route is lesson else "A9 belongs on A."
+            route["steps"].insert(0, dict(kind="trace", title="A code", label="Observe", minutes=1,
+                                          prompt="Watch the label.", teaches=["code"],
+                                          lines=[[cue, "Read the letter.", "It identifies a shelf."]]))
+        validate(course)
+        sheet = worksheet(course)
+        linked = [r for r in sheet["items"] if "challenge" in r]
+        self.assertEqual(len(linked), 3)
+        for row in linked:
+            self.assertEqual(list(row["challenge"]["taught"]), [row["id"].replace("steps[1]", "steps[0]")])
+        copies = [loc for loc, code, _ in findings(items(course)) if code == "case-copy"]
+        self.assertEqual(copies, ["paths[0].lessons[0].steps[1]"])
+
+    def test_transfer_advisory_distinguishes_changed_numbers_from_a_new_decision(self):
+        course = catalog_course()
+        task = dict(course["paths"][0]["lessons"][0]["steps"][0])
+        del task["objectiveId"]
+        task.update(prompt="Which shelf holds C93?", reviewFocus="transfer")
+        course["objectives"][0]["recallChecks"] = [task]
+        validate(course)
+        notes = list(transfer_templates(course))
+        self.assertEqual([code for _, code, _ in notes], ["transfer-template"])
+        self.assertNotIn("C93", repr(notes))
+        for change in (dict(reviewFocus="recall"), dict(code="print(94)"),
+                       dict(prompt="Which label on shelf C is misplaced?")):
+            course["objectives"][0]["recallChecks"] = [dict(task, **change)]
+            self.assertFalse(list(transfer_templates(course)))
+
+    def test_linked_review_omits_private_material_and_hidden_explanations(self):
+        course = draft()
+        trace, task, _ = course["paths"][0]["lessons"][0]["steps"]
+        trace["teaches"] = ["PRIVATE_ID"]
+        trace["lines"][0][1] = "PRIVATE_LINE"
+        task.update(learning=dict(uses=["PRIVATE_ID"], purpose="apply"),
+                    original="PRIVATE_ORIGINAL", attempts=["PRIVATE_ATTEMPT"],
+                    coach=dict(reading=dict(title="Read this", text="Who stayed?",
+                                            example="Fox returns.", private="PRIVATE_FIELD"),
+                               transfer=dict(prompt="Who would come back?", comparison="PRIVATE_COMPARISON")))
+        sheet = worksheet(course)
+        self.assertNotIn("PRIVATE", repr(sheet))
+        self.assertIn("Fox returns.", repr(sheet))
+        for text in task["feedback"]:
+            self.assertNotIn(text, repr(sheet))
+
     def test_question_only_opening_suggests_a_reading_except_in_a_mock(self):
         course = draft()
         lesson = course["paths"][0]["lessons"][0]

@@ -58,8 +58,12 @@ class RetentionBrowserTest(unittest.TestCase):
         self.click("Compare my reasoning")
         self.click("I can explain it")
 
-    def start(self, elapsed, *, performance=False):
+    def start(self, elapsed, *, performance=False, paired=False, retrieval=False):
         course = json.loads((ROOT / "examples/ratios.json").read_text(encoding="utf-8"))
+        if paired or retrieval:
+            course["objectives"][0]["recallChecks"][0]["reviewFocus"] = "recall"
+        if retrieval:
+            del course["objectives"][0]["recallChecks"][1:]
         if performance:
             checks = course["objectives"][0]["recallChecks"]
             checks.insert(0, checks.pop())  # Offer the actual spoken exercise first.
@@ -70,6 +74,8 @@ class RetentionBrowserTest(unittest.TestCase):
         self.page.clock.set_fixed_time(self.first + elapsed)
         self.page.locator("#lesson").click()
         expected = "Double-check the seating chart" if performance else "Set out the napkins"
+        if paired and elapsed >= timedelta(days=3):
+            expected = "Buy ribbon for prizes"
         self.assertEqual(self.page.inner_text("h1"), expected)
 
     def saved(self, *, reopen=False):
@@ -112,6 +118,49 @@ class RetentionBrowserTest(unittest.TestCase):
         self.page.locator("#lesson").click()
         self.assertEqual(self.page.inner_text("h1"), "Buy ribbon for prizes")
         self.assertEqual(self.page.locator(".rail .minute").first.inner_text(), "1m")
+
+    def test_changed_case_after_three_days_is_checked_separately_from_reasoning(self):
+        self.start(timedelta(days=3), paired=True)
+        self.answer("14")
+        self.click("Continue")
+        self.finish("40")
+        item = self.progress()
+        self.assertEqual(item["afterThreeDays"]["transfer"], dict(independent=1, attempted=1))
+        self.assertEqual(item["afterThreeDays"]["recall"]["attempted"], 0)
+        self.assertEqual(item["action"], "explain")
+        self.page.locator("#retention .retention-skill summary").click()
+        text = self.page.inner_text("#retention")
+        self.assertIn("Changed case", text)
+        self.assertIn("check your reasoning separately", text)
+        self.assertIn("what stayed the same", text)
+        self.assertEqual(self.saved(reopen=True), item)
+        self.page.clock.set_fixed_time(self.first + timedelta(days=7))
+        self.page.locator("#lesson").click()
+        self.assertEqual(self.page.inner_text("h1"), "Set out the napkins")
+
+    def test_familiar_check_before_three_days_cannot_count_as_delayed_transfer(self):
+        self.start(timedelta(days=3, milliseconds=-1), paired=True)
+        self.answer("20")
+        self.click("Continue")
+        self.finish("40")
+        item = self.progress()
+        self.assertEqual(item["checks"][0]["reviewFocus"], "recall")
+        self.assertEqual(item["afterThreeDays"]["recall"]["attempted"], 0)
+        self.assertEqual(item["afterThreeDays"]["transfer"]["attempted"], 0)
+        self.page.clock.set_fixed_time(self.first + timedelta(days=7))
+        self.page.locator("#lesson").click()
+        self.assertEqual(self.page.inner_text("h1"), "Buy ribbon for prizes")
+
+    def test_familiar_retrieval_alone_never_calls_for_transfer(self):
+        self.start(timedelta(days=8), retrieval=True)
+        self.answer("20")
+        self.click("Continue")
+        self.finish("40")
+        self.assertEqual(self.progress()["action"], "verify")
+        self.page.locator("#retention .retention-skill summary").click()
+        text = self.page.inner_text("#retention")
+        self.assertIn("from memory", text)
+        self.assertNotIn("Changed case", text)
 
     def test_reopen_results_from_retention_history_with_keyboard(self):
         self.start(timedelta(days=7))

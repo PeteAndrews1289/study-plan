@@ -52,7 +52,8 @@ class PaceBrowserTest(unittest.TestCase):
         course = json.loads((ROOT / "examples/ratios.json").read_text(encoding="utf-8"))
         for i, lesson in enumerate(course["paths"][0]["lessons"]):
             if i not in teaching:
-                lesson["steps"][0].pop("teaching", None)
+                for key in ("teaching", "teaches", "learning"):
+                    lesson["steps"][0].pop(key, None)
             if i in reading:
                 lesson["steps"][0]["coach"] = dict(reading=dict(
                     title="Find one share", text="Divide by the original count, then multiply by the new count.",

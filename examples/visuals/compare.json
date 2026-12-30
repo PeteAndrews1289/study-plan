@@ -5,7 +5,7 @@
   "facts": ["Film editing","6 short sessions","35 minutes total"],
   "limit": 35,
   "question": "How much time do two shots share during a transition?",
-  "rhythm": "Work through one scene at a time. The first session takes five minutes. Each later session adds one minute to revisit an earlier idea. Leave a day or two between scenes when you can.",
+  "rhythm": "Work through one scene at a time. The first session takes five minutes. Each later session adds one minute to revisit an earlier idea. Try the second scene after three days, then return four days later if you can.",
   "lessonNote": "In this editor, a transition plays the end of one clip and the beginning of the next at the same time. There are no gaps. Try one explanation, then solve a new cut on your own. Enter seconds as a whole number.",
   "objectives": [
     {
@@ -32,6 +32,7 @@
           "label": "Recall",
           "minutes": 1,
           "title": "A postcard from the pier",
+          "reviewFocus": "recall",
           "prompt": "Four pier shots last 12 seconds each. Each neighboring pair overlaps by two seconds. How many seconds does the finished sequence last?",
           "field": "Finished runtime in seconds",
           "answers": ["42","42 s","42 seconds"],
@@ -45,18 +46,19 @@
           "minutes": 1,
           "title": "A title sequence",
           "reviewFocus": "transfer",
-          "prompt": "Five title cards are each visible for 11 seconds. At each join, two cards share the screen for two seconds. How long do the titles run in seconds?",
-          "field": "Finished runtime in seconds",
+          "prompt": "Your opening and closing titles can take 110 seconds in total. The closing titles use five 15-second cards with a three-second overlap at each join. How many seconds are left for the opening titles?",
+          "field": "Seconds available for the opening",
           "answers": ["47","47 s","47 seconds"],
-          "hint": "Each transition is already inside the times for both cards.",
-          "retry": "Count the joins again. How many seconds are shared across all of them?",
-          "success": "5 clips contribute 55 seconds before overlaps. The 4 joins share 8 seconds in all. The finished cut runs for 47 seconds."
+          "hint": "Find the time used by the closing titles first.",
+          "retry": "After accounting for the overlaps, check whether your opening and closing times add up to 110 seconds.",
+          "success": "Five cards contribute 75 seconds. Four joins share 12 seconds, so the closing titles take 63 seconds. That leaves 110 − 63 = 47 seconds for the opening."
         },
         {
           "kind": "answer",
           "label": "Recall",
           "minutes": 1,
           "title": "The clock tower",
+          "reviewFocus": "recall",
           "prompt": "Each of four clock tower shots lasts 12 seconds. With one second shared at each join, how many seconds does the audience see?",
           "field": "Finished runtime in seconds",
           "answers": ["45","45 s","45 seconds"],
@@ -70,12 +72,12 @@
           "minutes": 1,
           "title": "The souvenir reel",
           "reviewFocus": "transfer",
-          "prompt": "A looping display will show five 13-second clips. Every join inside the reel shares two seconds. The display restarts immediately at the end with no overlap between runs. How long is one run in seconds?",
+          "prompt": "The souvenir shop expects its display to restart every 55 seconds. It shows five 13-second clips, with two seconds shared at each join. The display jumps straight from the last clip to the first without overlapping them. After how many seconds will it actually restart?",
           "field": "Finished runtime in seconds",
           "answers": ["57","57 s","57 seconds"],
           "hint": "Count only joins within a single run.",
           "retry": "Count the joins again. How many seconds are shared across all of them?",
-          "success": "5 clips contribute 65 seconds before overlaps. The 4 joins share 8 seconds in all. The finished cut runs for 57 seconds."
+          "success": "A fifth overlap at the restart would give 55 seconds. Only four joins overlap, so 65 seconds of footage lose eight seconds. The display restarts after 57 seconds."
         }
       ]
     }

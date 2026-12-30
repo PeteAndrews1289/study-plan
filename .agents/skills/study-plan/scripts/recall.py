@@ -167,14 +167,38 @@ def spaced_review(goals, path, state, report, now=None):
     minutes = path["lessons"][index]["openingMinutes"]
     # A failed delayed check takes precedence over an ordinary reminder. Due
     # dates still determine eligibility, and history never changes a started lesson.
-    actions = {item["objectiveId"]: item["action"] for item in report["retention"]["items"]}
-    due.sort(key=lambda item: (actions.get(item["objectiveId"]) != "rebuild",
+    results = {item["objectiveId"]: item for item in report["retention"]["items"]}
+    due.sort(key=lambda item: (results.get(item["objectiveId"], {}).get("action") != "rebuild",
                                item["dueAt"], PRIORITY.index(item["status"])))
     view["reason"] = "exhausted"
     for item in due:
         key = item["objectiveId"]
         tasks = goals[key]["recallChecks"]
-        focus = {"rebuild": "foundation", "transfer": "transfer"}.get(actions.get(key))
+        result = results.get(key, {})
+        action = result.get("action")
+        focus = {"rebuild": "foundation", "transfer": "transfer"}.get(action)
+        # Only paired banks ask for a planned comparison. Reserve the changed
+        # case for a real gap from practice, even after an ordinary warm-up.
+        paired = {"recall", "transfer"} <= {task.get("reviewFocus") for task in tasks}
+        if paired:
+            last = _timestamp(result.get("lastPracticeAt"))
+            recover = action == "rebuild" or item["status"] not in ("independent", "reported")
+            if not last or instant - last < 3 * DAY:
+                original = available[key]
+                available[key] = [n for n in original if tasks[n - 1].get("reviewFocus") != "transfer"]
+                if original and not available[key] and view["reason"] == "exhausted":
+                    view["reason"] = "deferred"
+                focus = "recall"
+            else:
+                focus = "recall" if action == "explain" else "transfer"
+            if recover:
+                # Prefer any simpler task, but do not retire the only remaining
+                # opportunity to retry once the actual gap is long enough.
+                focus = "foundation"
+                available[key].sort(key=lambda n: tasks[n - 1].get("reviewFocus") == "transfer")
+        elif action == "explain":
+            last = next(c for c in reversed(result["checks"]) if c["gapDays"] and c["outcome"] != "skipped")
+            focus = "transfer" if last["gapDays"] >= 7 else None
         if focus:
             available[key].sort(key=lambda n: tasks[n - 1].get("reviewFocus") != focus)
         for number in available[key]:

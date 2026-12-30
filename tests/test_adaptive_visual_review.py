@@ -63,6 +63,7 @@ class VisualComparisonReview(unittest.TestCase):
         return decode_response(self.info(), json.dumps(self.draft))
 
     def test_fresh_comparison_enters_through_file_exchange_without_claiming_exposure(self):
+        self.steps[0].update(teaches=["scale"], learning=dict(uses=["scale"], purpose="practice"))
         with tempfile.TemporaryDirectory() as directory, redirect_stdout(StringIO()):
             book = Path(directory) / "test.private.html"
             packet = Path(directory) / "request.private.json"

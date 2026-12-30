@@ -16,25 +16,64 @@ function topicReading(panel,topic,a){
   readingSections(example,[topic.example]);
   add(panel,'div','label topic-task','Try it');
 }
+function usesTeaching(check,source){
+  return !!check?.learning?.uses.some(id=>source?.teaches?.includes(id));
+}
+function revisitTeaching(steps,state,index){
+  // All navigation paths, including Previous and the lesson rail, pass through lesson().
+  const at=state.unlocked,check=steps[at],attempt=state.attempts[at],source=steps[index];
+  if(index>=at||state.mock||attempt.ok||attempt.ungraded||state.attempts[index].ungraded||
+     !usesTeaching(check,source)||sourceIssue(source)||sourceIssue(check))return;
+  if(!attempt.hint)attempt.hintAfter=attempt.tries.length;
+  attempt.hint=true;
+  attempt.revisited=true;
+}
+function learningPrompt(panel,task,attempt,steps,index){
+  const apply=task.learning.purpose==='apply';
+  const sources=steps.filter((s,i)=>i<index&&usesTeaching(task,s)&&!sourceIssue(s));
+  const note=add(panel,'div','learning-note');
+  const captions={practice:'Practice',apply:'Apply it in a new case',perform:'Try it yourself',recall:'From memory'};
+  add(note,'strong','',captions[task.learning.purpose]);
+  if(!attempt.ok&&sources.length)add(note,'span','sub',attempt.revisited?
+    'You revisited the example. This attempt includes support.':
+    'Returning to the example records help on this attempt.');
+  if(!apply||task.kind==='practice')return;
+  const area=add(panel,'div','learning-reason');
+  userField(area,attempt,'reasoning','What led you to your answer? · optional',
+    'Name the detail that matters and why. Your first explanation is saved for review.');
+  const field=area.querySelector('textarea');
+  const lock=()=>{
+    if(!attempt.tries.length&&!attempt.shown)return;
+    field.readOnly=true;
+    area.hidden=!field.value.trim();
+    if(!area.hidden&&!area.querySelector('p'))add(area,'p','sub',
+      'Your first explanation is saved. The answer checker only checks the answer.');
+  };
+  lock();
+  return lock;
+}
 function readingIndex(aside,steps,state){
   // Group navigation only. The numbered order and saved attempt offsets never move.
   const topics=[];
   steps.forEach((step,i)=>{
-    if(!step.topic||i>state.unlocked||state.attempts[i].ungraded||sourceIssue(step))return;
-    const checks=[],keys=step.topic.objectives;
+    if(!(step.topic||step.kind==='trace'&&step.teaches)||i>state.unlocked||
+       state.attempts[i].ungraded||sourceIssue(step))return;
+    const checks=[],keys=step.topic?.objectives;
+    let adjacent=!!step.topic;
     for(let j=i+1;j<steps.length;j++){
       const check=steps[j];
       if(check.teaching||!['choice','answer','practice'].includes(check.kind)){
-        if(!keys)break;
+        adjacent=false;
         continue;
       }
-      if(keys&&!keys.includes(check.objectiveId))continue;
+      if(check.learning?!usesTeaching(check,step):keys?!keys.includes(check.objectiveId):!adjacent)continue;
       if(j<=state.unlocked&&!state.attempts[j].ungraded&&!sourceIssue(check))checks.push(j);
     }
     topics.push({i,checks});
   });
   if(!topics.length)return;
-  const menu=details(aside,'Reading topics · '+topics.length);
+  const label=topics.every(t=>steps[t.i].topic)?'Reading topics':'Topics & demonstrations';
+  const menu=details(aside,label+' · '+topics.length);
   menu.className='topic-index';
   for(const {i,checks} of topics){
     const group=add(menu,'div','topic-links');
@@ -48,7 +87,7 @@ function readingIndex(aside,steps,state){
       },'topic-jump');
       if(j===state.step)b.setAttribute('aria-current','location');
     };
-    jump(i,steps[i].topic.title);
+    jump(i,steps[i].topic?.title||steps[i].title);
     for(const j of checks)jump(j,(j+1)+' · '+steps[j].title);
   }
   if(state.step!==state.unlocked)

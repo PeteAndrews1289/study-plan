@@ -135,6 +135,23 @@ def schema(adapt, objectives=(), claims=(), adaptation=None, required_mode=None,
             definitions["trial"] = trial
             for kind, fields_for_check in (("choice", choice), ("answer", answer)):
                 variants.append(step(kind, teaching={"$ref": "#/$defs/trial"}, **fields_for_check))
+        # Keep older replies valid. Linked variants give any structured host the same
+        # teaching and application flow as the workbook authoring format.
+        for variant in list(variants):
+            props = variant["properties"]
+            kind = props["kind"]["enum"][0]
+            if kind == "trace":
+                variants.append(obj(**props, teaches=array(string)))
+            elif kind in ("choice", "answer", "practice"):
+                purposes = ["practice", "recall", "apply"]
+                if kind == "practice":
+                    purposes.append("perform")
+                link = obj(uses=array(string), purpose=enum(*purposes))
+                if "teaching" in props:
+                    variants.append(obj(**props, teaches=array(string),
+                                        learning=obj(uses=array(string), purpose=enum("practice"))))
+                else:
+                    variants.append(obj(**props, learning=link))
         if claims or teaching_plan:
             # Source-linked tasks and unseen teaching checks stay in the workbook.
             variants.append(obj(kind=enum("keep"), stepNumber=integer, minutes=integer))
@@ -292,6 +309,12 @@ fresh check. afterWeek and afterMonth overlap. Compare the independent and attem
 counts within each, never add them. A miss is a wrong unaided first answer even if
 corrected. Supported, uncertain, skipped and self-reported work stays separate.
 A later correct exercise in that lesson cannot erase a delayed miss.
+afterThreeDays separates explicit reviewFocus tags at gaps of 3+ days. Compare
+recall (familiar task) with transfer (changed case). Untagged or foundation checks
+cannot establish that comparison. If recall held but transfer failed, contrast the
+decisive fact before another fresh example. A correct choice or short answer checks
+the result alone. For explain, ask what changed, what stayed true and why. Only
+credit reasoning or performance you actually reviewed.
 Use the action to adapt relevant examples and feedback. For rebuild, isolate the
 decision the learner missed. For verify, request a new independent attempt. For
 transfer, vary the context. For observe, ask for a performance against visible
@@ -451,11 +474,18 @@ Use only relevant aids. Omit coach entirely for a fresh independent check or tea
 Count help and optional practice inside the step time. Limit titles to 100 characters, other coach
 text to 2000. Keep examples short, self-contained and free of the answer to any pending task.
 
-For new material, group related practice under a trace with reveal "on-request" and topic.
+Link each new skill taught on a trace with teaches, a list of local IDs (lowercase letters,
+digits and single hyphens). On related checks include learning with uses (IDs introduced
+earlier in this lesson) and purpose "practice" for rehearsal, "recall" for retrieval,
+"apply" for a changed decision or "perform" for an observable practice step.
+A teaching comparison can teach its own practice.
+Keep the method out of an application title. Leave unrelated retrieval checks unlinked.
+For unfamiliar concepts, group related practice under a trace with reveal "on-request" and topic.
 Give the topic a title, 2–8 distinct sections and a worked example. Each section and the example
 has a title and text. Teach the mechanism, a meaningful boundary and a decision with a reason.
 Keep related practice adjacent or list the later objective IDs under topic.objectives.
-Use a trace with reveal "on-request" and coach containing just reading for a short refresher.
+When seeing or trying the move is enough, use a demonstration trace. For a short refresher
+use a trace with reveal "on-request" and coach containing just reading.
 The reading and worked example are visible before the first case. Withhold its solution until requested.
 For reading evidence, use documents instead, one per trace line, up to 12. Supply art, a
 short title, caption, question and mark. Use "" for mark or copy a short visible phrase

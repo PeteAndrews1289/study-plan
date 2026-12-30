@@ -193,6 +193,7 @@
               "label": "Trace",
               "minutes": 6,
               "title": "How did 30 become 3030?",
+              "teaches": ["text-or-quantity", "join-or-add"],
               "topic": {
                 "title": "When should digits stay as text?",
                 "sections": [
@@ -205,13 +206,17 @@
                     "text": "Now compare seats = 7. The value is an integer, a whole number. The star in seats * 2 calculates twice the number of seats. In row * 2 the same star repeats the string, giving \"0707\". Both lines run successfully. Only the person reading the program knows which result makes sense for the job."
                   },
                   {
+                    "title": "What happens with a plus sign?",
+                    "text": "The same choice matters when you combine two values. With two strings, + joins the characters in order. The pieces \"0\" and \"7\" give the label \"07\". With two numbers, 0 + 7 gives the number 7. Decide whether the job is to assemble a label or add quantities before choosing what to convert."
+                  },
+                  {
                     "title": "Test what the screen hides",
                     "text": "Printing \"7\" and printing 7 both put a single 7 on screen. When reviewing an AI edit, jot down the value and its type beside each name. Try an input where the difference matters, such as a label with a leading zero or a count you need to double."
                   }
                 ],
                 "example": {
                   "title": "Review a ticket order",
-                  "text": "A form sends row \"07\" and quantity \"4\". An AI assistant suggests converting every field to a number. Keep the row as text so it still matches the sign on the door. For the quantity, int(\"4\") produces the integer 4. Two identical orders should print eight tickets, each marked 07. Check both details before accepting the edit."
+                  "text": "A form sends row \"07\" and quantity \"4\". An AI assistant suggests converting every field to a number. The function int reads digits as a whole number. Now int(\"07\") gives 7, so a ticket printed with that value loses the zero on the door sign. Keep the row as text. Convert the quantity with int(\"4\") so you can add it to the seat count."
                 }
               },
               "reveal": "on-request",
@@ -255,6 +260,7 @@
               "label": "Review",
               "minutes": 6,
               "title": "Which edit would you accept?",
+              "learning": {"uses": ["text-or-quantity"], "purpose": "practice"},
               "coach": {
                 "reading": {
                   "title": "When digits are still text",
@@ -272,18 +278,18 @@
                 }
               },
               "revisit": "Compare int(\"7\" * 2) with int(\"7\") * 2. Circle the part Python evaluates first in each one. One answer is 77 and the other is 14. Explain which version you would keep for a planner.",
-              "prompt": "AI offers three replacements for the last line. You need the total as a number, even when a session lasts only 5 minutes. Choose the edit and explain your reasoning aloud.",
+              "prompt": "The planner must count minutes for any whole number of days. Which last line would you keep? Explain aloud why testing only a single day might let a wrong edit through.",
               "code": "entry = \"5\"\ndays = 3\ntotal = entry * days",
               "choices": [
                 "total = int(entry * days)",
                 "total = int(entry) * days",
-                "total = entry * days"
+                "total = entry * int(days)"
               ],
               "correct": 1,
               "feedback": [
                 "This converts too late. The inner expression has already made the text \"555\". Turning that into the number 555 still gives the wrong duration.",
-                "Yes. int(entry) gives 5 before multiplication, so the result is 15. A useful second test is a single day, but that case alone could hide a late conversion.",
-                "This repeats the text three times. What needs to happen to entry before you multiply?"
+                "This gives 15. On one day both early and late conversion give 5. With three days, converting after multiplication gives 555, exposing the difference.",
+                "The day count was already a number. Multiplication still repeats the text three times. Which value needs to change type first?"
               ],
               "skill": "Text and numbers · review"
             },
@@ -292,8 +298,9 @@
               "label": "Test",
               "minutes": 4,
               "title": "Try a different operator",
+              "learning": {"uses": ["join-or-add"], "purpose": "practice"},
               "revisit": "Write the result of \"6\" + \"4\" on paper. Then predict int(\"6\") + int(\"4\"). Explain why one produces the text 64 while the other produces 10 minutes.",
-              "prompt": "The planner now accepts separate times for Monday and Tuesday. When both sides of + are text, Python joins them in order. What will the current program print? Enter only the characters you expect on screen.",
+              "prompt": "The planner now accepts separate times for Monday and Tuesday. What will this program actually print? Enter only the characters you expect on screen.",
               "code": "mon = \"25\"\ntue = \"5\"\nprint(mon + tue)",
               "field": "Your predicted output",
               "answers": [
@@ -320,8 +327,9 @@
               "spacing": "expression",
               "minutes": 6,
               "title": "Write the fix yourself",
+              "learning": {"uses": ["text-or-quantity", "join-or-add"], "purpose": "apply"},
               "revisit": "Set a to \"7\" and b to \"4\". Find the bug in int(a + b). Write a different expression that gives 11, then try it with \"12\" and \"3\". Check for 15 before moving on.",
-              "prompt": "A teammate sends two different durations as text. Write only the expression that belongs after the equals sign. Use both variable names and +. Aim for a calculation that still works if either input changes.",
+              "prompt": "A teammate sends two durations as text. Both entries always contain whole minutes typed as digits. Write only the expression after the equals sign, using both variable names and +. The total must stay an integer and remain correct if either entry changes.",
               "code": "a = \"12\"\nb = \"8\"\ntotal = …",
               "field": "Expression for total",
               "answers": [
@@ -358,8 +366,8 @@
               "label": "Explain",
               "minutes": 5,
               "title": "Could you catch it in review?",
-              "prompt": "Imagine AI gives you int(a + b) for text inputs. Explain why the answer could look valid and still be wrong. Give a new pair of inputs and the expected total. Your explanation is for self-review.",
-              "rubric": "Look for three things in your reasoning. Joining two strings happens before the outer conversion. Each input needs converting before addition. A fresh example should expose the difference, such as \"4\" and \"7\" giving 47 with the faulty edit and 11 with the fix."
+              "prompt": "An AI suggests int(a + b). A reviewer tried a = \"0\" and b = \"5\" and got the expected 5. Why did that test miss the bug? Choose two new text inputs that make this edit and your fix disagree. Show both results and explain which total belongs in the planner.",
+              "rubric": "The proposed edit joins \"0\" and \"5\" to make \"05\". Converting that to a number hides the leading zero, so the result matches 0 + 5. Check that your new inputs expose the bug. For example, \"4\" and \"7\" give 47 when joined first and 11 when each becomes a number before addition. Any pair that shows the difference works."
             }
           ],
           "source": "\"\"\"Lesson 1. Change the two values below, predict the result, then run again.\"\"\"\nminutes_text = \"30\"\ndays = 2\n\nrepeated = minutes_text * days\nminutes = int(minutes_text)\ntotal = minutes * days\n\nprint(\"Before conversion\", repr(repeated), type(repeated).__name__)\nprint(\"After conversion\", total, type(total).__name__)\nprint(\"Is the total a whole number?\", isinstance(total, int))\n",

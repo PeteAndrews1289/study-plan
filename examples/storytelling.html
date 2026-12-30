@@ -1128,6 +1128,11 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
   body[data-study] label:has(textarea),body[data-study] label:has(input:not([type])){border-bottom:1px solid #999}
 }
 .coach-aid,.coach-follow,.coach-rephrase{max-width:65ch;overflow-wrap:anywhere}
+.learning-note{display:flex;flex-wrap:wrap;gap:.35em 1em;align-items:baseline;margin:12px 0;color:var(--green)}
+.learning-reason{max-width:62ch;margin:1rem 0}
+.learning-reason textarea[readonly]{background:transparent}
+.learning-reason p{margin-block-start:4px}
+@media print{.learning-reason{display:none!important}}
 .topic-index,.topic-article,.topic-body{overflow-wrap:anywhere}
 .lesson .topic-index{padding:8px 0;margin:8px 0 12px;border-block:1px solid var(--line);max-width:100%}
 .lesson .topic-index summary{padding:6px 0;font-size:.94rem;color:var(--green)}
@@ -1444,7 +1449,7 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
 </template>
 
 <script id="progress" type="application/json">null</script>
-<script id="data" type="application/json">{"id":"one-minute-story","subject":"story","title":"A story in one minute","request":"I want to keep a listener interested when I tell a short story. I have twelve minutes to practice by myself.","facts":["Spoken storytelling","One session","12 minutes"],"limit":12,"question":"What should a listener be able to tell you after the story?","rhythm":"Use a timer. Spend two minutes on a first telling, then ten minutes on a new story and a check. Invent the details.","lessonNote":"Speak aloud. The workbook saves what you report. It cannot hear you or judge a listener’s reaction.","objectives":[{"id":"turn","label":"Make the change clear","area":"Story structure","criterion":"In a one-minute telling, name a goal, a surprise and a decision caused by the surprise."},{"id":"listener","label":"Check what a listener heard","area":"Audience","criterion":"Ask a listener to retell what changed and why, without offering clues. Compare the reply with your intended meaning."}],"paths":[{"name":"Give a surprise a consequence","detail":"If someone can tell you what the character did differently after a surprise, the change came through.","goal":"Tell an unfamiliar story in sixty seconds. Let the surprise change the character’s next move.","omit":"Use your voice and a timer. Save the audience check for when someone can listen.","groups":[{"label":"Today","title":"From event to decision","sessions":[["Now",12,12,"A change of plan","Speak from an opening line, compare your telling and try a new one.","Can you name the decision that changed because of the surprise?"]]}],"lessons":[{"diagnostic":{"probes":[{"kind":"practice","objectiveId":"turn","label":"Tell","minutes":2,"title":"The envelope was empty","prompt":"Say this opening aloud. “I reached the station just in time. Then I opened the envelope.” Invent the rest in under a minute. The workbook saves your notes and self-check. It can’t hear you.","hint":"What did you expect to find? What did you do when it was missing?","criteria":["I said what I came to the station to do.","I made it clear what surprised me.","I can quote the decision I made because of that surprise."]}],"guidedReason":"Listen to how one detail changes the ending. Then try the same move in a fresh story.","practice":{"reason":"Try a different ending for the same setup. Keep only the details that explain the decision.","steps":[{"kind":"trace","reveal":"on-request","label":"Edit","minutes":2,"title":"Change just one detail","prompt":"Speak this scene. “I took the last slice of cake to my neighbor. A moving van was pulling away.” Choose two different endings.","lines":[["Try a pursuit.","I ran after the van to say goodbye. The van suggests that the neighbor is leaving.","The van is leaving."],["Reverse the direction.","What if the van had just arrived? I split the cake and knocked to welcome the new neighbor. Make up another version.","The van is arriving."]]},{"kind":"practice","objectiveId":"turn","label":"Perform","minutes":6,"title":"Try two endings, then a fresh start","prompt":"For four minutes, tell two versions of a lost-key story. Change one detail that forces a different choice. Then put those versions aside. Start with “At the library, my own name was written in a book I’d never seen.” Take one minute to tell that story without notes and one minute to check it.","hint":"Decide why you came to the library. How would seeing your name change your plan?","criteria":["I made the original intention clear.","I named the surprise and a choice it caused.","I finished the new story in a minute."]},{"kind":"reflect","label":"Review","minutes":2,"title":"Which words carried the change?","prompt":"Quote a sentence from the library story. Explain why the character would have acted differently without the surprise.","rubric":"Name the original plan, the surprise and the new decision. Identify one line to cut or sharpen. Your listener’s understanding is still untested."}]}},"steps":[{"kind":"trace","reveal":"on-request","label":"Listen","minutes":4,"title":"Hear the decision change","prompt":"Read each line aloud. Pause to predict the next move. Then retell the example in your own words.","lines":[["I rushed to the bakery to buy a birthday cake.","You know the plan before anything goes wrong.","A birthday cake"],["The last cake was already in someone else’s hands.","The character needs a new plan.","The surprise"],["So I bought twelve buns and arranged them around a candle.","The buns solve the problem. Try a different solution that would also fit.","A decision"]]},{"kind":"practice","objectiveId":"turn","label":"Perform","minutes":4,"title":"Walk into a new scene","prompt":"For two minutes, practice a new ending to the bakery story. Now begin again with “At the library, my own name was written in a book I’d never seen.” Tell a new one-minute story without notes. Use the last minute to check what you said.","hint":"Decide why you came to the library. How would seeing your name change your plan?","criteria":["I made the original intention clear.","I named the surprise and a choice it caused.","I finished the new story in a minute."]},{"kind":"reflect","label":"Review","minutes":2,"title":"What changed at the library?","prompt":"Quote the decision you made in the library story. Which earlier detail explains it?","rubric":"Name your original plan and show how finding your name changed it. If the decision would have been the same either way, try a different ending. A listener can check clarity later."}]}]}]}</script>
+<script id="data" type="application/json">{"id":"one-minute-story","subject":"story","title":"A story in one minute","request":"I want to keep a listener interested when I tell a short story. I have twelve minutes to practice by myself.","facts":["Spoken storytelling","One session","12 minutes"],"limit":12,"question":"What should a listener be able to tell you after the story?","rhythm":"Use a timer. Spend two minutes on a first telling, then ten minutes on a new story and a check. Invent the details.","lessonNote":"Speak aloud. The workbook saves what you report. It cannot hear you or judge a listener’s reaction.","objectives":[{"id":"turn","label":"Make the change clear","area":"Story structure","criterion":"In a one-minute telling, name a goal, a surprise and a decision caused by the surprise."},{"id":"listener","label":"Check what a listener heard","area":"Audience","criterion":"Ask a listener to retell what changed and why, without offering clues. Compare the reply with your intended meaning."}],"paths":[{"name":"Give a surprise a consequence","detail":"If someone can tell you what the character did differently after a surprise, the change came through.","goal":"Tell an unfamiliar story in sixty seconds. Let the surprise change the character’s next move.","omit":"Use your voice and a timer. Save the audience check for when someone can listen.","groups":[{"label":"Today","title":"From event to decision","sessions":[["Now",12,12,"A change of plan","Speak from an opening line, compare your telling and try a new one.","Can you name the decision that changed because of the surprise?"]]}],"lessons":[{"diagnostic":{"probes":[{"kind":"practice","objectiveId":"turn","label":"Tell","minutes":2,"title":"The envelope was empty","prompt":"Say this opening aloud. “I reached the station just in time. Then I opened the envelope.” Invent the rest in under a minute. The workbook saves your notes and self-check. It can’t hear you.","hint":"What did you expect to find? What did you do when it was missing?","criteria":["I said what I came to the station to do.","I made it clear what surprised me.","I can quote the decision I made because of that surprise."]}],"guidedReason":"Listen to how one detail changes the ending. Then try the same move in a fresh story.","practice":{"reason":"Try a different ending for the same setup. Keep only the details that explain the decision.","steps":[{"kind":"trace","reveal":"on-request","label":"Edit","minutes":2,"title":"Change just one detail","teaches":["turning-point"],"prompt":"Speak this scene. “I took the last slice of cake to my neighbor. A moving van was pulling away.” Choose two different endings.","lines":[["Try a pursuit.","I ran after the van to say goodbye. The van suggests that the neighbor is leaving.","The van is leaving."],["Reverse the direction.","What if the van had just arrived? I split the cake and knocked to welcome the new neighbor. Make up another version.","The van is arriving."]]},{"kind":"practice","objectiveId":"turn","label":"Perform","minutes":6,"title":"Try two endings, then a fresh start","learning":{"uses":["turning-point"],"purpose":"apply"},"prompt":"For four minutes, tell two versions of a lost-key story. Change one detail that forces a different choice. Then put those versions aside. Start with “At the library, my own name was written in a book I’d never seen.” Take one minute to tell that story without notes and one minute to check it.","hint":"Decide why you came to the library. How would seeing your name change your plan?","criteria":["I made the original intention clear.","I named the surprise and a choice it caused.","I finished the new story in a minute."]},{"kind":"reflect","label":"Review","minutes":2,"title":"Which words carried the change?","prompt":"Retell the ending with a stranger’s name in the book instead of your own. Which choice changes? If you still do exactly the same thing, revise your first ending so seeing your own name matters.","rubric":"Check the connection between your goal, the discovery and the new decision. Any ending works if the discovery explains the change. Ask a listener later what you wanted, what surprised you and what you did because of it."}]}},"steps":[{"kind":"trace","reveal":"on-request","label":"Listen","minutes":4,"title":"Hear the decision change","teaches":["turning-point"],"prompt":"Read each line aloud. Pause to predict the next move. Then retell the example in your own words.","lines":[["I rushed to the bakery to buy a birthday cake.","You know the plan before anything goes wrong.","A birthday cake"],["The last cake was already in someone else’s hands.","The character needs a new plan.","The surprise"],["So I bought twelve buns and arranged them around a candle.","The buns solve the problem created by the missing cake. Compare “Then I tied my shoe.” That could happen even if the cake were available. What else might the missing cake make you do?","A decision"]]},{"kind":"practice","objectiveId":"turn","label":"Perform","minutes":4,"title":"Walk into a new scene","learning":{"uses":["turning-point"],"purpose":"apply"},"prompt":"For two minutes, practice a new ending to the bakery story. Now begin again with “At the library, my own name was written in a book I’d never seen.” Tell a new one-minute story without notes. Use the last minute to check what you said.","hint":"Decide why you came to the library. How would seeing your name change your plan?","criteria":["I made the original intention clear.","I named the surprise and a choice it caused.","I finished the new story in a minute."]},{"kind":"reflect","label":"Review","minutes":2,"title":"What changed at the library?","prompt":"Retell the ending as if your name were missing from the book. What would you do instead? If you make the same choice, revise the first ending so the discovery matters. Write the two choices here.","rubric":"Can you connect the original plan, the discovery and the new decision? Many endings can work. A surprise followed by an unrelated action leaves the connection unclear. Later, ask a listener what you wanted, what changed and what you did because of it. Compare their answers with yours."}]}]}]}</script>
 <script id="visuals" type="application/json">[]</script>
 <script>
 'use strict';
@@ -1606,6 +1611,8 @@ function compatible(x){
             entry.attempts.every(a=>a&&Array.isArray(a.tries)&&Array.isArray(a.criteria)&&
               (!Object.hasOwn(a,'activeSeconds')||(Number.isInteger(a.activeSeconds)&&a.activeSeconds>=3&&a.activeSeconds<=3600))&&
               (!Object.hasOwn(a,'coach')||validCoachState(a))&&
+              (!Object.hasOwn(a,'reasoning')||(typeof a.reasoning==='string'&&a.reasoning.length<=1800))&&
+              (!Object.hasOwn(a,'revisited')||(a.revisited===true&&a.hint===true))&&
               (a.confidence==null||['guessing','unsure','confident'].includes(a.confidence)))&&
             validMock(p.lessons[j],entry);
         });
@@ -1890,7 +1897,7 @@ function outcomes(i){
     const unanswered=!!record.mock&&mockValue(task,a)===null;
     const label=unanswered?'Unanswered':practical?met+' / '+task.criteria.length+' criteria met · self-check':
       a.shown?'Solution viewed':!a.ok?(record.mock?'Incorrect':'In progress'):independent?'First try':
-      a.coach?.borrowed?'With prerequisite help':a.coach?.read?'With the reading':a.hint?'With a hint':'After feedback';
+      a.coach?.borrowed?'With prerequisite help':a.coach?.read?'With the reading':a.revisited?'After revisiting the example':a.hint?'With a hint':'After feedback';
     return [{task,a,independent,label,practical,unanswered}];
   });
 }
@@ -1909,7 +1916,7 @@ function verdict(i){
     reason=gap.unanswered?'You left “'+gap.task.title+'” unanswered.':
       log()[i].mock&&!gap.practical?'Review your answer to “'+gap.task.title+'”.':
       missing?'Revisit this self-check from lesson '+(i+1)+' — '+missing:
-      (gap.a.shown?'You viewed the solution to “':gap.a.coach?.borrowed||gap.a.coach?.read?'Try a fresh case without help for “':gap.a.hint?'You used a hint for “':'You retried “')+gap.task.title+'”';
+      (gap.a.shown?'You viewed the solution to “':gap.a.coach?.borrowed||gap.a.coach?.read||gap.a.revisited?'Try a fresh case without help for “':gap.a.hint?'You used a hint for “':'You retried “')+gap.task.title+'”';
   }else if(slower)reason='You asked for smaller steps. Begin with a short review.';
   else if(!advance)reason='You asked for another try with your explanation.';
   else reason=ev.some(x=>x.practical)?'You reported meeting the assessed criteria without hints and checked your explanation.':
@@ -3860,6 +3867,9 @@ const recallDay=86400000;
 function recallTask({objectiveId,check}){
   return {...recallGoals.get(objectiveId).recallChecks[check-1],objectiveId};
 }
+function pairedRecall(tasks){
+  return ['recall','transfer'].every(role=>tasks.some(t=>t.reviewFocus===role));
+}
 function validRecallChoice(entry,unit,used){
   const choice=entry.recallOpening;
   if(!choice||typeof choice!=='object'||Object.keys(choice).length!==2||
@@ -3959,18 +3969,35 @@ function spacedReview(){
     if(w.used+w.reserved+w.needed>w.minutes)return {...view,reason:'budget'};
   }
   const priority=['retry','revisit','supported','uncertain','reported','independent'];
-  const actions=new Map(retentionReport().items.map(item=>[item.objectiveId,item.action]));
-  const rebuild=item=>Number(actions.get(item.objectiveId)==='rebuild');
+  const results=new Map(retentionReport().items.map(item=>[item.objectiveId,item]));
+  const rebuild=item=>Number(results.get(item.objectiveId)?.action==='rebuild');
   due.sort((a,b)=>rebuild(b)-rebuild(a)||Date.parse(a.dueAt)-Date.parse(b.dueAt)||
     priority.indexOf(a.status)-priority.indexOf(b.status));
   view.reason='exhausted';
-  for(const {objectiveId} of due){
+  for(const {objectiveId,status} of due){
     const tasks=recallGoals.get(objectiveId).recallChecks;
-    const focus={rebuild:'foundation',transfer:'transfer'}[actions.get(objectiveId)];
-    const order=tasks.map((_,j)=>j);
+    const result=results.get(objectiveId),action=result?.action;
+    let focus={rebuild:'foundation',transfer:'transfer'}[action];
+    let order=tasks.map((_,j)=>j).filter(j=>!used.has(objectiveId+'/'+(j+1)));
+    if(pairedRecall(tasks)){
+      const last=retentionInstant(result?.lastPracticeAt);
+      const recover=action==='rebuild'||!['independent','reported'].includes(status);
+      if(last===null||now-last<3*recallDay){
+        const count=order.length;
+        order=order.filter(j=>tasks[j].reviewFocus!=='transfer');
+        if(count&&!order.length&&view.reason==='exhausted')view.reason='deferred';
+        focus='recall';
+      }else focus=action==='explain'?'recall':'transfer';
+      if(recover){
+        focus='foundation';
+        order.sort((a,b)=>Number(tasks[a].reviewFocus==='transfer')-Number(tasks[b].reviewFocus==='transfer'));
+      }
+    }else if(action==='explain'){
+      const last=[...result.checks].reverse().find(c=>c.gapDays&&c.outcome!=='skipped');
+      if(last.gapDays>=7)focus='transfer';
+    }
     if(focus)order.sort((a,b)=>Number(tasks[b].reviewFocus===focus)-Number(tasks[a].reviewFocus===focus));
     for(const j of order){
-      if(used.has(objectiveId+'/'+(j+1)))continue;
       if(tasks[j].minutes<=path.lessons[i].openingMinutes)
         return {...view,next:{objectiveId,check:j+1},reason:'ready'};
       view.reason='tooShort';
@@ -4023,6 +4050,7 @@ function reviewPanel(parent){
     priority:'A correction or prerequisite comes first. This review can wait.',
     budget:'The current schedule is short on time. Open Plan to adjust it before review.',
     exhausted:'You’ve seen all the due questions. Ask your tutor for a fresh example.',
+    deferred:'The remaining check uses a changed case. It needs a break of at least three days from this skill.',
     tooShort:'The due questions need more time than the next warm-up allows.'
   };
   if(chosen){
@@ -4044,6 +4072,8 @@ function reviewPanel(parent){
   const why=details(box,'How review timing works');
   add(why,'p','sub','The first check comes after one or two full days. An independent answer on a delayed check doubles the gap, up to 30 days. A hint, retry or uncertain answer brings the gap back to one day.');
   add(why,'p','sub','Each lesson can use one existing warm-up. Starting early keeps the ordinary opening. A self-check stays self-reported. Skipping retires that question without giving credit.');
+  if([...recallGoals.values()].some(g=>pairedRecall(g.recallChecks)))
+    add(why,'p','sub','For skills with both kinds of questions, try a changed case after three to seven days away from that skill. A later opening also works if the first one won’t fit.');
 }
 function recallResult(parent,i){
   const entry=log()[i],opened=entry.recallOpening;
@@ -4079,24 +4109,29 @@ function retentionOutcome(task,a,probe=false){
   const outcome=probe?(a.hint?'supported':a.result==='correct'?'independent':'miss'):firstOutcome(task,a);
   return outcome==='independent'&&['guessing','unsure'].includes(a.confidence)?'uncertain':outcome;
 }
-function summarizeRetention(objectiveId,baseline,checks){
+function summarizeRetention(objectiveId,baseline,checks,lastPractice){
   const afterWeek={independent:0,attempted:0},afterMonth={independent:0,attempted:0};
+  const afterThreeDays={recall:{independent:0,attempted:0},transfer:{independent:0,attempted:0}};
+  const lastPracticeAt=lastPractice===null?null:new Date(lastPractice).toISOString();
   let longestDays=null,action='wait';
-  for(const {outcome,gapDays} of checks){
+  for(const {outcome,gapDays,reviewFocus} of checks){
     if(!(gapDays>=1)||outcome==='skipped')continue;
     const passed=outcome==='independent';
     if(passed||outcome==='miss'){
-      for(const [days,bucket] of [[7,afterWeek],[30,afterMonth]]){
+      const groups=[[7,afterWeek],[30,afterMonth]];
+      if(['recall','transfer'].includes(reviewFocus))groups.push([3,afterThreeDays[reviewFocus]]);
+      for(const [days,bucket] of groups){
         if(gapDays<days)continue;
         bucket.attempted++;
         if(passed)bucket.independent++;
       }
     }
     if(passed)longestDays=Math.max(longestDays||0,gapDays);
-    action=passed?(gapDays>=7?'transfer':'verify'):
-      outcome==='reported'?'observe':outcome==='uncertain'?'verify':'rebuild';
+    if(passed&&reviewFocus==='transfer'&&gapDays>=3)action='explain';
+    else if(passed)action=gapDays>=7||reviewFocus==='recall'?'transfer':'verify';
+    else action=outcome==='reported'?'observe':outcome==='uncertain'?'verify':'rebuild';
   }
-  return {objectiveId,baseline,checks,longestDays,afterWeek,afterMonth,action};
+  return {objectiveId,baseline,checks,longestDays,afterWeek,afterMonth,afterThreeDays,lastPracticeAt,action};
 }
 function retentionReport(){
   const baselines=new Map(),previous=new Map(),results=new Map();
@@ -4130,8 +4165,10 @@ function retentionReport(){
       if(baselines.has(key)&&last&&started!==null&&finished!==null&&outcome){
         const gapDays=last.at!==null&&started>=last.at?Math.floor((started-last.at)/recallDay):null;
         if(!results.has(key))results.set(key,[]);
-        results.get(key).push({lesson,at:new Date(started).toISOString(),kind:task.kind,
-          outcome,gapDays,fromLesson:last.lesson});
+        const event={lesson,at:new Date(started).toISOString(),kind:task.kind,
+          outcome,gapDays,fromLesson:last.lesson};
+        if(task.reviewFocus)event.reviewFocus=task.reviewFocus;
+        results.get(key).push(event);
       }
       touched.add(key);
     }
@@ -4142,8 +4179,12 @@ function retentionReport(){
     }
   }
   const items=[];
-  for(const key of recallGoals.keys()){
-    if(baselines.has(key))items.push(summarizeRetention(key,baselines.get(key),results.get(key)||[]));
+  for(const [key,goal] of recallGoals){
+    if(!baselines.has(key))continue;
+    const item=summarizeRetention(key,baselines.get(key),results.get(key)||[],previous.get(key).at);
+    const roles=goal.recallChecks.map(task=>task.reviewFocus);
+    if(item.action==='transfer'&&roles.includes('recall')&&!roles.includes('transfer'))item.action='verify';
+    items.push(item);
   }
   return {items};
 }
@@ -4158,8 +4199,9 @@ function retentionLabel(event){
 function retentionAdvice(item){
   return {
     rebuild:'Revisit the core decision before taking on a harder case.',
-    verify:'Try another example without help to see whether the result holds.',
+    verify:'Try a fresh prompt from memory to see whether the result holds.',
     transfer:'Apply the same skill in a different situation.',
+    explain:'You got the changed case right. Explain what changed, what stayed the same and why your answer fits.',
     observe:'Demonstrate it again. A self-check records your own assessment.',
     wait:'A fresh question after a break can show what you remember.'
   }[item.action];
@@ -4177,7 +4219,8 @@ function retentionLine(parent,event){
   const detail=add(row,'div');
   add(detail,'strong','',retentionLabel(event));
   const format={choice:'Choice',answer:'Short answer',practice:'Performance'}[event.kind];
-  add(detail,'p','sub',format+(original?'':' · Previous practice in lesson '+event.fromLesson));
+  const focus={foundation:'Foundation',recall:'Familiar task',transfer:'Changed case'}[event.reviewFocus];
+  add(detail,'p','sub',[format,focus,original?'':'Previous practice in lesson '+event.fromLesson].filter(Boolean).join(' · '));
   const inspect=button(row,'Lesson '+event.lesson,()=>finish(event.lesson-1),'plain');
   inspect.setAttribute('aria-label','View lesson '+event.lesson+' results');
 }
@@ -4204,6 +4247,17 @@ function retentionPanel(parent){
         const stat=add(stats,'div');
         add(stat,'span','label',name);
         add(stat,'strong','',count.attempted?count.independent+' of '+count.attempted+' correct':'No scored checks');
+      }
+      const bank=recallGoals.get(item.objectiveId).recallChecks;
+      if(pairedRecall(bank)&&item.checks.some(c=>['recall','transfer'].includes(c.reviewFocus))){
+        add(card,'h3','','After at least three days');
+        const comparison=add(card,'div','retention-stats');
+        for(const [key,label] of [['recall','Familiar task'],['transfer','Changed case']]){
+          const stat=add(comparison,'div'),count=item.afterThreeDays[key];
+          add(stat,'span','label',label);
+          add(stat,'strong','',count.attempted?count.independent+' of '+count.attempted+' correct':'No scored checks');
+        }
+        add(card,'p','sub','These counts compare first answers on familiar tasks and changed cases. They include correct choices and short answers. Ask your tutor to check your reasoning separately.');
       }
     }
     const list=add(card,'ol','retention-list');
@@ -4623,25 +4677,64 @@ function topicReading(panel,topic,a){
   readingSections(example,[topic.example]);
   add(panel,'div','label topic-task','Try it');
 }
+function usesTeaching(check,source){
+  return !!check?.learning?.uses.some(id=>source?.teaches?.includes(id));
+}
+function revisitTeaching(steps,state,index){
+  // All navigation paths, including Previous and the lesson rail, pass through lesson().
+  const at=state.unlocked,check=steps[at],attempt=state.attempts[at],source=steps[index];
+  if(index>=at||state.mock||attempt.ok||attempt.ungraded||state.attempts[index].ungraded||
+     !usesTeaching(check,source)||sourceIssue(source)||sourceIssue(check))return;
+  if(!attempt.hint)attempt.hintAfter=attempt.tries.length;
+  attempt.hint=true;
+  attempt.revisited=true;
+}
+function learningPrompt(panel,task,attempt,steps,index){
+  const apply=task.learning.purpose==='apply';
+  const sources=steps.filter((s,i)=>i<index&&usesTeaching(task,s)&&!sourceIssue(s));
+  const note=add(panel,'div','learning-note');
+  const captions={practice:'Practice',apply:'Apply it in a new case',perform:'Try it yourself',recall:'From memory'};
+  add(note,'strong','',captions[task.learning.purpose]);
+  if(!attempt.ok&&sources.length)add(note,'span','sub',attempt.revisited?
+    'You revisited the example. This attempt includes support.':
+    'Returning to the example records help on this attempt.');
+  if(!apply||task.kind==='practice')return;
+  const area=add(panel,'div','learning-reason');
+  userField(area,attempt,'reasoning','What led you to your answer? · optional',
+    'Name the detail that matters and why. Your first explanation is saved for review.');
+  const field=area.querySelector('textarea');
+  const lock=()=>{
+    if(!attempt.tries.length&&!attempt.shown)return;
+    field.readOnly=true;
+    area.hidden=!field.value.trim();
+    if(!area.hidden&&!area.querySelector('p'))add(area,'p','sub',
+      'Your first explanation is saved. The answer checker only checks the answer.');
+  };
+  lock();
+  return lock;
+}
 function readingIndex(aside,steps,state){
   // Group navigation only. The numbered order and saved attempt offsets never move.
   const topics=[];
   steps.forEach((step,i)=>{
-    if(!step.topic||i>state.unlocked||state.attempts[i].ungraded||sourceIssue(step))return;
-    const checks=[],keys=step.topic.objectives;
+    if(!(step.topic||step.kind==='trace'&&step.teaches)||i>state.unlocked||
+       state.attempts[i].ungraded||sourceIssue(step))return;
+    const checks=[],keys=step.topic?.objectives;
+    let adjacent=!!step.topic;
     for(let j=i+1;j<steps.length;j++){
       const check=steps[j];
       if(check.teaching||!['choice','answer','practice'].includes(check.kind)){
-        if(!keys)break;
+        adjacent=false;
         continue;
       }
-      if(keys&&!keys.includes(check.objectiveId))continue;
+      if(check.learning?!usesTeaching(check,step):keys?!keys.includes(check.objectiveId):!adjacent)continue;
       if(j<=state.unlocked&&!state.attempts[j].ungraded&&!sourceIssue(check))checks.push(j);
     }
     topics.push({i,checks});
   });
   if(!topics.length)return;
-  const menu=details(aside,'Reading topics · '+topics.length);
+  const label=topics.every(t=>steps[t.i].topic)?'Reading topics':'Topics & demonstrations';
+  const menu=details(aside,label+' · '+topics.length);
   menu.className='topic-index';
   for(const {i,checks} of topics){
     const group=add(menu,'div','topic-links');
@@ -4655,7 +4748,7 @@ function readingIndex(aside,steps,state){
       },'topic-jump');
       if(j===state.step)b.setAttribute('aria-current','location');
     };
-    jump(i,steps[i].topic.title);
+    jump(i,steps[i].topic?.title||steps[i].title);
     for(const j of checks)jump(j,(j+1)+' · '+steps[j].title);
   }
   if(state.step!==state.unlocked)
@@ -6078,6 +6171,7 @@ function lesson(index=log()[current].step){
   if(state.diagnostic&&!state.diagnostic.route)return startingCheck(state);
   const steps=stepsFor(current),unit=path.lessons[current];
   if(state.mock?.reviewed)index=steps.length-1;
+  revisitTeaching(steps,state,index);
   state.step=index;
   screen('lesson');
   if(unit.mock&&!state.mock?.reviewed&&index>=(current?1:0))return mockSession(unit,state);
@@ -6098,7 +6192,7 @@ function lesson(index=log()[current].step){
     if(!index)add(panel,'p','reviewnote','Shorter lesson · '+sessions(path)[current][4]);
     if(index===(current?1:0))sourceCard(panel,current);
   }
-  if(task.objectiveId)add(panel,'p','sub hintline','Objective · '+course.objectives.find(o=>o.id===task.objectiveId).label);
+  if(task.objectiveId&&(!task.learning||task.learning.purpose==='practice'))add(panel,'p','sub hintline','Objective · '+course.objectives.find(o=>o.id===task.objectiveId).label);
   if(task.reason)add(panel,'div','reviewnote',task.reason);
   if(task.teaching&&result.teaching?.done){
     const left=task.minutes-(result.teaching.seen.length?task.teaching.minutes:0);
@@ -6112,6 +6206,9 @@ function lesson(index=log()[current].step){
   add(panel,'p','lead',task.prompt);
   if(task.code)lessonCode(panel,task.code);
   coach?.clarify();
+  const predicting=task.coach?.commitFirst&&!result.coach?.options&&!result.ok&&!result.tries.length&&result.selection<0;
+  const lockReason=task.learning&&!predicting&&!result.ungraded&&!sourceIssue(task)?
+    learningPrompt(panel,task,result,steps,index):null;
   if(!sourceIssue(task)&&!result.ungraded){
     watchEvidence(panel,task);
     if(task.claimIds?.length){
@@ -6236,6 +6333,7 @@ function lesson(index=log()[current].step){
     function submit(){
       if(result.selection<0||result.ok)return;
       result.tries.push(result.selection);
+      lockReason?.();
       lockPrediction();
       result.ok=result.selection===task.correct;
       save();show();focusFeedback();
@@ -6271,7 +6369,7 @@ function lesson(index=log()[current].step){
     });
     show();
     if(!result.ok)button(actions,'Show the explanation',()=>{
-      lockPrediction();result.shown=true;result.selection=task.correct;result.ok=true;save();show();focusFeedback();
+      lockPrediction();result.shown=true;lockReason?.();result.selection=task.correct;result.ok=true;save();show();focusFeedback();
     },'plain');
   }else if(task.kind==='trace'){
     function reveal(restoreFocus=false){
@@ -6313,6 +6411,7 @@ function lesson(index=log()[current].step){
       if(!value){say('Give it a try or use the hint.',true);return}
       lockPrediction();
       result.tries.push(value);
+      lockReason?.();
       if(matchesAnswer(task,value)){
         result.ok=true;
         solved();focusFeedback();
@@ -6327,7 +6426,7 @@ function lesson(index=log()[current].step){
     }
     function offerKey(){
       if(!actions.querySelector('.key'))button(actions,'Show a solution',()=>{
-        lockPrediction();result.shown=true;result.ok=true;result.input=task.answers[0];
+        lockPrediction();result.shown=true;lockReason?.();result.ok=true;result.input=task.answers[0];
         input.value=result.input;save();solved();focusFeedback();
       },'plain key');
     }
@@ -6365,7 +6464,7 @@ function lesson(index=log()[current].step){
       label.append(document.createTextNode(criterion));
       checkbox.onchange=()=>{result.criteria[k]=checkbox.checked;save()};
     });
-    if(result.hint&&!result.coach?.borrowed&&!result.coach?.read)say(task.hint,true);
+    if(result.hint&&!result.revisited&&!result.coach?.borrowed&&!result.coach?.read)say(task.hint,true);
     function selfFeedback(){
       const gap=task.criteria.find((_,j)=>!result.criteria[j]);
       const cue=gap?.length>240?'Compare your work with point '+(task.criteria.indexOf(gap)+1)+'. What detail would you add?':
@@ -6452,7 +6551,13 @@ function showEvidence(panel,i){
     const line=add(panel,'div','worked');
     add(line,'strong','',course.objectives?.find(o=>o.id===task.objectiveId)?.label||task.skill||task.label);
     const text=add(line,'div');
-    add(text,'p','',label+(a.hint&&!a.coach?.read&&!a.coach?.borrowed&&!label.includes('hint')?' · hint used':''));
+    add(text,'p','',label+(a.revisited&&!label.includes('revisiting')?' · revisited the example':
+      a.hint&&!a.revisited&&!a.coach?.read&&!a.coach?.borrowed&&!label.includes('hint')?' · hint used':''));
+    if(task.learning&&a.tries.length&&a.reasoning?.trim()&&!sourceIssue(task)&&!a.ungraded){
+      const reasoning=details(text,'Your first explanation · ungraded');
+      reasoning.className='coach-private';
+      add(reasoning,'p','output',a.reasoning);
+    }
     if(a.coach)coachSummary(text,a.coach);
     if(state.mock&&(unanswered||!practical&&!a.ok)){
       mockCorrection(text,task,a);
@@ -6680,7 +6785,7 @@ function objectiveRecord(parent){
       const {label,practical,independent}=marked.get(task);
       const status=practical?'Self-reported':a.shown?'Solution viewed':!a.ok?'Check again':
         independent?(a.confidence==='guessing'?'Check again':'On your own'):'With help';
-      const result=(a.ok?label:'Try again')+(a.hint&&!label.includes('hint')?' · hint used':'');
+      const result=(a.ok?label:'Try again')+(a.hint&&!a.revisited&&!label.includes('hint')?' · hint used':'');
       const prediction=predictionNote(task,a);
       addCheck(task,status,prediction?'Prediction · '+prediction+(label==='First try'?'':' · '+result):result,mapResponse(task,a));
     });
@@ -6825,7 +6930,7 @@ function recordEntry(parent,i,latest){
     if(result.ev.length===1&&!first.practical&&first.a.ok&&!first.a.shown&&first.a.tries.length>1&&
         !record.mock&&record.self==='ready'&&!resolvedSteps(i).some((task,j)=>
           sourceIssue(task)||record.attempts[j+(i?1:0)].ungraded)){
-      detail='Correct on attempt '+first.a.tries.length+(first.a.hint?' with a hint.':' after feedback.');
+      detail='Correct on attempt '+first.a.tries.length+(first.a.revisited?' after revisiting the example.':first.a.hint?' with a hint.':' after feedback.');
     }
     add(row,'p','record-outcome',detail);
   }

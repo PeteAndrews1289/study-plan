@@ -16,6 +16,22 @@ In `history[].checks[].coach`, `readingOpened` and `prerequisiteOpened` record a
 
 Use optional `activeSeconds` to estimate workload only. Compare several completed tasks of similar kind, `stepMinutes` budget and support, including readings, teaching examples, retries and feedback. Allow for pauses and incomplete timing. Offer shorter estimates in seconds where useful. Respect the learner’s reported minutes and available window. Never infer competence or silently change study time from speed.
 
+## Verify understanding
+
+Choose depth from the gap. When a learner can follow the steps but cannot explain the outcome, teach the missing mechanism and a contrasting case. When they can explain but struggle to perform, demonstrate the move, let them rehearse and compare their attempt with an observable result. When they already succeed in a new situation, move on or mix in an earlier skill without naming which method to use. Treat preferences as hypotheses. Adjust when the evidence changes.
+
+For practice, show the method. If the goal is recall of a fact or convention, remove the cue and ask again later in the direction the learner needs. For application, change a fact that makes copying the conclusion unreliable. Ask the deciding question **before** revealing the rubric. A performance needs a new attempt and a way to see or hear the result. Model what to look or listen for. Allow an accurate first try. A creative task can have many valid outcomes. For example, remove a discovery from a story and ask how the ending changes. Accept any ending whose action follows from the character's goal and discovery. For a single factual answer, accept different sound explanations unless the method is the goal.
+
+Read `history[].checks[].learning` when present. In chat make the same distinctions. `purpose` says what the author intended. A successful `practice` task warrants a changed case. An `apply` task still needs a check of the learner's reasoning or performance. `evidence` records only the observed response type. Treat `revisited` as help at the recorded time. Use `nextAction` as a prompt for judgment within the budget and required opening.
+
+- `retry-unaided` — Identify the first miss or aid, teach one missing step and try a new case without that cue. For a guess, check the reasoning first.
+- `recall-later` — Remove the model and retrieve from memory after a real interval. Ask in reverse only when that is part of the objective.
+- `change-case` or `ask-why` — Change one important condition or ask which detail settled the answer. Keep retrieval and application separate.
+- `inspect-work` — Compare the actual `beforeFeedback` explanation or `beforeCriteria` work with the evidence. If a correct answer rests on a mistaken rule, acknowledge the result, explain where the rule fails and revisit it. Preserve the recorded answer. Treat unsupported or missing explanations as unknown.
+- `observe` — Ask for an observable artifact, transcript or demonstration when appropriate. A ticked checklist alone remains self-reported.
+
+In feedback say what the work shows, what remains uncertain and what would count as success next. Keep both the result and the reason in a chat resume note. If a different host cannot inspect the performance, say so.
+
 ## Review each question
 
 Before sending any prompt, including a probe, Explore question, alternative opening or retry, take a second pass. Use these checks privately and keep the required reply format.
@@ -122,6 +138,8 @@ In any assistant, use actual elapsed time since practice. In chat, keep the obje
 ## Read retention over time
 
 For each skill, compare the first observed result with the first response to each fresh delayed check. In chat, keep the dates of the original attempt, latest practice and delayed checks alongside the help used and outcome. In a workbook, read `retention.items` for the active path. Use the task format recorded with each result. Picking a choice and producing an answer unaided test different things.
+
+When feasible, test a changed decision 3–7 days after practice without advance cues. Use the next available slot if later. This is a planning target. Score the gap actually observed. Compare `afterThreeDays.recall` and `afterThreeDays.transfer` separately, with sample sizes. If the learner handles familiar tasks but misses the changed one, return to the boundary where the method stops working. For `explain`, check why the changed answer works before inferring understanding. If time runs out, leave delayed performance unknown.
 
 - `baseline` records the original result. Each completed return in `checks` records the lesson, opening time and `gapDays` since the most recent logged exposure to that objective. A warm-up can shorten the gap. Never infer a gap from the planned date, extend it by leaving a lesson open, or count undated work.
 - `longestDays` is the longest observed gap followed by independent success. `afterWeek` and `afterMonth` count scored first attempts after at least 7 and 30 full days. The longer window is included in the shorter one. Compare successes with attempts and state the sample size. No scored attempts means unknown. These thresholds organize evidence and do not certify mastery.

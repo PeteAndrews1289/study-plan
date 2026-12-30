@@ -98,6 +98,30 @@ Use 2–8 distinct sections, each with a title and text. The example has the sam
 
 For adaptive teaching comparisons, write a real explanation for every method. A method can also use `sections` in the same format between its explanation and example. Teach the reasoning, then withhold a different case until the learner commits to trying. If finding a repeated noun would solve the question, introduce a credible alternative or change a constraint and ask what would still work.
 
+## Link practice to teaching
+
+Choose the smallest format that teaches the missing reasoning or move. A full topic helps when a learner needs a connected explanation. A short demonstration trace can be enough for a physical action or a creative move. Use a reminder only for familiar material. Link each new demand to a source within its own lesson route. A trace can include `"teaches": ["date-an-event", "match-the-record"]`. A later check can include the following field.
+
+```json
+{
+  "learning": {
+    "uses": ["date-an-event", "match-the-record"],
+    "purpose": "apply"
+  }
+}
+```
+
+| Purpose | What the learner does | What the tutor should check |
+| --- | --- | --- |
+| `practice` | Rehearse a move with familiar cues | Is the next independent task fair? |
+| `recall` | Retrieve the fact from memory | Can they recall it later without cues? |
+| `apply` | Decide what to do when an important fact changes | Does their reason use the deciding evidence? |
+| `perform` | Produce an observable result in a `practice` step | Could a reviewer see or hear it? Is a valid different approach accepted? |
+
+IDs use lowercase letters, digits and single hyphens. Define each once per route before use. A skippable `teaching` comparison can link only to its own `practice`. Use a walkthrough for material that later tasks require. Source-protected checks link to protected teaching and include its claims so both stay together on revision. A shorter route can omit an example only if the task includes `coach.prerequisite` covering the missing material. Review that route on its own. Leave diagnostics, opening checks, mocks and follow-ups independent. Older unlinked lessons still work.
+
+The index includes linked demonstrations. A return to a linked example while its check is pending records help and when it happened. Give the learner a fresh try later. On `apply` choices and short answers, a learner can write why before submitting. The workbook locks this note at the first answer. The tutor sees submitted reasoning as `learning.beforeFeedback`. A draft without an answer earns no credit and stays out of the review. For practical work inspect the attempt captured before criteria. Use [the question review](question-review.md) to test these links and [the tutor guide](tutoring.md#verify-understanding) to interpret them.
+
 ## Teach inside an exercise
 
 Plan the explanation before writing the question. For each unfamiliar idea, give a reading and a worked example here or in a preceding walkthrough. Include the method, why it works, and any needed terms. Build a short path back to practice if the learner already knows it. Cover every route a beginner could reach, including a shorter lesson. Never require hunting through links for the actual instruction.
@@ -368,7 +392,8 @@ For example, a learner practicing clear handoffs could use this field on their o
 
 - Use the same `answer`, `choice` or `practice` format as an ordinary check. The enclosing objective supplies the ID. Omit `objectiveId`, `teaching`, `readings` and `claimIds`. Change the case or decision. Avoid reusing a lesson, diagnostic, example or prerequisite prompt. Never give the question or solution in advance.
 - For a changing rule or another fact requiring a source, keep the graded task in a verified, claim-linked lesson. An objective with a claim-linked check cannot carry a private question bank. You can still revisit a separate, self-contained skill in the same course. Never detach a source to enable review.
-- To vary difficulty, optionally tag a recall task with `"reviewFocus": "foundation"` for a single decision or `"reviewFocus": "transfer"` for an unfamiliar application. For a handoff, a foundation check could ask who owns the follow-up. A transfer check could ask for a new handoff after the owner changes. Keep the same objective and a fair way to check the result.
+- Tag a task with `reviewFocus` to distinguish `foundation` for a simpler decision, `recall` for a fresh same-form check or `transfer` for a changed application. A recall-only goal can stay with retrieval. When an objective needs both retrieval and application, include both tags on separate tasks. For a handoff, recall the owner of a new request, then decide what to do when the owner changes. Keep prompts unseen and answers private.
+- With a paired bank the workbook favors an unused changed case at a fitting due opening after at least three full days since practice. Aim for 3–7 days when possible. Earlier difficulties, existing openings, available minutes and deadlines still matter. A later slot is valid. `afterThreeDays` counts tagged first attempts by type. A correct selection still leaves reasoning to verify.
 - The workbook checks [what is due](tutoring.md#check-recall-after-a-delay) again at lesson start. A correction or prerequisite takes priority. Among due skills, revisit delayed difficulties first, then use due date, need and course order. Prefer a fitting unused foundation task after difficulty or a transfer task after independent recall across a week or more. When the preferred variant is unavailable, use the first unused task that fits. Missing times, exhausted questions and unavailable minutes earn no credit. Preserve the original lesson when nothing fits.
 - The path log freezes `recallOpening` with the objective ID and one-based `check` when the lesson starts. Never reorder or replace used variants in a continuing course. A skipped question is retired. Wait a full day before offering another question on that objective. The local checker owns the answers. Use the [Python report](../scripts/recall.py) or [browser implementation](../assets/recall.js) for the current selection.
 

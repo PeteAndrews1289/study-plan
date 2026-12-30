@@ -72,13 +72,13 @@ Each block sums the activities for one slot in order. Use 0 for an unused slot. 
 
 ## Teach the missing step first
 
-Organize the lesson by **reading topic**. Give each unfamiliar topic one coherent mini-lesson before the related exercises. Start with a real decision. Explain the underlying mechanism in connected paragraphs, show why an attractive alternative fails, work a different case and identify one change that would reverse the decision. In a workbook, use a [topic walkthrough](references/workbook.md#reading-topics) for this material. Reserve short reminders for concepts the learner has already met. If time is tight, teach fewer concepts well.
+Organize the lesson around **what the learner needs to decide or do**. Identify the missing idea or move. Teach it before relying on it. For an unfamiliar concept, give a coherent [topic reading](references/workbook.md#reading-topics) with a real decision, connected explanation, tempting mistake and different worked case. For a movement, performance or creative choice, demonstrate it and let the learner try it. Mix formats when useful. Skip a full reading if a brief demonstration supplies everything needed or the learner can already handle a fresh case. Under a tight deadline, reduce scope.
 
 Check every teaching route, including worked and contrasting examples shown before a question. Try solving by matching a repeated word, copying the example’s final operation or picking the only serious answer. If that works, replace the situation and require a decision that depends on the facts. Do the same in live chat.
 
 For every new skill, identify what the learner must already know and what evidence you have. Treat missing evidence as uncertainty. Give a short, usable reading in the lesson itself, a worked example that shows the reasoning, and a different task. Let experienced learners try first. When the learner needs a term, rule or technique, lend just that prerequisite and return to the task. Rephrase confusing instructions without counting that as help with the answer. Follow [the teaching flow](references/tutoring.md) in chat and [the workbook format](references/workbook.md#teach-inside-an-exercise) for files.
 
-Give specific feedback for both success and difficulty. Choose one useful follow-up or explain directly. Save an unassisted check for a different case. Distinguish supported work, a correct choice, self-assessment and reasoning you actually reviewed. Use observed time to improve estimates, never to award credit.
+Link each new demand to the explanation, demonstration or evidence that makes it fair, including on shorter routes. In workbooks use [teaches and learning](references/workbook.md#link-practice-to-teaching). Separate rehearsal from the intended outcome. For recall, test retrieval after a delay. For application, change one consequential fact and ask what changes, what stays true and why. For performance, have the learner demonstrate the skill on a fresh attempt. Check whether a convincing imitation would fail and a different sound response would pass. Give specific feedback, then adapt from the [actual evidence](references/tutoring.md#verify-understanding). Timing informs workload only.
 
 ## Review each question before delivery
 
@@ -104,7 +104,7 @@ When the learner asks to rehearse under assessment conditions, follow the [mock 
 
 When the learner has more than one day, plan [fresh recall checks](references/workbook.md#prepare-spaced-review) for important objectives. Use existing opening minutes. Start from the learner’s actual attempts and elapsed time. Follow the [same timing and evidence rules in chat](references/tutoring.md#check-recall-after-a-delay). Never make up a past result, place a review beyond the deadline or treat a retry as delayed recall.
 
-Use [retention history](references/tutoring.md#read-retention-over-time) to compare the original attempt with fresh, delayed first tries. Measure from the last recorded practice of that skill. Explain how the evidence changes the next lesson. Keep calendar targets and self-assessment separate from demonstrated recall.
+Use [retention history](references/tutoring.md#read-retention-over-time) to compare the original attempt with delayed first tries. Separate similar problems from changed cases. Aim for a fresh application 3–7 days after practice when the schedule permits. Measure the actual gap. Adapt from the result and keep self-assessment separate.
 
 If the learner can return later, offer [one optional delayed check](references/workbook.md#reserve-a-final-return-check) when planning. Agree on the gap and take the minutes from the existing budget. If that would pass the deadline or displace essential practice, ask before changing the plan. Keep any completed course closed. In chat, save the timing and objective in the resume note and ask a fresh question only when the learner returns.
 

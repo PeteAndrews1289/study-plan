@@ -33,6 +33,7 @@ def _first(task, attempt, diagnostic=False):
 def _summary(key, baseline):
     return dict(objectiveId=key, baseline=baseline, checks=[], longestDays=None,
                 afterWeek=dict(independent=0, attempted=0), afterMonth=dict(independent=0, attempted=0),
+                afterThreeDays={role: dict(independent=0, attempted=0) for role in ("recall", "transfer")},
                 action="wait")
 
 
@@ -42,19 +43,31 @@ def _append(item, lesson, task, attempt, started, previous):
     outcome = _first(task, attempt)
     if not outcome:
         return
-    item["checks"].append(dict(lesson=lesson, at=_iso(started), kind=task["kind"], outcome=outcome,
-                               gapDays=days, fromLesson=number))
+    event = dict(lesson=lesson, at=_iso(started), kind=task["kind"], outcome=outcome,
+                 gapDays=days, fromLesson=number)
+    focus = task.get("reviewFocus")
+    if focus:
+        event["reviewFocus"] = focus
+    item["checks"].append(event)
     if not days or outcome == "skipped":
         return
     if outcome in ("independent", "miss"):
-        for threshold, counts in ((7, item["afterWeek"]), (30, item["afterMonth"])):
+        # An untagged question may be novel or routine. Never infer its purpose
+        # from a longer delay, the format, or a successful first answer.
+        groups = [(7, item["afterWeek"]), (30, item["afterMonth"])]
+        if focus in item["afterThreeDays"]:
+            groups.append((3, item["afterThreeDays"][focus]))
+        for threshold, counts in groups:
             if days >= threshold:
                 counts["attempted"] += 1
                 if outcome == "independent":
                     counts["independent"] += 1
     if outcome == "independent":
         item["longestDays"] = max(days, item["longestDays"] or 0)
-        item["action"] = "transfer" if days >= 7 else "verify"
+        if focus == "transfer" and days >= 3:
+            item["action"] = "explain"
+        else:
+            item["action"] = "transfer" if days >= 7 or focus == "recall" else "verify"
     elif outcome == "uncertain":
         item["action"] = "verify"
     elif outcome == "reported":
@@ -114,4 +127,11 @@ def retention_report(goals, path, log):
             prior = previous.get(key, (None, None))[1]
             valid = finished and (not prior or finished >= prior)
             previous[key] = (number, finished if valid else None)
+    for key, item in items.items():
+        latest = previous[key][1]
+        item["lastPracticeAt"] = _iso(latest) if latest else None
+        # Naming a symbol or recalling a convention can be the entire goal.
+        roles = {task.get("reviewFocus") for task in goals[key]["recallChecks"]}
+        if item["action"] == "transfer" and "recall" in roles and "transfer" not in roles:
+            item["action"] = "verify"
     return dict(items=[items[key] for key in goals if key in items])

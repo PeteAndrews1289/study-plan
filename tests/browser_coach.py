@@ -90,6 +90,52 @@ class CoachBrowser(unittest.TestCase):
         self.assertTrue(saved["hint"] and saved["ok"])
         self.assertNotIn("commit", saved["coach"])
 
+    def test_changed_case_commits_only_the_first_explanation_and_revisiting_counts_as_help(self):
+        from revise_workbook import check_evidence
+        trace, task, _ = self.course["paths"][0]["lessons"][0]["steps"]
+        trace["teaches"] = ["track-entrances"]
+        task["learning"] = dict(purpose="apply", uses=["track-entrances"])
+        self.help.pop("commitFirst")
+        self.begin()
+        field = self.panel.locator(".learning-reason textarea")
+        field.fill("The last name wins.")
+        self.assertNotIn("last name", json.dumps(check_evidence(task, self.record(), {})))
+        self.p.reload()
+        self.assertEqual(field.input_value(), "The last name wins.")
+        self.panel.locator(".choice").first.click()
+        self.press("Check my answer")
+        self.assertTrue(field.evaluate("e=>e.readOnly"))
+        self.press("Previous step")
+        self.assertEqual(self.record()["hintAfter"], 1)
+        self.press("Continue")
+        self.assertIn("revisited", self.panel.inner_text())
+        self.panel.locator(".choice").nth(1).click()
+        self.press("Check my answer")
+        self.p.reload()
+        saved = self.record()
+        item = check_evidence(task, saved, {})
+        self.assertEqual(item["learning"]["beforeFeedback"], "The last name wins.")
+        self.assertTrue(item["learning"]["revisited"])
+        self.assertEqual(item["learning"]["nextAction"], "retry-unaided")
+        self.assertEqual(item["status"], "supported")
+        self.assertTrue(field.evaluate("e=>e.readOnly"))
+        self.p.emulate_media(media="print")
+        self.assertFalse(field.is_visible())
+
+    def test_reading_list_alone_is_free_but_reopening_the_demo_records_support(self):
+        trace, task, _ = self.course["paths"][0]["lessons"][0]["steps"]
+        trace["teaches"] = ["cast"]
+        task["learning"] = dict(purpose="recall", uses=["cast"])
+        self.begin()
+        self.p.locator(".topic-index summary").click()
+        self.assertFalse(self.record()["hint"])
+        self.p.locator(".topic-jump").first.click()
+        saved = self.record()
+        self.assertTrue(saved["hint"] and saved["revisited"])
+        self.assertEqual(saved["hintAfter"], 0)
+        self.press("Continue")
+        self.assertEqual(self.panel.locator(".learning-reason").count(), 0)
+
     def test_first_thought_single_probe_and_transfer_survive_reload(self):
         self.begin()
         self.assertEqual(self.panel.locator(".choice").count(), 0)

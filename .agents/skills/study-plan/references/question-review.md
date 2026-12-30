@@ -6,7 +6,7 @@ Apply [the tutor’s question review](tutoring.md#review-each-question) in the l
 
 Review the topic reading (`view.topic`) and each alternative explanation (`view.teaching.options`) alongside the exercise. Read one route at a time, including the worked case, alternative examples and the written version of any visual. Inspect the actual visual separately in the workbook. A learner may see only one route. Check whether each one teaches the missing reasoning and whether someone could copy a sentence or count repeated words to pick an answer. Record the issue and your correction in the item's reason.
 
-The `option-repeat` advisory flags a whole choice that recurs in a question or example. Try a counterexample even when there is no warning. Keep the same surface clues while changing the fact that decides the answer.
+The `option-repeat` advisory flags a choice that recurs in a question or example. `option-copy` looks for a single substantial choice in a heading or teaching passage. `case-copy` flags an application prompt reproduced there. `transfer-template` asks whether a delayed check differs from a familiar prompt only in its numbers. A price crossing a threshold may genuinely change the decision. Decide by trying the task. Keep the same surface clues while changing the fact that decides the answer.
 
 > Two couriers usually cross the same bridge. Today it closes at 08:00, before they depart. Both parcels must arrive by 08:30. A ferry takes both couriers at 08:05 and docks at 08:20. The first courier then needs eight minutes on foot and the second needs twelve. Which parcel can arrive on time? What would change if the ferry docked three minutes late?
 
@@ -30,6 +30,21 @@ The worksheet is a reading aid. Check relevant preceding text, figures, readings
 4. Set `decision` to `keep` only if the task survives review. Use `revise` or `replace` for a problem. Resolve it in the course, then generate another worksheet and reconsider affected questions. Move uncertain judgments to an ungraded discussion in the course itself. A worksheet cannot change grading.
 
 If the saved source check marks a prompt `discussionOnly`, record what needs verification in the response and reason, and set `decision` to `ungraded`. The checker skips that key. Recheck the course if source status changes.
+
+## Check what the lesson taught
+
+For a check with a `learning` link, use the worksheet's `challenge` fields. Keep the notes brief. The same questions apply in chat or when reviewing a course without links.
+
+* **Follow each teaching route.** In `challenge.taught`, each key points to the worksheet row where the teaching occurs. A `.teaching.options[i]` suffix picks one of that row’s explanations. A `.coach.prerequisite` suffix refers to the check’s `view.availableHelp.prerequisite` on a shorter route. For each, name what it teaches that lets a beginner take the next step. Try it without the other explanations. Inspect any hidden walkthrough steps in the course after the blind attempt. Repair an unexplained prerequisite before approving.
+* **For `apply`, try to pass by copying.** Fill `nearMiss` with a convincing mistake. Copy a wrong choice label exactly, type a wrong short answer or describe an observable mistake in a performance. In `reason`, explain why it fails. If copying succeeds, change the task or use it as practice.
+* **Check the deciding fact.** For `apply`, use `changedFact` to name what is different and what would change if that fact were reversed. In `alternative`, give another sound response or another way to justify the one possible result. Rewrite a closed task that has two defensible choices.
+* **Match the evidence.** For `perform`, give a plausible `nearMiss`, the `observable` detail that distinguishes it and a fair `alternative`. An accurate first attempt may need no correction. For `recall`, check that the cue leaves the target to retrieve and plan a delayed attempt. A changed decision is unnecessary for a pure memory goal.
+
+For a story, imagine the model character missed a train and chose to walk. In a new scene, the character must take a fragile sculpture across town in a covered vehicle. A polished retelling that ignores the sculpture is a useful near miss. A taxi and a friend's car could both work. Ask what would change if the character no longer had to carry the sculpture. Check whether the learner can explain the decision.
+
+The checker verifies route coverage and catches a near miss that the answer key would accept. A human or tutor must judge whether the teaching is enough, the changed fact matters, the mistake is plausible and the rubric is fair. The worksheet adds no required fields to legacy items without a `learning` link.
+
+## Test the choice set
 
 For three or more gradable choice questions, test the set too. Before seeing the key, write a `shortcut.rule` someone could use without knowing the subject. In `shortcut.picks`, copy the label this rule would select for each question. Leave a pick empty if the rule cannot decide. Then record the result and your decision in `shortcut.finding`. Compare the same route a learner would see. If the most cautious answer always wins, consider adding a case where the evidence supports a definite conclusion. Avoid artificial patterns in the answer positions.
 

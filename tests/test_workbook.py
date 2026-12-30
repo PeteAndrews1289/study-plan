@@ -138,6 +138,8 @@ class WorkbookTests(unittest.TestCase):
 
     def test_assessment_can_be_performance_only(self):
         task, reflection = self.steps["practice"], self.steps["reflect"]
+        # This standalone assessment omits the worked demonstration and its link.
+        task.pop("learning")
         task["skill"] = "Rim proportions"
         task["minutes"] = 20 - reflection["minutes"]
         self.lessons[0]["steps"] = [task, reflection]
@@ -186,6 +188,7 @@ class WorkbookTests(unittest.TestCase):
 
     def test_reject_missing_answer(self):
         step = self.steps["practice"]
+        step["learning"]["purpose"] = "apply"
         step.update(kind="answer", answers=["1"], success="Yes", retry="Try again")
         validate(self.course)
         step["answers"] = []

@@ -6,6 +6,21 @@ Each person studies two comparable skills with the same model, once with Study P
 
 [Facilitator script and consent questions](study-session.md)
 
+## Try two lesson designs
+
+For a small formative pilot, recruit four to six consenting beginners. Keep this separate from the assistant comparison below. Choose two similarly difficult skills with the same sort of evidence. Check starting knowledge and use the same tutor, time budget and permitted aids throughout. Alternate which skill gets the revised teaching and which lesson comes first. Keep private records outside the repository.
+
+1. Prepare an original lesson and a revised lesson for each skill. Set the criteria before teaching. Decide what a credible mistake would look like and which other answers would be equally valid.
+2. Give each person one original and one revised lesson, on different skills. After each, ask for an unaided attempt with familiar structure and a fresh task that requires applying the idea. Reserve enough time for both.
+3. Return after 3–7 days if possible with unseen tasks. Record the actual gap since the last practice, time used, help, where the learner got stuck and any missing opportunity. Use retrieval for memory goals and observed work for performance goals.
+4. Have a reviewer who cannot see the lesson version score the first responses. For application, compare delayed success on the changed case first. Review the reasoning separately from the answer. Look closely at anyone who passed the familiar check but missed the changed case.
+
+| Anonymous ID | Skill and version | Check and actual gap | First response or work | Evidence and help used | Time | Confusion to address |
+| --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | |
+
+Keep the version column away from the scorer. Use the results to choose the next revision. A missing return is unknown. A small pilot cannot establish general effectiveness. The study tool below uses its own protocol and reporting requirements.
+
 ## Rehearse in a few minutes
 
 Run these commands from the repository root with Python 3.8+. Use a new, private folder outside the checkout. The [local tool](../tools/learning_study.py) uses the standard library. It makes no network calls.

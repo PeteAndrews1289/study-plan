@@ -76,8 +76,8 @@
         {
           "flex": {
             "steps": [1],
-            "activity": "Recall the polite phrase, then order two different drinks aloud.",
-            "tradeoff": "You skip the model conversation. Choose this if you already know how to greet and thank the server in Spanish."
+            "activity": "Recall the polite phrase, then order two drinks and answer the milk question aloud.",
+            "tradeoff": "You skip the model conversation. Choose this if you already know the drink words, how to greet and thank the server and how to accept or decline milk in Spanish."
           },
           "steps": [
             {
@@ -85,6 +85,7 @@
               "label": "Rehearse",
               "minutes": 3,
               "title": "Build one order",
+              "teaches": ["polite-ending", "counter-exchange"],
               "topic": {
                 "title": "How to change an order as you speak",
                 "sections": [
@@ -94,11 +95,11 @@
                   },
                   {
                     "title": "Build the drink in pieces",
-                    "text": "Learn un café and un té as two small units. Each names one drink. You can add con leche, meaning “with milk,” after either one. Un café con leche and un té con leche differ by just one word. Say both aloud and listen for the word that tells the server which drink to make."
+                    "text": "Un café means “a coffee” and un té means “a tea.” Add con leche, meaning “with milk,” after either one. Try these approximate sounds, stressing the capital letters. Café sounds like kah-FEH, té like teh, and con leche like kohn LEH-cheh. Say un café con leche and un té con leche aloud. Listen for the one word that changes the drink. For plain tea, leave off con leche."
                   },
                   {
                     "title": "Leave room for a reply",
-                    "text": "Finish the request politely, then let the server take a turn. If you say everything in one breath, you may thank the server before you have even asked for the drink. In this rehearsal, receiving the cup is your cue for gracias."
+                    "text": "Finish the request with por favor, “please.” Try saying it slowly, roughly por fah-VOR. Then pause. The server may offer you something before handing over the cup. You can say no, gracias, “no, thank you,” to decline the offer. When you receive your drink, gracias on its own thanks the server for it."
                   }
                 ],
                 "example": {
@@ -120,11 +121,12 @@
               "objectiveId": "polite-request",
               "skill": "Polite requests",
               "minutes": 2,
-              "title": "Switch to tea",
+              "title": "Finish the request",
+              "learning": {"uses": ["polite-ending"], "purpose": "recall"},
               "coach": {
                 "prerequisite": {
                   "title": "Which part of the exchange?",
-                  "text": "When you ask for a drink, you are making a request. Save gracias for the moment the server hands you the drink."
+                  "text": "Por favor means “please” when you ask for something. Gracias means “thank you.” The server is still waiting for your order."
                 },
                 "rephrase": "Imagine saying “A tea, please.” The drink is already there in Spanish. Type the two words that finish the request.",
                 "probe": {
@@ -141,7 +143,7 @@
                 ["porfavor", "You have the sounds. Leave a space between the two words."]
               ],
               "retry": "Try the two-word phrase alone, with a space between the words.",
-              "success": "Un té, por favor. You changed the drink and kept the request polite."
+              "success": "Un té, por favor. You supplied the polite ending. Next you’ll choose the drink words yourself."
             },
             {
               "kind": "practice",
@@ -150,6 +152,7 @@
               "skill": "Ordering a drink",
               "minutes": 5,
               "title": "Two visits to the counter",
+              "learning": {"uses": ["polite-ending", "counter-exchange"], "purpose": "perform"},
               "coach": {
                 "reading": {
                   "title": "Build an order you can change",
@@ -158,25 +161,25 @@
                 },
                 "prerequisite": {
                   "title": "What goes in the cup?",
-                  "text": "Un café is a coffee and un té is a tea. Con leche means with milk. Put those words just after the drink name."
+                  "text": "Hola works all day. Buenos días is a morning greeting. Ask for un café for coffee or un té for tea. Add por favor for please. “¿Con leche?” means “With milk?” Say sí to accept or no, gracias to decline. Say gracias when the drink arrives."
                 },
-                "rephrase": "Play two scenes aloud. In the morning you want coffee with milk. In the afternoon you want tea. For each visit, greet the server, order politely, pause and say thank you."
+                "rephrase": "Play both visits in Spanish. Greet the server and order politely each time. Accept the offer of milk with your morning coffee and decline it with your afternoon tea. Thank the server when each cup arrives."
               },
-              "prompt": "Look away from the screen. First, imagine a morning visit and order a coffee with milk. Then imagine an afternoon visit and order a tea. In each scene, greet the server, ask for the drink and thank them when it arrives. Repeat the harder scene once.",
+              "prompt": "You want coffee with milk in the morning and plain tea late in the afternoon. At each visit, greet the server and ask for the drink politely. The server checks “¿Con leche?” Reply, then thank them when the cup arrives. Look away and play both scenes aloud. Write the two replies you gave to the milk question.",
               "criteria": [
-                "I greeted the server in Spanish at both visits.",
-                "I asked for coffee with milk in the first scene and tea in the second.",
-                "I included a polite request and thanked the server when the drink arrived."
+                "My greetings fit both visits. I saved Buenos días for the morning if I used it.",
+                "I ordered coffee first and tea second. My replies accepted milk for the coffee and declined it for the tea.",
+                "I made both requests politely and thanked the server when each cup arrived."
               ],
-              "hint": "Try “Buenos días. Un café con leche, por favor.” For the afternoon, begin with “Hola” and change the drink to “un té.”"
+              "hint": "Try “Buenos días. Un café, por favor.” Use “Sí” to accept milk. In the afternoon try “Hola,” switch to un té and decline milk with “No, gracias.”"
             },
             {
               "kind": "reflect",
               "label": "Review",
               "minutes": 2,
               "title": "Which part stayed the same?",
-              "prompt": "Write the two requests you said. What did you swap out? Mention any part you needed to look up.",
-              "rubric": "Compare your requests with “Un café con leche, por favor” and “Un té, por favor.” The drink changes while por favor can stay at the end. If you missed a part, name the words you want to recall next time."
+              "prompt": "Write the two requests you said. What did you keep and what did you change? How would the afternoon reply change if you decided to have milk after all? Mention any words you looked up.",
+              "rubric": "For example, “Un café, por favor” and “Un té, por favor” keep the polite ending. Adding con leche to the first request also works. For plain tea, “No, gracias” declines the milk. If you change your mind, “Sí” accepts it. Check what the server would put in each cup."
             }
           ]
         },
@@ -190,6 +193,7 @@
               "label": "Notice",
               "minutes": 2,
               "title": "Listen for the clue",
+              "teaches": ["where-or-more"],
               "prompt": "Say the server’s question aloud, then read its meaning. Practice putting the reply in your own voice.",
               "lines": [
                 ["¿Para aquí o para llevar?", "The server asks whether you’ll stay or take the drink away. Aquí means here. To stay, say “Para aquí, por favor.”", "For here or to go?"],
@@ -204,6 +208,7 @@
               "skill": "Understanding café questions",
               "minutes": 2,
               "title": "You have a train to catch",
+              "learning": {"uses": ["where-or-more"], "purpose": "practice"},
               "coach": {
                 "prerequisite": {
                   "title": "How do I hear the two choices?",
@@ -238,6 +243,7 @@
               "skill": "Handling an unexpected question",
               "minutes": 4,
               "title": "One question you can’t predict",
+              "learning": {"uses": ["where-or-more"], "purpose": "perform"},
               "coach": {
                 "reading": {
                   "title": "Listen for the decision the server needs",

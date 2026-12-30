@@ -153,6 +153,8 @@ class KeyboardAccess(unittest.TestCase):
         expect(self.button("Continue")).to_be_focused()
         p.keyboard.press("Enter")
         p.keyboard.press("Tab")
+        expect(p.locator(".learning-reason textarea")).to_be_focused()
+        p.keyboard.press("Tab")
         expect(self.button("A. Ferry landing")).to_be_focused()
         p.keyboard.press("Space")
         self.button("Check my answer").press("Enter")

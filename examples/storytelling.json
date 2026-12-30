@@ -66,6 +66,7 @@
                   "label": "Edit",
                   "minutes": 2,
                   "title": "Change just one detail",
+                  "teaches": ["turning-point"],
                   "prompt": "Speak this scene. “I took the last slice of cake to my neighbor. A moving van was pulling away.” Choose two different endings.",
                   "lines": [
                     ["Try a pursuit.", "I ran after the van to say goodbye. The van suggests that the neighbor is leaving.", "The van is leaving."],
@@ -78,6 +79,7 @@
                   "label": "Perform",
                   "minutes": 6,
                   "title": "Try two endings, then a fresh start",
+                  "learning": {"uses": ["turning-point"], "purpose": "apply"},
                   "prompt": "For four minutes, tell two versions of a lost-key story. Change one detail that forces a different choice. Then put those versions aside. Start with “At the library, my own name was written in a book I’d never seen.” Take one minute to tell that story without notes and one minute to check it.",
                   "hint": "Decide why you came to the library. How would seeing your name change your plan?",
                   "criteria": [
@@ -91,8 +93,8 @@
                   "label": "Review",
                   "minutes": 2,
                   "title": "Which words carried the change?",
-                  "prompt": "Quote a sentence from the library story. Explain why the character would have acted differently without the surprise.",
-                  "rubric": "Name the original plan, the surprise and the new decision. Identify one line to cut or sharpen. Your listener’s understanding is still untested."
+                  "prompt": "Retell the ending with a stranger’s name in the book instead of your own. Which choice changes? If you still do exactly the same thing, revise your first ending so seeing your own name matters.",
+                  "rubric": "Check the connection between your goal, the discovery and the new decision. Any ending works if the discovery explains the change. Ask a listener later what you wanted, what surprised you and what you did because of it."
                 }
               ]
             }
@@ -104,11 +106,12 @@
               "label": "Listen",
               "minutes": 4,
               "title": "Hear the decision change",
+              "teaches": ["turning-point"],
               "prompt": "Read each line aloud. Pause to predict the next move. Then retell the example in your own words.",
               "lines": [
                 ["I rushed to the bakery to buy a birthday cake.", "You know the plan before anything goes wrong.", "A birthday cake"],
                 ["The last cake was already in someone else’s hands.", "The character needs a new plan.", "The surprise"],
-                ["So I bought twelve buns and arranged them around a candle.", "The buns solve the problem. Try a different solution that would also fit.", "A decision"]
+                ["So I bought twelve buns and arranged them around a candle.", "The buns solve the problem created by the missing cake. Compare “Then I tied my shoe.” That could happen even if the cake were available. What else might the missing cake make you do?", "A decision"]
               ]
             },
             {
@@ -117,6 +120,7 @@
               "label": "Perform",
               "minutes": 4,
               "title": "Walk into a new scene",
+              "learning": {"uses": ["turning-point"], "purpose": "apply"},
               "prompt": "For two minutes, practice a new ending to the bakery story. Now begin again with “At the library, my own name was written in a book I’d never seen.” Tell a new one-minute story without notes. Use the last minute to check what you said.",
               "hint": "Decide why you came to the library. How would seeing your name change your plan?",
               "criteria": [
@@ -130,8 +134,8 @@
               "label": "Review",
               "minutes": 2,
               "title": "What changed at the library?",
-              "prompt": "Quote the decision you made in the library story. Which earlier detail explains it?",
-              "rubric": "Name your original plan and show how finding your name changed it. If the decision would have been the same either way, try a different ending. A listener can check clarity later."
+              "prompt": "Retell the ending as if your name were missing from the book. What would you do instead? If you make the same choice, revise the first ending so the discovery matters. Write the two choices here.",
+              "rubric": "Can you connect the original plan, the discovery and the new decision? Many endings can work. A surprise followed by an unrelated action leaves the connection unclear. Later, ask a listener what you wanted, what changed and what you did because of it. Compare their answers with yours."
             }
           ]
         }

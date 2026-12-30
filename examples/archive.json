@@ -18,14 +18,14 @@
       "id": "caption",
       "area": "Reading evidence",
       "label": "Write a defensible caption",
-      "criterion": "Match a date to the event the record actually names. Leave the date of a different event open."
+      "criterion": "Match each date to the event and object the record identifies. Revise only the claims that new evidence settles."
     }
   ],
   "paths": [
     {
       "name": "At the cataloguing desk",
-      "detail": "Read an accession slip, choose a caption and mark what the records leave open.",
-      "goal": "Choose a caption you can defend from the record alone, then name what you still need to find out.",
+      "detail": "Read the records, choose a caption and revise it when a new document arrives.",
+      "goal": "Use each date for the event it records. Explain which claims a new document changes and which it leaves open.",
       "omit": "Assume each record is genuine. We’ll leave the work of authenticating it for later.",
       "groups": [
         {
@@ -37,8 +37,8 @@
               9,
               9,
               "The glass plate",
-              "Work from an envelope and a register. Choose one line for the exhibition label.",
-              "Explain which event the date records and why the date of the other event is still open."
+              "Choose one line for the exhibition label, then revise it using a second record.",
+              "Explain which event each date records and what you still need to find out."
             ]
           ]
         }
@@ -67,16 +67,17 @@
                 }
               ],
               "title": "The envelope",
+              "teaches": ["date-the-event", "match-the-object"],
               "prompt": "Examine the record before you read the note.",
               "lines": [
                 [
                   "Envelope, postmarked 12 May 1934. Inside, a print of the town square.",
-                  "The mark dates the trip through the post. Even if the print travelled in that envelope, the camera could have clicked years earlier.",
+                  "Read the action beside the date. A postmark tells you when the envelope passed through the post. The camera could have clicked years earlier. The same distinction matters for names. The person who sent the print could be someone other than the photographer.",
                   "The postmark dates the envelope."
                 ],
                 [
                   "Artist’s notebook, 4 April 1931. ‘Photographed the square from the clock tower today.’",
-                  "The note dates a photograph. We still need a way to connect this particular print to that entry. A matching negative number would help.",
+                  "This dates a photograph of the square. Several might show that view. A matching negative number would tie the entry to this particular image. A photographer’s exposure log works the same way. It lists when each picture was taken and can identify it by plate number.",
                   "Check the link to this object."
                 ]
               ]
@@ -87,15 +88,16 @@
               "label": "Choose",
               "minutes": 3,
               "title": "One line for the wall",
-              "prompt": "The register says ‘Glass plate 82. View of the ferry landing. Donated by M. Bell on 9 June 1922.’ The plate itself has no date. Which caption stays within the evidence?",
+              "learning": {"uses": ["date-the-event", "match-the-object"], "purpose": "apply"},
+              "prompt": "The register says ‘Glass plate 82. View of the ferry landing. Donated by M. Bell on 9 June 1922.’ The plate has no date. Which caption uses the name and date only where the register supports them?",
               "choices": [
-                "Ferry landing, photographed by M. Bell in 1922.",
-                "Ferry landing. Glass plate donated by M. Bell in 1922. Date of photograph unknown.",
-                "Ferry landing, taken on 9 June 1922. Photographer unknown."
+                "Ferry landing. Photograph by M. Bell, donated on 9 June 1922.",
+                "Ferry landing. M. Bell donated this plate on 9 June 1922.",
+                "Ferry landing. Photograph taken on 9 June 1922, donated by M. Bell."
               ],
               "correct": 1,
               "feedback": [
-                "The register identifies the donor. It leaves both the photographer and exposure date open.",
+                "The donation date fits. The word ‘by’ in the register tells us who gave the plate. What would tell us who took the picture?",
                 "The register dates the donation. This caption names the donor and leaves the exposure date open.",
                 "The day is recorded precisely, but it belongs to the donation. There is no dated exposure note."
               ]
@@ -104,9 +106,9 @@
               "kind": "reflect",
               "label": "Defend",
               "minutes": 3,
-              "title": "A visitor asks",
-              "prompt": "A visitor says the date is right there in the register. Explain why you chose your wording, then suggest one record that could settle the missing date.",
-              "rubric": "Identify the donation as the dated event. Explain that taking the photograph was a different event. Suggest an exposure log tied to plate 82, or another dated record that identifies the exact image."
+              "title": "A new record arrives",
+              "prompt": "An unsigned exposure log for this collection turns up. It reads ‘Plate 82. Ferry landing. Exposed 3 May 1919.’ A visitor asks whether M. Bell took the photo in 1922. Write a revised caption, then tell the visitor which detail links the records and what remains unknown.",
+              "rubric": "One possible caption is “Ferry landing, 3 May 1919. Glass plate donated by M. Bell on 9 June 1922.” Plate 82 links the image to the exposure date. The donation date stays the same, and neither record names the photographer. If you still wrote “date unknown,” check what the matching plate number now lets you say."
             }
           ]
         }
@@ -119,17 +121,17 @@
           "label": "Catalogue",
           "minutes": 3,
           "title": "The travel diary",
-          "prompt": "A binder’s invoice dated 18 March 1908 says ‘Rebound the green travel diary, volume 4, today.’ The entries in the diary carry no dates. Which statement can you put in the catalogue?",
+          "prompt": "A binder’s invoice says ‘18 March 1908. Rebound green travel diary, volume 4.’ Inside volume 4, page 12 reads ‘I’m writing this on 8 July 1905 about the crossing last summer.’ Which catalogue entry dates both documented events correctly?",
           "choices": [
-            "Volume 4 was rebound on 18 March 1908. The dates of the entries are unknown.",
-            "The last journey in volume 4 ended in March 1908.",
-            "The traveller wrote volume 4 on 18 March 1908."
+            "Page 12 written 8 July 1905. Volume 4 rebound 18 March 1908.",
+            "Crossing made 8 July 1905. Volume 4 rebound 18 March 1908.",
+            "Page 12 writing date unknown. Volume 4 rebound 18 March 1908."
           ],
           "correct": 0,
           "feedback": [
-            "The invoice establishes a binding date. It does not date the writing or journey.",
-            "No record here ties the invoice to the date a journey ended.",
-            "The invoice gives a day for the binding work. It gives no day for the writing."
+            "The writer dates the act of writing on page 12. The binder dates the work on volume 4. The crossing happened earlier.",
+            "The writer describes a trip from the previous summer. July 8 dates the writing.",
+            "The invoice alone would leave the writing date open. Page 12 explicitly tells you when the writer wrote that entry."
           ]
         }
       }

@@ -111,13 +111,24 @@ def read_saved(page):
                     require(type(attempt["hintAfter"]) is int
                             and 0 <= attempt["hintAfter"] <= len(attempt["tries"]),
                             "Invalid hint timing")
-                if "coach" in attempt or "activeSeconds" in attempt:
+                if {"coach", "activeSeconds", "reasoning", "revisited"}.intersection(attempt):
                     j = index - int(i != 0)
                     require(j >= 0 and index <= entry["unlocked"] and "mock" not in unit and steps[j]["kind"] in CHECKS
                             and ("diagnostic" not in entry or entry["diagnostic"]["route"]),
                             "Coaching and timing are for ordinary exercises only")
                     if "coach" in attempt:
                         validate_coach_attempt(steps[j], attempt)
+                    if "reasoning" in attempt:
+                        require(steps[j].get("learning", {}).get("purpose") == "apply"
+                                and steps[j]["kind"] in ("choice", "answer")
+                                and isinstance(attempt["reasoning"], str) and len(attempt["reasoning"]) <= 1800,
+                                "Invalid written reasoning for an application")
+                    if "revisited" in attempt:
+                        uses = steps[j].get("learning", {}).get("uses", [])
+                        require(attempt["revisited"] is True and attempt.get("hint") is True
+                                and "hintAfter" in attempt
+                                and any(set(uses).intersection(s.get("teaches", [])) for s in steps[:j]),
+                                "A revisited example needs a linked earlier step and recorded help")
                     if "activeSeconds" in attempt:
                         require(type(attempt["activeSeconds"]) is int and 3 <= attempt["activeSeconds"] <= 3600
                                 and attempt.get("ok") is True and not attempt["shown"]
@@ -229,6 +240,32 @@ def coach_evidence(task, attempt):
     return dict(data, ungraded=True) if data else None
 
 
+def learning_evidence(task, attempt):
+    """Describe what the interaction can establish. Only the reviewer interprets prose."""
+    data = dict(task["learning"])
+    if attempt.get("revisited"):
+        data["revisited"] = True
+    if task["kind"] == "practice":
+        data.update(evidence="self-check", nextAction="observe")
+        if isinstance(attempt.get("beforeCriteria"), str) and attempt["beforeCriteria"].strip():
+            data["nextAction"] = "inspect-work"
+    else:
+        data["evidence"] = "selection" if task["kind"] == "choice" else "short-answer"
+        if attempt["tries"] and attempt.get("reasoning", "").strip():
+            data["beforeFeedback"] = attempt["reasoning"]
+        if check_status(task, attempt) != "independent":
+            data["nextAction"] = "retry-unaided"
+        elif data["purpose"] == "practice":
+            data["nextAction"] = "change-case"
+        elif data["purpose"] == "recall":
+            data["nextAction"] = "recall-later"
+        elif "beforeFeedback" in data:
+            data["nextAction"] = "inspect-work"
+        else:
+            data["nextAction"] = "ask-why"
+    return data
+
+
 def check_evidence(task, attempt, issues):
     responses = attempt["tries"]
     if task["kind"] == "choice":
@@ -245,6 +282,9 @@ def check_evidence(task, attempt, issues):
     if "hintAfter" in attempt:
         item["attemptsBeforeHint"] = attempt["hintAfter"]
     if not withheld:
+        if "learning" in task and (responses or attempt["ok"] or attempt.get("compared")):
+            item["learning"] = learning_evidence(task, attempt)
+            item["prompt"] = task["prompt"]
         if "coach" in attempt:
             coach = coach_evidence(task, attempt)
             if coach:
@@ -453,7 +493,8 @@ def _new_trial(step, original, objectives, history):
             and step.get("kind") in ("answer", "choice") and isinstance(step.get("objectiveId"), str)
             and (step["objectiveId"], "prepared") in required_checks(original),
             "Use a keep reference for existing teaching. Add a comparison only to a scheduled independent check")
-    allowed = {"kind", "label", "title", "minutes", "prompt", "skill", "code", "objectiveId", "revisit", "teaching"}
+    allowed = {"kind", "label", "title", "minutes", "prompt", "skill", "code", "objectiveId",
+               "revisit", "teaching", "teaches", "learning"}
     allowed.update(("answers", "hint", "success", "retry", "field", "errors", "spacing")
                    if step["kind"] == "answer" else ("choices", "correct", "feedback"))
     require(step.keys() <= allowed, "Supply only the teaching comparison and its fresh check")

@@ -5,6 +5,9 @@ const recallDay=86400000;
 function recallTask({objectiveId,check}){
   return {...recallGoals.get(objectiveId).recallChecks[check-1],objectiveId};
 }
+function pairedRecall(tasks){
+  return ['recall','transfer'].every(role=>tasks.some(t=>t.reviewFocus===role));
+}
 function validRecallChoice(entry,unit,used){
   const choice=entry.recallOpening;
   if(!choice||typeof choice!=='object'||Object.keys(choice).length!==2||
@@ -104,18 +107,35 @@ function spacedReview(){
     if(w.used+w.reserved+w.needed>w.minutes)return {...view,reason:'budget'};
   }
   const priority=['retry','revisit','supported','uncertain','reported','independent'];
-  const actions=new Map(retentionReport().items.map(item=>[item.objectiveId,item.action]));
-  const rebuild=item=>Number(actions.get(item.objectiveId)==='rebuild');
+  const results=new Map(retentionReport().items.map(item=>[item.objectiveId,item]));
+  const rebuild=item=>Number(results.get(item.objectiveId)?.action==='rebuild');
   due.sort((a,b)=>rebuild(b)-rebuild(a)||Date.parse(a.dueAt)-Date.parse(b.dueAt)||
     priority.indexOf(a.status)-priority.indexOf(b.status));
   view.reason='exhausted';
-  for(const {objectiveId} of due){
+  for(const {objectiveId,status} of due){
     const tasks=recallGoals.get(objectiveId).recallChecks;
-    const focus={rebuild:'foundation',transfer:'transfer'}[actions.get(objectiveId)];
-    const order=tasks.map((_,j)=>j);
+    const result=results.get(objectiveId),action=result?.action;
+    let focus={rebuild:'foundation',transfer:'transfer'}[action];
+    let order=tasks.map((_,j)=>j).filter(j=>!used.has(objectiveId+'/'+(j+1)));
+    if(pairedRecall(tasks)){
+      const last=retentionInstant(result?.lastPracticeAt);
+      const recover=action==='rebuild'||!['independent','reported'].includes(status);
+      if(last===null||now-last<3*recallDay){
+        const count=order.length;
+        order=order.filter(j=>tasks[j].reviewFocus!=='transfer');
+        if(count&&!order.length&&view.reason==='exhausted')view.reason='deferred';
+        focus='recall';
+      }else focus=action==='explain'?'recall':'transfer';
+      if(recover){
+        focus='foundation';
+        order.sort((a,b)=>Number(tasks[a].reviewFocus==='transfer')-Number(tasks[b].reviewFocus==='transfer'));
+      }
+    }else if(action==='explain'){
+      const last=[...result.checks].reverse().find(c=>c.gapDays&&c.outcome!=='skipped');
+      if(last.gapDays>=7)focus='transfer';
+    }
     if(focus)order.sort((a,b)=>Number(tasks[b].reviewFocus===focus)-Number(tasks[a].reviewFocus===focus));
     for(const j of order){
-      if(used.has(objectiveId+'/'+(j+1)))continue;
       if(tasks[j].minutes<=path.lessons[i].openingMinutes)
         return {...view,next:{objectiveId,check:j+1},reason:'ready'};
       view.reason='tooShort';
@@ -168,6 +188,7 @@ function reviewPanel(parent){
     priority:'A correction or prerequisite comes first. This review can wait.',
     budget:'The current schedule is short on time. Open Plan to adjust it before review.',
     exhausted:'You’ve seen all the due questions. Ask your tutor for a fresh example.',
+    deferred:'The remaining check uses a changed case. It needs a break of at least three days from this skill.',
     tooShort:'The due questions need more time than the next warm-up allows.'
   };
   if(chosen){
@@ -189,6 +210,8 @@ function reviewPanel(parent){
   const why=details(box,'How review timing works');
   add(why,'p','sub','The first check comes after one or two full days. An independent answer on a delayed check doubles the gap, up to 30 days. A hint, retry or uncertain answer brings the gap back to one day.');
   add(why,'p','sub','Each lesson can use one existing warm-up. Starting early keeps the ordinary opening. A self-check stays self-reported. Skipping retires that question without giving credit.');
+  if([...recallGoals.values()].some(g=>pairedRecall(g.recallChecks)))
+    add(why,'p','sub','For skills with both kinds of questions, try a changed case after three to seven days away from that skill. A later opening also works if the first one won’t fit.');
 }
 function recallResult(parent,i){
   const entry=log()[i],opened=entry.recallOpening;

@@ -9,7 +9,7 @@ import sys
 import unicodedata
 
 from build_workbook import CHECKS, activity_groups, require, validate
-from question_signals import signals
+from question_signals import number_pattern, signals
 from source_check import claim_issues
 
 
@@ -84,33 +84,42 @@ def check_display(location, task):
         require(all(visible(value) for value in values), f"{location} needs visible {key}")
 
 
+def _with_teaching(entries):
+    """Resolve local links independently on each route, including unseen routes."""
+    group = None
+    for location, task in entries:
+        prefix, _, index = location.rpartition(".steps[")
+        if group != prefix:
+            group, sequence, linked, taught = prefix, {}, {}, {}
+        sources = {}
+        if prefix and index.rstrip("]").isdigit():
+            for key in task.get("teaches", ()):
+                taught[key] = (location, task)
+            # Older courses group an example with the next run of exercises
+            # or with later exercises of a named objective.
+            if task["kind"] not in CHECKS or "teaching" in task:
+                sequence = {}
+            if "topic" in task:
+                if "objectives" in task["topic"]:
+                    linked.update(dict.fromkeys(task["topic"]["objectives"], {location: task}))
+                else:
+                    sequence = {location: task}
+            if "learning" in task:
+                # A previously shortened plan may no longer contain the trace.
+                sources = dict(taught[key] for key in task["learning"]["uses"] if key in taught)
+            elif task["kind"] in CHECKS and "teaching" not in task:
+                sources = linked.get(task.get("objectiveId"), sequence)
+        yield location, task, sources
+
+
 def findings(entries):
     """Report possible giveaways without including the questions or the key."""
     notes = []
     seen = {}
     positions = {}
-    group, sequence = None, None
-    linked = {}
-    for location, task in entries:
-        # Examples follow their objective or the immediately following run of
-        # checks. Never combine mutually exclusive routes or different lessons.
-        prefix, _, index = location.rpartition(".steps[")
-        if group != prefix:
-            group, sequence, linked = prefix, None, {}
-        example = None
-        if prefix and index.rstrip("]").isdigit():
-            if task["kind"] not in CHECKS or "teaching" in task:
-                sequence = None
-            if "topic" in task:
-                topic = task["topic"]
-                passage = topic["example"]["text"]
-                if "objectives" in topic:
-                    linked.update(dict.fromkeys(topic["objectives"], passage))
-                else:
-                    sequence = passage
-            elif task["kind"] in CHECKS and "teaching" not in task:
-                example = linked.get(task.get("objectiveId"), sequence)
-        for code, message in signals(task, earlier_example=example):
+    for location, task, sources in _with_teaching(entries):
+        earlier = (source for key, source in sources.items() if key != location)
+        for code, message in signals(task, sources=earlier):
             notes.append((location, code, message))
         if task["kind"] not in CHECKS:
             continue
@@ -155,6 +164,23 @@ def teaching_gaps(course):
                            "Leave deliberate retrieval or assessment unaided.")
 
 
+def transfer_templates(course):
+    """A familiar question with other quantities can be useful recall or genuine transfer."""
+    if not any(goal.get("recallChecks") for goal in course.get("objectives", [])):
+        return
+    seen = {(task["objectiveId"], number_pattern(task))
+            for path in course["paths"] for lesson in path["lessons"]
+            for _, steps in activity_groups(lesson) for task in steps if task["kind"] in CHECKS}
+    for i, goal in enumerate(course["objectives"]):
+        for j, task in enumerate(goal.get("recallChecks", ())):
+            pattern = number_pattern(task)
+            if pattern and task.get("reviewFocus") == "transfer" and (goal["id"], pattern) in seen:
+                yield (f"objectives[{i}].recallChecks[{j}]", "transfer-template",
+                       "Only the numbers in this prompt changed. Confirm that a different decision is "
+                       "needed or use it to check recall.")
+            seen.add((goal["id"], pattern))
+
+
 def show_advisories(notes):
     for location, code, message in notes:
         print(f"  {location} [{code}] {message}", file=sys.stderr)
@@ -171,11 +197,20 @@ def _reading_text(block):
 
 def _view(task):
     # Deliberately select fields. Never copy the task, the solution, or a learner log.
-    view = {k: task[k] for k in ("title", "prompt", "code", "field", "caption", "observation", "original")
-            if isinstance(task.get(k), str)}
+    fields = ["title", "prompt", "code", "field"]
+    if task["kind"] == "document":
+        fields.extend(("caption", "observation"))
+    if task["kind"] in ("probe", "transfer", "rephrase"):
+        fields.append("original")
+    view = {k: task[k] for k in fields if isinstance(task.get(k), str)}
     if "coach" in task:
-        view["availableHelp"] = {k: v for k, v in task["coach"].items()
-                                 if k in ("reading", "prerequisite", "rephrase", "commitFirst")}
+        coach = task["coach"]
+        help_view = {k: coach[k] for k in ("rephrase", "commitFirst") if k in coach}
+        for name in ("reading", "prerequisite"):
+            if name in coach:
+                block = coach[name]
+                help_view[name] = {k: block[k] for k in ("title", "text", "example") if k in block}
+        view["availableHelp"] = help_view
     if "teaching" in task:
         view["teaching"] = dict(options=[_reading_text(entry) for entry in task["teaching"]["options"]])
     if "topic" in task:
@@ -187,20 +222,48 @@ def _view(task):
     return view
 
 
+def _challenge(location, task, sources, omitted):
+    """Point to worksheet rows by location. Keep author IDs and hidden solutions out."""
+    routes = {}
+    for source_id, source in sources.items():
+        if "teaching" in source:
+            for index in range(len(source["teaching"]["options"])):
+                routes[f"{source_id}.teaching.options[{index}]"] = ""
+        else:
+            routes[source_id] = ""
+    covered = {key for source in sources.values() for key in source.get("teaches", ())}
+    if (location not in omitted and omitted.intersection(sources)
+            or set(task["learning"]["uses"]) - covered):
+        routes[location + ".coach.prerequisite"] = ""
+    result = dict(taught=routes)
+    if task["learning"]["purpose"] == "apply":
+        result.update(nearMiss="", changedFact="", alternative="")
+    elif task["learning"]["purpose"] == "perform":
+        result.update(nearMiss="", observable="", alternative="")
+    return result
+
+
 def worksheet(course):
     """A private, key-free first read. Bind even the unseen key, readings and prior examples."""
     canonical = json.dumps(course, sort_keys=True, allow_nan=False, separators=(",", ":"))
     blocked = claim_issues(course)
+    omitted = {f"paths[{i}].lessons[{j}].steps[{number - 1}]"
+               for i, path in enumerate(course["paths"]) for j, lesson in enumerate(path["lessons"])
+               for number in lesson.get("flex", {}).get("steps", ())}
     rows = []
-    for location, task in items(course):
+    for location, task, sources in _with_teaching(items(course)):
         row = dict(id=location, kind=task["kind"], view=_view(task),
                    response="", reason="", decision="")
         if blocked.keys() & set(task.get("claimIds", [])):
             row["view"]["discussionOnly"] = True
             for key in ("availableHelp", "teaching", "topic"):
                 row["view"].pop(key, None)
-        elif task["kind"] == "choice":
-            row["optionReasons"] = [""] * len(task["choices"])
+        else:
+            if task["kind"] == "choice":
+                row["optionReasons"] = [""] * len(task["choices"])
+            if "learning" in task:
+                row["view"]["purpose"] = task["learning"]["purpose"]
+                row["challenge"] = _challenge(location, task, sources, omitted)
         rows.append(row)
     context = {}
     for i, path in enumerate(course["paths"]):
@@ -210,10 +273,43 @@ def worksheet(course):
                 context[f"paths[{i}].lessons[{j}]"] = lesson["mock"]["brief"]
     sheet = dict(format=1, edition=hashlib.sha256(canonical.encode()).hexdigest(),
                  reviewer="", context=context, items=rows)
+    if any("challenge" in row for row in rows):
+        sheet["reviewGuide"] = dict(
+            taught="For each linked route, what does it teach that the task needs? Try without the other options.",
+            nearMiss="Try copying the model. Give a plausible wrong choice label, answer or action. "
+                     "Use reason to show why it fails.",
+            changedFact="Which change forces a decision? What would stay true if you reversed it?",
+            observable="What would a listener or observer notice? Allow an accurate first try.",
+            alternative="Give a different valid response or another way to justify the same result.")
     choices = [row for row in rows if "optionReasons" in row]
     if len(choices) >= 3:
         sheet["shortcut"] = dict(rule="", picks={row["id"]: "" for row in choices}, finding="")
     return sheet
+
+
+def _check_challenge(location, task, blank, row):
+    from diagnostics import matches_answer
+    packet = row.get("challenge")
+    routes = packet.get("taught") if isinstance(packet, dict) else None
+    require(isinstance(routes, dict) and routes.keys() == blank["challenge"]["taught"].keys()
+            and routes and all(map(visible, routes.values())),
+            f"{location} needs a prerequisite check on every linked teaching route.")
+    if task["learning"]["purpose"] in ("practice", "recall"):
+        return
+    performance = task["learning"]["purpose"] == "perform"
+    fields = ("nearMiss", "observable" if performance else "changedFact", "alternative")
+    require(all(visible(packet.get(key)) for key in fields),
+            f"{location} needs a near miss, an observable criterion and a valid alternative." if performance else
+            f"{location} needs a near miss, a changed fact and a valid alternative explanation.")
+    near = packet["nearMiss"]
+    if task["kind"] == "choice":
+        require(near in task["choices"] and near != row["response"],
+                f"{location} needs one plausible wrong choice copied exactly as the near miss.")
+    elif task["kind"] == "answer":
+        require(not matches_answer(task, near),
+                f"{location} accepts the proposed near miss. Check the key and the reasoning.")
+    require(len({value.rstrip() for value in (near, packet["alternative"], row["response"])}) == 3,
+            f"{location} needs a distinct response, near miss and alternative explanation.")
 
 
 def _check_shortcut(choices, shortcut):
@@ -270,6 +366,8 @@ def verify(course, review):
         if task["kind"] == "answer":
             require(matches_answer(task, row["response"]),
                     f"{location} disagrees with the accepted answers. Check for valid alternatives.")
+        if "challenge" in blank:
+            _check_challenge(location, task, blank, row)
     score = _check_shortcut(choices, review.get("shortcut")) if "shortcut" in expected else None
     return review["reviewer"], score
 
@@ -301,6 +399,7 @@ def check_build(course, review_path=None, *, quiet=False):
     entries = list(items(course))
     notes = findings(entries)
     notes.extend(teaching_gaps(course))
+    notes.extend(transfer_templates(course))
     status = f"review recorded ({reviewer})" if reviewer else "automated checks only"
     if score:
         hits, attempts, total = score

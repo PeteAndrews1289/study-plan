@@ -1128,6 +1128,11 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
   body[data-study] label:has(textarea),body[data-study] label:has(input:not([type])){border-bottom:1px solid #999}
 }
 .coach-aid,.coach-follow,.coach-rephrase{max-width:65ch;overflow-wrap:anywhere}
+.learning-note{display:flex;flex-wrap:wrap;gap:.35em 1em;align-items:baseline;margin:12px 0;color:var(--green)}
+.learning-reason{max-width:62ch;margin:1rem 0}
+.learning-reason textarea[readonly]{background:transparent}
+.learning-reason p{margin-block-start:4px}
+@media print{.learning-reason{display:none!important}}
 .topic-index,.topic-article,.topic-body{overflow-wrap:anywhere}
 .lesson .topic-index{padding:8px 0;margin:8px 0 12px;border-block:1px solid var(--line);max-width:100%}
 .lesson .topic-index summary{padding:6px 0;font-size:.94rem;color:var(--green)}
@@ -1444,7 +1449,7 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
 </template>
 
 <script id="progress" type="application/json">null</script>
-<script id="data" type="application/json">{"id":"fair-ratios","subject":"math","title":"Run the neighborhood fair","request":"Help me adjust an order, a recipe or a schedule when the numbers change. I want to know why my new total works.","facts":["Everyday ratios","7 short sessions","41 minutes total"],"limit":41,"question":"The fair opens in a week. If the team changes an order, how will you work out the new total?","rhythm":"Visit one station each day. The first visit takes five minutes. Each later visit adds one minute to recall the previous decision.","lessonNote":"Use scrap paper if you like. Spend up to two minutes on the example, two on the new problem and one explaining your answer. Enter whole numbers without units.","objectives":[{"id":"scale","area":"Proportional reasoning","label":"Scale a total at a constant rate","criterion":"Find the amount for one unit, use it to calculate a new total and check that the rate stayed the same.","recallChecks":[{"kind":"answer","label":"Recall","minutes":1,"title":"Set out the napkins","prompt":"Six picnic baskets need 30 napkins altogether. With the same number in each basket, how many napkins do four baskets need?","field":"Number of napkins","answers":["20"],"hint":"Imagine sharing the original 30 napkins equally among six baskets.","retry":"Divide your total by four. Does each basket get as many napkins as before?","success":"Each basket gets 30 ÷ 6 = 5 napkins. Four baskets need 4 × 5 = 20 napkins."},{"kind":"answer","label":"Recall","minutes":1,"title":"Shorten the stage rehearsal","reviewFocus":"foundation","prompt":"Five acts share 30 minutes of rehearsal time equally. How many minutes do three acts need at that same rate?","field":"Minutes","answers":["18"],"hint":"How long did one act have before anyone canceled?","retry":"Count the acts still performing. Each gets the same number of minutes as before.","success":"Each act has 30 ÷ 5 = 6 minutes. Three acts remain, so the rehearsal takes 3 × 6 = 18 minutes."},{"kind":"choice","label":"Recall","minutes":1,"title":"Check a print quote","prompt":"The printer charged $18 for 6 posters. Which quote for a different order keeps the same price per poster?","choices":["10 posters for $22","10 posters for $30","10 posters for $36"],"correct":1,"feedback":["This adds one dollar per extra poster. Check what one poster cost in the original order.","Each poster costs $18 ÷ 6 = $3. Ten posters at that same price cost $30.","At the original price, doubling the bill to $36 would buy 12 posters. This quote only covers 10."]},{"kind":"answer","label":"Recall","minutes":1,"title":"Buy ribbon for prizes","reviewFocus":"transfer","prompt":"An 8-meter roll makes four prize ribbons. You need 11 of the same length and already have that roll. How many extra meters should you buy?","field":"Meters","answers":["14"],"hint":"First count how many more ribbons you need after using the roll.","retry":"Your answer only needs to cover the ribbons you can’t make from the first roll.","success":"Each ribbon takes 8 ÷ 4 = 2 meters. The first roll covers four ribbons. Seven more need 7 × 2 = 14 extra meters."},{"kind":"practice","label":"Explain","minutes":1,"title":"Double-check the seating chart","prompt":"Three equal rows seat 24 guests. A volunteer says that adding two more rows like those will seat 26 guests altogether. Tell the volunteer how many guests will fit and how they can check your count.","criteria":["I found 8 seats per row by sharing 24 seats among three rows.","I counted five rows of 8 seats, giving 40 seats in all.","I checked the count, for example by adding 16 seats to the original 24."],"hint":"What does one extra row add to the room?"}]}],"paths":[{"name":"Seven decisions before opening day","detail":"You’re keeping the fair on budget. Each station has an old total and a change of plans.","goal":"Use a known price, quantity, distance or time to work out a new total on your own. Explain what stays constant.","omit":"For this fair all the rates are constant and the answers are whole numbers. Discounts, fixed fees and rounding can wait.","groups":[{"label":"Fair week","title":"From the ticket booth to the food drive","sessions":[["Day 1",5,5,"Buy wristbands","Update the ticket booth’s order.","Check the price per wristband."],["Day 2",6,6,"Make lemonade","Keep the flavor the same in a bigger batch.","Check the lemons per pitcher."],["Day 3",6,6,"Paint signs","Set aside enough paint for fewer signs.","Explain why the new total is smaller."],["Day 4",6,6,"Read the site map","Convert a map length into a walking distance.","Keep meters and centimeters straight."],["Day 5",6,6,"Set up tables","Estimate the setup time after a change to the layout.","Recover the time per table."],["Day 6",6,6,"Pack craft supplies","Change the size of a bead order.","Check the number of beads in each kit."],["Day 7",6,6,"Count donations","Update the meal count for the food drive.","Show the team that both totals use the same rate."]]}],"lessons":[{"steps":[{"kind":"answer","label":"Price","objectiveId":"scale","minutes":4,"title":"Three more friends are coming","teaching":{"level":"core","minutes":2,"options":[{"method":"worked","title":"A receipt for three bags","explanation":"Three tote bags cost $12. The booth needs five. Find the price of a single bag before changing the order.","example":"One bag costs $12 ÷ 3 = $4.\nFive bags cost 5 × $4 = $20.\nCheck by dividing $20 among five bags. Each still costs $4."},{"method":"visual","title":"Put a price on each bag","explanation":"Three tote bags cost $12. Split that receipt into three equal price tags, then line up five tags for the new order.","example":"3 bags  [$4][$4][$4]\n        └── $12 ───┘\n\n5 bags  [$4][$4][$4][$4][$4]\n        └────── $20 ───────┘"}]},"prompt":"Four wristbands cost $28. At the same price per wristband, how many dollars will seven wristbands cost?","field":"Total dollars","answers":["49"],"hint":"Split the original $28 equally among four wristbands. What does one cost?","retry":"Divide your new total by seven. Does the price per wristband match the original order?","success":"Each wristband costs $28 ÷ 4 = $7. Seven at $7 each cost $49."},{"kind":"reflect","label":"Explain","minutes":1,"title":"Check the extra charge","prompt":"A friend suggests adding $3 because three more people are coming. What would you tell them?","rubric":"Each extra person needs a $7 wristband. The three extra wristbands add $21 to the original $28."}]},{"openingMinutes":1,"review":"Two raffle tickets cost $6. Split the bill equally between the tickets, then price four tickets. Check that doubling the order doubled the bill.","advance":"Invent a price for two identical snacks. Tell a friend what five would cost and how to check the price of one.","steps":[{"kind":"answer","label":"Mix","objectiveId":"scale","minutes":4,"title":"A longer line at the lemonade stand","teaching":{"level":"core","minutes":2,"options":[{"method":"worked","title":"Keep the punch fruity","explanation":"Four jars of punch use 20 strawberries. We need six jars with the same flavor. First work out what goes into each jar.","example":"Each jar gets 20 ÷ 4 = 5 berries.\nSix jars need 6 × 5 = 30 berries.\nThe extra two jars account for 10 more berries."},{"method":"visual","title":"Count berries by the jar","explanation":"Four jars of punch use 20 strawberries. Each dot is a berry. Add one more row of two jars with the same number of berries in each.","example":"Original jars\n[•••••] [•••••]\n[•••••] [•••••]  20 berries\n\nExtra jars\n[•••••] [•••••]  10 berries\n\n6 jars           30 berries"}]},"prompt":"The lemonade recipe calls for 24 lemons for three pitchers. How many lemons do you need for five pitchers of the same size and strength?","field":"Number of lemons","answers":["40"],"hint":"How many of the 24 lemons go into just one of the three pitchers?","retry":"Share your total across five pitchers. Each should get the same number of lemons as before.","success":"Each pitcher uses 24 ÷ 3 = 8 lemons. Five pitchers use 5 × 8 = 40 lemons."},{"kind":"reflect","label":"Explain","minutes":1,"title":"Taste the difference","prompt":"What would happen to the flavor if the team spread the original lemons across all five full pitchers? Explain using lemons per pitcher.","rubric":"Each pitcher would get fewer than eight lemons, so the lemonade would taste weaker. Keeping eight per pitcher preserves the recipe."}]},{"openingMinutes":1,"review":"Two jars each hold the same amount of juice. Together they hold 10 cups. Name the amount per jar and use it to fill three jars.","advance":"Name a recipe you could make in a smaller batch. Which quantity would you keep constant per serving?","steps":[{"kind":"answer","label":"Paint","objectiveId":"scale","minutes":4,"title":"The sign order shrinks","teaching":{"level":"core","minutes":2,"options":[{"method":"worked","title":"Paint fewer pennants","explanation":"Six pennants use 24 mL of blue paint. We only need four. Keep the same coverage on each one.","example":"One pennant uses 24 ÷ 6 = 4 mL.\nFour pennants use 4 × 4 = 16 mL.\nThat saves 8 mL, enough for the two we dropped."},{"method":"visual","title":"Set two portions aside","explanation":"Six pennants use 24 mL of blue paint. Each box is one pennant’s share. Follow the four boxes we still need.","example":"6 shares of 4 mL\n[4][4][4][4]  [4][4]\n└── keep ──┘  └save┘\n    16 mL      8 mL\n\nTogether       24 mL"}]},"prompt":"Five identical signs take 45 mL of red paint. The team now needs three signs with the same coverage. How many milliliters of red paint should you set aside?","field":"Milliliters of paint","answers":["27"],"hint":"Find one sign’s share of the 45 mL. How many of those shares are still needed?","retry":"Your total should cover three signs and leave enough of the original paint for two more.","success":"One sign takes 45 ÷ 5 = 9 mL. Three take 3 × 9 = 27 mL."},{"kind":"reflect","label":"Explain","minutes":1,"title":"Account for the leftover paint","prompt":"Why should your new total be smaller? Use the two canceled signs to check how much paint you saved.","rubric":"There are two fewer signs at 9 mL each. The 18 mL saved plus the 27 mL still needed gives the original 45 mL."}]},{"openingMinutes":1,"review":"Four signs use 20 pins. Give each sign the same number of pins. How many pins would you pack for three signs?","advance":"Pick two quantities from yesterday’s paint order. Say what you get when you divide one by the other and name the units.","steps":[{"kind":"answer","label":"Measure","objectiveId":"scale","minutes":4,"title":"The walk from the gate","teaching":{"level":"core","minutes":2,"options":[{"method":"worked","title":"Read the scale on a park map","explanation":"On a park map, 3 cm represents 15 m on the ground. A trail measures 7 cm on the map. Find the distance each centimeter stands for.","example":"One map centimeter represents 15 ÷ 3 = 5 m.\nSeven centimeters represent 7 × 5 = 35 m.\nDividing 35 m by 7 cm gives the same 5 m per cm."},{"method":"visual","title":"Match two rulers","explanation":"On a park map, 3 cm represents 15 m on the ground. Track the 5 m jumps along the bottom ruler until you reach 7 cm on top.","example":"Map (cm)\n 0  1  2  3  4  5  6  7\n │  │  │  │  │  │  │  │\n 0  5 10 15 20 25 30 35\nGround (m)"}]},"prompt":"On the fair map, 4 cm represents 24 m on the ground. The route from the gate to the stage measures 9 cm on this map. How many meters will you walk?","field":"Meters on the ground","answers":["54"],"hint":"What real distance does one centimeter represent on the fair map?","retry":"Check the unit of your answer. Dividing the ground distance by nine should give the number of meters per map centimeter.","success":"Each centimeter represents 24 ÷ 4 = 6 m. A route measuring 9 cm is 9 × 6 = 54 m long."},{"kind":"reflect","label":"Explain","minutes":1,"title":"Give directions","prompt":"A volunteer asks what the 6 in your calculation means. How would you explain it using both units?","rubric":"Every centimeter measured on the fair map stands for six meters of actual walking distance."}]},{"openingMinutes":1,"review":"A sketch uses 2 cm for a 10 m path. Match each centimeter to its share of the distance, then try 3 cm.","advance":"Think of another situation where a small measurement stands for a larger one. Name both quantities and the rate that connects them.","steps":[{"kind":"answer","label":"Schedule","objectiveId":"scale","minutes":4,"title":"Add three tables to the seating area","teaching":{"level":"core","minutes":2,"options":[{"method":"worked","title":"Time the tent crew","explanation":"The crew puts up four tents in 28 minutes, one after another at a steady pace. How long would five take?","example":"One tent takes 28 ÷ 4 = 7 minutes.\nFive tents take 5 × 7 = 35 minutes.\nThat’s one more seven-minute job after the first four."},{"method":"visual","title":"Add a block to the timeline","explanation":"The crew puts up four tents in 28 minutes. Read each seven-minute block as one tent. Extend the timeline by one block for a fifth tent.","example":"Tent     1   2   3   4   5\n        [7] [7] [7] [7] [7]\nFinish   7  14  21  28  35\n        (minutes elapsed)"}]},"prompt":"A helper sets up six tables in 30 minutes, one at a time. At that same pace, how many minutes will nine tables take?","field":"Total minutes","answers":["45"],"hint":"Split the original 30 minutes into six equal blocks. Each block represents one table.","retry":"Nine tables take longer than six. Check whether you allowed the same number of minutes for each table.","success":"The helper needs 30 ÷ 6 = 5 minutes per table. Nine tables take 9 × 5 = 45 minutes."},{"kind":"reflect","label":"Explain","minutes":1,"title":"Explain the finish time","prompt":"Use the extra three tables to explain why your estimate makes sense. What assumption did you make about the helper?","rubric":"Three extra tables add 15 minutes to the first 30. The helper keeps the same pace and works on one table at a time."}]},{"openingMinutes":1,"review":"A volunteer labels three boxes in 12 minutes. Find the time for one box, then for two. Check that the job takes less time than before.","advance":"Invent a packing job that takes a fixed time per kit. Say what would make that estimate unreliable.","steps":[{"kind":"answer","label":"Pack","objectiveId":"scale","minutes":4,"title":"Make matching bracelet kits","teaching":{"level":"core","minutes":2,"options":[{"method":"worked","title":"Decorate paper crowns","explanation":"Five matching crowns use 30 stars. The craft table has room for three crowns. Work out the number of stars to bring.","example":"Each crown gets 30 ÷ 5 = 6 stars.\nThree crowns get 3 × 6 = 18 stars.\nTwo unused sets of six account for the other 12 stars."},{"method":"visual","title":"Choose three rows of stars","explanation":"Five matching crowns use 30 stars. Each row is one crown. Count the stars in the three rows you’ll take to the craft table.","example":"1  ★ ★ ★ ★ ★ ★  ┐\n2  ★ ★ ★ ★ ★ ★  ├ 18 to take\n3  ★ ★ ★ ★ ★ ★  ┘\n4  ★ ★ ★ ★ ★ ★  ┐\n5  ★ ★ ★ ★ ★ ★  ┘ 12 left"}]},"prompt":"Seven identical bracelet kits contain 28 blue beads altogether. How many blue beads should you pack for six kits?","field":"Number of blue beads","answers":["24"],"hint":"How many blue beads belong in just one of the original seven kits?","retry":"You’re packing one fewer kit. Does the difference between your total and 28 equal one kit’s share?","success":"Each kit gets 28 ÷ 7 = 4 blue beads. Six kits need 6 × 4 = 24 blue beads."},{"kind":"reflect","label":"Explain","minutes":1,"title":"Inspect a finished kit","prompt":"If a volunteer splits your total evenly into six kits, what should they find in each? Compare that with the original kits.","rubric":"Both 24 ÷ 6 and 28 ÷ 7 give four blue beads per kit. The design stays the same."}]},{"openingMinutes":1,"review":"Five bags hold 20 apples altogether. Divide to find the apples per bag. Keep that number fixed and describe how to fill three bags.","advance":"Choose any earlier station. Explain its rate in one sentence and give an example of a change that would break that rate.","steps":[{"kind":"answer","label":"Report","objectiveId":"scale","minutes":4,"title":"Give the food drive its final count","teaching":{"level":"core","minutes":2,"options":[{"method":"worked","title":"Fill the pantry shelves","explanation":"Four boxes contain 36 cans altogether. The team collects eight boxes with the same number of cans in each. How many cans is that?","example":"One box holds 36 ÷ 4 = 9 cans.\nEight boxes hold 8 × 9 = 72 cans.\nDoubling the number of boxes also doubles the number of cans."},{"method":"visual","title":"Stack two equal deliveries","explanation":"Four boxes contain 36 cans altogether. Each box holds nine. Put a second row of four boxes below the first to see the total for eight.","example":"Boxes 1–4   [9][9][9][9]  36\nBoxes 5–8   [9][9][9][9]  36\n                          ──\n8 boxes                   72"}]},"prompt":"Eight equal donations fund 56 meals. Another group makes six donations of the same size. At the same cost per meal, how many meals does the second group fund?","field":"Meals from the second group","answers":["42"],"hint":"Find the meals funded by one of the eight donations. Apply that rate to the second group only.","retry":"Check your total by dividing it by six. Does it give the same meals per donation as the first group?","success":"Each donation funds 56 ÷ 8 = 7 meals. Six donations fund 6 × 7 = 42 meals."},{"kind":"reflect","label":"Explain","minutes":1,"title":"Hand the job to a teammate","prompt":"Use the food drive and one other fair station to explain your method. What did you find first, and how did you check the new total?","rubric":"Name the amount for one unit in both examples. For the food drive, 56 ÷ 8 and 42 ÷ 6 both give seven meals per donation. Show the same check for the other station."}]}]}]}</script>
+<script id="data" type="application/json">{"id":"fair-ratios","subject":"math","title":"Run the neighborhood fair","request":"Help me adjust an order, a recipe or a schedule when the numbers change. I want to know why my new total works.","facts":["Everyday ratios","7 short sessions","41 minutes total"],"limit":41,"question":"The fair opens in a week. If the team changes an order, how will you work out the new total?","rhythm":"Visit one station each day. The first visit takes five minutes. Each later visit adds one minute to recall the previous decision.","lessonNote":"Use scrap paper if you like. Spend up to two minutes on the example, two on the new problem and one explaining your answer. Enter whole numbers without units.","objectives":[{"id":"scale","area":"Proportional reasoning","label":"Scale a total at a constant rate","criterion":"Find the amount for one unit. Use it to calculate a total or count how many units fit a budget. Check that the rate stayed the same.","recallChecks":[{"kind":"answer","label":"Recall","minutes":1,"title":"Set out the napkins","prompt":"Six picnic baskets need 30 napkins altogether. With the same number in each basket, how many napkins do four baskets need?","field":"Number of napkins","answers":["20"],"hint":"Imagine sharing the original 30 napkins equally among six baskets.","retry":"Divide your total by four. Does each basket get as many napkins as before?","success":"Each basket gets 30 ÷ 6 = 5 napkins. Four baskets need 4 × 5 = 20 napkins."},{"kind":"answer","label":"Recall","minutes":1,"title":"Shorten the stage rehearsal","reviewFocus":"foundation","prompt":"Five acts share 30 minutes of rehearsal time equally. How many minutes do three acts need at that same rate?","field":"Minutes","answers":["18"],"hint":"How long did one act have before anyone canceled?","retry":"Count the acts still performing. Each gets the same number of minutes as before.","success":"Each act has 30 ÷ 5 = 6 minutes. Three acts remain, so the rehearsal takes 3 × 6 = 18 minutes."},{"kind":"choice","label":"Recall","minutes":1,"title":"Check a print quote","prompt":"The printer charged $18 for 6 posters. Which quote for a different order keeps the same price per poster?","choices":["10 posters for $22","10 posters for $30","10 posters for $36"],"correct":1,"feedback":["This adds one dollar per extra poster. Check what one poster cost in the original order.","Each poster costs $18 ÷ 6 = $3. Ten posters at that same price cost $30.","At the original price, doubling the bill to $36 would buy 12 posters. This quote only covers 10."]},{"kind":"answer","label":"Recall","minutes":1,"title":"Buy ribbon for prizes","reviewFocus":"transfer","prompt":"An 8-meter roll makes four prize ribbons. You need 11 of the same length and already have that roll. How many extra meters should you buy?","field":"Meters","answers":["14"],"hint":"First count how many more ribbons you need after using the roll.","retry":"Your answer only needs to cover the ribbons you can’t make from the first roll.","success":"Each ribbon takes 8 ÷ 4 = 2 meters. The first roll covers four ribbons. Seven more need 7 × 2 = 14 extra meters."},{"kind":"practice","label":"Explain","minutes":1,"title":"Double-check the seating chart","prompt":"Three equal rows seat 24 guests. A volunteer says that adding two more rows like those will seat 26 guests altogether. Tell the volunteer how many guests will fit and how they can check your count.","criteria":["I found 8 seats per row by sharing 24 seats among three rows.","I counted five rows of 8 seats, giving 40 seats in all.","I checked the count, for example by adding 16 seats to the original 24."],"hint":"What does one extra row add to the room?"}]}],"paths":[{"name":"Seven decisions before opening day","detail":"You’re keeping the fair on budget. Each station has an old total and a change of plans.","goal":"Find a total from a quantity or work back from a budget to the quantity you can afford. Explain what stays constant.","omit":"For this fair all the rates are constant and the answers are whole numbers. Discounts, fixed fees and rounding can wait.","groups":[{"label":"Fair week","title":"From the ticket booth to the food drive","sessions":[["Day 1",5,5,"Buy wristbands","Update the ticket booth’s order.","Check the price per wristband."],["Day 2",6,6,"Make lemonade","Keep the flavor the same in a bigger batch.","Check the lemons per pitcher."],["Day 3",6,6,"Paint signs","Set aside enough paint for fewer signs.","Explain why the new total is smaller."],["Day 4",6,6,"Read the site map","Convert a map length into a walking distance.","Keep meters and centimeters straight."],["Day 5",6,6,"Set up tables","Estimate the setup time after a change to the layout.","Recover the time per table."],["Day 6",6,6,"Pack craft supplies","Change the bead order, then revisit the wristband booth with a budget.","Which number tells you how many groups fit?"],["Day 7",6,6,"Count donations","Update the meal count for the food drive.","Show the team that both totals use the same rate."]]}],"lessons":[{"steps":[{"kind":"answer","label":"Price","objectiveId":"scale","minutes":4,"title":"Three more friends are coming","teaches":["unit-price"],"learning":{"uses":["unit-price"],"purpose":"practice"},"teaching":{"level":"core","minutes":2,"options":[{"method":"worked","title":"A receipt for three bags","explanation":"Three identical tote bags cost $12. The booth needs five. Adding $2 for two more bags would assume each extra bag costs a dollar. Split the bill into equal shares to find the actual price of one bag.","example":"One bag costs $12 ÷ 3 = $4.\nFive bags cost 5 × $4 = $20.\nCheck by dividing $20 among five bags. Each still costs $4."},{"method":"visual","title":"Put a price on each bag","explanation":"Three tote bags cost $12. Split the bill into three equal price tags. Each extra bag adds a whole tag to the bill. Cover the last two tags in the new order and check that the first three still cost $12.","example":"3 bags  [$4][$4][$4]\n        └── $12 ───┘\n\n5 bags  [$4][$4][$4][$4][$4]\n        └────── $20 ───────┘"}]},"prompt":"Your group of four needs one wristband each, costing $28 in all. Three more friends join. At the same price per wristband, how many dollars will the whole group pay?","field":"Total dollars","answers":["49"],"hint":"Split the original $28 equally among four wristbands. What does one cost?","retry":"Divide your new total by seven. Does the price per wristband match the original order?","success":"Each wristband costs $28 ÷ 4 = $7. Seven at $7 each cost $49."},{"kind":"reflect","label":"Explain","minutes":1,"title":"Check the extra charge","prompt":"A friend suggests adding $3 because three more people are coming. What would you tell them?","rubric":"Each extra person needs a $7 wristband. The three extra wristbands add $21 to the original $28."}]},{"openingMinutes":1,"review":"Two raffle tickets cost $6. Split the bill equally between the tickets, then price four tickets. Check that doubling the order doubled the bill.","advance":"Invent a price for two identical snacks. Tell a friend what five would cost and how to check the price of one.","steps":[{"kind":"answer","label":"Mix","objectiveId":"scale","minutes":4,"title":"A longer line at the lemonade stand","teaching":{"level":"core","minutes":2,"options":[{"method":"worked","title":"Keep the punch fruity","explanation":"Four jars of punch use 20 strawberries. We need six jars with the same flavor. First work out what goes into each jar.","example":"Each jar gets 20 ÷ 4 = 5 berries.\nSix jars need 6 × 5 = 30 berries.\nThe extra two jars account for 10 more berries."},{"method":"visual","title":"Count berries by the jar","explanation":"Four jars of punch use 20 strawberries. Each dot is a berry. Add one more row of two jars with the same number of berries in each.","example":"Original jars\n[•••••] [•••••]\n[•••••] [•••••]  20 berries\n\nExtra jars\n[•••••] [•••••]  10 berries\n\n6 jars           30 berries"}]},"prompt":"The lemonade recipe calls for 24 lemons for three pitchers. How many lemons do you need for five pitchers of the same size and strength?","field":"Number of lemons","answers":["40"],"hint":"How many of the 24 lemons go into just one of the three pitchers?","retry":"Share your total across five pitchers. Each should get the same number of lemons as before.","success":"Each pitcher uses 24 ÷ 3 = 8 lemons. Five pitchers use 5 × 8 = 40 lemons."},{"kind":"reflect","label":"Explain","minutes":1,"title":"Taste the difference","prompt":"What would happen to the flavor if the team spread the original lemons across all five full pitchers? Explain using lemons per pitcher.","rubric":"Each pitcher would get fewer than eight lemons, so the lemonade would taste weaker. Keeping eight per pitcher preserves the recipe."}]},{"openingMinutes":1,"review":"Two jars each hold the same amount of juice. Together they hold 10 cups. Name the amount per jar and use it to fill three jars.","advance":"Name a recipe you could make in a smaller batch. Which quantity would you keep constant per serving?","steps":[{"kind":"answer","label":"Paint","objectiveId":"scale","minutes":4,"title":"The sign order shrinks","teaching":{"level":"core","minutes":2,"options":[{"method":"worked","title":"Paint fewer pennants","explanation":"Six pennants use 24 mL of blue paint. We only need four. Keep the same coverage on each one.","example":"One pennant uses 24 ÷ 6 = 4 mL.\nFour pennants use 4 × 4 = 16 mL.\nThat saves 8 mL, enough for the two we dropped."},{"method":"visual","title":"Set two portions aside","explanation":"Six pennants use 24 mL of blue paint. Each box is one pennant’s share. Follow the four boxes we still need.","example":"6 shares of 4 mL\n[4][4][4][4]  [4][4]\n└── keep ──┘  └save┘\n    16 mL      8 mL\n\nTogether       24 mL"}]},"prompt":"Five identical signs take 45 mL of red paint. The team now needs three signs with the same coverage. How many milliliters of red paint should you set aside?","field":"Milliliters of paint","answers":["27"],"hint":"Find one sign’s share of the 45 mL. How many of those shares are still needed?","retry":"Your total should cover three signs and leave enough of the original paint for two more.","success":"One sign takes 45 ÷ 5 = 9 mL. Three take 3 × 9 = 27 mL."},{"kind":"reflect","label":"Explain","minutes":1,"title":"Account for the leftover paint","prompt":"Why should your new total be smaller? Use the two canceled signs to check how much paint you saved.","rubric":"There are two fewer signs at 9 mL each. The 18 mL saved plus the 27 mL still needed gives the original 45 mL."}]},{"openingMinutes":1,"review":"Four signs use 20 pins. Give each sign the same number of pins. How many pins would you pack for three signs?","advance":"Pick two quantities from yesterday’s paint order. Say what you get when you divide one by the other and name the units.","steps":[{"kind":"answer","label":"Measure","objectiveId":"scale","minutes":4,"title":"The walk from the gate","teaching":{"level":"core","minutes":2,"options":[{"method":"worked","title":"Read the scale on a park map","explanation":"On a park map, 3 cm represents 15 m on the ground. A trail measures 7 cm on the map. Find the distance each centimeter stands for.","example":"One map centimeter represents 15 ÷ 3 = 5 m.\nSeven centimeters represent 7 × 5 = 35 m.\nDividing 35 m by 7 cm gives the same 5 m per cm."},{"method":"visual","title":"Match two rulers","explanation":"On a park map, 3 cm represents 15 m on the ground. Track the 5 m jumps along the bottom ruler until you reach 7 cm on top.","example":"Map (cm)\n 0  1  2  3  4  5  6  7\n │  │  │  │  │  │  │  │\n 0  5 10 15 20 25 30 35\nGround (m)"}]},"prompt":"On the fair map, 4 cm represents 24 m on the ground. The route from the gate to the stage measures 9 cm on this map. How many meters will you walk?","field":"Meters on the ground","answers":["54"],"hint":"What real distance does one centimeter represent on the fair map?","retry":"Check the unit of your answer. Dividing the ground distance by nine should give the number of meters per map centimeter.","success":"Each centimeter represents 24 ÷ 4 = 6 m. A route measuring 9 cm is 9 × 6 = 54 m long."},{"kind":"reflect","label":"Explain","minutes":1,"title":"Give directions","prompt":"A volunteer asks what the 6 in your calculation means. How would you explain it using both units?","rubric":"Every centimeter measured on the fair map stands for six meters of actual walking distance."}]},{"openingMinutes":1,"review":"A sketch uses 2 cm for a 10 m path. Match each centimeter to its share of the distance, then try 3 cm.","advance":"Think of another situation where a small measurement stands for a larger one. Name both quantities and the rate that connects them.","steps":[{"kind":"answer","label":"Schedule","objectiveId":"scale","minutes":4,"title":"Add three tables to the seating area","teaching":{"level":"core","minutes":2,"options":[{"method":"worked","title":"Time the tent crew","explanation":"The crew puts up four tents in 28 minutes, one after another at a steady pace. How long would five take?","example":"One tent takes 28 ÷ 4 = 7 minutes.\nFive tents take 5 × 7 = 35 minutes.\nThat’s one more seven-minute job after the first four."},{"method":"visual","title":"Add a block to the timeline","explanation":"The crew puts up four tents in 28 minutes. Read each seven-minute block as one tent. Extend the timeline by one block for a fifth tent.","example":"Tent     1   2   3   4   5\n        [7] [7] [7] [7] [7]\nFinish   7  14  21  28  35\n        (minutes elapsed)"}]},"prompt":"A helper sets up six tables in 30 minutes, one at a time. At that same pace, how many minutes will nine tables take?","field":"Total minutes","answers":["45"],"hint":"Split the original 30 minutes into six equal blocks. Each block represents one table.","retry":"Nine tables take longer than six. Check whether you allowed the same number of minutes for each table.","success":"The helper needs 30 ÷ 6 = 5 minutes per table. Nine tables take 9 × 5 = 45 minutes."},{"kind":"reflect","label":"Explain","minutes":1,"title":"Explain the finish time","prompt":"Use the extra three tables to explain why your estimate makes sense. What assumption did you make about the helper?","rubric":"Three extra tables add 15 minutes to the first 30. The helper keeps the same pace and works on one table at a time."}]},{"openingMinutes":1,"review":"A volunteer labels three boxes in 12 minutes. Find the time for one box, then for two. Check that the job takes less time than before.","advance":"Invent a packing job that takes a fixed time per kit. Say what would make that estimate unreliable.","steps":[{"kind":"answer","label":"Pack","objectiveId":"scale","minutes":4,"title":"Make matching bracelet kits","teaches":["equal-groups"],"learning":{"uses":["equal-groups"],"purpose":"practice"},"teaching":{"level":"core","minutes":2,"options":[{"method":"worked","title":"Decorate paper crowns","explanation":"Six matching crowns use 30 stars. Each crown gets 30 ÷ 6 = 5 stars. When you know the number of crowns, count five stars for each one. When you know the supply of stars, ask how many groups of five fit.","example":"Three crowns need 3 × 5 = 15 stars.\nWith 20 stars, you can decorate 20 ÷ 5 = 4 crowns.\nCheck by putting five stars on each of those four crowns. You use all 20."},{"method":"visual","title":"Count stars or count rows?","explanation":"Six matching crowns use 30 stars. Each row shows the five stars on one crown. Count the stars in three rows. Then cover the bottom two rows. With 20 stars left, how many complete rows do you see?","example":"1  ★ ★ ★ ★ ★\n2  ★ ★ ★ ★ ★\n3  ★ ★ ★ ★ ★   3 rows use 15 stars\n4  ★ ★ ★ ★ ★   20 stars fill 4 rows\n5  ★ ★ ★ ★ ★\n6  ★ ★ ★ ★ ★\n\n30 stars fill 6 rows"}]},"prompt":"Seven identical bracelet kits contain 28 blue beads altogether. How many blue beads should you pack for six kits?","field":"Number of blue beads","answers":["24"],"hint":"How many blue beads belong in just one of the original seven kits?","retry":"You’re packing one fewer kit. Does the difference between your total and 28 equal one kit’s share?","success":"Each kit gets 28 ÷ 7 = 4 blue beads. Six kits need 6 × 4 = 24 blue beads."},{"kind":"reflect","label":"Explain","minutes":1,"title":"Back at the ticket booth","prompt":"Four wristbands cost $28. A teacher has $63 to spend at the same price per wristband. How many can she buy? Tell her how to check the count against her budget.","rubric":"Each wristband costs $28 ÷ 4 = $7. The budget holds nine groups of $7, so she can buy nine. Check that 9 × $7 = $63. Another way is to buy two groups of four for $56 and spend the remaining $7 on one more."}]},{"openingMinutes":1,"review":"Five bags hold 20 apples altogether. Divide to find the apples per bag. Keep that number fixed and describe how to fill three bags.","advance":"Choose any earlier station. Explain its rate in one sentence and give an example of a change that would break that rate.","steps":[{"kind":"answer","label":"Report","objectiveId":"scale","minutes":4,"title":"Give the food drive its final count","teaching":{"level":"core","minutes":2,"options":[{"method":"worked","title":"Fill the pantry shelves","explanation":"Four boxes contain 36 cans altogether. The team collects eight boxes with the same number of cans in each. How many cans is that?","example":"One box holds 36 ÷ 4 = 9 cans.\nEight boxes hold 8 × 9 = 72 cans.\nDoubling the number of boxes also doubles the number of cans."},{"method":"visual","title":"Stack two equal deliveries","explanation":"Four boxes contain 36 cans altogether. Each box holds nine. Put a second row of four boxes below the first to see the total for eight.","example":"Boxes 1–4   [9][9][9][9]  36\nBoxes 5–8   [9][9][9][9]  36\n                          ──\n8 boxes                   72"}]},"prompt":"Eight equal donations fund 56 meals. Another group makes six donations of the same size. At the same cost per meal, how many meals does the second group fund?","field":"Meals from the second group","answers":["42"],"hint":"Find the meals funded by one of the eight donations. Apply that rate to the second group only.","retry":"Check your total by dividing it by six. Does it give the same meals per donation as the first group?","success":"Each donation funds 56 ÷ 8 = 7 meals. Six donations fund 6 × 7 = 42 meals."},{"kind":"reflect","label":"Explain","minutes":1,"title":"Hand the job to a teammate","prompt":"Use the food drive and one other fair station to explain your method. What did you find first, and how did you check the new total?","rubric":"Name the amount for one unit in both examples. For the food drive, 56 ÷ 8 and 42 ÷ 6 both give seven meals per donation. Show the same check for the other station."}]}]}]}</script>
 <script id="visuals" type="application/json">[]</script>
 <script>
 'use strict';
@@ -1606,6 +1611,8 @@ function compatible(x){
             entry.attempts.every(a=>a&&Array.isArray(a.tries)&&Array.isArray(a.criteria)&&
               (!Object.hasOwn(a,'activeSeconds')||(Number.isInteger(a.activeSeconds)&&a.activeSeconds>=3&&a.activeSeconds<=3600))&&
               (!Object.hasOwn(a,'coach')||validCoachState(a))&&
+              (!Object.hasOwn(a,'reasoning')||(typeof a.reasoning==='string'&&a.reasoning.length<=1800))&&
+              (!Object.hasOwn(a,'revisited')||(a.revisited===true&&a.hint===true))&&
               (a.confidence==null||['guessing','unsure','confident'].includes(a.confidence)))&&
             validMock(p.lessons[j],entry);
         });
@@ -1890,7 +1897,7 @@ function outcomes(i){
     const unanswered=!!record.mock&&mockValue(task,a)===null;
     const label=unanswered?'Unanswered':practical?met+' / '+task.criteria.length+' criteria met · self-check':
       a.shown?'Solution viewed':!a.ok?(record.mock?'Incorrect':'In progress'):independent?'First try':
-      a.coach?.borrowed?'With prerequisite help':a.coach?.read?'With the reading':a.hint?'With a hint':'After feedback';
+      a.coach?.borrowed?'With prerequisite help':a.coach?.read?'With the reading':a.revisited?'After revisiting the example':a.hint?'With a hint':'After feedback';
     return [{task,a,independent,label,practical,unanswered}];
   });
 }
@@ -1909,7 +1916,7 @@ function verdict(i){
     reason=gap.unanswered?'You left “'+gap.task.title+'” unanswered.':
       log()[i].mock&&!gap.practical?'Review your answer to “'+gap.task.title+'”.':
       missing?'Revisit this self-check from lesson '+(i+1)+' — '+missing:
-      (gap.a.shown?'You viewed the solution to “':gap.a.coach?.borrowed||gap.a.coach?.read?'Try a fresh case without help for “':gap.a.hint?'You used a hint for “':'You retried “')+gap.task.title+'”';
+      (gap.a.shown?'You viewed the solution to “':gap.a.coach?.borrowed||gap.a.coach?.read||gap.a.revisited?'Try a fresh case without help for “':gap.a.hint?'You used a hint for “':'You retried “')+gap.task.title+'”';
   }else if(slower)reason='You asked for smaller steps. Begin with a short review.';
   else if(!advance)reason='You asked for another try with your explanation.';
   else reason=ev.some(x=>x.practical)?'You reported meeting the assessed criteria without hints and checked your explanation.':
@@ -3860,6 +3867,9 @@ const recallDay=86400000;
 function recallTask({objectiveId,check}){
   return {...recallGoals.get(objectiveId).recallChecks[check-1],objectiveId};
 }
+function pairedRecall(tasks){
+  return ['recall','transfer'].every(role=>tasks.some(t=>t.reviewFocus===role));
+}
 function validRecallChoice(entry,unit,used){
   const choice=entry.recallOpening;
   if(!choice||typeof choice!=='object'||Object.keys(choice).length!==2||
@@ -3959,18 +3969,35 @@ function spacedReview(){
     if(w.used+w.reserved+w.needed>w.minutes)return {...view,reason:'budget'};
   }
   const priority=['retry','revisit','supported','uncertain','reported','independent'];
-  const actions=new Map(retentionReport().items.map(item=>[item.objectiveId,item.action]));
-  const rebuild=item=>Number(actions.get(item.objectiveId)==='rebuild');
+  const results=new Map(retentionReport().items.map(item=>[item.objectiveId,item]));
+  const rebuild=item=>Number(results.get(item.objectiveId)?.action==='rebuild');
   due.sort((a,b)=>rebuild(b)-rebuild(a)||Date.parse(a.dueAt)-Date.parse(b.dueAt)||
     priority.indexOf(a.status)-priority.indexOf(b.status));
   view.reason='exhausted';
-  for(const {objectiveId} of due){
+  for(const {objectiveId,status} of due){
     const tasks=recallGoals.get(objectiveId).recallChecks;
-    const focus={rebuild:'foundation',transfer:'transfer'}[actions.get(objectiveId)];
-    const order=tasks.map((_,j)=>j);
+    const result=results.get(objectiveId),action=result?.action;
+    let focus={rebuild:'foundation',transfer:'transfer'}[action];
+    let order=tasks.map((_,j)=>j).filter(j=>!used.has(objectiveId+'/'+(j+1)));
+    if(pairedRecall(tasks)){
+      const last=retentionInstant(result?.lastPracticeAt);
+      const recover=action==='rebuild'||!['independent','reported'].includes(status);
+      if(last===null||now-last<3*recallDay){
+        const count=order.length;
+        order=order.filter(j=>tasks[j].reviewFocus!=='transfer');
+        if(count&&!order.length&&view.reason==='exhausted')view.reason='deferred';
+        focus='recall';
+      }else focus=action==='explain'?'recall':'transfer';
+      if(recover){
+        focus='foundation';
+        order.sort((a,b)=>Number(tasks[a].reviewFocus==='transfer')-Number(tasks[b].reviewFocus==='transfer'));
+      }
+    }else if(action==='explain'){
+      const last=[...result.checks].reverse().find(c=>c.gapDays&&c.outcome!=='skipped');
+      if(last.gapDays>=7)focus='transfer';
+    }
     if(focus)order.sort((a,b)=>Number(tasks[b].reviewFocus===focus)-Number(tasks[a].reviewFocus===focus));
     for(const j of order){
-      if(used.has(objectiveId+'/'+(j+1)))continue;
       if(tasks[j].minutes<=path.lessons[i].openingMinutes)
         return {...view,next:{objectiveId,check:j+1},reason:'ready'};
       view.reason='tooShort';
@@ -4023,6 +4050,7 @@ function reviewPanel(parent){
     priority:'A correction or prerequisite comes first. This review can wait.',
     budget:'The current schedule is short on time. Open Plan to adjust it before review.',
     exhausted:'You’ve seen all the due questions. Ask your tutor for a fresh example.',
+    deferred:'The remaining check uses a changed case. It needs a break of at least three days from this skill.',
     tooShort:'The due questions need more time than the next warm-up allows.'
   };
   if(chosen){
@@ -4044,6 +4072,8 @@ function reviewPanel(parent){
   const why=details(box,'How review timing works');
   add(why,'p','sub','The first check comes after one or two full days. An independent answer on a delayed check doubles the gap, up to 30 days. A hint, retry or uncertain answer brings the gap back to one day.');
   add(why,'p','sub','Each lesson can use one existing warm-up. Starting early keeps the ordinary opening. A self-check stays self-reported. Skipping retires that question without giving credit.');
+  if([...recallGoals.values()].some(g=>pairedRecall(g.recallChecks)))
+    add(why,'p','sub','For skills with both kinds of questions, try a changed case after three to seven days away from that skill. A later opening also works if the first one won’t fit.');
 }
 function recallResult(parent,i){
   const entry=log()[i],opened=entry.recallOpening;
@@ -4079,24 +4109,29 @@ function retentionOutcome(task,a,probe=false){
   const outcome=probe?(a.hint?'supported':a.result==='correct'?'independent':'miss'):firstOutcome(task,a);
   return outcome==='independent'&&['guessing','unsure'].includes(a.confidence)?'uncertain':outcome;
 }
-function summarizeRetention(objectiveId,baseline,checks){
+function summarizeRetention(objectiveId,baseline,checks,lastPractice){
   const afterWeek={independent:0,attempted:0},afterMonth={independent:0,attempted:0};
+  const afterThreeDays={recall:{independent:0,attempted:0},transfer:{independent:0,attempted:0}};
+  const lastPracticeAt=lastPractice===null?null:new Date(lastPractice).toISOString();
   let longestDays=null,action='wait';
-  for(const {outcome,gapDays} of checks){
+  for(const {outcome,gapDays,reviewFocus} of checks){
     if(!(gapDays>=1)||outcome==='skipped')continue;
     const passed=outcome==='independent';
     if(passed||outcome==='miss'){
-      for(const [days,bucket] of [[7,afterWeek],[30,afterMonth]]){
+      const groups=[[7,afterWeek],[30,afterMonth]];
+      if(['recall','transfer'].includes(reviewFocus))groups.push([3,afterThreeDays[reviewFocus]]);
+      for(const [days,bucket] of groups){
         if(gapDays<days)continue;
         bucket.attempted++;
         if(passed)bucket.independent++;
       }
     }
     if(passed)longestDays=Math.max(longestDays||0,gapDays);
-    action=passed?(gapDays>=7?'transfer':'verify'):
-      outcome==='reported'?'observe':outcome==='uncertain'?'verify':'rebuild';
+    if(passed&&reviewFocus==='transfer'&&gapDays>=3)action='explain';
+    else if(passed)action=gapDays>=7||reviewFocus==='recall'?'transfer':'verify';
+    else action=outcome==='reported'?'observe':outcome==='uncertain'?'verify':'rebuild';
   }
-  return {objectiveId,baseline,checks,longestDays,afterWeek,afterMonth,action};
+  return {objectiveId,baseline,checks,longestDays,afterWeek,afterMonth,afterThreeDays,lastPracticeAt,action};
 }
 function retentionReport(){
   const baselines=new Map(),previous=new Map(),results=new Map();
@@ -4130,8 +4165,10 @@ function retentionReport(){
       if(baselines.has(key)&&last&&started!==null&&finished!==null&&outcome){
         const gapDays=last.at!==null&&started>=last.at?Math.floor((started-last.at)/recallDay):null;
         if(!results.has(key))results.set(key,[]);
-        results.get(key).push({lesson,at:new Date(started).toISOString(),kind:task.kind,
-          outcome,gapDays,fromLesson:last.lesson});
+        const event={lesson,at:new Date(started).toISOString(),kind:task.kind,
+          outcome,gapDays,fromLesson:last.lesson};
+        if(task.reviewFocus)event.reviewFocus=task.reviewFocus;
+        results.get(key).push(event);
       }
       touched.add(key);
     }
@@ -4142,8 +4179,12 @@ function retentionReport(){
     }
   }
   const items=[];
-  for(const key of recallGoals.keys()){
-    if(baselines.has(key))items.push(summarizeRetention(key,baselines.get(key),results.get(key)||[]));
+  for(const [key,goal] of recallGoals){
+    if(!baselines.has(key))continue;
+    const item=summarizeRetention(key,baselines.get(key),results.get(key)||[],previous.get(key).at);
+    const roles=goal.recallChecks.map(task=>task.reviewFocus);
+    if(item.action==='transfer'&&roles.includes('recall')&&!roles.includes('transfer'))item.action='verify';
+    items.push(item);
   }
   return {items};
 }
@@ -4158,8 +4199,9 @@ function retentionLabel(event){
 function retentionAdvice(item){
   return {
     rebuild:'Revisit the core decision before taking on a harder case.',
-    verify:'Try another example without help to see whether the result holds.',
+    verify:'Try a fresh prompt from memory to see whether the result holds.',
     transfer:'Apply the same skill in a different situation.',
+    explain:'You got the changed case right. Explain what changed, what stayed the same and why your answer fits.',
     observe:'Demonstrate it again. A self-check records your own assessment.',
     wait:'A fresh question after a break can show what you remember.'
   }[item.action];
@@ -4177,7 +4219,8 @@ function retentionLine(parent,event){
   const detail=add(row,'div');
   add(detail,'strong','',retentionLabel(event));
   const format={choice:'Choice',answer:'Short answer',practice:'Performance'}[event.kind];
-  add(detail,'p','sub',format+(original?'':' · Previous practice in lesson '+event.fromLesson));
+  const focus={foundation:'Foundation',recall:'Familiar task',transfer:'Changed case'}[event.reviewFocus];
+  add(detail,'p','sub',[format,focus,original?'':'Previous practice in lesson '+event.fromLesson].filter(Boolean).join(' · '));
   const inspect=button(row,'Lesson '+event.lesson,()=>finish(event.lesson-1),'plain');
   inspect.setAttribute('aria-label','View lesson '+event.lesson+' results');
 }
@@ -4204,6 +4247,17 @@ function retentionPanel(parent){
         const stat=add(stats,'div');
         add(stat,'span','label',name);
         add(stat,'strong','',count.attempted?count.independent+' of '+count.attempted+' correct':'No scored checks');
+      }
+      const bank=recallGoals.get(item.objectiveId).recallChecks;
+      if(pairedRecall(bank)&&item.checks.some(c=>['recall','transfer'].includes(c.reviewFocus))){
+        add(card,'h3','','After at least three days');
+        const comparison=add(card,'div','retention-stats');
+        for(const [key,label] of [['recall','Familiar task'],['transfer','Changed case']]){
+          const stat=add(comparison,'div'),count=item.afterThreeDays[key];
+          add(stat,'span','label',label);
+          add(stat,'strong','',count.attempted?count.independent+' of '+count.attempted+' correct':'No scored checks');
+        }
+        add(card,'p','sub','These counts compare first answers on familiar tasks and changed cases. They include correct choices and short answers. Ask your tutor to check your reasoning separately.');
       }
     }
     const list=add(card,'ol','retention-list');
@@ -4623,25 +4677,64 @@ function topicReading(panel,topic,a){
   readingSections(example,[topic.example]);
   add(panel,'div','label topic-task','Try it');
 }
+function usesTeaching(check,source){
+  return !!check?.learning?.uses.some(id=>source?.teaches?.includes(id));
+}
+function revisitTeaching(steps,state,index){
+  // All navigation paths, including Previous and the lesson rail, pass through lesson().
+  const at=state.unlocked,check=steps[at],attempt=state.attempts[at],source=steps[index];
+  if(index>=at||state.mock||attempt.ok||attempt.ungraded||state.attempts[index].ungraded||
+     !usesTeaching(check,source)||sourceIssue(source)||sourceIssue(check))return;
+  if(!attempt.hint)attempt.hintAfter=attempt.tries.length;
+  attempt.hint=true;
+  attempt.revisited=true;
+}
+function learningPrompt(panel,task,attempt,steps,index){
+  const apply=task.learning.purpose==='apply';
+  const sources=steps.filter((s,i)=>i<index&&usesTeaching(task,s)&&!sourceIssue(s));
+  const note=add(panel,'div','learning-note');
+  const captions={practice:'Practice',apply:'Apply it in a new case',perform:'Try it yourself',recall:'From memory'};
+  add(note,'strong','',captions[task.learning.purpose]);
+  if(!attempt.ok&&sources.length)add(note,'span','sub',attempt.revisited?
+    'You revisited the example. This attempt includes support.':
+    'Returning to the example records help on this attempt.');
+  if(!apply||task.kind==='practice')return;
+  const area=add(panel,'div','learning-reason');
+  userField(area,attempt,'reasoning','What led you to your answer? · optional',
+    'Name the detail that matters and why. Your first explanation is saved for review.');
+  const field=area.querySelector('textarea');
+  const lock=()=>{
+    if(!attempt.tries.length&&!attempt.shown)return;
+    field.readOnly=true;
+    area.hidden=!field.value.trim();
+    if(!area.hidden&&!area.querySelector('p'))add(area,'p','sub',
+      'Your first explanation is saved. The answer checker only checks the answer.');
+  };
+  lock();
+  return lock;
+}
 function readingIndex(aside,steps,state){
   // Group navigation only. The numbered order and saved attempt offsets never move.
   const topics=[];
   steps.forEach((step,i)=>{
-    if(!step.topic||i>state.unlocked||state.attempts[i].ungraded||sourceIssue(step))return;
-    const checks=[],keys=step.topic.objectives;
+    if(!(step.topic||step.kind==='trace'&&step.teaches)||i>state.unlocked||
+       state.attempts[i].ungraded||sourceIssue(step))return;
+    const checks=[],keys=step.topic?.objectives;
+    let adjacent=!!step.topic;
     for(let j=i+1;j<steps.length;j++){
       const check=steps[j];
       if(check.teaching||!['choice','answer','practice'].includes(check.kind)){
-        if(!keys)break;
+        adjacent=false;
         continue;
       }
-      if(keys&&!keys.includes(check.objectiveId))continue;
+      if(check.learning?!usesTeaching(check,step):keys?!keys.includes(check.objectiveId):!adjacent)continue;
       if(j<=state.unlocked&&!state.attempts[j].ungraded&&!sourceIssue(check))checks.push(j);
     }
     topics.push({i,checks});
   });
   if(!topics.length)return;
-  const menu=details(aside,'Reading topics · '+topics.length);
+  const label=topics.every(t=>steps[t.i].topic)?'Reading topics':'Topics & demonstrations';
+  const menu=details(aside,label+' · '+topics.length);
   menu.className='topic-index';
   for(const {i,checks} of topics){
     const group=add(menu,'div','topic-links');
@@ -4655,7 +4748,7 @@ function readingIndex(aside,steps,state){
       },'topic-jump');
       if(j===state.step)b.setAttribute('aria-current','location');
     };
-    jump(i,steps[i].topic.title);
+    jump(i,steps[i].topic?.title||steps[i].title);
     for(const j of checks)jump(j,(j+1)+' · '+steps[j].title);
   }
   if(state.step!==state.unlocked)
@@ -6078,6 +6171,7 @@ function lesson(index=log()[current].step){
   if(state.diagnostic&&!state.diagnostic.route)return startingCheck(state);
   const steps=stepsFor(current),unit=path.lessons[current];
   if(state.mock?.reviewed)index=steps.length-1;
+  revisitTeaching(steps,state,index);
   state.step=index;
   screen('lesson');
   if(unit.mock&&!state.mock?.reviewed&&index>=(current?1:0))return mockSession(unit,state);
@@ -6098,7 +6192,7 @@ function lesson(index=log()[current].step){
     if(!index)add(panel,'p','reviewnote','Shorter lesson · '+sessions(path)[current][4]);
     if(index===(current?1:0))sourceCard(panel,current);
   }
-  if(task.objectiveId)add(panel,'p','sub hintline','Objective · '+course.objectives.find(o=>o.id===task.objectiveId).label);
+  if(task.objectiveId&&(!task.learning||task.learning.purpose==='practice'))add(panel,'p','sub hintline','Objective · '+course.objectives.find(o=>o.id===task.objectiveId).label);
   if(task.reason)add(panel,'div','reviewnote',task.reason);
   if(task.teaching&&result.teaching?.done){
     const left=task.minutes-(result.teaching.seen.length?task.teaching.minutes:0);
@@ -6112,6 +6206,9 @@ function lesson(index=log()[current].step){
   add(panel,'p','lead',task.prompt);
   if(task.code)lessonCode(panel,task.code);
   coach?.clarify();
+  const predicting=task.coach?.commitFirst&&!result.coach?.options&&!result.ok&&!result.tries.length&&result.selection<0;
+  const lockReason=task.learning&&!predicting&&!result.ungraded&&!sourceIssue(task)?
+    learningPrompt(panel,task,result,steps,index):null;
   if(!sourceIssue(task)&&!result.ungraded){
     watchEvidence(panel,task);
     if(task.claimIds?.length){
@@ -6236,6 +6333,7 @@ function lesson(index=log()[current].step){
     function submit(){
       if(result.selection<0||result.ok)return;
       result.tries.push(result.selection);
+      lockReason?.();
       lockPrediction();
       result.ok=result.selection===task.correct;
       save();show();focusFeedback();
@@ -6271,7 +6369,7 @@ function lesson(index=log()[current].step){
     });
     show();
     if(!result.ok)button(actions,'Show the explanation',()=>{
-      lockPrediction();result.shown=true;result.selection=task.correct;result.ok=true;save();show();focusFeedback();
+      lockPrediction();result.shown=true;lockReason?.();result.selection=task.correct;result.ok=true;save();show();focusFeedback();
     },'plain');
   }else if(task.kind==='trace'){
     function reveal(restoreFocus=false){
@@ -6313,6 +6411,7 @@ function lesson(index=log()[current].step){
       if(!value){say('Give it a try or use the hint.',true);return}
       lockPrediction();
       result.tries.push(value);
+      lockReason?.();
       if(matchesAnswer(task,value)){
         result.ok=true;
         solved();focusFeedback();
@@ -6327,7 +6426,7 @@ function lesson(index=log()[current].step){
     }
     function offerKey(){
       if(!actions.querySelector('.key'))button(actions,'Show a solution',()=>{
-        lockPrediction();result.shown=true;result.ok=true;result.input=task.answers[0];
+        lockPrediction();result.shown=true;lockReason?.();result.ok=true;result.input=task.answers[0];
         input.value=result.input;save();solved();focusFeedback();
       },'plain key');
     }
@@ -6365,7 +6464,7 @@ function lesson(index=log()[current].step){
       label.append(document.createTextNode(criterion));
       checkbox.onchange=()=>{result.criteria[k]=checkbox.checked;save()};
     });
-    if(result.hint&&!result.coach?.borrowed&&!result.coach?.read)say(task.hint,true);
+    if(result.hint&&!result.revisited&&!result.coach?.borrowed&&!result.coach?.read)say(task.hint,true);
     function selfFeedback(){
       const gap=task.criteria.find((_,j)=>!result.criteria[j]);
       const cue=gap?.length>240?'Compare your work with point '+(task.criteria.indexOf(gap)+1)+'. What detail would you add?':
@@ -6452,7 +6551,13 @@ function showEvidence(panel,i){
     const line=add(panel,'div','worked');
     add(line,'strong','',course.objectives?.find(o=>o.id===task.objectiveId)?.label||task.skill||task.label);
     const text=add(line,'div');
-    add(text,'p','',label+(a.hint&&!a.coach?.read&&!a.coach?.borrowed&&!label.includes('hint')?' · hint used':''));
+    add(text,'p','',label+(a.revisited&&!label.includes('revisiting')?' · revisited the example':
+      a.hint&&!a.revisited&&!a.coach?.read&&!a.coach?.borrowed&&!label.includes('hint')?' · hint used':''));
+    if(task.learning&&a.tries.length&&a.reasoning?.trim()&&!sourceIssue(task)&&!a.ungraded){
+      const reasoning=details(text,'Your first explanation · ungraded');
+      reasoning.className='coach-private';
+      add(reasoning,'p','output',a.reasoning);
+    }
     if(a.coach)coachSummary(text,a.coach);
     if(state.mock&&(unanswered||!practical&&!a.ok)){
       mockCorrection(text,task,a);
@@ -6680,7 +6785,7 @@ function objectiveRecord(parent){
       const {label,practical,independent}=marked.get(task);
       const status=practical?'Self-reported':a.shown?'Solution viewed':!a.ok?'Check again':
         independent?(a.confidence==='guessing'?'Check again':'On your own'):'With help';
-      const result=(a.ok?label:'Try again')+(a.hint&&!label.includes('hint')?' · hint used':'');
+      const result=(a.ok?label:'Try again')+(a.hint&&!a.revisited&&!label.includes('hint')?' · hint used':'');
       const prediction=predictionNote(task,a);
       addCheck(task,status,prediction?'Prediction · '+prediction+(label==='First try'?'':' · '+result):result,mapResponse(task,a));
     });
@@ -6825,7 +6930,7 @@ function recordEntry(parent,i,latest){
     if(result.ev.length===1&&!first.practical&&first.a.ok&&!first.a.shown&&first.a.tries.length>1&&
         !record.mock&&record.self==='ready'&&!resolvedSteps(i).some((task,j)=>
           sourceIssue(task)||record.attempts[j+(i?1:0)].ungraded)){
-      detail='Correct on attempt '+first.a.tries.length+(first.a.hint?' with a hint.':' after feedback.');
+      detail='Correct on attempt '+first.a.tries.length+(first.a.revisited?' after revisiting the example.':first.a.hint?' with a hint.':' after feedback.');
     }
     add(row,'p','record-outcome',detail);
   }

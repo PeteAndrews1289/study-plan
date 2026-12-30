@@ -1,4 +1,9 @@
 .coach-aid,.coach-follow,.coach-rephrase{max-width:65ch;overflow-wrap:anywhere}
+.learning-note{display:flex;flex-wrap:wrap;gap:.35em 1em;align-items:baseline;margin:12px 0;color:var(--green)}
+.learning-reason{max-width:62ch;margin:1rem 0}
+.learning-reason textarea[readonly]{background:transparent}
+.learning-reason p{margin-block-start:4px}
+@media print{.learning-reason{display:none!important}}
 .topic-index,.topic-article,.topic-body{overflow-wrap:anywhere}
 .lesson .topic-index{padding:8px 0;margin:8px 0 12px;border-block:1px solid var(--line);max-width:100%}
 .lesson .topic-index summary{padding:6px 0;font-size:.94rem;color:var(--green)}

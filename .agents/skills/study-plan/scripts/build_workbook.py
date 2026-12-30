@@ -301,6 +301,46 @@ def required_checks(unit):
     return required
 
 
+def validate_learning(steps, omitted=()):
+    """Verify teaching is reachable along this route. IDs are local to one lesson."""
+    available = {}
+    for n, task in enumerate(steps, 1):
+        if n in omitted:
+            continue
+        if "teaches" in task:
+            require(task["kind"] == "trace" or "teaching" in task,
+                    "Only a walkthrough or a teaching comparison can introduce a skill")
+            for key in array(task, "teaches", of_text=True):
+                require(identifier(key) not in available, "Introduce each teaching ID once per route")
+                available[key] = task
+        if "learning" not in task:
+            continue
+        link = task["learning"]
+        require(task["kind"] in CHECKS and isinstance(link, dict)
+                and set(link) == {"purpose", "uses"} and link["purpose"] in ("practice", "recall", "apply", "perform"),
+                "Link an ordinary check to teaching with purpose practice, recall, apply or perform")
+        require(link["purpose"] != "perform" or task["kind"] == "practice",
+                "Use a practical task for an observable performance")
+        uses = array(link, "uses", of_text=True)
+        require(len(set(uses)) == len(uses), "List each required teaching ID once")
+        for key in uses:
+            source = available.get(identifier(key))
+            if source is None and omitted and "prerequisite" in task.get("coach", {}):
+                # The full route was checked first. Only an explicitly optional example is absent.
+                continue
+            require(source is not None, f"Step {n} needs earlier teaching for {key} on this route")
+            if "teaching" in source or "teaching" in task:
+                # The comparison is protected on rewrite and can be skipped by the learner.
+                require(source is task and link["purpose"] == "practice",
+                        "Link an optional teaching comparison only to its own practice")
+            source_claims, task_claims = source.get("claimIds", []), task.get("claimIds", [])
+            require(isinstance(source_claims, list) and isinstance(task_claims, list)
+                    and all(claim in task_claims for claim in source_claims),
+                    "Include the source claims of linked teaching on the check")
+            require(not task_claims or source_claims,
+                    "Keep teaching for a source-protected check protected by its relevant claims")
+
+
 def validate_steps(container, opening, planned, objectives, visuals=None):
     steps = array(container, "steps")
     for i, step in enumerate(steps, 1):
@@ -310,6 +350,7 @@ def validate_steps(container, opening, planned, objectives, visuals=None):
                     "Only the final step may be a reflection")
         except ValueError as exc:
             raise ValueError(f"Step {i} — {exc}") from exc
+    validate_learning(steps)
     taught = [s for s in steps if "teaching" in s]
     assigned = set()
     for i, task in enumerate(steps):
@@ -393,7 +434,8 @@ def validate_lesson(lesson, number, planned, objectives=frozenset(), visuals=Non
     require(len(probes) <= 2, "Use one or two diagnostic probes")
     for i, probe in enumerate(probes, 1):
         try:
-            require("teaching" not in probe and "coach" not in probe, "Keep teaching out of diagnostic probes")
+            require(not {"teaching", "coach", "learning", "teaches"}.intersection(probe),
+                    "Keep teaching out of diagnostic probes")
             validate_step(probe, objectives)
             require(probe["kind"] in CHECKS, "A diagnostic probe must be a check")
             if "hint" in probe:
@@ -436,6 +478,7 @@ def validate_flex(unit, final):
                 and (step["kind"] == "trace" or step.get("objectiveId")),
                 "Keep reflection, assigned claims, teaching and unlabelled checks")
     remaining = [s for n, s in enumerate(steps, 1) if n not in omitted]
+    validate_learning(steps, omitted)
 
     def order(items):
         return list(dict.fromkeys(s["objectiveId"] for s in items if "objectiveId" in s))
@@ -630,10 +673,10 @@ def validate_quick_checks(course):
             checks.extend(("recallChecks", t) for t in array(goal, "recallChecks"))
         for field, task in checks:
             validate_step(task)
-            require("coach" not in task, f"Keep coaching outside {field}")
+            require(not {"coach", "teaches", "learning"}.intersection(task), f"Keep coaching outside {field}")
             if "reviewFocus" in task:
-                require(field == "recallChecks" and task["reviewFocus"] in ("foundation", "transfer"),
-                        "Use foundation or transfer as reviewFocus on recall checks")
+                require(field == "recallChecks" and task["reviewFocus"] in ("foundation", "recall", "transfer"),
+                        "Use foundation, recall or transfer as reviewFocus on recall checks")
             require(task["kind"] in CHECKS, f"Use an answer, choice or practice for {field}")
             require(goal["id"] not in linked and not ({"claimIds", "readings"} & task.keys()),
                     f"Use a self-contained {field} for an objective without linked claims")
@@ -667,7 +710,8 @@ def validate_follow_ups(course, objectives):
             iso_day(spec["deadline"], "the follow-up deadline")
         task = spec["task"]
         require(isinstance(task, dict) and task.get("kind") in CHECKS and objectives
-                and not {"teaching", "coach", "rehearsal", "claimIssues", "ungraded", "readings"}.intersection(task),
+                and not {"teaching", "coach", "teaches", "learning", "rehearsal",
+                         "claimIssues", "ungraded", "readings"}.intersection(task),
                 "Use one follow-up answer, choice or performance without teaching aids")
         validate_step(task, objectives)
         minutes = task["minutes"]

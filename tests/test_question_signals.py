@@ -42,6 +42,31 @@ class QuestionSignals(unittest.TestCase):
                 self.assertEqual(codes(dict(item, **{key: "Repérez le jardin partagé."})), ["option-echo"])
         self.assertEqual(codes(dict(item, prompt="Comparez le sentier privé et le jardin public.")), [])
 
+    def test_one_copy_in_a_single_explanation_or_heading_is_enough(self):
+        phrase = "Le jardin partagé"
+        item = choice([phrase, "Le sentier privé", "Le jardin public"])
+        example = dict(title="À pied", text="Entrez par le jardin partagé.")
+        for data in (dict(title=phrase), dict(coach=dict(prerequisite=example)),
+                     dict(teaching=dict(options=[dict(title="Carte", sections=[example])]))):
+            with self.subTest(data=data):
+                task = dict(item, **data)
+                self.assertEqual(codes(task), ["option-copy"])
+                self.assertEqual(signals(task), signals(dict(task, correct=2)))
+                self.assertNotIn(phrase, repr(signals(task)))
+        # No later comparison, answer-specific explanation or solution included.
+        item.update(coach=dict(transfer=dict(comparison=phrase)))
+        self.assertEqual(signals(item), [])
+
+    def test_copied_case_detected_for_ungraded_performance_as_well_as_closed_answers(self):
+        prompt = "陳列順を変えた理由を示してください。"
+        source = dict(kind="trace", prompt="Try it.", lines=[["Example", prompt, "Result"]])
+        for kind in ("answer", "practice"):
+            task = dict(kind=kind, prompt=prompt, learning=dict(purpose="apply"))
+            notes = signals(task, sources=[source])
+            self.assertEqual([code for code, _ in notes], ["case-copy"])
+            self.assertNotIn(prompt, repr(notes))
+            self.assertEqual(signals(dict(task, learning=dict(purpose="practice")), sources=[source]), [])
+
     def test_specific_feedback_and_useful_hint(self):
         item = choice(["شرق", "غرب", "شمال"], feedback=["اتجاه الشروق", "حاول مرة أخرى", "حاول  مرة أخرى"])
         self.assertEqual(codes(item), ["feedback-shared"])

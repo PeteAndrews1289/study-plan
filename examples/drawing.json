@@ -12,16 +12,16 @@
     {
       "name": "One mug, three views",
       "detail": "You want to capture the shape of the opening, the proportions of the body and the way the handle curves away from the side.",
-      "goal": "Draw the mug from a new angle without a guide. Compare your drawing with the real mug, then correct one visible mismatch.",
+      "goal": "Draw the mug from a new angle without a guide. Compare it with the real mug and explain why you changed or kept a line.",
       "omit": "Use light outlines. Save lettering, surface patterns and shading for another study.",
       "groups": [
         {
           "label": "Week 1",
           "title": "Look, draw, compare",
           "sessions": [
-            ["Mon", 20, 20, "Find the rim", "Sketch the opening from two different eye heights.", "Does the opening look flatter in the lower view?"],
+            ["Mon", 20, 20, "Find the rim", "Sketch the opening from two different eye heights.", "How does the gap between the near and far edges change?"],
             ["Wed", 20, 20, "Place the handle", "Look at the space inside the handle. Use it to locate both joins.", "Do the joins and the opening match the view?"],
-            ["Fri", 20, 20, "Draw a fresh view", "Choose a new angle, draw the whole mug and revise one part.", "Compare the rim, proportions and handle against the mug."]
+            ["Fri", 20, 20, "Draw a fresh view", "Choose a new angle, draw the whole mug and check one part closely.", "Compare the rim, proportions and handle against the mug."]
           ]
         }
       ],
@@ -35,7 +35,7 @@
               "label": "Observe",
               "minutes": 3,
               "title": "How much can you see inside?",
-              "prompt": "Put the mug on a table with the handle to your right. Look down into it, then lower your eyes until they are just above the rim. What happens to the outline of the opening as you lower your eyes?",
+              "prompt": "Put the mug on a table. Look down into it, then lower your eyes until they are just above the rim. For each view, mark the near and far edges on paper with two short strokes. Compare the gaps. How does the opening look as you lower your eyes?",
               "choices": [
                 "The oval becomes rounder.",
                 "The oval becomes flatter.",
@@ -53,6 +53,7 @@
               "label": "Try it",
               "minutes": 5,
               "title": "Build an oval with four dots",
+              "teaches": ["rim-proportions"],
               "figure": "mug-rim",
               "prompt": "Choose a comfortable view where you can see a little of the inside. Make these marks lightly on your page as you go.",
               "lines": [
@@ -66,11 +67,12 @@
               "label": "Sketch",
               "minutes": 9,
               "title": "Change your eye height",
-              "prompt": "Cover the guided sketch. Draw a new rim from just above the mug. Raise your head and draw a second rim beside it at the same width. Label them low and high. Compare both with the real opening and adjust one curve.",
+              "learning": {"uses": ["rim-proportions"], "purpose": "perform"},
+              "prompt": "Cover the guide. Choose two new eye heights and draw the rim at the same width in each view. Label them low and high. Mark the gap between the near and far edges on each sketch. Which gap looks larger? Check against the mug. If a curve looks off, correct it with a darker line. If both match, mark the spot you checked most closely.",
               "criteria": [
                 "The low and high sketches have roughly equal widths.",
                 "The low oval is flatter than the high oval.",
-                "Both ends curve smoothly around the rim."
+                "I compared both gaps with the mug and marked a correction or the spot I checked."
               ],
               "hint": "Compare the center gap between the near and far edges in both views. Make that gap smaller on the lower sketch and leave its width alone."
             },
@@ -79,8 +81,8 @@
               "label": "Compare",
               "minutes": 3,
               "title": "Which mark gives away your viewpoint?",
-              "prompt": "Describe one difference between your two rims. Name a line you adjusted or would change next time.",
-              "rubric": "Point to the smaller gap in the lower view and the larger one in the higher view. A useful correction names a place and a direction, such as moving the far edge down slightly to flatten the oval."
+              "prompt": "Imagine swapping the low and high labels. Which mark would tell someone they were wrong? Describe your correction or how you know none was needed.",
+              "rubric": "At roughly equal widths, the smaller center gap belongs to the lower view. Show where you checked the curve against the real rim. How did the gap compare with the width? If you made a correction, name the direction you moved the line and why."
             }
           ]
         },
@@ -163,12 +165,12 @@
               "label": "Draw",
               "minutes": 11,
               "title": "Make your final drawing",
-              "prompt": "Choose an angle you have not drawn before. Keep some of the gap inside the handle visible. Put your earlier work away. Spend eight minutes drawing the whole mug from life without instructions. Use the last three minutes to compare your sketch with the mug and revise the biggest mismatch. Leave the original line faintly visible.",
+              "prompt": "Choose an angle you have not drawn before. Keep some of the gap inside the handle visible. Put your earlier work away. Spend eight minutes drawing the whole mug from life without instructions. Use the last three minutes to check the proportions. Correct the biggest mismatch, leaving the old line visible, or mark a line you verified against the mug.",
               "criteria": [
                 "The width and height of the body have the same relationship as on the mug.",
                 "The rim reveals about the right amount of the inside.",
                 "The shape of the handle opening and the position of both joins match the view.",
-                "I can point to a line I revised and explain why."
+                "I can point to a line and explain why I revised or kept it."
               ],
               "hint": "Pick just one discrepancy. For example, if the body looks too tall, compare its height against its width again before moving the base."
             },
@@ -177,8 +179,8 @@
               "label": "Review",
               "minutes": 3,
               "title": "What makes this your mug?",
-              "prompt": "Put your earliest sketch beside the final drawing. Name one feature you now observe more carefully. Describe the before and after of your final correction and one detail you would study next.",
-              "rubric": "A clear review identifies a visible feature, points to a specific revision and explains how the new line better matches the object. Say whether you used a hint. If you still see a mismatch, name the feature and the direction you would move it."
+              "prompt": "Put your earliest sketch beside the final drawing. Name one feature you now observe more carefully. Explain how you checked your final drawing and one detail you would study next.",
+              "rubric": "A clear review points to a specific line and explains why it matches the object or how you corrected it. Say whether you used a hint. If you still see a mismatch, name the feature and the direction you would move it."
             }
           ]
         }
