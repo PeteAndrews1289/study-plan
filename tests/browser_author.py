@@ -28,7 +28,7 @@ class AuthorBrowserTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        folder = Path(temp.name)
+        folder = Path(temp.name).resolve()
         self.book = folder / "course.private.html"
         self.study("new")
         source = folder / "course.private.json"
