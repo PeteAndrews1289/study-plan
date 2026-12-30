@@ -9,6 +9,7 @@ learner-data/
 *.private*.json
 *.private*.ics
 *.local.md
+slot-*.reserved
 
 # Local credentials and development artifacts.
 .env

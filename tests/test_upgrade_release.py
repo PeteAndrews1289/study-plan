@@ -12,7 +12,8 @@ import package_release as release
 class ArchiveTests(unittest.TestCase):
     def test_public_snapshot_excludes_private_workbooks_and_recordings(self):
         for path in ("examples/copy.private.html", ".private/log.json", "invite.private (2).json",
-                     "tasks/recording.webm", "learner-data/notes.md", ".env.local", "daily.ics",
+                     "study/slot-000001.reserved", "results.private.json", "tasks/recording.webm",
+                     "learner-data/notes.md", ".env.local", "daily.ics",
                      "../escape", "C:/escape", "/escape", "docs/../bad", "bad\\name"):
             with self.subTest(name=path), self.assertRaises(ValueError):
                 release.public_file(path, b"")

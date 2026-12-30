@@ -34,7 +34,7 @@ def public_file(name, content):
     require(not set(parts).intersection({"personal", "private", "learner-data", ".git", "__pycache__"})
             and not any(".private" in part or part.startswith(".env") for part in parts)
             and not parts[-1].endswith((".local.md", ".ics", ".log", ".lock", ".pyc", ".key", ".pem",
-                                        ".webm", ".m4a", ".mp3", ".wav", ".ogg")),
+                                        ".webm", ".m4a", ".mp3", ".wav", ".ogg", ".reserved")),
             f"Refusing private or temporary file {name}")
     if path.suffix.lower() == ".html" and b'id="progress"' in content:
         require(content.count(b'id="progress"') == 1 and
