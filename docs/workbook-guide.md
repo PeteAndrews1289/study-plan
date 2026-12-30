@@ -175,6 +175,18 @@ The workbook uses the prerequisites defined for each course. It can check prepar
 
 ## See which explanations help
 
+### Try adaptive visual teaching
+
+Open [Cut a day in town](../examples/visuals/compare.html) from the local v0.5 download. Work out how long a film will run when neighboring clips overlap. The six sessions take 35 minutes in total.
+
+1. Start the first lesson and choose **Interactive diagram**, or select **Show me** to follow the suggested worked example. If you choose the diagram, predict how a longer overlap will change the runtime, then move the slider.
+2. Select **Try it on my own**. The example disappears. Work out the runtime of a different cut. After a difficult first try with a written example, look for a diagram in the next recommendation. You can always choose another approach or skip the example.
+3. Open **Progress → Teaching approaches** to compare your first tries on similar questions. Come back on another day for a chance to check recall. The workbook shows these later answers separately. A good result right away leaves open how much you will remember.
+
+A tutor can [prepare the same comparison](../.agents/skills/study-plan/references/adaptive-visuals.md) with a graph, timeline, scenario or diagram whenever the learner needs to see a relationship. The tutor gets the counts and which questions qualified. A difference in scores can also reflect practice or question difficulty.
+
+### Compare other explanations
+
 Open [Run the neighborhood fair](../examples/ratios.html) in a browser. You have seven short sessions to adjust orders, recipes and schedules. Start with a worked example or a diagram. Put the example away and try a new problem. Both activities fit inside the time you already set aside.
 
 Under **Progress → Teaching approaches**, inspect which first answers counted and why. This fictional learner got both fresh questions right after diagrams and missed both after worked examples. The workbook suggests a diagram next. If the learner misses the next first attempt, it tries another approach. You can switch at any time or set a preference for this skill in **Learner profile**.

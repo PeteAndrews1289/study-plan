@@ -18,6 +18,8 @@ If `python` is unavailable, try `py --version` on Windows or `python3 --version`
 
 ## Try v0.5 practice
 
+Open `examples/visuals/compare.html` to [try adaptive visual teaching](workbook-guide.md#try-adaptive-visual-teaching). Edit a short film in six sessions and see how your first answers change the next recommendation. The example works offline without a model connection.
+
 Open `examples/visuals/explore.html` to [try a graph, timeline or scenario](workbook-guide.md#try-a-graph-timeline-or-scenario). Open `examples/visuals/index.html` for [four interactive diagrams](workbook-guide.md#try-an-interactive-diagram). Both previews let you save the JSON for the current example. Select **Open workbook** for the full lessons. Use the v0.5 builder when revising a workbook with these diagrams.
 
 Open `examples/mock-exam.html` or `examples/mock-interview.html` locally. You can choose a timer or work at your own pace. [Review an attempt](workbook-guide.md#try-a-mock-exam-or-interview) or open [the Python example](../examples/python-with-ai.html) to see how the Brief previews a longer course. The [three earlier layouts](design-preview.html) are design studies. This is a development build. Use this version or later to resume a workbook with mock sessions. Earlier renderers do not know how to withhold feedback for this format.

@@ -6,6 +6,8 @@ Use a `trace` with a `visual` when the learner can **change something, see a con
 
 Use plain text, a worked example or hands-on practice when a diagram adds little. For a physical, scientific or factual model, verify the relationship, limits, units and assumptions against the course material or [source guide](source-guide.md). If uncertain, omit the visual. Never turn an illustrative quantity into a real-world recommendation.
 
+To test whether a diagram helps with independent work, use an [adaptive visual teaching option](adaptive-visuals.md) with a single stage instead of a demonstration trace.
+
 ## A complete step
 
 Here a reader changes the spacing of marks on a strip. The second trace row adds a measuring line. This works with any course subject or with no subject set.

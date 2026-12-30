@@ -197,6 +197,8 @@ The [retention report](../scripts/retention.py) and [Progress view](../assets/re
 
 ## Compare teaching approaches
 
+For an [adaptive visual comparison](adaptive-visuals.md), add `purpose` and a one-stage `visual` object to the `method: "visual"` option. Keep a complete text example and at least one other method. The plain visual option with no extra fields remains available.
+
 When a learner will revisit an objective, add a `teaching` block to the first check of that objective. Use at most one such block per lesson on each possible route. Pick an ordinary `answer`, `choice` or `practice` step with an `objectiveId` and no linked claims. Keep diagnostic probes and prerequisite checks separate. A single visit can offer a choice but cannot establish a pattern.
 
 For example, a learner working on subject and verb agreement might have this block inside a four-minute short-answer step.

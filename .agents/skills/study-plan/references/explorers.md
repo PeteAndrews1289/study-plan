@@ -4,6 +4,8 @@ Start with the reasoning the learner needs to practice. Use a graph for a quanti
 
 ## Deliver a lesson
 
+For an ungraded demonstration, follow the trace instructions below. To [test an explanation against a fresh task](adaptive-visuals.md), put the same visual object on a visual teaching option instead.
+
 1. Ask for a prediction. Put exactly one of the JSON objects below in the `visual` field of an ungraded `trace`. Give the step its normal `kind`, `label`, `minutes`, `title`, `prompt` and `lines`. Write 1–12 lines as [action, explanation, result] triples. Make each action specific. Each explanation and result should work in text alone. Omit `figure`. Do not expose a later answer.
 2. Keep exploration inside the time limit. Follow with a separate, fresh check. Selecting a point, event or option never counts as a graded response. Selections persist through the trace rows and reset on reopening.
 3. Use self-contained invented examples or verify the model, numbers, dates, assumptions and units against [reliable sources](source-guide.md). Label fictional records. Never infer a cause from a trend or sequence alone.

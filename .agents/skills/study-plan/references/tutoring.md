@@ -48,6 +48,8 @@ Use the correction, prerequisite or confidence check for the opening. Make a sep
 3. Prefer the learner’s saved choice when available. Otherwise honor a request to change from the last comparable approach. While evidence is sparse, try the least tested option. Break ties by fewer single-method exposures, avoiding the last method, then course order.
 4. After at least two scored trials for every offered method, tentatively favor the highest first-try rate if it leads by at least 25 percentage points. If the latest scored attempt was a miss with that leader, try another approach. These thresholds guide practice. Differences in difficulty, order and chance can affect results. Never infer a fixed learning style or promise long-term retention.
 
+For [adaptive visual teaching](adaptive-visuals.md), try an available interactive explanation when an obstacle concerns order, change, space or consequences. Separate formats and check `visualComparisons` for independent and delayed outcomes. A harder time after a visual can justify switching. Keep the independent question private until the example is put away.
+
 With a workbook use `teachingHistory` and `teachingPlan` when supplied. Preserve the hidden check and its time. With chat alone, record the skill, level, task format, time split, approach viewed, first outcome and optional feedback after each visit. Give the learner a compact copy to resume elsewhere. If the record is missing, ask for it or start fresh.
 
 ## Compare predictions with later work
