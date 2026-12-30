@@ -203,6 +203,27 @@ def review(cli, book):
     cli(*args, "--response", reply)
 
 
+def author(browser, cli, skill, folder, env):
+    """Take one edited course through both the full CLI and standalone renderer."""
+    draft = folder / "new course.private.json"
+    cli("new", draft)
+    require(draft.read_bytes() == (skill / "references/starter.json").read_bytes(), "Starter mismatch")
+    course = json.loads(draft.read_bytes())
+    course["title"] = "Who's on stage? · Répétition"
+    draft.write_text(json.dumps(course, ensure_ascii=False), encoding="utf-8")
+    full, standalone = (folder / (name + ".private.html") for name in ("edited", "standalone"))
+    cli("build", draft, "--output", full)
+    for helper, tail in (("source_check.py", "--strict"), ("build_workbook.py", standalone)):
+        subprocess.run([sys.executable, "-B", skill / "scripts" / helper, draft, tail],
+                       cwd=folder, env=env, check=True, capture_output=True, timeout=30)
+    for book in (full, standalone):
+        with workbook(browser, book.as_uri()) as page:
+            require(page.inner_text(".hero h1") == course["title"], "Generated title differs")
+            page.locator("#lesson").click()
+            require("Fox enters." in page.inner_text(".panel"), "Starter lesson missing")
+    print("An edited starter opened offline from both archives.")
+
+
 def rehearse(folder):
     from playwright.sync_api import sync_playwright
 
@@ -223,6 +244,7 @@ def rehearse(folder):
             browser = driver.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"), timeout=30000)
             try:
                 print("Rehearsing with Chromium", browser.version)
+                author(browser, cli, skill, folder_project, env)
                 book = drawing(browser, project, env, folder_project, cli)
                 review(cli, book)
                 with launch(project, env, "start", "drawing") as url, workbook(browser, url) as page:

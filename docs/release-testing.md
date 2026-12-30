@@ -43,6 +43,8 @@ Verify downloaded copies against the same clean commit with `--verify`. The chec
 
 ## Rehearse the packaged workbook
 
+The rehearsal edits a private copy of the starter, checks its records and opens the first exercise offline using each archive. It then tests separate saved work and a tutor exchange.
+
 Start in a clean checkout of the exact commit used to build the release. Follow the [Chromium setup](../CONTRIBUTING.md) or set `CHROMIUM_PATH` to a local Chromium executable with Playwright installed. Put both ZIPs and `SHA256SUMS` in a folder outside the checkout.
 
 ```sh
