@@ -6,7 +6,7 @@
 
 ## Where we are
 
-**v0.7.0 adds a delayed check and a 20-case evaluation.** [Try the lessons](https://peteandrews1289.github.io/study-plan/) or [upgrade a copy of your workbook](docs/setup.md#backups-updates-and-removal). The [changelog](CHANGELOG.md) lists the contents of the cumulative release.
+**v0.7.1 keeps unfinished writing out of reviews and improves keyboard navigation.** [Try the lessons](https://peteandrews1289.github.io/study-plan/) or [upgrade a copy of your workbook](docs/setup.md#backups-updates-and-removal). The [changelog](CHANGELOG.md) lists the contents of the cumulative release.
 
 **Next up** — test learning under an equal time budget with consenting participants. Prepare the recovery checks alongside the study.
 

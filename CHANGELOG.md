@@ -1,8 +1,17 @@
 # Changelog
 
+## 0.7.1 · Keep unfinished writing private
+
+[Download the project](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.1/study-plan-v0.7.1.zip) · [Standalone skill](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.1/study-plan-skill-v0.7.1.zip) · [Upgrade instructions](docs/setup.md#backups-updates-and-removal)
+
+- Exclude unfinished lesson answers, working notes and reflections from tutor requests. Earlier builds could include a draft if you started the next lesson before requesting a review of the previous one. The complete local backup still includes drafts.
+- Preserve keyboard focus after a hint, a marked answer, a map zoom or a step change in a visual preview. Give answer choices distinct spoken names and underline selections in forced colors.
+- See [who can see your work](docs/privacy.md) and how to remove local copies.
+- To update, use the new launcher and skill. Create a fresh review request after updating. An older request file retains its contents. Updating cannot recall a request that has already been shared.
+
 ## 0.7.0 · What stayed with you?
 
-[Download the project](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.0/study-plan-v0.7.0.zip) · [Standalone skill](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.0/study-plan-skill-v0.7.0.zip) · [Upgrade instructions](docs/setup.md#backups-updates-and-removal)
+The source tag is available for comparison. Use the v0.7.1 downloads above for the privacy fix.
 
 - [Write a museum label](examples/archive.html) and try a different object seven days later. An optional delayed check fits inside the original time limit and records the real gap and help used. Existing courses keep their original schedules.
 - See your initial and revised answers beside the next action. Progress puts the most recent work and due checks before deeper analysis. Interactive figures put the instruction before the controls.

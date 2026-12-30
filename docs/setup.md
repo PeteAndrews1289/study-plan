@@ -1,6 +1,6 @@
 # Setup and troubleshooting
 
-[Download Study Plan v0.7.0](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.0/study-plan-v0.7.0.zip) and extract the entire folder, including the hidden `.agents` directory. Run the commands below beside [study.py](../study.py). [Back up your work before updating](#backups-updates-and-removal).
+[Download Study Plan v0.7.1](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.1/study-plan-v0.7.1.zip) and extract the entire folder, including the hidden `.agents` directory. Run the commands below beside [study.py](../study.py). [Back up your work before updating](#backups-updates-and-removal).
 
 ## Choose a setup
 
@@ -76,6 +76,8 @@ The `start` command accepts the bundled IDs shown by `list`. For other topics, a
 
 To continue a downloaded or custom workbook in place, keep a separate backup. From the project folder run `python study.py resume "path/to/course.private.html"` using the actual filename. Choose `--codex` or `--reviewer` only for a trusted tutor. The launcher accepts an existing private workbook, validates its contents and uses the installed renderer. See [switching tutors](assistant-handoff.md) and [transferring copies safely](device-transfer.md).
 
+**Before sharing a request created by an earlier version**, check it for drafts. If you started another lesson before asking for feedback, the unfinished work may be included. Install the update, stop any previous launcher and generate a fresh request. New reviews omit unfinished lesson entries. Backups still include work in progress. Updating cannot remove files you already shared.
+
 ## Review with another model
 
 Start with `python study.py start drawing`. Finish a lesson, wait for it to save and pause before starting the next one. Export a review request locally. This step needs no account and sends nothing.
@@ -131,7 +133,7 @@ This opens the saved course with the current controls. Add `--codex` or [choose 
 **To update from an earlier version**
 
 1. Save your latest work and stop any active launcher. Keep the old download and backups intact. Use a separate folder for the newer checkout or release.
-2. If you installed the skill separately, move that installation outside the skill discovery folders, then repeat the original install command from the new folder. If you use the checkout directly, open that folder. Run `python study.py --version` to check for `Study Plan 0.7.0` in this release.
+2. If you installed the skill separately, move that installation outside the skill discovery folders, then repeat the original install command from the new folder. If you use the checkout directly, open that folder. Run `python study.py --version` to check for `Study Plan 0.7.1` in this release.
 3. Copy your latest private workbook to a private folder and run the command above on the copy. The launcher keeps the course content and progress. Earlier courses need their own prepared recall questions or shorter lessons to use those features. [Try them with a fresh example](#try-v040-locally).
 
 **To uninstall**, move the installed `study-plan` folder out of the user or project skills directory. Keep your backups before removing the checkout. The helper does not install a background service.
@@ -140,6 +142,6 @@ This opens the saved course with the current controls. Add `--codex` or [choose 
 
 Use **Progress → Course memory** to [select a few items for another course](workbook-guide.md#choose-what-carries-over). A memory file is plain text. Review the text and skill labels before sharing. Each path starts with no imports. A review request includes items you chose to keep for that path. Forgetting them leaves earlier files and submitted requests intact. A full backup includes every path and its imported items. An older standalone HTML file keeps its original controls.
 
-Keep the local link, workbook, requests and replies private. These plain-text files may include answers, notes, profile corrections, confidence ratings, source details and earlier feedback. Opening or saving never calls a model. A button review sends evidence to the selected reviewer. A provider may retain it under its own terms. Review the [workflow](../.agents/skills/study-plan/references/local-tutor.md) before sharing.
+Keep the local link, workbook, requests and replies private. These plain-text files may include answers, notes, profile corrections, confidence ratings, source details and earlier feedback. Opening or saving never calls a model. A button review sends evidence to the selected reviewer. A provider may retain it under its own terms. Read [who can see your work](privacy.md). Review the [workflow](../.agents/skills/study-plan/references/local-tutor.md) before sharing.
 
 Keep `study-sessions.private.ics` private too. The workbook creates it locally. It includes the event title, dates, start times and durations. Leave the default **Study session** title in place to keep the subject out of the calendar. Check the destination calendar’s sharing settings before importing.

@@ -1,6 +1,6 @@
 # Study Plan
 
-**[Try it now](https://peteandrews1289.github.io/study-plan/examples/market.html)** · [All lessons](https://peteandrews1289.github.io/study-plan/) · [Download v0.7.0](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.0/study-plan-v0.7.0.zip) · [Setup](docs/setup.md)
+**[Try it now](https://peteandrews1289.github.io/study-plan/examples/market.html)** · [All lessons](https://peteandrews1289.github.io/study-plan/) · [Download v0.7.1](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.1/study-plan-v0.7.1.zip) · [Setup](docs/setup.md)
 
 Turn a goal and time budget into an interactive workbook. In the market demo, try **Lesson 1** with and without a hint. The same correct answer leads to different practice.
 
@@ -26,4 +26,4 @@ The examples use prepared feedback and save progress in your browser. To have an
 
 I chose to support multiple assistants and keep each course in one portable file. Codex helped design and implement the skill, write tests and run checks. Claude provided feedback. [See how hint timing affects a lesson and how the Windows server fix was tested](docs/build-notes.md).
 
-[Workbook guide](docs/workbook-guide.md) · [Learner pilot](docs/learner-pilot.md) · [Roadmap](ROADMAP.md) · [Research](RESEARCH.md) · [Contribute](CONTRIBUTING.md) · [MIT license](LICENSE)
+[Workbook guide](docs/workbook-guide.md) · [Privacy](docs/privacy.md) · [Learner pilot](docs/learner-pilot.md) · [Roadmap](ROADMAP.md) · [Research](RESEARCH.md) · [Contribute](CONTRIBUTING.md) · [MIT license](LICENSE)
