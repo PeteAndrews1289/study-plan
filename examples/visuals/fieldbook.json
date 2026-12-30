@@ -1,0 +1,643 @@
+{
+  "id": "visual-fieldbook",
+  "title": "A change you can see",
+  "request": "Pick a short experiment. Make a prediction, adjust one setting at a time, then try a new case without the diagram.",
+  "facts": ["4 experiments","Choose one","7–10 minutes"],
+  "limit": 10,
+  "question": "What would you like to explore?",
+  "rhythm": "Choose one experiment. Start with a prediction. After exploring the diagram, set it aside and solve a new problem.",
+  "lessonNote": "Move a slider or use its arrow keys. Reset inputs restores the starting values. Your independent answer is recorded separately.",
+  "objectives": [
+    {
+      "id": "sunlight",
+      "area": "Shadow geometry",
+      "label": "Relate a post’s height and the Sun’s angle to its shadow on level ground.",
+      "criterion": "Predict how changing the angle affects length and scale the shadow for a new post."
+    },
+    {
+      "id": "weave",
+      "area": "Pattern repeats",
+      "label": "Read a cloth pattern by counting crossings in one full repeat.",
+      "criterion": "Predict the number of warp crossings for a new repeat and explain the effect of changing both runs."
+    },
+    {
+      "id": "prints",
+      "area": "Page composition",
+      "label": "Fit photographs on one sheet with room for trimming.",
+      "criterion": "Count the rows and columns for a new print size, leaving gaps only between neighbors."
+    },
+    {
+      "id": "compare-bases",
+      "area": "Geometry",
+      "label": "Compare base areas",
+      "criterion": "Find the ratio of two circular base areas from their radii.",
+      "quickCheck": {
+        "kind": "answer",
+        "label": "Recall",
+        "minutes": 1,
+        "title": "Two bases",
+        "prompt": "The radii are 2 and 10 cm. How many times as large is the bigger base? Enter a number.",
+        "answers": ["25","25.0","25.00"],
+        "hint": "Compare the squares.",
+        "success": "100 ÷ 4 = 25.",
+        "retry": "Square the radius ratio first."
+      }
+    },
+    {
+      "id": "find-depth",
+      "area": "Geometry",
+      "label": "Find the new depth",
+      "criterion": "Calculate an inside depth that preserves the original capacity without the slider."
+    },
+    {
+      "id": "explain-design",
+      "area": "Reasoning",
+      "label": "Explain the redesign",
+      "criterion": "Explain how a change in base area affects depth and correct an unsuitable proposal.",
+      "prerequisites": ["compare-bases","find-depth"]
+    }
+  ],
+  "paths": [
+    {
+      "id": "sunlight",
+      "name": "Sunlight",
+      "detail": "Relate a post’s height and the Sun’s angle to its shadow on level ground.",
+      "goal": "Predict how changing the angle affects length and scale the shadow for a new post.",
+      "omit": "Change one setting at a time. Leave other variables fixed until you can explain the first change.",
+      "groups": [
+        {
+          "label": "Experiment",
+          "title": "Shadow geometry",
+          "sessions": [
+            ["Today",7,7,"When does a shadow match its post?","Relate a post’s height and the Sun’s angle to its shadow on level ground.","Predict how changing the angle affects length and scale the shadow for a new post."]
+          ]
+        }
+      ],
+      "lessons": [
+        {
+          "steps": [
+            {
+              "kind": "trace",
+              "label": "Measure",
+              "minutes": 4,
+              "title": "When does a shadow match its post?",
+              "prompt": "A two-metre post stands upright on level ground. Predict how its shadow changes when the Sun climbs. Move the slider and watch where the ray meets the ground.",
+              "lines": [
+                ["Start at 45°.","The ray from the top of the post to the tip of the shadow makes a right triangle with two equal legs.","The shadow measures 2 m."],
+                ["Compare 30° with 60°.","The shadow length is the height divided by the tangent of the Sun’s angle. A steeper ray reaches the ground sooner.","The shadow shrinks from about 3.46 m to 1.15 m."],
+                ["Find the first whole degree where the shadow is shorter than a metre.","At 63° the shadow is still about 1.02 m long. At 64° it measures about 0.98 m.","The first whole degree is 64°."]
+              ],
+              "visual": {
+                "version": 1,
+                "title": "A two-metre post",
+                "description": "A ray from the Sun passes through the top of a vertical post. Where it reaches level ground marks the end of the blue shadow. The shadow shortens as the Sun rises.",
+                "controls": [
+                  {"name":"angle","label":"Sun above the horizon","unit":"°","min":20,"max":80,"value":45}
+                ],
+                "values": [
+                  {"name":"length","expr":"2/tan(angle)"},
+                  {"name":"tip","expr":"92+38*length"},
+                  {"name":"sx","expr":"92-53*cos(angle)"},
+                  {"name":"sy","expr":"72-53*sin(angle)"}
+                ],
+                "layers": [
+                  {"shape":"line","coords":[10,148,310,148],"color":"muted","width":1},
+                  {"shape":"line","coords":["13+12*i",155,"18+12*i",150],"color":"muted","count":"25","width":1},
+                  {"shape":"line","coords":["sx","sy","tip",148],"color":"amber"},
+                  {"shape":"circle","coords":["sx","sy",9],"color":"amber","fill":"amber"},
+                  {"shape":"line","coords":["sx+13*cos(30*i)","sy+13*sin(30*i)","sx+17*cos(30*i)","sy+17*sin(30*i)"],"count":"12","color":"amber"},
+                  {"shape":"rect","coords":[84,72,8,76],"fill":"paper","width":1},
+                  {"shape":"line","coords":[87,75,87,145],"color":"muted","width":1},
+                  {"shape":"line","coords":[74,72,74,148],"color":"muted","width":1},
+                  {"shape":"line","coords":[70,"72+76*i",78,"72+76*i"],"count":"2","color":"muted","width":1},
+                  {"shape":"text","coords":[53,114],"text":"2 m"},
+                  {"shape":"polyline","coords":[92,140,100,140,100,148],"color":"muted","width":1},
+                  {"shape":"line","coords":[92,148,"tip",148],"color":"blue","width":4},
+                  {"shape":"circle","coords":["tip",148,3],"color":"blue","fill":"blue"},
+                  {"shape":"line","coords":[92,166,"tip",166],"color":"blue","width":1,"when":"stage>=2"},
+                  {"shape":"line","coords":[92,162,92,170],"color":"blue","width":1,"when":"stage>=2"},
+                  {"shape":"line","coords":["tip",162,"tip",170],"color":"blue","width":1,"when":"stage>=2"}
+                ],
+                "readouts": [
+                  {"label":"Shadow length","expr":"length","unit":"m","digits":2}
+                ]
+              }
+            },
+            {
+              "kind": "answer",
+              "label": "Check",
+              "minutes": 2,
+              "objectiveId": "sunlight",
+              "title": "Try a new post",
+              "prompt": "A 2 m post casts a 2 m shadow at 45°. On level ground at the same moment, how long is the shadow of a 5 m vertical post? Enter metres.",
+              "answers": ["5"],
+              "hint": "Sketch the equal legs of the 45° triangle.",
+              "success": "At 45°, the height and shadow length match. The shadow is 5 m long.",
+              "retry": "Check that you have changed the height and kept the angle fixed."
+            },
+            {
+              "kind": "reflect",
+              "label": "Explain",
+              "minutes": 1,
+              "title": "Explain what changed",
+              "prompt": "If the Sun climbs higher while the 5 m post stays in place, what changes about the triangle?",
+              "rubric": "The ray gets steeper. It reaches the ground closer to the post, so the horizontal leg shrinks."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "weave",
+      "name": "Weaving",
+      "detail": "Read a cloth pattern by counting crossings in one full repeat.",
+      "goal": "Predict the number of warp crossings for a new repeat and explain the effect of changing both runs.",
+      "omit": "Change one setting at a time. Leave other variables fixed until you can explain the first change.",
+      "groups": [
+        {
+          "label": "Experiment",
+          "title": "Pattern repeats",
+          "sessions": [
+            ["Today",8,8,"Design a diagonal weave","Read a cloth pattern by counting crossings in one full repeat.","Predict the number of warp crossings for a new repeat and explain the effect of changing both runs."]
+          ]
+        }
+      ],
+      "lessons": [
+        {
+          "steps": [
+            {
+              "kind": "trace",
+              "label": "Weave",
+              "minutes": 5,
+              "title": "Design a diagonal weave",
+              "prompt": "A vertical thread is the warp. A horizontal one is the weft. Shift the start of each row one crossing to the right. Can you widen the diagonal stripes without changing the color balance?",
+              "lines": [
+                ["Set both runs to one.","At each crossing, the top thread alternates. The next row shifts by one place.","A checkerboard repeats every two crossings."],
+                ["Set both runs to two.","The vertical threads now show for two crossings at a time. The horizontal threads show for the next two.","The diagonal bands are wider. The warp still covers half of each full repeat."],
+                ["Keep the first run at two and shorten the second to one.","Count the top threads across one complete repeat under the two colored marks. The edges of the sample can cut off the last repeat.","Two of every three crossings show the warp."]
+              ],
+              "visual": {
+                "version": 1,
+                "title": "Warp and weft",
+                "description": "A square swatch of eight vertical teal threads and eight horizontal amber threads. Two marks above the first row show the lengths of the two runs in a full repeat. Each row shifts the pattern one crossing right.",
+                "controls": [
+                  {"name":"warp","label":"Warp on top","min":1,"max":4,"value":1},
+                  {"name":"weft","label":"Weft on top","min":1,"max":4,"value":1}
+                ],
+                "values": [
+                  {"name":"cycle","expr":"warp+weft"}
+                ],
+                "layers": [
+                  {"shape":"line","coords":[93,23,227,23],"color":"muted","width":1,"when":"stage==3"},
+                  {"shape":"rect","coords":["97+16*i",14,14,152],"count":"8","fill":"teal","color":"none"},
+                  {"shape":"rect","coords":[84,"27+16*i",152,14],"count":"8","fill":"amber","color":"none"},
+                  {"shape":"line","coords":[86,"30+16*i",234,"30+16*i"],"count":"8","color":"paper","width":1},
+                  {"shape":"rect","coords":["97+16*(i%8)","26+16*floor(i/8)",14,16],"count":"64","fill":"teal","color":"none","when":"(i%8+8*cycle-floor(i/8))%cycle<warp"},
+                  {"shape":"line","coords":[97,7,"95+16*warp",7],"color":"teal","width":3},
+                  {"shape":"line","coords":["97+16*warp",7,"95+16*cycle",7],"color":"amber","width":3},
+                  {"shape":"line","coords":[43,61,43,89],"color":"teal","width":4},
+                  {"shape":"text","coords":[43,109],"text":"Warp"},
+                  {"shape":"line","coords":[263,76,291,76],"color":"amber","width":4},
+                  {"shape":"text","coords":[277,109],"text":"Weft"}
+                ],
+                "readouts": [
+                  {"label":"Crossings per repeat","expr":"cycle"},
+                  {"label":"Warp share of one repeat","expr":"100*warp/cycle","unit":"%","digits":1}
+                ]
+              }
+            },
+            {
+              "kind": "answer",
+              "label": "Check",
+              "minutes": 2,
+              "objectiveId": "weave",
+              "title": "Read a new pattern",
+              "prompt": "A new strip repeats three warp crossings followed by two weft crossings. Across 20 crossings, how many show warp on top?",
+              "answers": ["12"],
+              "hint": "How many groups of five fit in 20?",
+              "success": "Each of the four groups has three warp crossings. That gives 12.",
+              "retry": "Focus on one full group before scaling to the strip."
+            },
+            {
+              "kind": "reflect",
+              "label": "Explain",
+              "minutes": 1,
+              "title": "Explain what changed",
+              "prompt": "Why do runs of 1 and 1 give the same color balance as runs of 3 and 3?",
+              "rubric": "Explain that one half of each repeat shows warp in both patterns. The second pattern groups each color into wider bands."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prints",
+      "name": "Print layout",
+      "detail": "Fit photographs on one sheet with room for trimming.",
+      "goal": "Count the rows and columns for a new print size, leaving gaps only between neighbors.",
+      "omit": "Change one setting at a time. Leave other variables fixed until you can explain the first change.",
+      "groups": [
+        {
+          "label": "Experiment",
+          "title": "Page composition",
+          "sessions": [
+            ["Today",8,8,"How many prints fit on one sheet?","Fit photographs on one sheet with room for trimming.","Count the rows and columns for a new print size, leaving gaps only between neighbors."]
+          ]
+        }
+      ],
+      "lessons": [
+        {
+          "steps": [
+            {
+              "kind": "trace",
+              "label": "Lay out",
+              "minutes": 5,
+              "title": "How many prints fit on one sheet?",
+              "prompt": "Fit 7 × 5 cm prints on a 30 × 20 cm sheet, all landscape. Leave a margin around the sheet and a gap only between neighboring prints. Predict which adjustment will cost you a row.",
+              "lines": [
+                ["Set both controls to zero.","Four prints span 28 cm, and four rows use the full 20 cm of height.","Sixteen prints fit."],
+                ["Set the margin and gap to 1 cm each.","The printable area is 28 × 18 cm. Three rows need 15 cm of prints plus two 1 cm gaps. A fourth row would need 23 cm.","Three across and three down make nine prints."],
+                ["Predict the effect of a 2 cm margin with the same gap.","The available height falls to 16 cm. Three rows still need 17 cm. The available width of 26 cm still allows three across.","Losing a single row leaves six prints."]
+              ],
+              "visual": {
+                "version": 1,
+                "title": "Print layout on a 30 × 20 cm sheet",
+                "description": "The outer rectangle is the sheet. The inner rectangle is the printable area. The prints fill complete rows from the upper left. Any unused area remains at the right or bottom.",
+                "controls": [
+                  {"name":"margin","label":"Minimum edge margin","unit":"cm","min":0,"max":4,"value":0},
+                  {"name":"gap","label":"Gap between prints","unit":"cm","min":0,"max":3,"value":0}
+                ],
+                "values": [
+                  {"name":"cols","expr":"floor((30-2*margin+gap)/(7+gap))"},
+                  {"name":"rows","expr":"floor((20-2*margin+gap)/(5+gap))"},
+                  {"name":"copies","expr":"cols*rows"},
+                  {"name":"left","expr":"40+8*margin"},
+                  {"name":"top","expr":"10+8*margin"},
+                  {"name":"dx","expr":"56+8*gap"},
+                  {"name":"dy","expr":"40+8*gap"}
+                ],
+                "layers": [
+                  {"shape":"rect","coords":[40,10,240,160],"fill":"paper","width":1},
+                  {"shape":"rect","coords":["left","top","240-16*margin","160-16*margin"],"color":"muted","width":1,"when":"margin>0"},
+                  {"shape":"line","coords":[28,"10+160*i",36,"10+160*i"],"color":"muted","width":1,"count":"2"},
+                  {"shape":"line","coords":[284,"10+160*i",292,"10+160*i"],"color":"muted","width":1,"count":"2"},
+                  {"shape":"rect","coords":["left+i%cols*dx","top+floor(i/cols)*dy",56,40],"fill":"paper","width":1,"count":"copies"},
+                  {"shape":"circle","coords":["left+40+i%cols*dx","top+12+floor(i/cols)*dy",5],"fill":"amber","color":"none","count":"copies"},
+                  {"shape":"polygon","coords":["left+5+i%cols*dx","top+33+floor(i/cols)*dy","left+21+i%cols*dx","top+9+floor(i/cols)*dy","left+43+i%cols*dx","top+33+floor(i/cols)*dy"],"fill":"blue","color":"none","count":"copies"},
+                  {"shape":"polygon","coords":["left+15+i%cols*dx","top+33+floor(i/cols)*dy","left+37+i%cols*dx","top+20+floor(i/cols)*dy","left+51+i%cols*dx","top+33+floor(i/cols)*dy"],"fill":"teal","color":"none","count":"copies"}
+                ],
+                "readouts": [
+                  {"label":"Across","expr":"cols"},
+                  {"label":"Rows","expr":"rows"},
+                  {"label":"Total prints","expr":"copies"}
+                ]
+              }
+            },
+            {
+              "kind": "answer",
+              "label": "Check",
+              "minutes": 2,
+              "objectiveId": "prints",
+              "title": "Plan a postcard sheet",
+              "prompt": "Use the same 30 × 20 cm sheet with 1 cm margins and 1 cm gaps. Switch to 6 × 4 cm prints, all landscape. How many fit in a regular grid?",
+              "answers": ["12"],
+              "hint": "The usable space is 28 × 18 cm. Try four prints across and check the last gap.",
+              "success": "Four prints across take 27 cm. Three rows take 14 cm. A fourth row would need 19 cm. You can fit 12 prints.",
+              "retry": "Draw one row. Four prints need only three interior gaps."
+            },
+            {
+              "kind": "reflect",
+              "label": "Explain",
+              "minutes": 1,
+              "title": "Explain what changed",
+              "prompt": "How would you tell a print shop why the next row does not fit?",
+              "rubric": "Compare the 18 cm available with four rows of 4 cm and three 1 cm gaps. The extra row needs 19 cm."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pottery",
+      "detail": "Reshape a cylindrical vase while keeping its capacity fixed.",
+      "goal": "Choose a new depth without the slider and explain to a potter why a proposed design works or fails.",
+      "omit": "Use inside measurements only. Wall thickness, clay shrinkage and curved sides are outside this exercise.",
+      "groups": [
+        {
+          "label": "Today",
+          "title": "One studio exercise",
+          "sessions": [
+            ["Now",10,10,"Same water, new shape","Compare base areas and adjust the depth.","Find one depth independently and check a potter’s proposal."]
+          ]
+        }
+      ],
+      "lessons": [
+        {
+          "steps": [
+            {
+              "kind": "trace",
+              "label": "Slider",
+              "minutes": 3,
+              "title": "Widen the vase",
+              "prompt": "The original holds water to a depth of 16 cm at an inside radius of 3 cm. Predict the depth when the radius reaches 6 cm. Then try it. V = πr²h, where h is the depth. Readouts use π ≈ 3.14159 and round to two decimals.",
+              "lines": [
+                ["Start at 3 cm.","Every centimeter of depth holds one layer of water over the circular base. Multiply the base area by the depth.","π × 3² × 16 = 144π cm³, about 452.39 cm³."],
+                ["Move to 6 cm.","The radius doubles. Each layer now covers 36π cm² instead of 9π cm². It holds four times as much water.","We need a quarter as many layers. The depth falls from 16 cm to 4 cm."],
+                ["Try 4 cm.","Keep r²h equal to 144. Divide by the new radius squared.","144 ÷ 4² = 9 cm. Both 3² × 16 and 4² × 9 equal 144."]
+              ],
+              "visual": {
+                "version": 1,
+                "title": "Two vases with the same capacity",
+                "description": "Each rectangle shows a vertical slice through the middle of a full cylinder. The left stays fixed. The right grows wider and shallower as its radius increases. Side marks show depth. From row two, the marks below show radius, from center to edge.",
+                "controls": [
+                  {"name":"r","label":"Inside radius","unit":"cm","min":3,"max":8,"value":3}
+                ],
+                "values": [
+                  {"name":"area","expr":"3.14159*r*r"},
+                  {"name":"depth","expr":"144/(r*r)"},
+                  {"name":"half","expr":"7*r"},
+                  {"name":"top","expr":"148-7*depth"}
+                ],
+                "layers": [
+                  {"shape":"text","coords":[76,19],"color":"ink","text":"Original"},
+                  {"shape":"rect","coords":["76-21","36","2*21","148-36"],"color":"teal","fill":"teal"},
+                  {"shape":"line","coords":["76+21+9","36","76+21+9",148],"color":"ink","width":1},
+                  {"shape":"line","coords":["76+21+5","36","76+21+13","36"],"color":"ink","width":1},
+                  {"shape":"line","coords":["76+21+5",148,"76+21+13",148],"color":"ink","width":1},
+                  {"shape":"line","coords":[76,158,"76+21",158],"color":"ink","when":"stage>=2"},
+                  {"shape":"line","coords":[76,154,76,162],"color":"ink","when":"stage>=2"},
+                  {"shape":"line","coords":["76+21",154,"76+21",162],"color":"ink","when":"stage>=2"},
+                  {"shape":"text","coords":[232,19],"color":"ink","text":"Your vase"},
+                  {"shape":"rect","coords":["232-half","top","2*half","148-top"],"color":"blue","fill":"blue"},
+                  {"shape":"line","coords":["232+half+9","top","232+half+9",148],"color":"ink","width":1},
+                  {"shape":"line","coords":["232+half+5","top","232+half+13","top"],"color":"ink","width":1},
+                  {"shape":"line","coords":["232+half+5",148,"232+half+13",148],"color":"ink","width":1},
+                  {"shape":"line","coords":[232,158,"232+half",158],"color":"ink","when":"stage>=2"},
+                  {"shape":"line","coords":[232,154,232,162],"color":"ink","when":"stage>=2"},
+                  {"shape":"line","coords":["232+half",154,"232+half",162],"color":"ink","when":"stage>=2"}
+                ],
+                "readouts": [
+                  {"label":"Base area","expr":"area","unit":"cm²","digits":2},
+                  {"label":"Depth","expr":"depth","unit":"cm","digits":2},
+                  {"label":"Capacity","expr":"area*depth","unit":"cm³","digits":2}
+                ]
+              }
+            },
+            {
+              "kind": "answer",
+              "label": "Practice",
+              "minutes": 1,
+              "title": "From 2 cm to 6 cm",
+              "prompt": "The inside radius grows from 2 cm to 6 cm. How many times as large is the new base? Enter a number.",
+              "answers": ["9","9.0","9.00"],
+              "hint": "Square the factor by which the radius grew.",
+              "success": "6² ÷ 2² = 36 ÷ 4 = 9.",
+              "retry": "Compare the new base area with the original. Both include π.",
+              "objectiveId": "compare-bases"
+            },
+            {
+              "kind": "answer",
+              "label": "Independent check",
+              "minutes": 2,
+              "title": "Fit a lower shelf",
+              "prompt": "A second vase has an inside radius of 4 cm and a depth of 18 cm. The potter wants the same capacity with a 6 cm inside radius. Without the slider or a hint, find the new depth. Enter a number in centimeters.",
+              "answers": ["8","8.0","8.00","8 cm","8cm"],
+              "hint": "Find the old r²h. Divide by the new r².",
+              "success": "4² × 18 = 288 and 6² × 8 = 288. Both vases hold 288π cm³. The new depth is 8 cm.",
+              "retry": "Multiply your answer by 6². Check whether it matches 4² × 18. Try once more, then compare the solution.",
+              "objectiveId": "find-depth"
+            },
+            {
+              "kind": "practice",
+              "label": "Explain",
+              "minutes": 2,
+              "objectiveId": "explain-design",
+              "title": "Test a narrow design",
+              "prompt": "A potter wants to narrow a vase from a 6 cm inside radius to 3 cm while keeping its capacity. The old depth was 5 cm. They propose 10 cm. Before comparing, tell the potter whether that works, what depth to use and why. Use no slider.",
+              "hint": "How much water fits in one centimeter of depth before and after the change?",
+              "criteria": ["I explained why halving the radius leaves a quarter of the circular base area.","I showed that a depth of 10 cm would hold only half the original amount.","I gave 20 cm and checked that 3² × 20 = 6² × 5, or explained why the depth must quadruple."]
+            },
+            {
+              "kind": "reflect",
+              "label": "Wrap up",
+              "minutes": 1,
+              "title": "Leave a note for the potter",
+              "prompt": "Write one sentence about how to choose the depth for any new inside radius. If stuck, use the last comparison to repair your explanation. If confident, include a way to check your design. Stop at ten minutes.",
+              "rubric": "Name the product that stays constant, r²h. Explain how dividing that product by the new radius squared gives the new depth. Check by multiplying back."
+            }
+          ],
+          "diagnostic": {
+            "probes": [
+              {
+                "kind": "answer",
+                "label": "Prediction",
+                "minutes": 1,
+                "title": "A wider base",
+                "prompt": "A potter changes a cylindrical vase’s inside radius from 4 cm to 8 cm. The base area is πr². How many times as large will the new base be? Enter a number. If unsure, you can start with guidance.",
+                "answers": ["4","4.0","4.00"],
+                "hint": "Compare 8 × 8 with 4 × 4. Both areas include π.",
+                "success": "64π divided by 16π gives 4. The base is four times as large.",
+                "retry": "A circle grows in two directions. Compare the squares of the radii.",
+                "objectiveId": "compare-bases"
+              }
+            ],
+            "guidedReason": "A layer of water shows why changing the radius affects capacity twice in the multiplication.",
+            "practice": {
+              "reason": "Try the relationship in reverse to check how a smaller base changes depth.",
+              "steps": [
+                {
+                  "kind": "trace",
+                  "label": "Slider",
+                  "minutes": 3,
+                  "title": "Check the size of each layer",
+                  "prompt": "The original has a 3 cm inside radius and 16 cm depth. Set the slider to 6 cm. Predict what will happen to depth when you slide back to 3 cm. Use V = πr²h, where h is the depth. Readouts use π ≈ 3.14159 and round to two decimals.",
+                  "lines": [
+                    ["Set the radius to 6 cm.","Each centimeter of depth holds one layer over a base of 36π cm². The depth is 4 cm.","π × 6² × 4 = 144π cm³, about 452.39 cm³."],
+                    ["Slide back to 3 cm.","Halving the radius takes the base from 36π to 9π cm². Each layer holds a quarter as much.","The water needs four times the depth. 4 × 4 = 16 cm."],
+                    ["Predict, then try 4 cm.","The product r²h must stay at 144. Divide 144 by the new radius squared.","144 ÷ 16 = 9 cm. The capacity readout stays steady."]
+                  ],
+                  "visual": {
+                    "version": 1,
+                    "title": "Two vases with the same capacity",
+                    "description": "Each rectangle shows a vertical slice through the middle of a full cylinder. The left stays fixed. The right grows wider and shallower as its radius increases. Side marks show depth. From row two, the marks below show radius, from center to edge.",
+                    "controls": [
+                      {"name":"r","label":"Inside radius","unit":"cm","min":3,"max":8,"value":3}
+                    ],
+                    "values": [
+                      {"name":"area","expr":"3.14159*r*r"},
+                      {"name":"depth","expr":"144/(r*r)"},
+                      {"name":"half","expr":"7*r"},
+                      {"name":"top","expr":"148-7*depth"}
+                    ],
+                    "layers": [
+                      {"shape":"text","coords":[76,19],"color":"ink","text":"Original"},
+                      {"shape":"rect","coords":["76-21","36","2*21","148-36"],"color":"teal","fill":"teal"},
+                      {"shape":"line","coords":["76+21+9","36","76+21+9",148],"color":"ink","width":1},
+                      {"shape":"line","coords":["76+21+5","36","76+21+13","36"],"color":"ink","width":1},
+                      {"shape":"line","coords":["76+21+5",148,"76+21+13",148],"color":"ink","width":1},
+                      {"shape":"line","coords":[76,158,"76+21",158],"color":"ink","when":"stage>=2"},
+                      {"shape":"line","coords":[76,154,76,162],"color":"ink","when":"stage>=2"},
+                      {"shape":"line","coords":["76+21",154,"76+21",162],"color":"ink","when":"stage>=2"},
+                      {"shape":"text","coords":[232,19],"color":"ink","text":"Your vase"},
+                      {"shape":"rect","coords":["232-half","top","2*half","148-top"],"color":"blue","fill":"blue"},
+                      {"shape":"line","coords":["232+half+9","top","232+half+9",148],"color":"ink","width":1},
+                      {"shape":"line","coords":["232+half+5","top","232+half+13","top"],"color":"ink","width":1},
+                      {"shape":"line","coords":["232+half+5",148,"232+half+13",148],"color":"ink","width":1},
+                      {"shape":"line","coords":[232,158,"232+half",158],"color":"ink","when":"stage>=2"},
+                      {"shape":"line","coords":[232,154,232,162],"color":"ink","when":"stage>=2"},
+                      {"shape":"line","coords":["232+half",154,"232+half",162],"color":"ink","when":"stage>=2"}
+                    ],
+                    "readouts": [
+                      {"label":"Base area","expr":"area","unit":"cm²","digits":2},
+                      {"label":"Depth","expr":"depth","unit":"cm","digits":2},
+                      {"label":"Capacity","expr":"area*depth","unit":"cm³","digits":2}
+                    ]
+                  }
+                },
+                {
+                  "kind": "answer",
+                  "label": "Practice",
+                  "minutes": 1,
+                  "title": "From 9 cm to 3 cm",
+                  "prompt": "The inside radius shrinks from 9 cm to 3 cm. How many times as large was the old base compared with the new one? Enter a number.",
+                  "answers": ["9","9.0","9.00"],
+                  "hint": "Divide the old radius squared by the new radius squared.",
+                  "success": "81π ÷ 9π = 9. The old base held nine times as much per centimeter of depth.",
+                  "retry": "Start with the larger area and divide by the smaller one.",
+                  "objectiveId": "compare-bases"
+                },
+                {
+                  "kind": "answer",
+                  "label": "Independent check",
+                  "minutes": 2,
+                  "title": "Fit a lower shelf",
+                  "prompt": "A second vase has an inside radius of 4 cm and a depth of 18 cm. The potter wants the same capacity with a 6 cm inside radius. Without the slider or a hint, find the new depth. Enter a number in centimeters.",
+                  "answers": ["8","8.0","8.00","8 cm","8cm"],
+                  "hint": "Find the old r²h. Divide by the new r².",
+                  "success": "4² × 18 = 288 and 6² × 8 = 288. Both vases hold 288π cm³. The new depth is 8 cm.",
+                  "retry": "Multiply your answer by 6². Check whether it matches 4² × 18. Try once more, then compare the solution.",
+                  "objectiveId": "find-depth"
+                },
+                {
+                  "kind": "practice",
+                  "label": "Explain",
+                  "minutes": 2,
+                  "objectiveId": "explain-design",
+                  "title": "Test a narrow design",
+                  "prompt": "A potter wants to narrow a vase from a 6 cm inside radius to 3 cm while keeping its capacity. The old depth was 5 cm. They propose 10 cm. Before comparing, tell the potter whether that works, what depth to use and why. Use no slider.",
+                  "hint": "How much water fits in one centimeter of depth before and after the change?",
+                  "criteria": ["I explained why halving the radius leaves a quarter of the circular base area.","I showed that a depth of 10 cm would hold only half the original amount.","I gave 20 cm and checked that 3² × 20 = 6² × 5, or explained why the depth must quadruple."]
+                },
+                {
+                  "kind": "reflect",
+                  "label": "Wrap up",
+                  "minutes": 1,
+                  "title": "Leave a note for the potter",
+                  "prompt": "Write one sentence about how to choose the depth for any new inside radius. If stuck, use the last comparison to repair your explanation. If confident, include a way to check your design. Stop at ten minutes.",
+                  "rubric": "Name the product that stays constant, r²h. Explain how dividing that product by the new radius squared gives the new depth. Check by multiplying back."
+                }
+              ]
+            },
+            "challenge": {
+              "reason": "You compared the bases unaided. Try a radius change that gives a fractional factor.",
+              "steps": [
+                {
+                  "kind": "trace",
+                  "label": "Slider",
+                  "minutes": 3,
+                  "title": "Try a radius that does not double",
+                  "prompt": "The original has a 3 cm inside radius and 16 cm depth. Predict the exact depth at 4 cm before touching the slider. Use V = πr²h, where h is the depth. Readouts use π ≈ 3.14159 and round to two decimals.",
+                  "lines": [
+                    ["Start at 3 cm.","Take π out of both volumes. The quantity r²h must stay the same.","3² × 16 = 144. The capacity is 144π cm³, about 452.39 cm³."],
+                    ["Set the radius to 4 cm.","The base grows by a factor of 16/9. Make the depth 9/16 of what it was.","16 × 9/16 = 9 cm. Check that 4² × 9 = 144."],
+                    ["Predict, then try 5 cm.","For any new radius, divide 144 by its square. Every centimeter of depth spans the entire new base.","144 ÷ 25 = 5.76 cm. Each layer holds more, so the water needs less depth."]
+                  ],
+                  "visual": {
+                    "version": 1,
+                    "title": "Two vases with the same capacity",
+                    "description": "Each rectangle shows a vertical slice through the middle of a full cylinder. The left stays fixed. The right grows wider and shallower as its radius increases. Side marks show depth. From row two, the marks below show radius, from center to edge.",
+                    "controls": [
+                      {"name":"r","label":"Inside radius","unit":"cm","min":3,"max":8,"value":3}
+                    ],
+                    "values": [
+                      {"name":"area","expr":"3.14159*r*r"},
+                      {"name":"depth","expr":"144/(r*r)"},
+                      {"name":"half","expr":"7*r"},
+                      {"name":"top","expr":"148-7*depth"}
+                    ],
+                    "layers": [
+                      {"shape":"text","coords":[76,19],"color":"ink","text":"Original"},
+                      {"shape":"rect","coords":["76-21","36","2*21","148-36"],"color":"teal","fill":"teal"},
+                      {"shape":"line","coords":["76+21+9","36","76+21+9",148],"color":"ink","width":1},
+                      {"shape":"line","coords":["76+21+5","36","76+21+13","36"],"color":"ink","width":1},
+                      {"shape":"line","coords":["76+21+5",148,"76+21+13",148],"color":"ink","width":1},
+                      {"shape":"line","coords":[76,158,"76+21",158],"color":"ink","when":"stage>=2"},
+                      {"shape":"line","coords":[76,154,76,162],"color":"ink","when":"stage>=2"},
+                      {"shape":"line","coords":["76+21",154,"76+21",162],"color":"ink","when":"stage>=2"},
+                      {"shape":"text","coords":[232,19],"color":"ink","text":"Your vase"},
+                      {"shape":"rect","coords":["232-half","top","2*half","148-top"],"color":"blue","fill":"blue"},
+                      {"shape":"line","coords":["232+half+9","top","232+half+9",148],"color":"ink","width":1},
+                      {"shape":"line","coords":["232+half+5","top","232+half+13","top"],"color":"ink","width":1},
+                      {"shape":"line","coords":["232+half+5",148,"232+half+13",148],"color":"ink","width":1},
+                      {"shape":"line","coords":[232,158,"232+half",158],"color":"ink","when":"stage>=2"},
+                      {"shape":"line","coords":[232,154,232,162],"color":"ink","when":"stage>=2"},
+                      {"shape":"line","coords":["232+half",154,"232+half",162],"color":"ink","when":"stage>=2"}
+                    ],
+                    "readouts": [
+                      {"label":"Base area","expr":"area","unit":"cm²","digits":2},
+                      {"label":"Depth","expr":"depth","unit":"cm","digits":2},
+                      {"label":"Capacity","expr":"area*depth","unit":"cm³","digits":2}
+                    ]
+                  }
+                },
+                {
+                  "kind": "answer",
+                  "label": "Practice",
+                  "minutes": 1,
+                  "title": "A wider opening",
+                  "prompt": "A potter changes the inside radius from 4 cm to 6 cm. How many times as large is the new base? Enter a decimal.",
+                  "answers": ["2.25","2.250","2.2500"],
+                  "hint": "Divide the two base areas, new over old.",
+                  "success": "36π ÷ 16π = 2.25. The area grows by a larger factor than the radius.",
+                  "retry": "Try squaring the radius ratio, 6 ÷ 4.",
+                  "objectiveId": "compare-bases"
+                },
+                {
+                  "kind": "answer",
+                  "label": "Independent check",
+                  "minutes": 2,
+                  "title": "Fit a lower shelf",
+                  "prompt": "A second vase has an inside radius of 4 cm and a depth of 18 cm. The potter wants the same capacity with a 6 cm inside radius. Without the slider or a hint, find the new depth. Enter a number in centimeters.",
+                  "answers": ["8","8.0","8.00","8 cm","8cm"],
+                  "hint": "Find the old r²h. Divide by the new r².",
+                  "success": "4² × 18 = 288 and 6² × 8 = 288. Both vases hold 288π cm³. The new depth is 8 cm.",
+                  "retry": "Multiply your answer by 6². Check whether it matches 4² × 18. Try once more, then compare the solution.",
+                  "objectiveId": "find-depth"
+                },
+                {
+                  "kind": "practice",
+                  "label": "Explain",
+                  "minutes": 2,
+                  "objectiveId": "explain-design",
+                  "title": "Test a narrow design",
+                  "prompt": "A potter wants to narrow a vase from a 6 cm inside radius to 3 cm while keeping its capacity. The old depth was 5 cm. They propose 10 cm. Before comparing, tell the potter whether that works, what depth to use and why. Use no slider.",
+                  "hint": "How much water fits in one centimeter of depth before and after the change?",
+                  "criteria": ["I explained why halving the radius leaves a quarter of the circular base area.","I showed that a depth of 10 cm would hold only half the original amount.","I gave 20 cm and checked that 3² × 20 = 6² × 5, or explained why the depth must quadruple."]
+                },
+                {
+                  "kind": "reflect",
+                  "label": "Wrap up",
+                  "minutes": 1,
+                  "title": "Leave a note for the potter",
+                  "prompt": "Write one sentence about how to choose the depth for any new inside radius. If stuck, use the last comparison to repair your explanation. If confident, include a way to check your design. Stop at ten minutes.",
+                  "rubric": "Name the product that stays constant, r²h. Explain how dividing that product by the new radius squared gives the new depth. Check by multiplying back."
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "id": "pottery"
+    }
+  ]
+}
