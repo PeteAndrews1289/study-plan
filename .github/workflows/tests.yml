@@ -118,3 +118,6 @@ jobs:
           python -m pip install playwright==1.66.1
           python -m playwright install --with-deps "${{ matrix.engine }}"
           python -B tests/transfer_runner.py resume "$RUNNER_TEMP/handoff/fictional.html" --engine "${{ matrix.engine }}"
+      - name: Exercise course creation, print, keyboard and recovery with the same engine
+        if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+        run: python -B tests/engine_check.py "${{ matrix.engine }}"

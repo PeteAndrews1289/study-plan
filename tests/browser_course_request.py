@@ -1,10 +1,11 @@
 """Prepare a study request offline with no sign-in, network or saved draft."""
-import os
 from pathlib import Path
 import unittest
 from urllib.parse import unquote
 
 from playwright.sync_api import sync_playwright
+
+from engine_check import launch
 
 
 BRIEF = (Path(__file__).resolve().parents[1] / "site/plan.html").as_uri()
@@ -15,7 +16,7 @@ class CourseBrief(unittest.TestCase):
     def setUpClass(cls):
         cls.play = sync_playwright().start()
         cls.addClassCleanup(cls.play.stop)
-        cls.browser = cls.play.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+        cls.browser = launch(cls.play)
         cls.addClassCleanup(cls.browser.close)
 
     def setUp(self):

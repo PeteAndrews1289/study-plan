@@ -1,6 +1,5 @@
 """Build an edited starter with the public CLI and study both routes offline."""
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -8,6 +7,8 @@ import tempfile
 import unittest
 
 from playwright.sync_api import sync_playwright
+
+from engine_check import launch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/study-plan/scripts"))
@@ -18,7 +19,7 @@ class AuthorBrowserTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.play = sync_playwright().start()
-        cls.browser = cls.play.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+        cls.browser = launch(cls.play)
 
     @classmethod
     def tearDownClass(cls):

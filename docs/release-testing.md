@@ -21,6 +21,10 @@ The fixture preserves the exported course and progress, the original browser sto
 
 [Rebuild older exports on duplicates](workbook-recovery.md) and [measure a large workbook](workbook-limits.md). Confirm the last good file survives an interrupted write, a stale browser tab, an invalid response and a cancelled or blocked save. Check [review privacy](privacy.md) before using any model. Cross-platform transfer tests must use synthetic copies only.
 
+### Repeat a browser check
+
+The [engine checks](../tests/engine_check.py) exercise the course request, editing a starter, supported layouts, printed answers, keyboard controls and recovery from a private copy. Run `python -m playwright install firefox` after installing the test tools, then `python -B tests/engine_check.py firefox`. Use `chromium` or `webkit` in both commands for another engine. Each run prints the engine and browser version. Manual and tag runs repeat these checks on Linux. An engine run cannot establish support for a physical phone or screen reader.
+
 ## Check access on a real device
 
 These checks need a person. Record the exact build, operating system, browser, input method, assistive technology and observed result. Mark untested combinations as pending. Use fictional answers.

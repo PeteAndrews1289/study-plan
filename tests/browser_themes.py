@@ -1,12 +1,13 @@
 """Check cover art, accessible navigation, subject continuity and private print views."""
 import json
-import os
 from pathlib import Path
 import sys
 import tempfile
 import unittest
 
 from playwright.sync_api import sync_playwright
+
+from engine_check import launch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,7 +19,7 @@ class WorkbookThemes(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.play = sync_playwright().start()
-        cls.browser = cls.play.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+        cls.browser = launch(cls.play)
 
     @classmethod
     def tearDownClass(cls):
@@ -279,7 +280,10 @@ class WorkbookThemes(unittest.TestCase):
         for name in ("Next step", "Continue"):
             p.get_by_role("button", name=name).click()
         chosen = p.locator(".panel .choice").nth(1)
-        chosen.press("Space")
+        p.locator(".panel .choice").first.focus()
+        p.keyboard.press("Tab")
+        p.keyboard.press("Space")
+        self.assertEqual(chosen.get_attribute("aria-pressed"), "true")
         self.assertTrue(chosen.evaluate("el => el.matches(':focus-visible')"))
         p.emulate_media(media="print")
         self.assert_same_ink(".panel .choice", 3)

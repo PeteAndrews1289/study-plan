@@ -1,6 +1,5 @@
-"""Offline handoffs between isolated Chromium profiles and competing tabs."""
+"""Offline handoffs between isolated browser profiles and competing tabs."""
 import json
-import os
 import subprocess
 import sys
 from pathlib import Path
@@ -8,6 +7,8 @@ import tempfile
 import unittest
 
 from playwright.sync_api import sync_playwright
+
+from engine_check import launch
 
 from test_upgrade import legacy
 from revise_workbook import read_saved
@@ -18,7 +19,7 @@ class TransferTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.play = sync_playwright().start()
-        cls.browser = cls.play.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+        cls.browser = launch(cls.play)
 
     @classmethod
     def tearDownClass(cls):
@@ -135,9 +136,13 @@ class TransferTests(unittest.TestCase):
         self.open(a, self.original, "My first step was")
         self.open(b, self.original, "My first step was")
         self.assertTrue(a.locator("#saveAlert").is_hidden())
+        a.locator(".panel textarea").focus()
         a.locator(".panel textarea").fill("Original tab")
+        self.assertEqual(a.locator(".panel textarea").input_value(), "Original tab")
         b.locator("#saveAlert").wait_for()
+        b.locator(".panel textarea").focus()
         b.locator(".panel textarea").fill("Competing tab")
+        self.assertEqual(b.locator(".panel textarea").input_value(), "Competing tab")
         other = self.download(b, "Save this tab separately")
         b.get_by_role("button", name="I have my copy").click()
         b.get_by_role("button", name="Reload browser progress").click()
@@ -217,7 +222,9 @@ class TransferTests(unittest.TestCase):
         self.assertTrue(receipt.is_hidden())
         page.emulate_media(media="screen")
         self.open(self.second, target, "A temporary answer")
+        page.locator(".panel textarea").focus()
         page.locator(".panel textarea").fill("More work")
+        self.assertEqual(page.locator(".panel textarea").input_value(), "More work")
         self.assertFalse(receipt.is_visible())
         self.download(page)
         self.assertTrue(page.locator("footer #copyReceipt").is_visible())
