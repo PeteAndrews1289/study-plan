@@ -53,6 +53,7 @@
               "label": "Try it",
               "minutes": 5,
               "title": "Build an oval with four dots",
+              "figure": "mug-rim",
               "prompt": "Choose a comfortable view where you can see a little of the inside. Make these marks lightly on your page as you go.",
               "lines": [
                 ["Mark the left and right edges.", "Place two dots about a palm’s width apart. These set the width of the rim.", "Two side dots"],

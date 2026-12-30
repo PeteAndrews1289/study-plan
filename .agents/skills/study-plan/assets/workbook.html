@@ -458,6 +458,7 @@ pre.teach-example{background:var(--ink);border:0;white-space:pre;overflow:auto;f
  .retention-stats strong{font-size:15px}
 }
 /*__MOCK_CSS__*/
+/*__LESSON_CSS__*/
 </style>
 </head>
 <body>
@@ -473,6 +474,30 @@ pre.teach-example{background:var(--ink);border:0;white-space:pre;overflow:auto;f
 <p id="localInfo">Works offline. A saved copy includes your answers and notes. Keep it private. Use a new copy when switching browsers or devices.</p>
 </footer>
 <noscript>This interactive workbook needs JavaScript enabled in your browser.</noscript>
+<template id="cafe-engraving">
+  <svg viewBox="0 0 290 145" class="engraving" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <g stroke-width="1">
+      <path d="M64 118c31 21 156 14 181-1M94 132c29 5 98 2 112-2M51 128l22 1m-8 4 17 1m133-5 22-3" opacity=".55"/>
+      <path d="M49 104c3-12 41-19 96-20 44-1 94 6 98 17 6 12-45 22-93 23-53 1-100-5-101-20Z" fill="#faf7ee" stroke-width="1.8"/>
+      <path d="M49 104q4 24 99 25 90-1 95-26M60 101c2-7 38-14 84-14 39 0 83 6 91 14M61 108c29 17 156 11 169-2M79 106c25 11 108 7 119 1"/>
+      <path d="M177 55c19-16 43-13 43 3 0 20-24 31-41 28l-3-7c16 1 35-7 35-20-1-8-13-9-27 3Z" fill="#faf7ee" stroke-width="2"/>
+      <path d="M202 47q16-1 15 12m-31 24q18 0 27-13"/>
+      <path d="M87 47c1 19 7 42 23 51l4 7c5 5 48 5 54-1l3-7c18-11 20-34 20-50Z" fill="#faf7ee" stroke-width="2"/>
+      <path d="M111 98c11 6 47 6 60-1M114 102c15 5 42 5 54-1"/>
+      <ellipse cx="139" cy="47" rx="52" ry="12.5" stroke-width="1.9" fill="#faf7ee"/>
+      <ellipse cx="139" cy="47" rx="47" ry="9.1"/>
+      <path d="M95 50c7-10 77-10 88 0-12 8-73 9-88 0Z" fill="#b55d3e" stroke="none"/>
+      <path d="M120 49c7-6 38-5 37-1-1 4-34 6-32 2 2-3 28-3 23-1-4 2-11 1-11 1" stroke="#fff7e5" stroke-width="2"/>
+      <path d="M89 55c18 12 81 11 100 0M91 60c22 11 77 11 98 0M107 93c18 9 54 8 66-1" stroke-width="1.5"/>
+      <path d="M95 70q5 14 16 20m-11-18q4 10 12 15m-6-11 7 8m-3-8 5 7m-1-7 3 5M181 65l-3 9m5-6-4 10M114 96l6 2m-5-5 9 4m-1-2 6 2"/>
+      <g stroke="#b55d3e" stroke-width="1.4">
+        <path d="M124 82q16-4 31 1m-19-3q2-6 6-9-5 10-6 9m-1 0q-6-6-10-5 3 4 10 5m2 1q-4 4-8 5 7-1 8-5m6 0q4-5 10-4-7 4-10 4m-4 0q7 1 8 8-5-1-8-8"/>
+        <path d="M130 33c-16-12 13-13 2-26m13 22c-9-9 11-12 6-20m5 23q8-8 4-14"/>
+      </g>
+
+    </g>
+  </svg>
+</template>
 <script id="progress" type="application/json">null</script>
 <script id="data" type="application/json">__COURSE_DATA__</script>
 <script>
@@ -920,6 +945,7 @@ function personalizedOpening(plan,minutes){
 /*__RECALL_CODE__*/
 /*__RETENTION_CODE__*/
 /*__CALENDAR_CODE__*/
+/*__LESSON_DESIGN__*/
 /*__MOCK_CODE__*/
 // Ignore malformed imported context without discarding the learner’s work.
 snapshot.paths.forEach((state,i)=>{
@@ -1027,6 +1053,8 @@ function meter(parent){
 document.title=course.title+' · Study Plan';
 function screen(name){
   clearInterval(mockTimer);
+  if(name==='lesson')document.body.dataset.study=lessonStyle(course.subject);
+  else delete document.body.dataset.study;
   page=name;
   view.replaceChildren();
   ['brief','plan','lesson','history'].forEach(id=>{
@@ -1527,7 +1555,7 @@ function startingCheck(state){
   add(panel,'div','label',(index?'One more check':'Find your starting point')+'   /   '+duration(task.minutes));
   add(panel,'h1','',task.title);
   add(panel,'p','lead',task.prompt);
-  if(task.code)add(panel,'pre','',task.code);
+  if(task.code)lessonCode(panel,task.code);
   // The follow-up can only select a challenge while the first check is still eligible.
   const required=config.probes.slice(0,index+1);
   const blocked=required.find(probe=>sourceIssue(probe));
@@ -1630,7 +1658,7 @@ function lesson(index=log()[current].step){
     add(panel,'p','sub','Fresh task · up to '+left+' min. Try it on your own first.');
   }
   add(panel,'p','lead',task.prompt);
-  if(task.code)add(panel,'pre','',task.code);
+  if(task.code)lessonCode(panel,task.code);
   if(!sourceIssue(task)&&!result.ungraded){
     watchEvidence(panel,task);
     if(task.claimIds?.length){
@@ -1761,23 +1789,17 @@ function lesson(index=log()[current].step){
       lockPrediction();result.shown=true;result.selection=task.correct;result.ok=true;save();show();
     },'plain');
   }else if(task.kind==='trace'){
-    function reveal(){
+    function reveal(restoreFocus=false){
       body.replaceChildren();actions.replaceChildren();
-      const shown=task.lines.slice(0,result.lines);
-      if(course.subject==='code')add(body,'pre','',shown.map(row=>row[0]).join('\n'));
-      else{
-        const list=add(body,'ol','');
-        shown.forEach(row=>add(list,'li','',row[0]));
-      }
-      const trace=add(body,'div','trace');
-      trace.setAttribute('aria-live','polite');
-      const [,explain,value]=shown[shown.length-1];
-      add(trace,'strong','',value);
-      add(trace,'p','',explain);
+      showTrace(body,task,result.lines);
       if(result.lines<task.lines.length){
-        button(actions,course.subject==='code'?'Next line  →':'Next step  →',()=>{result.lines++;save();reveal()});
+        button(actions,course.subject==='code'?'Next line  →':'Next step  →',()=>{result.lines++;save();reveal(true)});
       }else proceed();
-      if(result.lines>1)button(actions,'Start again',()=>{result.lines=1;save();reveal()},'plain');
+      if(result.lines>1)button(actions,'Start again',()=>{result.lines=1;save();reveal(true)},'plain');
+      if(restoreFocus){
+        actions.firstElementChild.focus({preventScroll:true});
+        actions.scrollIntoView({block:'nearest'});
+      }
     }
     reveal();
     if(current>0)sourceCard(panel,current);

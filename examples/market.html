@@ -507,6 +507,109 @@ pre.teach-example{background:var(--ink);border:0;white-space:pre;overflow:auto;f
 }
 @media print{.mock-actions,.mock-clock,.mock-input button{display:none}.mock-item{break-inside:avoid}}
 
+/* A subject changes the working page. Navigation, planning and reporting keep their structure. */
+body[data-study=code]{--page:#f6f8fb;--ink:#192942;--green:#244bc0;--pale:#e6ecfc;--line:#ccd5e2;--muted:#536278;--mark:#3357c8}
+body[data-study=language]{--page:#faf7ee;--ink:#33221b;--green:#842e32;--pale:#f6e8df;--line:#dbcebc;--muted:#765440;--mark:#a54e33}
+body[data-study=art]{--page:#faf8f2;--ink:#38332b;--green:#954022;--pale:#f3e8d9;--line:#d6cebc;--muted:#675f50;--mark:#ae4d29}
+body[data-study=math]{--page:#f7f9f7;--ink:#152e32;--green:#116255;--pale:#e3f1e9;--line:#c4d9d4;--mark:#107367}
+body[data-study=interview]{--page:#f5f7fa;--ink:#1a3146;--green:#265276;--pale:#e5edf5;--line:#c4d3de;--mark:#945020}
+body[data-study=story]{--page:#faf6ee;--ink:#342338;--green:#6b365c;--pale:#f2e8ef;--line:#dbcfce;--mark:#8b466a}
+body[data-study] .brand svg{fill:var(--green)}
+body[data-study] nav button[aria-current]{color:var(--green);background:none;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:2px}
+body[data-study] .plain:hover{color:var(--ink)}
+body[data-study] .btn:not(.alt):enabled:hover{background:var(--ink)}
+.lesson{grid-template-columns:minmax(190px,250px) minmax(0,1fr);gap:clamp(26px,6vw,88px)}
+.lesson .panel{background:none;border:0;border-radius:0;padding:14px 0 20px;max-width:740px}
+.lesson .panel>.label,.lesson .rail>.label{letter-spacing:.075em}
+.lesson .rail .minute{font-size:13px}
+.lesson .progress span.done{opacity:.58}
+.lesson .panel>.lead{max-width:62ch;margin:12px 0 18px;line-height:1.55}
+.lesson .panel h1{line-height:1.11;text-wrap:pretty}
+.lesson .progress{gap:4px}
+.lesson .progress span{height:4px;border-radius:0;background:var(--line)}
+.lesson .progress span.now{background:var(--mark,#c87518)}
+.lesson .progress span.done{background:var(--ink)}
+.lesson .btn{border-radius:5px}
+.lesson .plain{min-height:42px}
+.lesson .panel>.actions:empty{display:none}
+.lesson .panel>.actions+.actions{margin-top:8px}
+.lesson .choice{border-color:var(--line);border-radius:4px;min-height:48px;background:transparent}
+.lesson .choice:is(:hover,.selected,[aria-pressed=true]){background:var(--pale);border-color:var(--green);color:var(--ink)}
+.lesson .choice span{font-size:14px}
+.lesson .trace{margin:14px 0 0;padding:0;background:transparent;border:0}
+.lesson .trace strong{color:var(--green);font-size:18px}
+.lesson .trace p{max-width:64ch}
+.lesson .work-lines{padding:0;list-style-position:inside;border-bottom:1px solid var(--line)}
+.lesson .work-lines li{padding:10px 0;border-top:1px solid var(--line);color:var(--muted)}
+.lesson .work-lines li::marker{font:14px ui-monospace,Consolas,monospace;color:var(--green)}
+.lesson .work-lines li:last-child{font-weight:650;color:var(--ink)}
+body[data-study=interview] .panel>.lead{font:400 clamp(19px,2vw,23px)/1.48 Georgia,serif;border-left:2px solid var(--green);padding-left:18px}
+body[data-study=math] .trace strong{font-variant-numeric:tabular-nums;font-size:21px;padding:12px 0}
+body[data-study=story] .work-lines li{list-style:none;border:0;font:400 clamp(21px,2vw,26px)/1.4 Georgia,serif}
+body[data-study=story] .work-lines li:last-child{font-style:italic;color:var(--green)}
+/* The editor shows only authored code that is available at this point. */
+body[data-study=code] .panel h1,body[data-study=interview] .panel h1{font-family:system-ui,sans-serif;font-weight:710;letter-spacing:-.039em}
+body[data-study=code] .panel .choice{font:600 16px/1.55 Consolas,monospace}
+.program{display:block;margin:16px 0;padding:16px 0;background:#16253b;color:#f4f7ff;border-radius:6px;font-size:0}
+.program>span{display:block;position:relative;padding:3px 16px 3px 3.7em;min-height:1.6em;font-size:1rem;line-height:1.55}
+.program>span::before{content:attr(data-line);position:absolute;left:0;text-align:right;border-right:1px solid #3c4c65;color:#a3b3cb;width:2em;padding-right:.75em;font-variant-numeric:tabular-nums}
+.program .active-line{background:#283e60;box-shadow:inset 3px 0 #ffc987}
+.program .string{color:#b1eaca}
+.program .number{color:#ffd394}
+body[data-study=code] .trace strong{font:600 1.0625rem/1.4 Consolas,monospace}
+.type-lab{margin-top:22px;padding:18px 0;border-block:1px solid var(--line);break-inside:avoid}
+.type-lab label{display:grid;grid-template-columns:6ch 1fr 3ch;align-items:center;gap:15px;margin:4px 0;font-variant-numeric:tabular-nums}
+.type-lab input{min-width:0;margin:0;height:40px;padding:0;accent-color:var(--green)}
+.type-lab label span{text-align:right}
+.type-lab output>span{display:grid;grid-template-columns:8ch 1fr;gap:10px;align-items:baseline;margin-top:5px}
+.type-lab code{font-weight:650;color:var(--ink);background:var(--pale)}
+/* Rehearsal leaves the translation visible while the phrase is covered. */
+.phrasebook{border-block:1px solid var(--line);padding:18px 0 12px;text-align:center}
+.phrasebook .engraving{display:block;width:min(214px,60%);margin:-4px auto 8px;color:var(--green)}
+.phrasebook .utterance{font:italic 400 clamp(34px,4vw,51px)/1.16 Georgia,serif;letter-spacing:-.028em;color:var(--green);text-wrap:balance}
+.phrasebook .prompt-cue{font-size:24px;line-height:1.65}
+.phrasebook .translation{margin-top:7px;font-size:18px}
+.phrasebook .plain{margin:4px 0 8px;min-height:44px}
+.phrasebook .phrase-note{border-top:1px solid var(--line);padding-top:14px;color:var(--muted);text-align:left}
+.phrasebook details{text-align:left}
+.phrasebook details strong,.phrasebook details span{display:block}
+body[data-study=language] .panel input:not([type]),body[data-study=language] .panel textarea{font:400 21px/1.4 Georgia,serif}
+body[data-study=art] .lesson .work-lines li{font-family:Georgia,serif;font-size:19px}
+body[data-study=art] .lesson .panel h1{letter-spacing:-.035em}
+@media(max-width:850px){
+ .lesson{grid-template-columns:190px minmax(0,1fr);gap:24px}
+}
+@media(max-width:690px){
+ body[data-study] header{padding:9px 0 7px;gap:0}
+ body[data-study] nav button{min-height:40px}
+ body[data-study] main{padding-top:14px}
+ .lesson{grid-template-columns:minmax(0,1fr);gap:16px}
+ .lesson .panel{padding:0}
+ .lesson .rail{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:3px 12px}
+ .lesson .rail .label{order:1;margin:0;letter-spacing:.02em;text-transform:none;font-size:13px}
+ .lesson .rail h3{font-size:16px;font-weight:650;margin:0;overflow-wrap:anywhere}
+ .lesson .rail .progress{order:2;width:100%;margin:6px 0 0}
+ .lesson .rail .checktime{order:3}
+ .lesson .panel>.label{font:550 14px/1.4 system-ui,sans-serif;text-transform:none;letter-spacing:0;margin-bottom:6px}
+ .lesson .panel>.lead{font-size:16px;margin:10px 0 14px}
+ .lesson .panel>.actions{margin-top:16px}
+ .program>span{font-size:.9375rem;padding-right:10px;padding-left:3.3em}
+ .program>span::before{width:1.7em}
+ .program{margin:14px 0;padding:12px 0}
+ .phrasebook{padding:12px 0}
+ .phrasebook .engraving{max-width:174px}
+}
+@media print{
+ .program,.program .string,.program .number{background:white;color:black}
+ .program .active-line{background:none;box-shadow:none}
+}
+.rim-study{margin:16px 0;color:#453c33;background:#f7f2e8;border-block:1px solid #d8cebd;break-inside:avoid}
+.rim-study svg{display:block;width:100%;max-width:350px;margin:auto}
+.rim-study label{display:grid;grid-template-columns:auto minmax(0,1fr) 3ch;align-items:center;gap:12px;margin:0 auto;padding:0 14px;max-width:400px}
+.rim-study input[type=range]{margin:0;padding:0;min-width:0;height:44px;border:0;cursor:pointer;accent-color:#a04427;background:transparent}
+.rim-study label span{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:690px){.rim-study svg{max-width:330px}}
+
 </style>
 </head>
 <body>
@@ -522,6 +625,30 @@ pre.teach-example{background:var(--ink);border:0;white-space:pre;overflow:auto;f
 <p id="localInfo">Works offline. A saved copy includes your answers and notes. Keep it private. Use a new copy when switching browsers or devices.</p>
 </footer>
 <noscript>This interactive workbook needs JavaScript enabled in your browser.</noscript>
+<template id="cafe-engraving">
+  <svg viewBox="0 0 290 145" class="engraving" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <g stroke-width="1">
+      <path d="M64 118c31 21 156 14 181-1M94 132c29 5 98 2 112-2M51 128l22 1m-8 4 17 1m133-5 22-3" opacity=".55"/>
+      <path d="M49 104c3-12 41-19 96-20 44-1 94 6 98 17 6 12-45 22-93 23-53 1-100-5-101-20Z" fill="#faf7ee" stroke-width="1.8"/>
+      <path d="M49 104q4 24 99 25 90-1 95-26M60 101c2-7 38-14 84-14 39 0 83 6 91 14M61 108c29 17 156 11 169-2M79 106c25 11 108 7 119 1"/>
+      <path d="M177 55c19-16 43-13 43 3 0 20-24 31-41 28l-3-7c16 1 35-7 35-20-1-8-13-9-27 3Z" fill="#faf7ee" stroke-width="2"/>
+      <path d="M202 47q16-1 15 12m-31 24q18 0 27-13"/>
+      <path d="M87 47c1 19 7 42 23 51l4 7c5 5 48 5 54-1l3-7c18-11 20-34 20-50Z" fill="#faf7ee" stroke-width="2"/>
+      <path d="M111 98c11 6 47 6 60-1M114 102c15 5 42 5 54-1"/>
+      <ellipse cx="139" cy="47" rx="52" ry="12.5" stroke-width="1.9" fill="#faf7ee"/>
+      <ellipse cx="139" cy="47" rx="47" ry="9.1"/>
+      <path d="M95 50c7-10 77-10 88 0-12 8-73 9-88 0Z" fill="#b55d3e" stroke="none"/>
+      <path d="M120 49c7-6 38-5 37-1-1 4-34 6-32 2 2-3 28-3 23-1-4 2-11 1-11 1" stroke="#fff7e5" stroke-width="2"/>
+      <path d="M89 55c18 12 81 11 100 0M91 60c22 11 77 11 98 0M107 93c18 9 54 8 66-1" stroke-width="1.5"/>
+      <path d="M95 70q5 14 16 20m-11-18q4 10 12 15m-6-11 7 8m-3-8 5 7m-1-7 3 5M181 65l-3 9m5-6-4 10M114 96l6 2m-5-5 9 4m-1-2 6 2"/>
+      <g stroke="#b55d3e" stroke-width="1.4">
+        <path d="M124 82q16-4 31 1m-19-3q2-6 6-9-5 10-6 9m-1 0q-6-6-10-5 3 4 10 5m2 1q-4 4-8 5 7-1 8-5m6 0q4-5 10-4-7 4-10 4m-4 0q7 1 8 8-5-1-8-8"/>
+        <path d="M130 33c-16-12 13-13 2-26m13 22c-9-9 11-12 6-20m5 23q8-8 4-14"/>
+      </g>
+
+    </g>
+  </svg>
+</template>
 <script id="progress" type="application/json">null</script>
 <script id="data" type="application/json">{"id":"market-labels","subject":"math","title":"Which stall costs less?","request":"Two stalls sell the same produce in different pack sizes. I want to compare the prices quickly and explain my choice to a friend.","facts":["Everyday arithmetic","2 visits","20 minutes each"],"limit":40,"question":"When the cheaper bag holds fewer pieces, how will you decide which stall charges less per piece?","rhythm":"Set aside 20 minutes today and another 20 tomorrow. The opening check takes up to 3 minutes of the first visit. Stop at the end of each visit, even if you finish early.","lessonNote":"Use a calculator or scratch paper. The labels are fictional. Assume the produce is the same size and quality at both stalls.","objectives":[{"id":"one-piece","label":"Find the price of one piece","area":"Unit prices","criterion":"Use the pack price and the number of pieces to give the price of one piece in cents.","quickCheck":{"kind":"answer","label":"Unit price","minutes":1,"title":"The missing price tag","prompt":"A tray of 7 nectarines costs $3.36. The price per nectarine is missing. What number of cents belongs on the tag?","field":"Cents per nectarine","answers":["48","48¢","48 cents"],"hint":"Write the tray price in cents and share it equally among seven pieces.","retry":"Multiply your price by 7. Does it give you 336 cents?","success":"Each nectarine costs 48 cents. Seven at that price cost 336 cents."}},{"id":"compare-packs","label":"Compare two packs","area":"Unit prices","criterion":"Pick the lower price per piece or recognize a tie, even when pack sizes differ.","prerequisites":["one-piece"],"quickCheck":{"kind":"choice","label":"Compare","minutes":1,"title":"A choice of cucumber packs","prompt":"A small pack holds 4 cucumbers for $2.40. A large pack holds 7 for $4.06. Which has the lower price per cucumber?","choices":["The small pack","The large pack","They cost the same per cucumber"],"correct":1,"feedback":["The small pack costs less at checkout. Divide each price by its count to compare one cucumber.","The large pack costs 58 cents per cucumber. The small pack costs 60 cents each.","At the small pack’s rate, seven cucumbers would cost $4.20. Compare that with $4.06."]},"recallChecks":[{"kind":"practice","label":"Compare","minutes":1,"title":"Two signs for kiwis","prompt":"Your friend spots 3 kiwis for $1.80 and 5 for $2.75. They point to the smaller pack and say it must cost less per kiwi. Give your verdict aloud and back it up with both prices per kiwi.","criteria":["I got 60 cents per kiwi for the pack of three.","I got 55 cents per kiwi for the pack of five.","I explained that the larger pack saves 5 cents per kiwi."],"hint":"Work in cents. Divide the cost of each pack by its own number of kiwis."},{"kind":"choice","label":"Compare","minutes":1,"title":"The onion special","prompt":"A stall sells 4 onions for $1.60 and marks a bag of 6 for $2.52 as a special. Which offer costs less per onion?","choices":["The bag of 4","The bag of 6","Both cost the same per onion"],"correct":0,"feedback":["The smaller bag costs 40 cents per onion. The special costs 42 cents per onion.","Check the sign by working out how many cents one onion costs in each bag.","At the smaller bag’s rate, six onions would cost $2.40. Compare that with $2.52."]}]},{"id":"explain-pick","label":"Explain your choice","area":"Communication","criterion":"Tell a friend what each stall charges per piece and how the two prices support your choice.","prerequisites":["compare-packs"]},{"id":"by-weight","label":"Compare prices by weight","area":"Next steps","criterion":"Compare a price per kilogram with a price per 100 grams using the same weight for both."}],"paths":[{"name":"Two trips to the market","detail":"Work with whole cents and counts of fruit or vegetables. You can check your arithmetic by multiplying back.","goal":"Read two unfamiliar signs, work out which stall charges less per piece and explain the comparison in one sentence.","omit":"Leave weights for another day. The question here is price per piece, regardless of how many pieces you need.","groups":[{"label":"Market days","title":"From one price tag to a pair of signs","sessions":[["Day 1",20,20,"Read the price per piece","Try a short check, then work through labels chosen for your starting point.","Choose the lower price per piece on a fresh pair of signs."],["Day 2",20,20,"Explain your pick","Check a tie and talk a friend through a new comparison.","Give both prices in cents per piece and say which is lower."]]}],"lessons":[{"diagnostic":{"probes":[{"kind":"answer","label":"One price","minutes":1,"objectiveId":"one-piece","title":"A basket of peaches","prompt":"Maya sells 4 peaches for $3.20. How many cents does one peach cost? Type a whole number in cents.","field":"Cents per peach","answers":["80","80¢","80 cents"],"hint":"The basket costs 320 cents. Split those cents evenly among four peaches.","success":"Four lots of 80 cents make $3.20.","retry":"One peach costs 80 cents. Check by multiplying 80 by 4."},{"kind":"choice","label":"Two prices","minutes":2,"objectiveId":"compare-packs","title":"The corn stands","prompt":"Eli sells 5 ears of corn for $2.25. Rosa sells 8 for $3.44. Who charges less per ear?","choices":["Eli","Rosa","They charge the same"],"correct":1,"feedback":["Eli’s pack costs less in total, but each ear costs 45 cents. Rosa charges 43 cents per ear.","Rosa charges 43 cents per ear. Eli charges 45 cents.","Check each pack separately. Eli charges 45 cents per ear and Rosa charges 43 cents."]}],"guidedReason":"Start by sharing the cost of a bag across its pieces. Then compare two bags of different sizes.","practice":{"reason":"Practice comparing two prices on the same scale, then check your work by multiplying back.","steps":[{"kind":"trace","label":"Check","minutes":3,"title":"Catch a swapped label","prompt":"A handwritten sign reads “5 apples for $2.70, just 45 cents each.” Check that claim before revealing the steps.","lines":[["Try the sign’s price","Multiply the claimed 45 cents per apple by the number of apples. The result falls short of 270 cents.","45 × 5 = 225 cents"],["Write a matching price","Divide 270 cents by 5. Multiply your result by 5 to verify the bag price.","54 cents per apple × 5 = 270 cents"]]},{"kind":"answer","label":"Repair","minutes":4,"objectiveId":"one-piece","skill":"Correct a label","title":"Fix the plum sign","prompt":"An old tag says 50 cents per plum. Today a box of 8 costs $3.76. Work out the new price per plum and multiply back to check it. Enter the new price in whole cents.","field":"Cents per plum","answers":["47","47¢","47 cents"],"hint":"A price of 50 cents would make the box cost $4.00. How much of the 24-cent difference belongs to each plum?","errors":[["3","That’s how far the price has fallen. Subtract it from the old price."]],"retry":"Divide 376 cents by 8. Check that eight of your prices add up to 376.","success":"At 47 cents per plum, eight plums cost 376 cents."},{"kind":"choice","label":"Verify","minutes":5,"objectiveId":"compare-packs","skill":"Check two claims","title":"Two signs, one claim","prompt":"Fran sells 5 pears for $3.15. Kit sells 8 for $4.96. Each claims to charge less than the other per pear. Calculate both prices, then multiply each back to check the sign. Whose claim holds?","choices":["Fran’s","Kit’s","Neither, because the unit prices match"],"correct":1,"feedback":["Fran’s smaller pack costs less in total. Compare 315 ÷ 5 with 496 ÷ 8.","Kit charges 62 cents and Fran charges 63 per pear. The checks are 62 × 8 = 496 and 63 × 5 = 315.","At Fran’s price of 63 cents, eight pears would cost 504 cents. Kit charges 496 cents for eight."]},{"kind":"choice","label":"Fresh signs","minutes":3,"objectiveId":"compare-packs","skill":"A new comparison","title":"One last stop for limes","prompt":"Noah sells 6 limes for $2.82. Ivy sells 4 for $1.92. Work out each price on your own. Who charges less per lime?","choices":["Ivy","The prices per lime are equal","Noah"],"correct":2,"feedback":["Ivy’s bag costs less in total. Each lime costs 48 cents there, compared with 47 cents at Noah’s stall.","The prices are close. Divide 282 by 6 and 192 by 4 to see the one-cent difference.","Noah charges 47 cents per lime and Ivy charges 48. The larger bag costs more in total and one cent less per lime."]},{"kind":"reflect","label":"Review","minutes":2,"title":"What did you compare?","prompt":"Write down your two lime prices with units. Which number on the signs could have tempted you to choose the other stall?","rubric":"Look for 47 cents per lime at Noah’s stall and 48 at Ivy’s. The $1.92 bag is cheaper to buy, but each lime in it costs a cent more."}]},"challenge":{"reason":"Try the problem in reverse. Set a price that just beats the stall next door, then test it on a different pack size.","steps":[{"kind":"trace","label":"Reverse","minutes":2,"title":"Name a price that wins by a cent","prompt":"A stall charges $2.16 for 4 apples. You have bags of 6. How would you set a price exactly one cent lower per apple?","lines":[["Find the target per apple","Divide 216 cents by 4 to get 54. Reduce that by one cent per apple.","53 cents per apple"],["Price the new bag","Six apples at 53 cents cost 318 cents. The price of the bag can be higher even when each apple costs less.","$3.18 for 6 apples"]]},{"kind":"answer","label":"Set a target","minutes":5,"objectiveId":"one-piece","skill":"Set a unit price","title":"Price a bag of pears","prompt":"Sana offers 8 pears for $4.08. Your bags hold 5. On paper, price a bag that costs exactly one cent less per pear than Sana’s. Enter your price for just one pear in whole cents.","field":"Your cents per pear","answers":["50","50¢","50 cents"],"hint":"Divide 408 cents by 8, then subtract one cent. Multiply your price by 5 for the bag.","errors":[["51","That matches Sana’s price. Your target is one cent lower."],["250","That buys the whole bag. Enter your price for a single pear."]],"retry":"Find the price of one of Sana’s pears, then take off a cent.","success":"Sana charges 51 cents per pear. Your price of 50 cents makes a bag of five cost $2.50."},{"kind":"choice","label":"Test offers","minutes":5,"objectiveId":"compare-packs","skill":"Break a tie","title":"A new rival at the market","prompt":"Your sign says “5 pears for $2.50.” Sana now offers 8 for $4.00. Leo offers 7 for $3.43. Work out the price of one pear at each stall. Which sign has the lowest price per pear?","choices":["Yours alone","You and Sana tie for lowest","Leo’s alone"],"correct":2,"feedback":["Your price is 50 cents per pear. Another stall charges less. Try dividing 343 by 7.","You and Sana tie at 50 cents. Check what seven pears would cost at that price and compare with Leo’s sign.","Leo charges 49 cents per pear, beating both 50-cent offers by one cent."]},{"kind":"choice","label":"Fresh signs","minutes":3,"objectiveId":"compare-packs","skill":"A new comparison","title":"One last stop for limes","prompt":"Noah sells 6 limes for $2.82. Ivy sells 4 for $1.92. Work out each price on your own. Who charges less per lime?","choices":["Ivy","The prices per lime are equal","Noah"],"correct":2,"feedback":["Ivy’s bag costs less in total. Each lime costs 48 cents there, compared with 47 cents at Noah’s stall.","The prices are close. Divide 282 by 6 and 192 by 4 to see the one-cent difference.","Noah charges 47 cents per lime and Ivy charges 48. The larger bag costs more in total and one cent less per lime."]},{"kind":"reflect","label":"Review","minutes":2,"title":"What did you compare?","prompt":"Write down your two lime prices with units. Which number on the signs could have tempted you to choose the other stall?","rubric":"Look for 47 cents per lime at Noah’s stall and 48 at Ivy’s. The $1.92 bag is cheaper to buy, but each lime in it costs a cent more."}]}},"steps":[{"kind":"trace","label":"Share out","minutes":6,"title":"Put a price under each apple","prompt":"Draw three apples. A bag costs $1.80. Predict what to write under each apple before opening each step.","lines":[["Start with the whole bag","One dollar is 100 cents. Add the remaining 80 cents to keep everything in the same unit.","180 cents for 3 apples"],["Share the cost equally","Divide the total cents by the number of apples. Write 60 under each apple.","180 ÷ 3 = 60 cents per apple"],["Check the bag price","Add up the three labels. The sum should match the sign.","60 + 60 + 60 = 180 cents"],["Compare with the next stall","A pair of apples costs $1.30. Divide 130 cents by 2. Each apple costs 65 cents, so the three-apple bag has the lower price per apple.","60 cents per apple beats 65"]]},{"kind":"answer","label":"Divide","minutes":3,"objectiveId":"one-piece","skill":"Split the pack price","title":"Six oranges in a net","prompt":"A net of 6 oranges costs $3.90. What does one orange cost? Enter a whole number in cents.","field":"Cents per orange","answers":["65","65¢","65 cents"],"hint":"First write $3.90 as 390 cents. Share it evenly across 6 oranges.","errors":[["390","That buys the whole net. What does one of the six cost?"]],"retry":"Try 390 divided by 6. Enter the price for one orange in cents.","success":"Six oranges at 65 cents each cost 390 cents."},{"kind":"choice","label":"Compare","minutes":3,"objectiveId":"compare-packs","skill":"Compare with another stall","title":"The stall across the aisle","prompt":"The first net works out to 65 cents per orange. Ben sells 4 oranges for $2.68. Which has the lower price per orange?","choices":["The first net","Ben’s pack","They cost the same per orange"],"correct":0,"feedback":["Ben charges 268 ÷ 4 = 67 cents per orange. The first net is two cents less per orange.","Ben’s pack costs less in total. Divide 268 cents by 4 and compare the result with 65 cents.","Four oranges at 65 cents would cost $2.60. Ben charges eight cents more for four."]},{"kind":"choice","label":"Fresh signs","minutes":3,"objectiveId":"compare-packs","skill":"A new comparison","title":"One last stop for limes","prompt":"Noah sells 6 limes for $2.82. Ivy sells 4 for $1.92. Work out each price on your own. Who charges less per lime?","choices":["Ivy","The prices per lime are equal","Noah"],"correct":2,"feedback":["Ivy’s bag costs less in total. Each lime costs 48 cents there, compared with 47 cents at Noah’s stall.","The prices are close. Divide 282 by 6 and 192 by 4 to see the one-cent difference.","Noah charges 47 cents per lime and Ivy charges 48. The larger bag costs more in total and one cent less per lime."]},{"kind":"reflect","label":"Review","minutes":2,"title":"What did you compare?","prompt":"Write down your two lime prices with units. Which number on the signs could have tempted you to choose the other stall?","rubric":"Look for 47 cents per lime at Noah’s stall and 48 at Ivy’s. The $1.92 bag is cheaper to buy, but each lime in it costs a cent more."}]},{"openingMinutes":3,"review":"Draw five circles for five tomatoes at $2.10. Divide 210 cents by 5 and write the result in each circle. Multiply back to check. A second stall charges 45 cents each. Which is lower? Check your work against 42 cents per tomato at the first stall.","advance":"A sign says “7 tomatoes for $2.94.” Set a price for 4 tomatoes that ties the first stall per tomato. Check your answer by dividing both totals by their counts. Each tomato should cost 42 cents.","steps":[{"kind":"trace","label":"Explain","minutes":3,"title":"A small bag can win, too","prompt":"Omar sells 3 pears for $1.74. Tess sells 5 for $3.00. A friend says bigger packs are always cheaper per piece. What would you say?","lines":[["Name both rates","Divide each total in cents by the number of pears. Give the unit so your friend knows what the numbers mean.","Omar charges 58 cents per pear. Tess charges 60."],["Make a claim the numbers support","Put the winner and the evidence in a sentence you could say at the stall.","“I’d pick Omar’s pears because they cost 58 cents each and Tess charges 60 cents each.”"]]},{"kind":"choice","label":"Test a tie","minutes":4,"objectiveId":"compare-packs","skill":"Spot equal prices","title":"Two bags of sweet peppers","prompt":"Nia sells 4 peppers for $3.12. Sam sells 7 for $5.46. Write both prices per pepper before choosing the claim the signs support.","choices":["Nia charges less per pepper.","Sam charges less per pepper.","Each charges the same per pepper."],"correct":2,"feedback":["Nia’s bag costs less. Divide 312 by 4 and compare it with 546 divided by 7.","The larger bag has three more peppers. Compare the two prices per pepper before deciding.","Both charge 78 cents per pepper. Check by multiplying 78 first by 4 and then by 7."]},{"kind":"practice","label":"Tell a friend","minutes":7,"objectiveId":"explain-pick","skill":"Explain the comparison","title":"Meet a friend at the lemon stalls","prompt":"Ava offers 5 lemons for $2.35. Luis offers 8 for $3.60. Your friend is reaching for Ava’s bag because it costs less in total. Explain in one sentence which stall charges less per lemon and why. Say it aloud, then write the sentence you used.","criteria":["I named Luis as the seller with the lower price per lemon.","I gave both prices with a unit. Ava charges 47 cents per lemon and Luis charges 45.","I used those prices to explain my choice without claiming Luis’s whole bag costs less."],"hint":"Work out 235 ÷ 5 and 360 ÷ 8. Try “I’d choose ___ because each lemon costs ___ there and ___ at the other stall.”"},{"kind":"reflect","label":"Review","minutes":3,"title":"What if your friend only needs five?","prompt":"Your friend says, “I know Luis charges less per lemon, but I only need five.” The stalls sell whole bags only. Write one sentence explaining why your friend might still choose Ava’s bag.","rubric":"Ava sells the five lemons your friend needs for $2.35. Luis’s bag costs $3.60 and includes three extra lemons. Distinguish the amount paid at the stall from the cost per lemon."}]}]}]}</script>
 <script>
@@ -3069,6 +3196,170 @@ function calendarPanel(parent){
   }
 }
 
+// Presentation is separate from attempts. These tools never run course code or mark an answer.
+function lessonStyle(subject){
+  return ['code','language','art','math','interview','story'].includes(subject)?subject:'reading';
+}
+
+function lessonCode(parent,source,active=false){
+  if(course.subject!=='code')return add(parent,'pre','',source);
+  const pre=add(parent,'pre','program');
+  const lines=source.split('\n');
+  lines.forEach((text,i)=>{
+    const line=add(pre,'span',active&&i===lines.length-1?'active-line':'');
+    line.dataset.line=i+1;
+    // Keep every character, including whitespace. Colour only unambiguous literals.
+    for(const part of text.split(/("[^"\n]*"|'[^'\n]*'|\b\d+(?:\.\d+)?\b)/g)){
+      if(/^["']/.test(part))add(line,'span','string',part);
+      else if(/^\d/.test(part))add(line,'span','number',part);
+      else line.append(part);
+    }
+    if(i+1<lines.length)pre.append('\n');
+  });
+  return pre;
+}
+
+function typeExperiment(parent){
+  const lab=add(parent,'section','type-lab');
+  add(lab,'h3','','Try the same values two ways');
+  function control(name,initial,max){
+    const label=add(lab,'label','',name);
+    const slider=add(label,'input');
+    slider.type='range';slider.min='1';slider.max=max;slider.value=initial;
+    slider.setAttribute('aria-label',name);
+    const value=add(label,'span');
+    slider.oninput=()=>{value.textContent=slider.value;update()};
+    value.textContent=initial;
+    return slider;
+  }
+  const amount=control('Value',30,99),count=control('Copies',2,5);
+  const output=add(lab,'output');
+  function update(){
+    output.replaceChildren();
+    const a=amount.value,n=count.valueAsNumber;
+    for(const [name,input,result] of [['Text','"'+a+'"','"'+a.repeat(n)+'"'],['Number',a,amount.valueAsNumber*n]]){
+      const row=add(output,'span');
+      add(row,'span','',name);
+      add(row,'code','',input+' * '+n+' → '+result);
+    }
+  }
+  update();
+}
+
+function phraseBook(parent,task,shown){
+  const book=add(parent,'div','phrasebook');
+  const [phrase,explain,cue]=shown.at(-1);
+  if(task.figure==='coffee')book.append(byId('cafe-engraving').content.cloneNode(true));
+  const line=add(book,'p','utterance',phrase);
+  line.dir='auto';
+  const translation=add(book,'p','translation',cue);
+  translation.dir='auto';
+  const flip=button(book,'Hide phrase',()=>{
+    const hidden=!line.hidden;
+    line.hidden=explanation.hidden=hidden;
+    if(review)review.hidden=hidden;
+    blank.hidden=!hidden;
+    flip.textContent=hidden?'Show phrase':'Hide phrase';
+    flip.setAttribute('aria-expanded',String(!hidden));
+  },'plain');
+  flip.setAttribute('aria-expanded','true');
+  const blank=make('p','utterance prompt-cue','Say it from memory');
+  blank.hidden=true;
+  book.insertBefore(blank,line);
+  const explanation=add(book,'p','phrase-note',explain);
+  let review;
+  if(shown.length>1){
+    review=details(book,'Earlier phrases');
+    for(const [text,,meaning] of shown.slice(0,-1)){
+      const row=add(review,'p');
+      add(row,'strong','',text).dir='auto';
+      add(row,'span','',meaning).dir='auto';
+    }
+  }
+}
+
+function showTrace(parent,task,count){
+  const shown=task.lines.slice(0,count);
+  const [,explain,value]=shown.at(-1);
+  const style=lessonStyle(course.subject);
+  if(task.figure==='coffee'||(style==='language'&&!task.figure))return phraseBook(parent,task,shown);
+  if(task.figure==='mug-rim')drawEllipseStudy(parent,count);
+  if(style==='code')lessonCode(parent,shown.map(row=>row[0]).join('\n'),true);
+  else if(['art','interview','math','story'].includes(style)){
+    const steps=add(parent,'ol','work-lines');
+    for(const [item] of shown)add(steps,'li','',item);
+  }else{
+    const list=add(parent,'ol');
+    for(const [item] of shown)add(list,'li','',item);
+  }
+  const trace=add(parent,'div','trace');
+  trace.setAttribute('aria-live','polite');
+  add(trace,'strong','',value);
+  add(trace,'p','',explain);
+  if(task.figure==='text-times-number'&&shown.length===task.lines.length)typeExperiment(parent);
+}
+
+function drawEllipseStudy(parent,shown){
+  const study=add(parent,'div','rim-study');
+  function mark(tag,attrs={},host=svg){
+    const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);
+    host.append(node);
+    return node;
+  }
+  const svg=mark('svg',{viewBox:'0 0 300 168',role:'img',fill:'none',stroke:'currentColor',
+    'stroke-linejoin':'round','stroke-linecap':'round'},study);
+  const label=add(study,'label','','Eye height');
+  const input=add(label,'input');
+  input.type='range';input.min=6;input.max=65;
+  input.value=parent.dataset.eyeHeight||15;
+  input.setAttribute('aria-label','Eye height');
+  const value=add(label,'span');
+  function draw(){
+    parent.dataset.eyeHeight=input.value;
+    const a=input.valueAsNumber*Math.PI/180,s=Math.sin(a),c=Math.cos(a);
+    const radius=58,rise=radius*s,h=92*c,ratio=Math.round(100*s);
+    const height=ratio+'% as high as it is wide';
+    value.textContent=input.value+'°';
+    input.setAttribute('aria-valuetext',input.value+' degrees above the rim. The oval is '+height+'.');
+    svg.setAttribute('aria-label','Mug seen from above. The rim is '+height+'. '+
+      ['Two dots set its width.','Four dots set its width and height.','An oval passes through all four dots.'][shown-1]);
+    svg.replaceChildren();
+    const g=mark('g',{transform:`translate(134 ${82-h/2})`});
+    const line=(d,attrs={})=>mark('path',{d,...attrs},g);
+    const oval=(rx,ry,attrs={})=>mark('ellipse',{rx,ry,...attrs},g);
+    const clay='#af492b',glaze='#fffaf0';
+    // Orthographic projection keeps the circular width constant as the eye rises.
+    oval(67,46*s+3,{cx:14,cy:h+5*c,fill:'#534838',stroke:'none',opacity:.11});
+    line(`M-87 ${h+4*c}l174 -1m-20 3l34 -1`,{opacity:.24});
+    line('M55 19C104 -4 112 27 100 47Q91 62 67 72Q60 75 53 82L53 66C83 56 111 11 56 31Z',
+      {transform:`scale(1 ${c})`,fill:glaze,'stroke-width':1.5});
+    line('M67 67Q96 50 100 36M62 21Q84 12 94 18',{transform:`scale(1 ${c})`,opacity:.4});
+    line(`M-49 ${h-2*c}v${6*c}a49 ${49*s} 0 0 0 98 0v${-6*c}`,{fill:'#d0c6b4'});
+    line(`M-58 0L-53 ${h}a53 ${53*s} 0 0 0 106 0L58 0`,
+      {fill:glaze,'stroke-width':1.5});
+    for(let x=26;x<53;x+=3){
+      const y=Math.sqrt(radius**2-x*x)*s;
+      const bottom=h+Math.sqrt(53**2-(x-4)**2)*s-3;
+      line(`M${x} ${y+(bottom-y)*(53-x)/31}L${x-4} ${bottom}`,{opacity:.29,'stroke-width':.8});
+    }
+    line(`M-55 2l4 ${h-5*c}M-43 ${h+20*s-2*c}q22 ${29*s} 48 ${28*s}`,{opacity:.36});
+    oval(radius,rise,{fill:glaze,'stroke-width':1.5});
+    oval(54,54*s,{fill:'#ebe3d4',opacity:.8});
+    line(`M-51 ${-12*s}A54 ${53*s} 0 0 1 52 ${-16*s}`,{opacity:.42,'stroke-width':2});
+    line('M-90 0H90',{stroke:clay,'stroke-dasharray':'5 4',opacity:.62});
+    const dots=[[-radius,0],[radius,0]];
+    if(shown>=2){
+      line(`M0 ${-rise-9}V${rise+9}`,{stroke:clay,'stroke-dasharray':'5 4',opacity:.62});
+      dots.push([0,-rise],[0,rise]);
+    }
+    if(shown>=3)oval(radius,rise,{stroke:clay,'stroke-width':2});
+    for(const [cx,cy] of dots)mark('circle',{cx,cy,r:3.8,fill:clay,stroke:glaze},g);
+  }
+  input.oninput=draw;
+  draw();
+}
+
 // A mock reuses the ordinary attempts array. Drafts do not count as tries.
 // The preparation screen, optional earlier warm-up and reflection are untimed.
 function mockMinutes(unit){
@@ -3425,6 +3716,8 @@ function meter(parent){
 document.title=course.title+' · Study Plan';
 function screen(name){
   clearInterval(mockTimer);
+  if(name==='lesson')document.body.dataset.study=lessonStyle(course.subject);
+  else delete document.body.dataset.study;
   page=name;
   view.replaceChildren();
   ['brief','plan','lesson','history'].forEach(id=>{
@@ -3925,7 +4218,7 @@ function startingCheck(state){
   add(panel,'div','label',(index?'One more check':'Find your starting point')+'   /   '+duration(task.minutes));
   add(panel,'h1','',task.title);
   add(panel,'p','lead',task.prompt);
-  if(task.code)add(panel,'pre','',task.code);
+  if(task.code)lessonCode(panel,task.code);
   // The follow-up can only select a challenge while the first check is still eligible.
   const required=config.probes.slice(0,index+1);
   const blocked=required.find(probe=>sourceIssue(probe));
@@ -4028,7 +4321,7 @@ function lesson(index=log()[current].step){
     add(panel,'p','sub','Fresh task · up to '+left+' min. Try it on your own first.');
   }
   add(panel,'p','lead',task.prompt);
-  if(task.code)add(panel,'pre','',task.code);
+  if(task.code)lessonCode(panel,task.code);
   if(!sourceIssue(task)&&!result.ungraded){
     watchEvidence(panel,task);
     if(task.claimIds?.length){
@@ -4159,23 +4452,17 @@ function lesson(index=log()[current].step){
       lockPrediction();result.shown=true;result.selection=task.correct;result.ok=true;save();show();
     },'plain');
   }else if(task.kind==='trace'){
-    function reveal(){
+    function reveal(restoreFocus=false){
       body.replaceChildren();actions.replaceChildren();
-      const shown=task.lines.slice(0,result.lines);
-      if(course.subject==='code')add(body,'pre','',shown.map(row=>row[0]).join('\n'));
-      else{
-        const list=add(body,'ol','');
-        shown.forEach(row=>add(list,'li','',row[0]));
-      }
-      const trace=add(body,'div','trace');
-      trace.setAttribute('aria-live','polite');
-      const [,explain,value]=shown[shown.length-1];
-      add(trace,'strong','',value);
-      add(trace,'p','',explain);
+      showTrace(body,task,result.lines);
       if(result.lines<task.lines.length){
-        button(actions,course.subject==='code'?'Next line  →':'Next step  →',()=>{result.lines++;save();reveal()});
+        button(actions,course.subject==='code'?'Next line  →':'Next step  →',()=>{result.lines++;save();reveal(true)});
       }else proceed();
-      if(result.lines>1)button(actions,'Start again',()=>{result.lines=1;save();reveal()},'plain');
+      if(result.lines>1)button(actions,'Start again',()=>{result.lines=1;save();reveal(true)},'plain');
+      if(restoreFocus){
+        actions.firstElementChild.focus({preventScroll:true});
+        actions.scrollIntoView({block:'nearest'});
+      }
     }
     reveal();
     if(current>0)sourceCard(panel,current);

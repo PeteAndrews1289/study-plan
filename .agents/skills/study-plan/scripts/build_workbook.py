@@ -95,6 +95,12 @@ def validate_step(step, objectives=frozenset()):
         require("objectiveId" not in step, "Only checks with course objectives may use objectiveId")
     if "teaching" in step:
         validate_teaching_options(step)
+    if "figure" in step:
+        require(kind == "trace" and step["figure"] in ("mug-rim", "coffee", "text-times-number"),
+                "Use a supported figure on a trace")
+        if step["figure"] == "mug-rim":
+            require(isinstance(step.get("lines"), list) and len(step["lines"]) == 3,
+                    "A mug-rim trace needs three drawing stages")
     if kind == "choice":
         choices = array(step, "choices", of_text=True)
         feedback = array(step, "feedback", of_text=True)
@@ -515,7 +521,9 @@ def render(course):
     page = page.replace("/*__RETENTION_CODE__*/", retention)
     calendar = (template.parent / "calendar.js").read_text(encoding="utf-8")
     page = page.replace("/*__CALENDAR_CODE__*/", calendar)
-    for marker, filename in (("/*__MOCK_CODE__*/", "mock-practice.js"),
+    for marker, filename in (("/*__LESSON_DESIGN__*/", "lesson-design.js"),
+                             ("/*__LESSON_CSS__*/", "lesson-design.css"),
+                             ("/*__MOCK_CODE__*/", "mock-practice.js"),
                              ("/*__MOCK_CSS__*/", "mock-practice.css")):
         page = page.replace(marker, (template.parent / filename).read_text(encoding="utf-8"))
     return page.replace("__COURSE_DATA__", data.replace("<", "\\u003c"))

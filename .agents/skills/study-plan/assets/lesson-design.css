@@ -1,0 +1,102 @@
+/* A subject changes the working page. Navigation, planning and reporting keep their structure. */
+body[data-study=code]{--page:#f6f8fb;--ink:#192942;--green:#244bc0;--pale:#e6ecfc;--line:#ccd5e2;--muted:#536278;--mark:#3357c8}
+body[data-study=language]{--page:#faf7ee;--ink:#33221b;--green:#842e32;--pale:#f6e8df;--line:#dbcebc;--muted:#765440;--mark:#a54e33}
+body[data-study=art]{--page:#faf8f2;--ink:#38332b;--green:#954022;--pale:#f3e8d9;--line:#d6cebc;--muted:#675f50;--mark:#ae4d29}
+body[data-study=math]{--page:#f7f9f7;--ink:#152e32;--green:#116255;--pale:#e3f1e9;--line:#c4d9d4;--mark:#107367}
+body[data-study=interview]{--page:#f5f7fa;--ink:#1a3146;--green:#265276;--pale:#e5edf5;--line:#c4d3de;--mark:#945020}
+body[data-study=story]{--page:#faf6ee;--ink:#342338;--green:#6b365c;--pale:#f2e8ef;--line:#dbcfce;--mark:#8b466a}
+body[data-study] .brand svg{fill:var(--green)}
+body[data-study] nav button[aria-current]{color:var(--green);background:none;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:2px}
+body[data-study] .plain:hover{color:var(--ink)}
+body[data-study] .btn:not(.alt):enabled:hover{background:var(--ink)}
+.lesson{grid-template-columns:minmax(190px,250px) minmax(0,1fr);gap:clamp(26px,6vw,88px)}
+.lesson .panel{background:none;border:0;border-radius:0;padding:14px 0 20px;max-width:740px}
+.lesson .panel>.label,.lesson .rail>.label{letter-spacing:.075em}
+.lesson .rail .minute{font-size:13px}
+.lesson .progress span.done{opacity:.58}
+.lesson .panel>.lead{max-width:62ch;margin:12px 0 18px;line-height:1.55}
+.lesson .panel h1{line-height:1.11;text-wrap:pretty}
+.lesson .progress{gap:4px}
+.lesson .progress span{height:4px;border-radius:0;background:var(--line)}
+.lesson .progress span.now{background:var(--mark,#c87518)}
+.lesson .progress span.done{background:var(--ink)}
+.lesson .btn{border-radius:5px}
+.lesson .plain{min-height:42px}
+.lesson .panel>.actions:empty{display:none}
+.lesson .panel>.actions+.actions{margin-top:8px}
+.lesson .choice{border-color:var(--line);border-radius:4px;min-height:48px;background:transparent}
+.lesson .choice:is(:hover,.selected,[aria-pressed=true]){background:var(--pale);border-color:var(--green);color:var(--ink)}
+.lesson .choice span{font-size:14px}
+.lesson .trace{margin:14px 0 0;padding:0;background:transparent;border:0}
+.lesson .trace strong{color:var(--green);font-size:18px}
+.lesson .trace p{max-width:64ch}
+.lesson .work-lines{padding:0;list-style-position:inside;border-bottom:1px solid var(--line)}
+.lesson .work-lines li{padding:10px 0;border-top:1px solid var(--line);color:var(--muted)}
+.lesson .work-lines li::marker{font:14px ui-monospace,Consolas,monospace;color:var(--green)}
+.lesson .work-lines li:last-child{font-weight:650;color:var(--ink)}
+body[data-study=interview] .panel>.lead{font:400 clamp(19px,2vw,23px)/1.48 Georgia,serif;border-left:2px solid var(--green);padding-left:18px}
+body[data-study=math] .trace strong{font-variant-numeric:tabular-nums;font-size:21px;padding:12px 0}
+body[data-study=story] .work-lines li{list-style:none;border:0;font:400 clamp(21px,2vw,26px)/1.4 Georgia,serif}
+body[data-study=story] .work-lines li:last-child{font-style:italic;color:var(--green)}
+/* The editor shows only authored code that is available at this point. */
+body[data-study=code] .panel h1,body[data-study=interview] .panel h1{font-family:system-ui,sans-serif;font-weight:710;letter-spacing:-.039em}
+body[data-study=code] .panel .choice{font:600 16px/1.55 Consolas,monospace}
+.program{display:block;margin:16px 0;padding:16px 0;background:#16253b;color:#f4f7ff;border-radius:6px;font-size:0}
+.program>span{display:block;position:relative;padding:3px 16px 3px 3.7em;min-height:1.6em;font-size:1rem;line-height:1.55}
+.program>span::before{content:attr(data-line);position:absolute;left:0;text-align:right;border-right:1px solid #3c4c65;color:#a3b3cb;width:2em;padding-right:.75em;font-variant-numeric:tabular-nums}
+.program .active-line{background:#283e60;box-shadow:inset 3px 0 #ffc987}
+.program .string{color:#b1eaca}
+.program .number{color:#ffd394}
+body[data-study=code] .trace strong{font:600 1.0625rem/1.4 Consolas,monospace}
+.type-lab{margin-top:22px;padding:18px 0;border-block:1px solid var(--line);break-inside:avoid}
+.type-lab label{display:grid;grid-template-columns:6ch 1fr 3ch;align-items:center;gap:15px;margin:4px 0;font-variant-numeric:tabular-nums}
+.type-lab input{min-width:0;margin:0;height:40px;padding:0;accent-color:var(--green)}
+.type-lab label span{text-align:right}
+.type-lab output>span{display:grid;grid-template-columns:8ch 1fr;gap:10px;align-items:baseline;margin-top:5px}
+.type-lab code{font-weight:650;color:var(--ink);background:var(--pale)}
+/* Rehearsal leaves the translation visible while the phrase is covered. */
+.phrasebook{border-block:1px solid var(--line);padding:18px 0 12px;text-align:center}
+.phrasebook .engraving{display:block;width:min(214px,60%);margin:-4px auto 8px;color:var(--green)}
+.phrasebook .utterance{font:italic 400 clamp(34px,4vw,51px)/1.16 Georgia,serif;letter-spacing:-.028em;color:var(--green);text-wrap:balance}
+.phrasebook .prompt-cue{font-size:24px;line-height:1.65}
+.phrasebook .translation{margin-top:7px;font-size:18px}
+.phrasebook .plain{margin:4px 0 8px;min-height:44px}
+.phrasebook .phrase-note{border-top:1px solid var(--line);padding-top:14px;color:var(--muted);text-align:left}
+.phrasebook details{text-align:left}
+.phrasebook details strong,.phrasebook details span{display:block}
+body[data-study=language] .panel input:not([type]),body[data-study=language] .panel textarea{font:400 21px/1.4 Georgia,serif}
+body[data-study=art] .lesson .work-lines li{font-family:Georgia,serif;font-size:19px}
+body[data-study=art] .lesson .panel h1{letter-spacing:-.035em}
+@media(max-width:850px){
+ .lesson{grid-template-columns:190px minmax(0,1fr);gap:24px}
+}
+@media(max-width:690px){
+ body[data-study] header{padding:9px 0 7px;gap:0}
+ body[data-study] nav button{min-height:40px}
+ body[data-study] main{padding-top:14px}
+ .lesson{grid-template-columns:minmax(0,1fr);gap:16px}
+ .lesson .panel{padding:0}
+ .lesson .rail{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:3px 12px}
+ .lesson .rail .label{order:1;margin:0;letter-spacing:.02em;text-transform:none;font-size:13px}
+ .lesson .rail h3{font-size:16px;font-weight:650;margin:0;overflow-wrap:anywhere}
+ .lesson .rail .progress{order:2;width:100%;margin:6px 0 0}
+ .lesson .rail .checktime{order:3}
+ .lesson .panel>.label{font:550 14px/1.4 system-ui,sans-serif;text-transform:none;letter-spacing:0;margin-bottom:6px}
+ .lesson .panel>.lead{font-size:16px;margin:10px 0 14px}
+ .lesson .panel>.actions{margin-top:16px}
+ .program>span{font-size:.9375rem;padding-right:10px;padding-left:3.3em}
+ .program>span::before{width:1.7em}
+ .program{margin:14px 0;padding:12px 0}
+ .phrasebook{padding:12px 0}
+ .phrasebook .engraving{max-width:174px}
+}
+@media print{
+ .program,.program .string,.program .number{background:white;color:black}
+ .program .active-line{background:none;box-shadow:none}
+}
+.rim-study{margin:16px 0;color:#453c33;background:#f7f2e8;border-block:1px solid #d8cebd;break-inside:avoid}
+.rim-study svg{display:block;width:100%;max-width:350px;margin:auto}
+.rim-study label{display:grid;grid-template-columns:auto minmax(0,1fr) 3ch;align-items:center;gap:12px;margin:0 auto;padding:0 14px;max-width:400px}
+.rim-study input[type=range]{margin:0;padding:0;min-width:0;height:44px;border:0;cursor:pointer;accent-color:#a04427;background:transparent}
+.rim-study label span{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:690px){.rim-study svg{max-width:330px}}

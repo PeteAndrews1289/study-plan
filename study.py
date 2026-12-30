@@ -27,6 +27,8 @@ FILES = (
     "assets/scheduling.js",
     "assets/restructuring.js",
     "assets/calendar.js",
+    "assets/lesson-design.js",
+    "assets/lesson-design.css",
     "assets/mock-practice.js",
     "assets/mock-practice.css",
     "assets/recall.js",

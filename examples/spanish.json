@@ -85,6 +85,7 @@
               "label": "Rehearse",
               "minutes": 3,
               "title": "Build one order",
+              "figure": "coffee",
               "prompt": "Imagine the server has just turned toward you. Read each part aloud, then say the whole exchange at a comfortable pace.",
               "lines": [
                 ["Buenos días.", "Use this greeting in the morning. For a greeting at any time, try “Hola.”", "Good morning."],
