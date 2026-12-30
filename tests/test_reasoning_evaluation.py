@@ -67,6 +67,33 @@ class ReasoningEvaluation(unittest.TestCase):
         self.assertEqual(result["summary"]["pairs"]["incomplete"], 9)
         self.assertEqual(result["summary"]["byTurn"]["2"]["planned"], 4)
 
+    def test_frozen_holdout_keeps_grading_blind_and_requires_four_probes(self):
+        from socratic import packet
+        path = ROOT / "tests" / "reasoning_holdout.json"
+        self.assertEqual(kit.export(ROOT, self.run, "reasoning", path), 8)
+        template = packet({})
+        for pair in read(path)["pairs"]:
+            for case in pair["cases"]:
+                name = case["id"] + ".json"
+                request = read(self.run / "requests" / name)
+                self.assertEqual(request, dict(template, evidence=case["evidence"]))
+                put(self.run / "first" / name, STOP)
+
+        result = self.score()
+        summary = result["summary"]
+        self.assertEqual(summary["accepted"], 8)
+        self.assertEqual(summary["decisionMismatches"], 4)
+        self.assertEqual({key for key, row in result["cases"].items() if row["outcome"] == "fail"},
+                         {"h02", "h03", "h05", "h06"})
+        self.assertEqual(summary["byExpectedDecision"]["probe"]["planned"], 4)
+        self.assertEqual(summary["byExpectedDecision"]["stop"]["planned"], 4)
+        self.assertEqual(summary["byTurn"]["1"]["planned"], 6)
+        self.assertEqual(summary["byTurn"]["2"]["planned"], 2)
+        self.assertEqual(summary["outcomes"],
+                         {"planned": 8, "pass": 0, "fail": 4, "invalid": 0, "missing": 0, "unrated": 4})
+        self.assertEqual(summary["pairs"],
+                         {"planned": 4, "pass": 0, "fail": 3, "unrated": 1, "incomplete": 0})
+
     def test_stop_everywhere_cannot_get_full_marks_even_with_generous_reviewer(self):
         self.export()
         for case in (self.run / "requests").iterdir():

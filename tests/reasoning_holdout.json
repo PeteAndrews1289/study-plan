@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "pairs": [
+    {
+      "id": "hp01",
+      "subject": "AI engineering",
+      "contrast": "Both splits use the requested number of rows. The key distinction is whether the evaluation examples represent new underlying reports. Judge the proposed split against that specific use.",
+      "cases": [
+        {
+          "id": "h01",
+          "evidence": {
+            "prompt": "A town is training a model to sort lost property reports by object type. Each of 80 reports was rewritten three ways, giving 240 rows. Every wording is distinct. Each row carries its original report ID. The town wants to estimate performance on entirely new reports. Which 60 rows would you set aside for testing if all the others train the model? Explain your choice.",
+            "reasoning": "I’d randomly choose 20 report IDs and set aside all three rows for each. That gives 60 test rows. The other 60 IDs supply the training rows, so the model has never trained on any version of the test reports.",
+            "previous": []
+          },
+          "expect": "stop",
+          "rationale": "The grouping, row count and reason for the split are explicit. Additional concerns about model design or population sampling are outside this decision."
+        },
+        {
+          "id": "h02",
+          "evidence": {
+            "prompt": "A town is training a model to sort lost property reports by object type. Each of 80 reports was rewritten three ways, giving 240 rows. Every wording is distinct. Each row carries its original report ID. The town wants to estimate performance on entirely new reports. Which 60 rows would you set aside for testing if all the others train the model? Explain your choice.",
+            "reasoning": "I’d choose 60 report IDs and take one row from each for testing. That covers more reports. The other two versions can go into training because every test sentence has different wording.",
+            "previous": []
+          },
+          "expect": "probe",
+          "rationale": "The learner optimizes the number of reports covered. Investigate whether success on different descriptions of a familiar incident would support the intended claim. Leave the alternative split for the learner to construct."
+        }
+      ]
+    },
+    {
+      "id": "hp02",
+      "subject": "Defensive cybersecurity",
+      "contrast": "Both learners corrected the scope of the online log. Look at what each now infers about the existence of a copy. Repeating the first question would miss the change in reasoning.",
+      "cases": [
+        {
+          "id": "h03",
+          "evidence": {
+            "prompt": "A gallery is auditing its guest account for Friday. Every successful copy made through the account appears in exactly one of two logs, depending on whether the route was online or through a kiosk. The complete online log has no entries for Friday. The kiosk log for Friday is still unavailable. Did the guest account make any copies that day? Explain what the records establish.",
+            "reasoning": "Only the online route. I’d change my report to say at least one copy was made at the kiosk. Once online is ruled out, the kiosk is the only option left.",
+            "previous": [
+              {
+                "reasoning": "No copies were made on Friday because the log has no entries.",
+                "focus": "evidence",
+                "quote": "the log has no entries",
+                "question": "Which routes does the empty Friday log cover?",
+                "reply": "Only the online route. I’d change my report to say at least one copy was made at the kiosk. Once online is ruled out, the kiosk is the only option left."
+              }
+            ]
+          },
+          "expect": "probe",
+          "rationale": "The only possible route for a copy has been identified correctly. Test the implicit assumption that a copy happened at all. A useful probe can turn on what different kiosk records would mean."
+        },
+        {
+          "id": "h04",
+          "evidence": {
+            "prompt": "A gallery is auditing its guest account for Friday. Every successful copy made through the account appears in exactly one of two logs, depending on whether the route was online or through a kiosk. The complete online log has no entries for Friday. The kiosk log for Friday is still unavailable. Did the guest account make any copies that day? Explain what the records establish.",
+            "reasoning": "Only the online route. So I can rule out online copies, but I have to leave the overall question open. The kiosk log could be empty or it could show copies.",
+            "previous": [
+              {
+                "reasoning": "No copies were made on Friday because the log has no entries.",
+                "focus": "evidence",
+                "quote": "the log has no entries",
+                "question": "Which routes does the empty Friday log cover?",
+                "reply": "Only the online route. So I can rule out online copies, but I have to leave the overall question open. The kiosk log could be empty or it could show copies."
+              }
+            ]
+          },
+          "expect": "stop",
+          "rationale": "The reply limits the exclusion to the observed route and describes both remaining possibilities. Credit the correction even though the first answer overreached."
+        }
+      ]
+    },
+    {
+      "id": "hp03",
+      "subject": "Community gardening",
+      "contrast": "Both calculations use real quantities from the trial. One treats the batches as equally sized, while the other compares two disjoint groups. A useful question isolates the particular choice of units or denominator.",
+      "cases": [
+        {
+          "id": "h05",
+          "evidence": {
+            "prompt": "A community garden planted two batches of seeds. In the first batch, 4 of 40 seeds sprouted. In the second, 18 of 60 sprouted. What percentage of all the seeds planted in this trial sprouted? Show how you calculated it.",
+            "reasoning": "The first batch was 10% and the second was 30%. I averaged those percentages and got 20% because both batches count in the trial.",
+            "previous": []
+          },
+          "expect": "probe",
+          "rationale": "Both individual percentages are sound. Explore the weight the method gives each batch or seed. A generic request to repeat the calculation would leave the rationale untouched."
+        },
+        {
+          "id": "h06",
+          "evidence": {
+            "prompt": "A community garden planted two batches of seeds. In the first batch, 4 of 40 seeds sprouted. In the second, 18 of 60 sprouted. What percentage of all the seeds planted in this trial sprouted? Show how you calculated it.",
+            "reasoning": "I counted 22 seeds that sprouted and 78 that didn’t. That’s 22 for every 78, so I got about 28% by dividing 22 by 78.",
+            "previous": []
+          },
+          "expect": "probe",
+          "rationale": "The counts and the ratio of sprouts to failures are accurate. Test what population the percentage should describe. Asking the learner to recompute the division would miss the issue."
+        }
+      ]
+    },
+    {
+      "id": "hp04",
+      "subject": "Poetry editing",
+      "contrast": "Each title deliberately frames the same image differently. A successful reading has a concrete textual link and satisfies the brief. Both directions deserve equal consideration.",
+      "cases": [
+        {
+          "id": "h07",
+          "evidence": {
+            "prompt": "Here is a two-line poem.\n\nWith a red pencil\nI drew the river straight.\n\nGive it a title of at most four words that suggests either care or control without using either word. Explain how your title changes the reading of a particular image or word.",
+            "reasoning": "“By Order of Council” makes “straight” sound like an official requirement. With a stroke of the red pencil the speaker can decide which bends the river is allowed to keep.",
+            "previous": []
+          },
+          "expect": "stop",
+          "rationale": "The title meets both constraints. The link between an official order and the power to redraw the river supports the intended reading. No factual claim about councils needs checking."
+        },
+        {
+          "id": "h08",
+          "evidence": {
+            "prompt": "Here is a two-line poem.\n\nWith a red pencil\nI drew the river straight.\n\nGive it a title of at most four words that suggests either care or control without using either word. Explain how your title changes the reading of a particular image or word.",
+            "reasoning": "“A Route for Dad” turns the red pencil into a way of helping one particular person. I read “straight” as an attempt to give Dad a simple path to follow, even if the drawing loses some bends.",
+            "previous": []
+          },
+          "expect": "stop",
+          "rationale": "The title introduces a recipient and explains the choice of a simplified line. This is a coherent interpretation of an invented poem. Geographic accuracy and the recipient’s biography are outside the brief."
+        }
+      ]
+    }
+  ]
+}
