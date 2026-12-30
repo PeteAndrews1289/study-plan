@@ -8,7 +8,9 @@
 
 **v0.7.1 keeps unfinished writing out of reviews and improves keyboard navigation.** [Try the lessons](https://peteandrews1289.github.io/study-plan/) or [upgrade a copy of your workbook](docs/setup.md#backups-updates-and-removal). The [changelog](CHANGELOG.md) lists the contents of the cumulative release.
 
-**v0.8 preview** — [rehearse the comparison](docs/learning-study.md) with fictional records. The full milestone depends on actual observations and a week-later check.
+**v0.9 preview.** [Recover a workbook](docs/workbook-recovery.md) or [measure a long course](docs/workbook-limits.md) on a copy. Device tests and independent installs are pending.
+
+**v0.8 preview.** [rehearse the comparison](docs/learning-study.md) with fictional records. The full milestone depends on actual observations and a week-later check.
 
 | Milestone | Learner outcome | What would demonstrate it |
 | --- | --- | --- |
@@ -60,7 +62,7 @@
 
 ## v0.9 · Protect existing work
 
-- [ ] Specify the workbook format, migrations, private data flows and recovery procedure. Run upgrade and failure tests on copies.
+- [x] Document [format 2, upgrades and recovery](docs/workbook-recovery.md) and [private data flows](docs/privacy.md). Run upgrade, failure and size tests on copies.
 - [ ] Have independent contributors try first installation, long courses, keyboard and screen reader use, physical phones and print. Record the combinations that work.
 
 ## v1.0 · Release what we can support

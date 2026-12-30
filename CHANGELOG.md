@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0-beta.1 · Recovery preview
+
+[Restore a workbook](docs/workbook-recovery.md) · [Large courses](docs/workbook-limits.md) · [Privacy](docs/privacy.md) · [Device checklist](docs/device-transfer.md)
+
+- Replay fictional work saved by eight builds, from the v0.1 drawing exercise to the v0.8 preview. Check the next save against the original course and lesson history.
+- Exercise interrupted writes, conflicting tabs and denied storage. Avoid a second server response when someone closes a tab during a download.
+- Time offline lessons, browser saves, exports and reopens on long synthetic courses. Test both sides of review and storage limits.
+- Exercise the Windows download on Linux with three browser engines. Independent installations, screen readers and physical phone transfers remain open.
+
 ## 0.8.0-beta.1 · Learning study preview
 
 [Rehearse with fictional data](docs/learning-study.md) · [Facilitator script](docs/study-session.md)

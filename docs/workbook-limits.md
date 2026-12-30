@@ -46,6 +46,19 @@ The tool builds a fictional seating exercise with eight lessons per block, up to
 
 The browser runs offline in fresh profiles. Each round verifies the generated course, saves a draft, exports a workbook and opens that export in a new profile. It checks the entire course, every completed lesson and the new draft, and fails on browser errors or HTTP requests. Timings include Playwright interaction overhead. The JSON reports individual samples and medians in milliseconds. The tests use data integrity assertions and no timing thresholds.
 
+## Recovery preview results
+
+The v0.9.0-beta.1 development build used Windows, Python 3.14.8 and Chromium 159.0.8154.113 on 30 December 2026. We also ran the command above with `--lessons 512`. All 20 offline round trips preserved the fictional history and the unfinished answer. The figures below are medians of five rounds per size. File sizes use the last round.
+
+| Lessons | HTML bytes | Last backup bytes | Evidence bytes | Open ms | Autosave ms | Export ms | Reopen ms |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 8 | 349,852 | 350,233 | 12,754 | 76.65 | 17.67 | 83.02 | 76.91 |
+| 192 | 832,056 | 816,427 | 261,962 | 84.73 | 16.89 | 88.09 | 84.59 |
+| 256 | 976,852 | 955,655 | 340,149 | 82.66 | 17.25 | 74.44 | 80.75 |
+| 512 | 1,556,316 | 1,512,847 | 652,995 | 91.15 | 17.51 | 91.27 | 88.16 |
+
+The 256 and 512 lesson examples exceed the 320,000-byte Codex button limit. The browser can still save, export and resume the work. One long essay can bring a shorter course to the same limit. The numbers describe this test machine and this task only. The rehearsal never sends the evidence to a provider.
+
 ## Recorded baseline
 
 On 30 December 2026 the [v0.5.0 project archive](https://github.com/PeteAndrews1289/study-plan/releases/tag/v0.5.0) at `ccf6df8` ran on Windows with Python 3.14.8 and headless Chromium 159.0.8154.113. To repeat that historical run, extract the full project into a separate directory and copy only [the measurement tool](../tools/workbook_stress.py) and [its tests](../tests/test_workbook_stress.py) into the corresponding directories. Leave the archived skill and launcher intact. All 15 browser round trips and all seven boundary and integrity tests passed.
