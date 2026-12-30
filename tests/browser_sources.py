@@ -169,6 +169,61 @@ class SourceBrowserTests(unittest.TestCase):
         self.assertNotIn(opening, p.inner_text(".panel"))
         self.assertNotIn(plan, p.inner_text(".panel"))
 
+    def test_expiry_during_warmup_keeps_the_note_without_replaying_stale_advice(self):
+        for reviewed, rated in ((False, True), (True, True), (True, False)):
+            with self.subTest(reviewed=reviewed, rated=rated):
+                case = test_source_review.SourceReviewTests()
+                case.setUp()
+                case.progress["copy"] = f"warmup-{reviewed}-{rated}"
+                case.course["sources"][1]["reviewOn"] = "2026-04-01"
+                if rated:
+                    case.entry["attempts"][1]["confidence"] = "unsure"
+                page = case.page()
+                plan = "Always begin with your main point."
+                prompt = "Give an example of a clear opening."
+                if reviewed:
+                    with patch("source_check._as_of", return_value="2026-03-31"):
+                        draft = case.reply()
+                        if rated:
+                            draft["adaptation"] = dict(objectiveId="clarity", action="confirm")
+                        draft["feedback"]["plan"] = plan
+                        draft["next"]["lesson"]["review"] = draft["skills"][0]["probe"] = prompt
+                        page = revised_page(page, draft)
+                self.file.write_text(page, encoding="utf-8")
+                p = self.page
+                self.set_date("2026-03-31")
+                p.goto(self.file.as_uri())
+                p.locator("#lesson").click()
+                note = "I opened with a short sentence."
+                if rated:
+                    p.fill(".panel textarea", note)
+                    original = p.evaluate("log()[1].attempts[0].warmup")
+                    prompt = original["prompt"]
+                self.assertIn(prompt, p.inner_text(".panel"))
+                if reviewed:
+                    self.assertIn(plan, p.inner_text(".panel"))
+
+                self.set_date("2026-04-01")
+                if reviewed:
+                    # The learner can leave the lesson open across midnight.
+                    p.locator(".panel .btn").first.press("Tab")
+                    self.assertIn("Warm-up on hold", p.inner_text(".panel"))
+                p.reload()
+                panel = p.inner_text(".panel")
+                self.assertIn("Warm-up on hold", panel)
+                self.assertNotIn(plan, panel)
+                self.assertNotIn(prompt, panel)
+                if rated:
+                    self.assertIn(note, panel)
+                    self.assertEqual(p.evaluate("log()[1].attempts[0].warmup"), original)
+                self.click("Continue")
+                self.click("Continue ungraded")
+                self.click("Continue ungraded")
+                self.compare()
+                self.finish()
+                self.assertEqual(p.evaluate("knowledgeMap().nodes.map(n=>n.status)"),
+                                 ["ungraded", "ungraded", "reported"])
+
     def test_unverified_probe_cannot_trigger_a_challenge(self):
         course = sample()
         unit = course["paths"][0]["lessons"][0]

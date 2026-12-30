@@ -5148,7 +5148,20 @@ function stepsFor(i){
   if(gap)return [gapOpening(i,gap),...unit.steps];
   const recall=plannedRecall(i);
   if(recall)return [recallOpening(i,recall),...unit.steps];
-  const coach=log()[i]?path.lessons[i-1].tutor:currentCoach(i-1);
+  const entry=log()[i],coach=entry?path.lessons[i-1].tutor:currentCoach(i-1);
+  // A started warm-up keeps its original note. Recheck its source before
+  // replaying a tutor's advice or choosing a different exercise for that note.
+  if(entry&&course.claims&&!entry.neutralOpening){
+    const id=entry.attempts[0].warmup?.objectiveId;
+    const ref=entry.profileOpening||coach?.correction;
+    const prior=ref?lessonChecks(ref.lesson-1)[ref.check-1]?.task:
+      id&&resolvedSteps(i-1).filter(task=>task.objectiveId===id).at(-1);
+    if((coach?.adapted&&reviewNeedsSourceCheck(i-1))||(prior&&sourceIssue(prior))){
+      return [{kind:'opening',label:'Practice',minutes:unit.openingMinutes,onHold:true,
+        title:'Warm-up on hold',reason:'A source behind this warm-up needs checking.',
+        prompt:'Continue to the next activity. This warm-up is ungraded.'},...unit.steps];
+    }
+  }
   const last=verdict(i-1);
   if(neutralOpening(i)){
     return [{kind:'opening',label:'Practice',minutes:unit.openingMinutes,
@@ -5380,9 +5393,14 @@ function ungradedNotice(panel,task){
 }
 // Recheck at interaction time too, in case a tab stayed open past a review date.
 function watchEvidence(panel,task){
-  if(!task.claimIds?.length)return;
+  // A warm-up may depend on a previous lesson's evidence without having
+  // claim IDs of its own. Recheck it on the first interaction after a day change.
+  const opening=course.claims&&current>0&&task.kind==='opening'&&!task.onHold;
+  if(!task.claimIds?.length&&!opening)return;
+  const renderedDay=utcDay();
   const guard=event=>{
-    if(!sourceIssue(task))return;
+    const held=opening&&renderedDay!==utcDay()&&stepsFor(current)[0].onHold;
+    if(!held&&!sourceIssue(task))return;
     event.preventDefault();event.stopImmediatePropagation();
     lesson();
   };
@@ -6009,6 +6027,9 @@ function lesson(index=log()[current].step){
       const note=result.warmup??={objectiveId:task.target,prompt:task.prompt,response:''};
       if(note.objectiveId===task.target&&note.prompt===task.prompt)
         userField(body,note,'response','Your warm-up response · optional','Try it here or note what you did. Saved for review, with no automatic score.');
+    }else if(result.warmup?.response){
+      add(body,'p','sub','Your saved warm-up response · ungraded');
+      add(body,'p','output',result.warmup.response);
     }
     if(current>0){
       const previous=log()[current-1];
