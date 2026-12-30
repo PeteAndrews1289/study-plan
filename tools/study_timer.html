@@ -12,7 +12,7 @@ body{max-width:1020px;width:89%;margin:auto;background:var(--paper);color:var(--
 header,.brand,.spread,.controls,.tally,.line,.ends{display:flex;align-items:center;justify-content:space-between;gap:12px}
 header{padding:23px 0 19px;border-bottom:2px solid var(--ink)}
 .brand{font:700 24px Georgia,serif;letter-spacing:-1px;gap:10px}
-.brand svg{width:30px;fill:var(--green)}
+.brand svg{width:1.16em;color:var(--green)}
 h1,h2,p,fieldset,legend,dl,dd{margin:0;padding:0;border:none}
 h1,h2{font:400 1em/1.04 Georgia,serif;letter-spacing:-.045em}
 h1{font-size:clamp(39px,5vw,61px);margin:9px 0 13px;text-wrap:balance}
@@ -75,6 +75,13 @@ dialog::backdrop{background:rgba(23,57,52,.48)}
  footer p+p{margin-top:9px}.mode{margin-bottom:5px}
  .line{padding:9px 0}.ends{font-size:13px}
 }
+@media(max-width:374px){
+ .brand{font-size:18px}#print{font-size:14px}
+}
+@media(forced-colors:active){
+ button:focus-visible,input:focus-visible{outline-color:Highlight}
+ #clock.over .ends{font-weight:700}
+}
 @media print{
  body{width:auto;background:white;color:black;font-size:12pt}
  main,footer,dialog,header button{display:none!important}
@@ -86,7 +93,7 @@ dialog::backdrop{background:rgba(23,57,52,.48)}
 </head>
 <body>
 <header>
-  <div class="brand"><svg aria-hidden="true" viewBox="0 0 34 30"><rect x="0" y="17" width="8" height="13" rx="1"/><rect x="12" y="9" width="8" height="21" rx="1"/><rect x="24" width="8" height="30" rx="1"/></svg>Study Plan</div>
+  <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" viewBox="0 0 35 31" fill="currentColor"><path fill-rule="evenodd" d="M1 7H9V30H1ZM2.5 10.1H7.5V11.9H2.5ZM11 1H19V30H11ZM12.5 5.1H17.5V6.9H12.5ZM12.5 23.1H17.5V24.9H12.5ZM21 7L28 5 35 28 28 30ZM24 12L28.6 10.7 29.1 12.4 24.5 13.7ZM27.3 23.4L32 22.1 32.5 23.8 27.8 25.1Z"/></svg>Study Plan</div>
   <button id="print" class="plain">Print blank sheet</button>
 </header>
 <main>
