@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.5 · Make your own course
+
+[Download the project](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.5/study-plan-v0.7.5.zip) · [Standalone skill](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.5/study-plan-skill-v0.7.5.zip) · [Update a copy](docs/setup.md#backups-updates-and-removal)
+
+- [Prepare a study request](https://peteandrews1289.github.io/study-plan/plan.html). Combine different session lengths or ask the tutor to help choose a schedule. Review the text before you share it. The page runs locally and makes no AI calls.
+- [Edit a working course](docs/make-a-course.md). Use `python study.py new`, change the JSON and run `python study.py build`. The standalone skill includes the same editable starter and its own builder. Each new workbook gets separate browser progress.
+- [Line up two inks](https://peteandrews1289.github.io/study-plan/examples/press.html) in a five-minute print shop lesson. The two-color proof and the puppet theatre use the same [drawing instructions](.agents/skills/study-plan/references/workbook.md#reveal-the-result-in-a-picture). Predict each change before opening the explanation. A separate task checks your work.
+- Read both definitions in the [astronomy lesson](https://peteandrews1289.github.io/study-plan/examples/pluto.html) before drawing a conclusion. Look for original telescope and [film projector](https://peteandrews1289.github.io/study-plan/examples/visuals/compare.html) covers. On short screens the drawing shrinks to leave room for the start button.
+
 ## 0.7.4 · Check the tutor’s suggestion
 
 [Download the project](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.4/study-plan-v0.7.4.zip) · [Standalone skill](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.4/study-plan-skill-v0.7.4.zip) · [Update a copy](docs/setup.md#backups-updates-and-removal)
