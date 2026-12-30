@@ -175,7 +175,7 @@ body[data-study] .hero-start h2{font-family:var(--display);font-size:clamp(27px,
 .hero-start ol{margin-top:25px}
 .hero-start li{padding:13px 0}
 body[data-study] .summary h2{font-family:var(--display);font-size:24px;letter-spacing:-.03em}
-body[data-study] .brief-choice .choice{display:grid;grid-template-columns:18px minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border:none;border-bottom:1px solid var(--line);margin:0;background:none;border-radius:0;font-size:16px;font-weight:500}
+body[data-study] .brief-choice .choice{display:grid;grid-template-columns:18px minmax(0,1fr) max-content;gap:12px;align-items:center;padding:12px 0;border:none;border-bottom:1px solid var(--line);margin:0;background:none;border-radius:0;font-size:16px;font-weight:500}
 body[data-study] .brief-choice .choice::before{content:"";width:15px;height:15px;border:1px solid var(--muted);border-radius:50%}
 body[data-study] .brief-choice .choice.selected{color:var(--green);font-weight:650}
 body[data-study] .brief-choice .choice.selected::before{border-color:var(--green);background:var(--green);box-shadow:inset 0 0 0 3px var(--page)}
@@ -250,6 +250,7 @@ body[data-study] .strip button:hover{background:var(--quiet)}
 }
 @media screen and (forced-colors:active){
   body[data-study] .brand svg{fill:currentColor}
+  body[data-study] .brief-choice .choice.selected::before{background:Highlight;border-color:CanvasText;forced-color-adjust:none}
   body[data-study] .meter{outline:1px solid CanvasText}
   .meter span{background:CanvasText;forced-color-adjust:none}
   .day[aria-current] .lesson-number{clip-path:none;text-decoration:underline double}
@@ -348,7 +349,6 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
   body[data-study] .hero .cover-copy h1{font-size:clamp(32px,8.9vw,44px)}
   body[data-study] .cover-copy>.lead{font-size:16px;margin-top:12px}
   body[data-study] .hero-start .bookplate{max-height:100px;margin-bottom:15px}
-  body[data-study] .hero:has(.brief-choice) .bookplate{display:none}
   body[data-study] .hero-start h2{margin-bottom:7px}
   body[data-study] .hero-start .actions{margin-top:15px}
   body[data-study] .hero-start li{padding:11px 0}
@@ -375,6 +375,30 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
   body[data-study] .hero-start .bookplate{order:1;margin:16px 0 0;max-height:94px}
   body[data-study] .hero-start ol{order:2;margin-top:14px}
   body[data-study] .hero-start .actions{margin-top:10px}
+}
+.brief-choice .choice small{font:500 13px/1.4 var(--folio);color:var(--green);letter-spacing:-.02em}
+.path-notice{border-bottom:1px solid var(--line);padding:16px 0}
+.path-notice .actions{margin-top:8px}
+@media print{.path-notice{display:none}}
+@media screen and (max-width:690px){
+  /* On a phone, keep the choice and its start control together. Only
+     introductory copy moves after them. Keyboard order stays the same. */
+  body[data-study] .hero.with-paths{gap:14px}
+  .with-paths .cover-copy{display:contents}
+  body[data-study] .with-paths .brief-choice{margin:0;padding:0;border:0}
+  body[data-study] .with-paths .brief-choice h2{margin:0 0 4px;font-size:16px}
+  body[data-study] .with-paths .brief-choice .choice{min-height:44px;gap:7px;padding:7px 0}
+  body[data-study] .with-paths .cover-copy>.lead{order:1;margin:0}
+  body[data-study] .with-paths .cover-copy>.stats{order:2;margin:0}
+  .with-paths .brief{order:3}
+  body[data-study] .with-paths .hero-start{display:flex;flex-direction:column}
+  body[data-study] .with-paths .hero-start .bookplate{order:2;margin:16px 0 0;max-height:118px}
+  .with-paths .hero-start ol{order:3}
+}
+@media screen and (max-height:700px) and (max-width:480px){
+  .with-paths .hero-start>p{order:1;margin:12px 0 0}
+  .with-paths .hero-start h2{margin:0}
+  .with-paths .hero-start .row.label{margin-bottom:5px}
 }
 @media(max-width:470px){
   body[data-study] header{justify-content:flex-start}

@@ -800,7 +800,7 @@ body[data-study] .hero-start h2{font-family:var(--display);font-size:clamp(27px,
 .hero-start ol{margin-top:25px}
 .hero-start li{padding:13px 0}
 body[data-study] .summary h2{font-family:var(--display);font-size:24px;letter-spacing:-.03em}
-body[data-study] .brief-choice .choice{display:grid;grid-template-columns:18px minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border:none;border-bottom:1px solid var(--line);margin:0;background:none;border-radius:0;font-size:16px;font-weight:500}
+body[data-study] .brief-choice .choice{display:grid;grid-template-columns:18px minmax(0,1fr) max-content;gap:12px;align-items:center;padding:12px 0;border:none;border-bottom:1px solid var(--line);margin:0;background:none;border-radius:0;font-size:16px;font-weight:500}
 body[data-study] .brief-choice .choice::before{content:"";width:15px;height:15px;border:1px solid var(--muted);border-radius:50%}
 body[data-study] .brief-choice .choice.selected{color:var(--green);font-weight:650}
 body[data-study] .brief-choice .choice.selected::before{border-color:var(--green);background:var(--green);box-shadow:inset 0 0 0 3px var(--page)}
@@ -875,6 +875,7 @@ body[data-study] .strip button:hover{background:var(--quiet)}
 }
 @media screen and (forced-colors:active){
   body[data-study] .brand svg{fill:currentColor}
+  body[data-study] .brief-choice .choice.selected::before{background:Highlight;border-color:CanvasText;forced-color-adjust:none}
   body[data-study] .meter{outline:1px solid CanvasText}
   .meter span{background:CanvasText;forced-color-adjust:none}
   .day[aria-current] .lesson-number{clip-path:none;text-decoration:underline double}
@@ -973,7 +974,6 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
   body[data-study] .hero .cover-copy h1{font-size:clamp(32px,8.9vw,44px)}
   body[data-study] .cover-copy>.lead{font-size:16px;margin-top:12px}
   body[data-study] .hero-start .bookplate{max-height:100px;margin-bottom:15px}
-  body[data-study] .hero:has(.brief-choice) .bookplate{display:none}
   body[data-study] .hero-start h2{margin-bottom:7px}
   body[data-study] .hero-start .actions{margin-top:15px}
   body[data-study] .hero-start li{padding:11px 0}
@@ -1000,6 +1000,30 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
   body[data-study] .hero-start .bookplate{order:1;margin:16px 0 0;max-height:94px}
   body[data-study] .hero-start ol{order:2;margin-top:14px}
   body[data-study] .hero-start .actions{margin-top:10px}
+}
+.brief-choice .choice small{font:500 13px/1.4 var(--folio);color:var(--green);letter-spacing:-.02em}
+.path-notice{border-bottom:1px solid var(--line);padding:16px 0}
+.path-notice .actions{margin-top:8px}
+@media print{.path-notice{display:none}}
+@media screen and (max-width:690px){
+  /* On a phone, keep the choice and its start control together. Only
+     introductory copy moves after them. Keyboard order stays the same. */
+  body[data-study] .hero.with-paths{gap:14px}
+  .with-paths .cover-copy{display:contents}
+  body[data-study] .with-paths .brief-choice{margin:0;padding:0;border:0}
+  body[data-study] .with-paths .brief-choice h2{margin:0 0 4px;font-size:16px}
+  body[data-study] .with-paths .brief-choice .choice{min-height:44px;gap:7px;padding:7px 0}
+  body[data-study] .with-paths .cover-copy>.lead{order:1;margin:0}
+  body[data-study] .with-paths .cover-copy>.stats{order:2;margin:0}
+  .with-paths .brief{order:3}
+  body[data-study] .with-paths .hero-start{display:flex;flex-direction:column}
+  body[data-study] .with-paths .hero-start .bookplate{order:2;margin:16px 0 0;max-height:118px}
+  .with-paths .hero-start ol{order:3}
+}
+@media screen and (max-height:700px) and (max-width:480px){
+  .with-paths .hero-start>p{order:1;margin:12px 0 0}
+  .with-paths .hero-start h2{margin:0}
+  .with-paths .hero-start .row.label{margin-bottom:5px}
 }
 @media(max-width:470px){
   body[data-study] header{justify-content:flex-start}
@@ -1396,7 +1420,7 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
 </template>
 
 <script id="progress" type="application/json">null</script>
-<script id="data" type="application/json">{"id":"one-take-rehearsal","title":"Say it in one take","subject":"speaking","request":"Ask a shopkeeper for an exchange in Spanish or defend a decision to a project board. In each case the listener changes the situation halfway through.","facts":["Two situations","Choose one","6 minutes"],"limit":6,"question":"Who is listening?","rhythm":"Use two minutes per reply, including any replay. Leave two minutes to review the wording.","lessonNote":"Recording is optional. Audio stays in the current exercise. Only your written work and self-checks can reach a tutor. Use fictional details.","objectives":[{"id":"exchange","area":"Spanish","label":"Ask for an exchange","criterion":"Identify the item, describe the problem and ask for a specific replacement."},{"id":"alternative","area":"Spanish","label":"Respond to an alternative","criterion":"Accept a different color while keeping the desired size."},{"id":"decision","area":"Board briefing","label":"Make a recommendation","criterion":"Recommend a choice, quantify a tradeoff and specify a safeguard."},{"id":"revision","area":"Board briefing","label":"Respond to a change","criterion":"Reconsider the choice when the original safeguard is no longer possible."}],"paths":[{"id":"spanish","name":"At the returns counter","detail":"Ask for a different size in Spanish and respond to a surprise.","goal":"Leave a busy shop with the right jacket after a short exchange in Spanish.","omit":"Focus on meaning. A listener would need to check pronunciation and clarity.","groups":[{"label":"Today","title":"The green jacket","sessions":[["Now",6,6,"A different size","Ask for an exchange, then answer a question.","Can the shopkeeper tell what you want and what you can compromise on?"]]}],"lessons":[{"steps":[{"kind":"practice","objectiveId":"exchange","label":"Ask","minutes":2,"title":"The sleeves barely reach your wrists","prompt":"You bought a green jacket in size M. It is too small. Greet the shopkeeper in Spanish and ask for the same jacket in L.","rehearsal":{"seconds":25,"textPrompt":"You can write the two sentences you would say in Spanish."},"hint":"Try “Me queda pequeña” for the fit and “¿Puedo cambiarla por…?” for the request.","criteria":["I identified the jacket.","I explained that it was too small and asked for size L.","I spoke the request aloud without reading a finished script."]},{"kind":"practice","objectiveId":"alternative","label":"Respond","minutes":2,"title":"A different color","prompt":"The shopkeeper replies, “En verde solo nos queda la M. Tenemos la L en azul. ¿Le sirve?” Blue is fine, but you still need L. Answer in Spanish.","rehearsal":{"seconds":20,"textPrompt":"You can write a reply that makes your choice clear."},"hint":"Use “Sí, me sirve” to accept, then confirm the size and color.","criteria":["I accepted the blue jacket.","I confirmed size L.","I said the whole reply aloud."]},{"kind":"reflect","label":"Review","minutes":2,"title":"One sentence to prevent a mistake","prompt":"Write the final request in Spanish so a second shopkeeper could pick out the right jacket. Which detail did you find hardest to say?","rubric":"“Sí, me llevo la chaqueta azul en talla L, gracias” gives both the color and size. Other clear wording works too. If you only wrote a reply, save the spoken check for another time."}]}]},{"id":"board","name":"The project board","detail":"Brief a fictional project board, then handle a challenge to your plan.","goal":"Give a concrete recommendation and adjust it when a key assumption changes.","omit":"The panel and figures are fictional. You are checking your reasoning. Listener confidence remains untested.","groups":[{"label":"Today","title":"One more screening","sessions":[["Now",6,6,"An extra screening","Brief the panel and answer one follow-up.","Can a listener identify your decision and the condition that changed it?"]]}],"lessons":[{"mock":{"kind":"interview","brief":"A community cinema has 48 people on a waiting list. An extra screening seats 50 and costs $240. Each paid ticket brings in $6. The board wants to cover the extra cost.","followUps":[2]},"steps":[{"kind":"practice","objectiveId":"decision","label":"Brief","minutes":2,"title":"The chair gives you 40 seconds","prompt":"The booking can be canceled for free until Friday. Ticket sales open Thursday. Recommend a decision for the extra screening, a threshold for paid ticket sales and what to do if sales fall short.","rehearsal":{"seconds":40,"textPrompt":"Write the reply you want to submit. You may rehearse it aloud first."},"hint":"Divide the extra cost by the amount each ticket brings in.","criteria":["I made a recommendation.","I explained that 40 paid tickets cover $240.","I proposed a decision before free cancellation ends.","I actually delivered the briefing aloud."]},{"kind":"practice","objectiveId":"revision","label":"Respond","minutes":2,"title":"The cancellation terms change","prompt":"The venue now requires an immediate, nonrefundable booking. No one has paid yet. How does this change your recommendation?","rehearsal":{"seconds":35,"textPrompt":"Write your response to the chair. Address the new risk directly."},"hint":"A place on a waiting list is different from a paid ticket.","criteria":["I addressed the loss of free cancellation.","I distinguished interest from paid sales.","I gave a next action and a reason.","I spoke my reply aloud."]},{"kind":"reflect","label":"Review","minutes":2,"title":"What should the board remember?","prompt":"Write the two sentences the chair should put in the minutes. What fact would make you reconsider?","rubric":"A clear summary explains that 40 sales cover the cost and that a waiting list does not guarantee those sales. One defensible choice is to wait for paid commitments or a refundable offer. Explain another choice with the same facts and a clear risk limit."}]}]}]}</script>
+<script id="data" type="application/json">{"id":"one-take-rehearsal","title":"Say it in one take","subject":"speaking","request":"Ask a shopkeeper for an exchange in Spanish or defend a decision to a project board. In each case the listener changes the situation halfway through.","facts":["Two situations","Choose one","6 minutes"],"limit":6,"question":"Who is listening?","rhythm":"Use two minutes per reply, including any replay. Leave two minutes to review the wording.","lessonNote":"Recording is optional. Audio stays in the current exercise. Only your written work and self-checks can reach a tutor. Use fictional details.","objectives":[{"id":"exchange","area":"Spanish","label":"Ask for an exchange","criterion":"Identify the item, describe the problem and ask for a specific replacement."},{"id":"alternative","area":"Spanish","label":"Respond to an alternative","criterion":"Accept a different color while keeping the desired size."},{"id":"decision","area":"Board briefing","label":"Make a recommendation","criterion":"Recommend a choice, quantify a tradeoff and specify a safeguard."},{"id":"revision","area":"Board briefing","label":"Respond to a change","criterion":"Reconsider the choice when the original safeguard is no longer possible."}],"illustration":{"version":1,"layers":[["dots","M 161 102 Q 104 108 80 85 C 47 55 85 21 123 18 Q 175 15 197 52 Q 211 80 178 97 L 184 120 Z","none"],["coral","M 155 98 Q 101 104 77 81 C 50 54 78 20 123 18 Q 175 15 191 48 Q 204 77 172 92 L 178 115 Z","ink",2],["dots","M 71 69 Q 101 99 146 85 Q 173 80 183 54 L 189 68 L 172 92 L 178 115 L 155 98 Q 88 104 71 69 Z","none"],["none","M 81 44 Q 94 27 120 26 M 125 26 L 131 26","wheat",2],["hatch","M 250 88 C 240 55 270 40 316 37 C 381 42 405 98 339 116 Q 305 126 285 117 L 261 128 L 269 107 Z","none"],["sea","M 249 86 C 239 54 269 28 316 32 C 379 37 398 91 335 111 Q 305 119 282 112 L 259 122 L 267 103 Z","ink",2],["moss","M 249 81 C 271 101 334 123 368 77 Q 366 103 335 111 Q 305 119 282 112 L 259 122 L 267 103 Z","none"],["none","M 280 44 Q 306 33 336 45 M 343 48 L 348 51","paper",2.1],["none","M 84 57 L 84 59 M 90 53 L 90 63 M 96 48 L 96 68 M 102 52 L 102 64 M 108 45 L 108 71 M 114 37 L 114 79 M 120 43 L 120 73 M 126 53 L 126 63 M 132 49 L 132 67 M 138 44 L 138 72 M 144 52 L 144 64 M 150 55 L 150 61 M 156 57 L 156 59","paper",3.5],["none","M 279 70 L 279 74 M 285 65 L 285 79 M 291 67 L 291 77 M 297 59 L 297 85 M 303 66 L 303 78 M 309 62 L 309 82 M 315 51 L 315 93 M 321 56 L 321 88 M 327 65 L 327 79 M 333 69 L 333 75 M 339 65 L 339 79 M 345 62 L 345 82 M 351 68 L 351 76 M 357 71 L 357 73","ink",3.6],["none","M 180 24 L 169 15 M 188 18 L 184 8 M 251 26 L 257 11 M 258 29 L 270 18","night",2],["none","M 267 33 L 277 29","gold",2.7],["hatch","M 140 140 C 140 136 174 133 215 133 C 256 133 290 136 290 140 C 290 144 256 147 215 147 C 174 147 140 144 140 140 Z","none"],["none","M 222 132 C 179 116 161 145 133 130 C 108 117 136 105 152 116 C 176 137 120 147 92 122","ink",4],["none","M 178 129 Q 159 135 151 134 M 125 119 Q 134 107 151 116 M 144 137 Q 116 141 96 125","moss",1.4],["night","M 92 125 L 74 116 L 79 107 L 97 117 Z"],["gold","M 76 114 L 58 105 L 55 101 L 60 101 L 79 110 Z"],["none","M 63 103 L 61 106 M 66 106 L 65 108","ink",1.45],["none","M 80 110 L 87 114 M 91 116 L 93 117","sea",1.35],["night","M 170 134 C 177 115 256 115 266 132 L 266 138 C 251 148 188 149 170 141 Z","ink",2.3],["gold","M 171 134 C 179 115 257 115 265 132 Q 261 141 221 141 Q 174 142 171 134 Z"],["wheat","M 175 133 Q 182 121 227 122 L 232 126 Q 196 126 175 133 Z","none"],["dots","M 175 135 Q 252 131 250 125 L 263 131 Q 254 141 220 140 Q 183 140 175 135 Z","none"],["night","M 201 131 L 202 126 L 210 122 L 210 101 L 227 101 L 227 121 L 235 125 L 235 130 Q 224 136 201 131 Z"],["none","M 213 103 L 213 122 M 206 126 Q 211 124 216 125","sea",2],["none","M 207 119 Q 221 121 229 118 M 203 128 Q 220 132 233 127","gold",2],["night","M 172 51 L 183 51 L 183 77 Q 183 103 218 102 Q 252 103 252 76 L 252 51 L 264 51 L 264 78 Q 264 114 218 114 Q 172 113 172 78 Z","ink",2.3],["gold","M 173 51 L 180 51 L 180 78 Q 180 107 218 107 Q 258 107 258 78 L 258 51 L 264 51 L 264 79 Q 264 113 218 113 Q 173 112 173 78 Z","ink",1.2],["none","M 176 68 L 176 78 Q 176 91 185 99 M 261 69 L 261 78 Q 260 91 254 96","wheat",1.6],["night","M 171 53 L 266 53 L 266 63 L 171 63 Z"],["gold","M 166 58 C 166 54 169 50 172 50 C 175 50 178 54 178 58 C 178 62 175 66 172 66 C 169 66 166 62 166 58 Z"],["none","M 170 61 L 174 55","night",2],["gold","M 258 58 C 258 54 261 50 264 50 C 267 50 270 54 270 58 C 270 62 267 66 264 66 C 261 66 258 62 258 58 Z"],["none","M 262 61 L 266 55","night",2],["night","M 184 38 C 180 8 240 2 244 29 L 249 69 C 254 99 194 109 190 78 Z","ink",2.5],["sea","M 185 37 C 181 8 237 3 241 28 L 246 66 C 250 96 195 105 191 76 Z","ink",1.4],["fog","M 185 37 C 181 11 232 3 235 28 L 241 66 C 244 92 194 102 191 76 Z","none"],["paper","M 191 30 Q 194 20 205 18 L 213 85 Q 203 84 198 78 Z","none"],["dots","M 223 14 Q 238 16 239 28 L 245 66 Q 246 81 234 87 Z","none"],["none","M 188 38 C 186 21 203 13 218 14","paper",2.4],["none","M 229 17 Q 237 22 238 31 L 243 65 Q 244 76 238 81","moss",1.3],["none","M 194 33 Q 198 29 206 29 M 216 28 Q 228 26 229 28","night",4],["none","M 191 41 Q 199 36 207 36 M 217 35 Q 229 33 234 34","night",4],["none","M 192 47 Q 200 43 208 43 M 218 42 Q 230 40 235 41","night",4],["none","M 193 54 Q 201 50 209 50 M 219 49 Q 231 47 236 48","night",4],["none","M 194 61 Q 202 57 210 57 M 220 56 Q 232 54 237 55","night",4],["none","M 195 68 Q 203 64 211 64 M 221 63 Q 233 61 238 62","night",4],["none","M 196 75 Q 204 71 212 71 M 222 69 Q 234 68 239 69","night",4],["none","M 202 80 Q 219 85 235 76 M 196 26 Q 206 19 224 22","night",3.6],["gold","M 207 20 Q 210 19 213 19 L 222 85 L 216 85 Z","ink",1.2],["none","M 209 22 L 217 79","wheat",1.2],["night","M 205 55 C 204 49 208 44 213 43 C 219 43 224 46 225 52 C 225 57 222 62 216 63 C 211 64 206 60 205 55 Z"],["coral","M 208 54 C 207 50 210 47 214 46 C 218 46 221 48 222 52 C 222 56 220 60 216 60 C 212 61 208 58 208 54 Z","wheat",1.8],["none","M 212 53 Q 211 50 214 49","paper",1.6]]},"paths":[{"id":"spanish","name":"At the returns counter","detail":"Ask for a different size in Spanish and respond to a surprise.","goal":"Leave a busy shop with the right jacket after a short exchange in Spanish.","omit":"Focus on meaning. A listener would need to check pronunciation and clarity.","groups":[{"label":"Today","title":"The green jacket","sessions":[["Now",6,6,"A different size","Ask for an exchange, then answer a question.","Can the shopkeeper tell what you want and what you can compromise on?"]]}],"lessons":[{"steps":[{"kind":"practice","objectiveId":"exchange","label":"Ask","minutes":2,"title":"The sleeves barely reach your wrists","prompt":"You bought a green jacket in size M. It is too small. Greet the shopkeeper in Spanish and ask for the same jacket in L.","rehearsal":{"seconds":25,"textPrompt":"You can write the two sentences you would say in Spanish."},"hint":"Try “Me queda pequeña” for the fit and “¿Puedo cambiarla por…?” for the request.","criteria":["I identified the jacket.","I explained that it was too small and asked for size L.","I spoke the request aloud without reading a finished script."]},{"kind":"practice","objectiveId":"alternative","label":"Respond","minutes":2,"title":"A different color","prompt":"The shopkeeper replies, “En verde solo nos queda la M. Tenemos la L en azul. ¿Le sirve?” Blue is fine, but you still need L. Answer in Spanish.","rehearsal":{"seconds":20,"textPrompt":"You can write a reply that makes your choice clear."},"hint":"Use “Sí, me sirve” to accept, then confirm the size and color.","criteria":["I accepted the blue jacket.","I confirmed size L.","I said the whole reply aloud."]},{"kind":"reflect","label":"Review","minutes":2,"title":"One sentence to prevent a mistake","prompt":"Write the final request in Spanish so a second shopkeeper could pick out the right jacket. Which detail did you find hardest to say?","rubric":"“Sí, me llevo la chaqueta azul en talla L, gracias” gives both the color and size. Other clear wording works too. If you only wrote a reply, save the spoken check for another time."}]}]},{"id":"board","name":"The project board","detail":"Brief a fictional project board, then handle a challenge to your plan.","goal":"Give a concrete recommendation and adjust it when a key assumption changes.","omit":"The panel and figures are fictional. You are checking your reasoning. Listener confidence remains untested.","groups":[{"label":"Today","title":"One more screening","sessions":[["Now",6,6,"An extra screening","Brief the panel and answer one follow-up.","Can a listener identify your decision and the condition that changed it?"]]}],"lessons":[{"mock":{"kind":"interview","brief":"A community cinema has 48 people on a waiting list. An extra screening seats 50 and costs $240. Each paid ticket brings in $6. The board wants to cover the extra cost.","followUps":[2]},"steps":[{"kind":"practice","objectiveId":"decision","label":"Brief","minutes":2,"title":"The chair gives you 40 seconds","prompt":"The booking can be canceled for free until Friday. Ticket sales open Thursday. Recommend a decision for the extra screening, a threshold for paid ticket sales and what to do if sales fall short.","rehearsal":{"seconds":40,"textPrompt":"Write the reply you want to submit. You may rehearse it aloud first."},"hint":"Divide the extra cost by the amount each ticket brings in.","criteria":["I made a recommendation.","I explained that 40 paid tickets cover $240.","I proposed a decision before free cancellation ends.","I actually delivered the briefing aloud."]},{"kind":"practice","objectiveId":"revision","label":"Respond","minutes":2,"title":"The cancellation terms change","prompt":"The venue now requires an immediate, nonrefundable booking. No one has paid yet. How does this change your recommendation?","rehearsal":{"seconds":35,"textPrompt":"Write your response to the chair. Address the new risk directly."},"hint":"A place on a waiting list is different from a paid ticket.","criteria":["I addressed the loss of free cancellation.","I distinguished interest from paid sales.","I gave a next action and a reason.","I spoke my reply aloud."]},{"kind":"reflect","label":"Review","minutes":2,"title":"What should the board remember?","prompt":"Write the two sentences the chair should put in the minutes. What fact would make you reconsider?","rubric":"A clear summary explains that 40 sales cover the cost and that a waiting list does not guarantee those sales. One defensible choice is to wait for paid commitments or a refundable offer. Explain another choice with the same facts and a clear risk limit."}]}]}]}</script>
 <script id="visuals" type="application/json">[]</script>
 <script>
 'use strict';
@@ -1747,6 +1771,15 @@ if(!linked&&!unreadable){
   window.addEventListener('beforeunload',event=>{
     if(localDraft){event.preventDefault();event.returnValue=''}
   });
+}
+// A public experiment can suggest a starting path. A saved workbook always
+// owns its current place, even when someone adds a fragment to the file URL.
+const routeNumber=!linked&&seed===null&&/^#path=[1-9][0-9]*$/.test(location.hash)?
+  Number(location.hash.slice(6)):0;
+const requestedPath=routeNumber>0&&routeNumber<=sourcePaths.length?routeNumber-1:null;
+if(requestedPath!==null&&snapshot.revision===0&&snapshot.page==='brief'&&
+   JSON.stringify(snapshot.paths)===JSON.stringify(fresh().paths)){
+  snapshot.active=requestedPath;
 }
 const sessionState=()=>snapshot.paths[snapshot.active];
 course.paths=sourcePaths.map((p,i)=>effectivePath(p,snapshot.paths[i].scope?.deferred));
@@ -2337,13 +2370,29 @@ function mapAttempt(task,a,probe=false){
     help!=='none'?'supported':['guessing','unsure'].includes(a.confidence)?'uncertain':'independent';
   return {status,help};
 }
+function possibleTasks(unit){
+  const d=unit.diagnostic;
+  return [...unit.steps,...(d?.probes||[]),...(d?.practice?.steps||[]),...(d?.challenge?.steps||[])];
+}
+// The map spans the course. Plan and Progress describe the selected path,
+// including all diagnostic routes and prerequisites of its scheduled skills.
+function objectiveScope(){
+  const scheduled=new Set();
+  for(const unit of path.lessons)for(const task of possibleTasks(unit)){
+    if(task.objectiveId)scheduled.add(task.objectiveId);
+  }
+  if(path.followUp?.task.objectiveId)scheduled.add(path.followUp.task.objectiveId);
+  const needed=new Set(scheduled);
+  for(const id of needed)for(const key of mapGoals.get(id)?.prerequisites||[])needed.add(key);
+  return {scheduled,needed};
+}
 function knowledgeMap(route=null){
   const byId=new Map([...mapGoals].map(([objectiveId,goal])=>[objectiveId,
     {objectiveId,prerequisites:goal.prerequisites||[],status:'untested'}]));
   const used=new Set(),blocked=new Set();
   path.lessons.forEach((unit,i)=>{
     const d=unit.diagnostic;
-    for(const task of [...unit.steps,...(d?.probes||[]),...(d?.practice?.steps||[]),...(d?.challenge?.steps||[])]){
+    for(const task of possibleTasks(unit)){
       if(task.objectiveId&&sourceIssue(task))blocked.add(task.objectiveId);
     }
     const entry=log()[i];
@@ -5076,6 +5125,7 @@ function meter(parent){
 document.title=course.title+' · Study Plan';
 function screen(name,tab=name){
   voicePractice?.leave();
+  if(!hydrating)document.querySelector('.path-notice')?.remove();
   clearInterval(mockTimer);
   document.body.dataset.study=lessonStyle(course.subject);
   view.dataset.page=name;
@@ -5450,6 +5500,7 @@ function brief(){
   startHere.setAttribute('aria-label','Your next step');
   const left=add(hero,'div','brief');
   const multiple=course.paths.length>1;
+  if(multiple)hero.classList.add('with-paths');
   const question=multiple?add(text,'div','brief-choice'):left;
   add(question,'h2','',course.question);
   const project=make('section','summary');
@@ -5460,18 +5511,23 @@ function brief(){
     project.replaceChildren();
     add(project,'div','label','Your project');
     add(project,'h2','',path.name);
+    if(multiple&&path.detail!==sessions(path)[0][4]&&path.detail!==path.goal)add(project,'p','',path.detail);
     add(project,'p','',path.goal);
   }
   if(!multiple){
     add(left,'p','lead',path.detail);
   }else{
     course.paths.forEach((p,i)=>{
-      const b=button(question,p.detail,()=>{
+      const b=button(question,p.name,()=>{
         path=p;snapshot.active=i;current=0;save();
         question.querySelectorAll('.choice').forEach(item=>{item.classList.toggle('selected',item===b);item.setAttribute('aria-pressed',String(item===b))});
         summary();byId('lesson').lastChild.textContent=nextIndex()<0?'Results':'Lesson '+(nextIndex()+1);
         left.querySelector('.profile')?.remove();learnerProfile(left);
       },'choice'+(p===path?' selected':''));
+      const follow=snapshot.paths[i].followUp;
+      const time=duration(sum(sessions(p))+(follow?.declinedAt||follow?.missedAt?0:p.followUp?.task.minutes||0));
+      add(b,'small','',time);
+      b.setAttribute('aria-label',p.name+' · '+time+' · '+p.detail);
       b.setAttribute('aria-pressed',String(p===path));
     });
   }
@@ -5546,10 +5602,9 @@ function plan(){
   add(intro,'p','sub',path.omit);
   if(course.objectives){
     const goals=details(intro,'Learning objectives');
-    const scheduled=new Set(path.lessons.flatMap(unit=>
-      [...unit.steps,...(unit.diagnostic?.probes||[])].map(task=>task.objectiveId)));
+    const {scheduled,needed}=objectiveScope();
     for(const goal of course.objectives){
-      const label=scheduled.has(goal.id)?goal.label:goal.label+(mapLinks.get(goal.id).length?' (prerequisite)':' (outside this plan)');
+      const label=scheduled.has(goal.id)?goal.label:goal.label+(needed.has(goal.id)?' (prerequisite)':' (outside this plan)');
       add(goals,'p','',label+' · '+goal.criterion);
       if(goal.prerequisites?.length)add(goals,'p','sub','Builds on · '+goal.prerequisites.map(k=>mapGoals.get(k).label).join(', '));
     }
@@ -6380,6 +6435,7 @@ function objectiveRecord(parent){
   add(box,'h2','','Knowledge map');
   add(box,'p','sub','Open a skill to see your attempts and which skills depend on it. Completed lessons guide the next opening.');
   const done=countDone(),rows=new Map();
+  const {needed}=objectiveScope();
   const nodes=new Map(knowledgeMap().nodes.map(n=>[n.objectiveId,n]));
   const gap=log()[done]?null:plannedGap(done);
   mapOverview(box,gap,rows);
@@ -6394,7 +6450,8 @@ function objectiveRecord(parent){
     const row=details(box,goal.label);
     rows.set(goal.id,row);
     row.dataset.objective=goal.id;
-    const tag=add(row.querySelector('summary'),'span','status',mapStatus(node,latest));
+    const outside=!needed.has(goal.id)&&!checks.length&&!node.lesson;
+    const tag=add(row.querySelector('summary'),'span','status',outside?'Outside this plan':mapStatus(node,latest));
     if(!latest||latest.number===node.lesson)tag.dataset.state=node.status;
     if(gap?.objectiveId===goal.id)row.dataset.next='true';
     add(row,'p','sub',goal.area+' · '+goal.criterion);
@@ -6582,6 +6639,18 @@ if(unreadable){
   alert.textContent='The saved progress is damaged or uses a different format. Keep this file. Open a separate backup or try the version that created it. Your browser history has not been changed.';
   alert.hidden=false;
 }else{
+if(requestedPath!==null&&requestedPath!==snapshot.active){
+  const note=make('div','path-notice');
+  view.before(note);
+  add(note,'p','','You were working on '+path.name+'. Your work stays with each path.');
+  const actions=add(note,'div','actions');
+  button(actions,'View '+course.paths[requestedPath].name,()=>{
+    note.remove();
+    snapshot.active=requestedPath;path=course.paths[requestedPath];current=0;
+    brief();
+  },'plain');
+  button(actions,'Stay here',()=>{note.remove();focusTitle()},'plain');
+}
 byId('brief').onclick=brief;
 byId('plan').onclick=plan;
 byId('lesson').onclick=openNext;

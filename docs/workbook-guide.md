@@ -12,6 +12,8 @@ To move your progress, [export a private copy](device-transfer.md). The [assista
 
 In **Plan**, a bookmark marks your next lesson. When it sits below earlier lessons in the same group, **Find lesson** moves to it without starting the clock or opening a new exercise. **Progress** shows why a warm-up was selected and when spaced review becomes available.
 
+If there are several paths, choose one on **Brief**. The time beside each name covers that path. **Open workbook** from an experiment starts with your selection. If you already have work in another path, the workbook offers a switch and keeps both histories separate. **Outside this plan** marks an objective you do not need to finish on this path.
+
 | Workbook | Study time | What you’ll try |
 | --- | --- | --- |
 | [A date in the margin](../examples/archive.html) | 9 minutes now, 3 next week | Choose a museum label from fictional records. Return to the same workbook seven days after finishing to check a different object. |

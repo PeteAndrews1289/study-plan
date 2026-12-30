@@ -61,7 +61,7 @@ class VoiceBrowser(unittest.TestCase):
     def open(self, mock=False):
         self.page.goto(self.book.as_uri())
         if mock:
-            self.page.get_by_text(self.course["paths"][1]["detail"], exact=True).first.click()
+            self.page.get_by_role("button", name=self.course["paths"][1]["detail"]).click()
         self.page.locator("#lesson").click()
         if mock:
             self.click("Start timed practice")

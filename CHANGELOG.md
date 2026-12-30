@@ -5,12 +5,13 @@
 [Authoring guide](docs/make-a-course.md) · [How to test the preview](docs/release-testing.md#rehearse-the-packaged-workbook) · [Open decisions](docs/release-readiness.md)
 
 - [Prepare a course request](https://peteandrews1289.github.io/study-plan/plan.html) in your browser. Check the total minutes before sharing your request.
+- Try all ten [experiments](examples/visuals/index.html). Keep the selected exercise when opening the workbook and keep unrelated skills out of the list of unfinished work.
 - On a short phone the start button comes before the illustration. [The alpha.2 tag check](https://github.com/PeteAndrews1289/study-plan/actions/runs/52720802795) caught a partially hidden button on Linux at 320 × 568. That tag remains in the history without a published download.
 - Use `python study.py new`, edit `course.private.json` and run `python study.py build`. Try an eight-minute puppet theatre exercise, then change it to a subject of your own. Each build keeps a separate history. An existing file stays intact.
 - [Draw a cover](.agents/skills/study-plan/references/workbook.md#draw-a-cover) with lines, curves and a small palette. Reveal selected parts during a worked example. Keep the text answer available and check a fresh problem independently.
 - Predict the next adjustment in the [five-minute print shop](examples/press.html). The same illustration format now works for a changing cast and a two-color proof.
 - Try the original telescope and film projector covers in the downloaded astronomy and editing workbooks. Public demos follow the regular release.
-- Rehearse an edited first lesson from both archives. Carry forward v0.7.5’s improvements to restoring work, printing exercises and correcting a tutor.
+- Rehearse an edited first lesson from both archives. Carry forward v0.7.6’s improvements to restoring work, printing exercises and correcting a tutor.
 - Keep session times and exclusion reasons private. Withhold uncommon score combinations and small changes in follow-up coverage in public drafts. If you tried a previous preview, keep any old report private and regenerate it before review.
 - Watch for a 15-second reminder before each time limit. Run `python tools/learning_study.py validate ../comparison` to check the records before preparing a scorer sheet.
 - Report [immediate check time](docs/learning-study.md#interpret-the-results) only when the clock recorded a check. Preserve unfinished sessions and the full time spent.
@@ -50,6 +51,15 @@ This preview combines the v0.7.2 field guides and review protections with the v0
 - Measure setup and teaching separately from the independent task. Record overruns, missing checks and intervening practice. Report paired scores using the actual denominators.
 
 This preview includes research tools in the full project. No one has been enrolled through this release. The full v0.8 milestone requires independently scored observations and follow-up after a week.
+## 0.7.6 · Open the experiment you chose
+
+[Download the project](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.6/study-plan-v0.7.6.zip) · [Standalone skill](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.6/study-plan-skill-v0.7.6.zip) · [Update a copy](docs/setup.md#backups-updates-and-removal)
+
+- Choose [Pottery](https://peteandrews1289.github.io/study-plan/examples/visuals/fieldbook.html#path=4), the [Pacific atlas](https://peteandrews1289.github.io/study-plan/examples/visuals/atlas.html#path=3) or another experiment. **Open workbook** takes you to the exercise you were exploring. Previously seven of the ten choices led to the wrong lesson.
+- Keep a draft when you arrive from a different experiment. You can stay where you are or switch. Private copies ignore path links.
+- Compare the time for each path on the cover. Look for new illustrations of a train and compass, a pot and a photograph, a stopwatch and a microphone. On phones the start control comes before the picture.
+- Read Plan and Progress together. Skills outside the selected plan no longer look like unfinished work. The map still includes relevant prerequisites and keeps past evidence.
+
 ## 0.7.5 · Make your own course
 
 [Download the project](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.5/study-plan-v0.7.5.zip) · [Standalone skill](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.5/study-plan-skill-v0.7.5.zip) · [Update a copy](docs/setup.md#backups-updates-and-removal)
