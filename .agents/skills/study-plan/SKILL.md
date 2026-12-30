@@ -86,7 +86,7 @@ When judgment under changing evidence is the goal, try a [two-stage case](refere
 
 ## Test the learner’s reasoning
 
-Use [Socratic follow-ups](references/tutoring.md#test-the-reasoning) when understanding depends on the learner’s reason, even after a correct answer. In chat, ask one specific question about their own words before explaining. Wait for their reply. Use one more only if it would change the teaching decision. Respect a pass or a request for a direct explanation. When the learner needs instruction, teach first. Skip questioning during assessments and cold recall.
+Before [asking a follow-up](references/tutoring.md#test-the-reasoning), identify one unresolved step in the learner’s explanation that would change your feedback. A correct answer can hide a faulty rule. If the reasoning already supports the conclusion, give feedback now. Save new challenges for practice. Otherwise ask one specific question about that step in their own words. Wait for the reply. Use one more only for a remaining gap. Respect a pass or a request for a direct explanation. When the learner needs instruction, teach first. Skip questioning during assessments and cold recall.
 
 In workbooks, [Test my reasoning](references/local-tutor.md#ask-one-question-before-feedback) works with a connected reviewer or a portable request. For a `study-plan.socratic.v1` request, read only the supplied evidence and return just the question object or the stop response. Keep feedback and grading out of this turn.
 
