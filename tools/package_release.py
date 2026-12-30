@@ -111,7 +111,7 @@ def test_extracted(work, source, standalone):
     require(examples, "No examples found in the release")
     for index, spec in enumerate(examples):
         output = work / f"exercise-{index}.html"
-        run(standalone / "scripts/build_workbook.py", spec, output)
+        run(standalone / "scripts/build_workbook.py", spec, output, "--public-example")
         require(output.read_bytes() == spec.with_suffix(".html").read_bytes(),
                 f"Rebuild {spec.relative_to(source)} and its HTML before release")
     run("tools/build_demo.py", work / "public")

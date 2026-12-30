@@ -12,7 +12,7 @@ from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/study-plan/scripts"))
-from tutor_server import WorkbookServer, _render, initialize, main, save
+from tutor_server import WorkbookServer, _render, main, save
 from revise_workbook import read_saved
 
 
@@ -21,7 +21,9 @@ class ReviewButtonTest(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.book = Path(temp.name) / "art.private.html"
-        initialize(self.book, ROOT / "examples/drawing.json")
+        # Exercise older private files without a copy ID, including replacements.
+        course = json.loads((ROOT / "examples/drawing.json").read_text(encoding="utf-8"))
+        self.book.write_text(_render(course, None), encoding="utf-8")
         entry = dict(step=3, unlocked=3, actual=16, started="2026-05-01", finished="2026-05-01",
                      notes="The mug rim looks pointed.", self="review",
                      attempts=[dict(tries=[], criteria=[], ok=True, hint=False, shown=False,

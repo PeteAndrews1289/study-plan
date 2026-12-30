@@ -1154,7 +1154,10 @@ if(!linked&&!unreadable){
     if(storedText!==null){
       const data=JSON.parse(storedText);
       if(!compatible(data))throw new Error('incompatible');
-      if(seed===snapshot&&(data.active!==seed.active||JSON.stringify(data.paths)!==JSON.stringify(seed.paths))){
+      // A new private file has an ID but no learner work to restore.
+      const pristine=seed?.revision===0&&seed.active===0&&seed.page==='brief'&&
+        JSON.stringify(seed.paths)===JSON.stringify(fresh().paths);
+      if(seed===snapshot&&!pristine&&(data.active!==seed.active||JSON.stringify(data.paths)!==JSON.stringify(seed.paths))){
         offerCopies(seed,data);
       }
       snapshot=data;
