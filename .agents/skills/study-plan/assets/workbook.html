@@ -121,6 +121,10 @@ pre{padding:19px 21px;background:var(--ink);color:#f0f8f0;border-radius:9px;line
 .choice span{font:650 14px monospace;color:var(--green);margin-right:14px}
 .feedback,.trace{background:var(--pale);border-left:4px solid var(--green);margin:16px 0 10px;padding:15px 18px;border-radius:5px}
 .feedback.warm{background:#fff1d7;border-color:#c98028}
+.feedback .retry-cue{display:block;margin-bottom:4px}
+.feedback:has(.retry-cue){scroll-margin-block-end:100px}
+.retry-choices:focus{outline:2px solid var(--green);outline-offset:4px}
+@media print{.prediction-record{display:none}}
 [hidden]{display:none!important}
 .trace{background:#f0f5ed}
 .trace strong{display:block;margin-bottom:4px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -169,7 +173,7 @@ nav{gap:4px}nav button{padding:9px 13px}
 #copyChoice .copySummary strong{display:inline-block;margin-right:8px}
 #copyChoice time{display:inline-block;font-variant-numeric:tabular-nums}
 #copyReceipt{color:var(--green);margin-top:10px}
-#copyReceipt .plain{display:block;margin-top:6px}
+#copyReceipt .plain{display:block;min-height:44px}
 @media print{#copyChoice{display:none}}
 .checklist label{display:flex;align-items:flex-start;gap:12px;font-weight:500;cursor:pointer;padding:10px 12px;border-radius:6px;background:#f1f5ed;margin-top:8px}
 .checklist input{accent-color:var(--green);margin:2px 0;width:19px;height:19px;flex-shrink:0}
@@ -220,9 +224,26 @@ section,p,h3,summary,label,.trace strong,.feedback{overflow-wrap:anywhere}
 .report details{border-top:1px solid var(--line);padding-top:13px}
 .report .feedback>p{margin-top:8px}
 .report summary{overflow-wrap:anywhere}
+.report details.review-miss{margin:0;padding:0;border:0}
+.review-miss summary{padding:9px 0;min-height:44px}
+.review-miss[open]{margin-bottom:8px}
+.review-miss .annotated{border-left:2px solid var(--green);padding:2px 0 4px 16px;max-width:60ch}
+.review-miss .annotated p:first-child{font:400 20px/1.3 var(--display);margin-top:0}
+.review-miss bdi{white-space:pre-wrap}
+.review-miss .reference{font-weight:650}
 .reviewnote{margin:8px 0 14px;font-weight:500;color:var(--muted)}
 .trace strong{font-family:inherit}
-#saveAlert{width:min(1100px,91%);margin:14px auto 0;padding:13px;background:#ffebc8;border-radius:8px}
+#saveAlert{width:min(1100px,91%);margin:14px auto 0;padding:12px 16px;background:#fff1d8;color:#402c1a;
+  border-left:4px solid #a04018;font-size:15px;line-height:1.45}
+#saveAlert:not([hidden]){display:flex;align-items:center;gap:10px 26px;flex-wrap:wrap}
+#saveAlert .save-reason{flex:1 1 26em}
+#saveAlert strong{display:block;font-size:16px}
+#saveAlert .actions{margin:0;gap:8px 15px}
+#saveAlert .plain{color:inherit;font-size:15px;min-height:44px}
+#saveAlert .save-now{background:#6d331d;color:white;border:1px solid #6d331d;padding:8px 13px;min-height:44px;font-size:15px}
+#saveAlert .save-now:hover{text-decoration:underline;text-underline-offset:3px}
+#saveAlert+#copyReceipt{width:min(1100px,91%);margin:0 auto;padding:12px 16px;border-left:4px solid #a04018;background:#fff9ec;color:#402c1a}
+@media print{#saveAlert:not([hidden]),#copyReceipt{display:none}}
 .worked{display:grid;grid-template-columns:170px 1fr;gap:18px;border-top:1px solid var(--line);padding:12px 0;font-size:15px}
 .worked p{white-space:pre-wrap}
 .rail .plain{padding-left:0;color:var(--green);font-size:14px}
@@ -501,7 +522,7 @@ pre.teach-example{background:var(--ink);border:0;white-space:pre;overflow:auto;f
 <div class="brand"><svg width="32" height="30" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" viewBox="0 0 35 31" fill="currentColor"><path fill-rule="evenodd" d="M1 7H9V30H1ZM2.5 10.1H7.5V11.9H2.5ZM11 1H19V30H11ZM12.5 5.1H17.5V6.9H12.5ZM12.5 23.1H17.5V24.9H12.5ZM21 7L28 5 35 28 28 30ZM24 12L28.6 10.7 29.1 12.4 24.5 13.7ZM27.3 23.4L32 22.1 32.5 23.8 27.8 25.1Z"/></svg>Study Plan</div>
 <nav aria-label="Workbook"><button id="brief"><b>01</b>Brief</button><button id="plan"><b>02</b>Plan</button><button id="lesson"><b>03</b>Learn</button><button id="history"><b>04</b>Progress</button></nav>
 </header>
-<p role="status" id="saveAlert" hidden></p>
+<div role="status" id="saveAlert" hidden></div>
 <section id="copyChoice" aria-label="Two versions of your progress" hidden></section>
 <p id="liveStatus" hidden>Local tutor &nbsp; · &nbsp; <span class="sync-status"></span></p>
 <main id="view"></main>
@@ -934,10 +955,17 @@ function compatible(x){
 const saveStatus=byId('saveStatus');
 function warning(text){
   const alert=byId('saveAlert');
+  alert.replaceChildren();
+  const reason=add(alert,'div','save-reason');
+  add(reason,'strong','','Autosave paused');
+  add(reason,'span','',text);
+  const actions=add(alert,'div','actions');
+  button(actions,'Save this tab separately',backup,'btn save-now');
   alert.hidden=false;
-  alert.textContent=text;
   saveStatus.textContent='In this tab only · save a copy before leaving';
   saveStatus.className='unsaved';
+  byId('localInfo').textContent='Save a new private copy after each change you want to keep. Check your downloads before closing. Copies include your answers and notes.';
+  return actions;
 }
 let unreadable=seed!==null;
 if(unreadable){
@@ -970,24 +998,35 @@ function queueWrite(){
   clearTimeout(saveTimer);
   saveTimer=setTimeout(writeProgress,100);
 }
+async function syncReceipt(path,options={}){
+  // A local write may have succeeded even if the reply stops halfway through.
+  // Bound both the wait for headers and the body. Never replay an uncertain POST.
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),15000);
+  try{
+    const response=await fetch(path,{...options,cache:'no-store',signal:controller.signal});
+    if(!response.ok&&response.status!==409)throw new Error('Local session unavailable');
+    return {status:response.status,data:response.ok?await response.json():null};
+  }finally{clearTimeout(timer)}
+}
 async function writeProgress(){
   if(!canStore||!pending||writing)return;
   writing=true;pending=false;
   const revision=snapshot.revision;
   const payload=JSON.stringify({version:edition,revision,progress:{...snapshot,revision:revision+1}});
   try{
-    const response=await fetch('save',{method:'POST',headers:{'Content-Type':'application/json'},body:payload,cache:'no-store'});
+    const response=await syncReceipt('save',{method:'POST',headers:{'Content-Type':'application/json'},body:payload});
+    if(!canStore)return;
     if(response.status===409){
       conflict('The workbook changed while you were editing. Save a copy to keep these changes, then reload the updated workbook.');
       return;
     }
-    if(!response.ok)throw new Error('save failed');
-    const result=await response.json();
+    const result=response.data;
     if(result.version!==edition||result.revision!==revision+1)throw new Error('save mismatch');
     snapshot.revision=result.revision;
     if(!pending)indicate('Saved to your private workbook');
   }catch(err){
-    conflict('The local study session stopped saving. Save a copy before closing this page, then reopen the local tutor.');
+    if(canStore)conflict('This tab stopped saving because the launcher could not confirm your last edit. Save a copy with progress before closing. Check both files before you resume.');
   }finally{
     writing=false;
     if(pending&&canStore)writeProgress();
@@ -999,20 +1038,20 @@ async function checkUpdate(){
   checkRunning=true;
   const revision=snapshot.revision;
   try{
-    const response=await fetch('status',{cache:'no-store'});
+    const response=await syncReceipt('status');
+    if(!canStore)return;
     if(response.status===409){
       conflict('The workbook file was replaced. Save a copy to keep this tab, then restart the local launcher.');
       paintReview();
       return;
     }
-    if(!response.ok)throw new Error('offline');
-    const latest=await response.json();
+    const latest=response.data;
     if(pending||writing||snapshot.revision!==revision)return;
     if(latest.version!==edition||latest.revision!==revision){
       location.reload();
     }else indicate('Saved to your private workbook');
   }catch(err){
-    if(!pending&&!writing)indicate('Session unavailable · reopen the local tutor');
+    if(canStore&&!pending&&!writing&&snapshot.revision===revision)indicate('Session unavailable · reopen the local tutor');
   }finally{checkRunning=false}
 }
 if(linked){
@@ -1066,9 +1105,7 @@ function anotherTab(){
   canStore=false;
   localDraft=true;
   byId('copyChoice').hidden=true;
-  warning('Browser progress changed in another tab or was removed. Save this tab as a separate copy before reloading.');
-  const actions=add(byId('saveAlert'),'span','actions');
-  button(actions,'Save this tab separately',backup,'btn alt');
+  const actions=warning('Browser progress changed in another tab or was removed. Keep this tab’s work before reloading.');
   button(actions,'Reload browser progress',()=>location.reload(),'plain');
 }
 if(!linked&&!unreadable){
@@ -1088,7 +1125,7 @@ if(!linked&&!unreadable){
     saveStatus.textContent='Autosave on · this browser';
   }catch(err){
     canStore=false;
-    warning('Browser storage is unavailable or incompatible. You can keep working. Save a copy with progress before closing this tab.');
+    warning('Browser storage is unavailable or incompatible. Keep working here and save a copy before closing.');
   }
   window.addEventListener('storage',event=>{
     if(!canStore||(event.key!==null&&event.key!==storageKey))return;
@@ -1134,9 +1171,13 @@ function downloadCopy(state,label){
   download(name,'<!doctype html>\n'+clone.outerHTML);
   return name;
 }
-function backup(){
+function backup(event){
   const name=downloadCopy(snapshot,'backup');
   const receipt=byId('copyReceipt');
+  // Keep the confirmation beside the control used, even on a long lesson.
+  const control=event?.currentTarget;
+  const near=control?.closest('#saveAlert');
+  (near||byId('localInfo')).after(receipt);
   receipt.hidden=false;
   receipt.textContent='Check your downloads for '+name+' before closing. Keep the old file until you have opened the new one.';
   // A browser can block or cancel the download after we request it.
@@ -1144,7 +1185,7 @@ function backup(){
     const verified=button(receipt,'I have my copy',()=>{
       localDraft=false;
       verified.remove();
-      byId('backup').focus();
+      (control?.isConnected?control:byId('backup')).focus();
     },'plain');
     verified.focus();
   }
@@ -1188,7 +1229,7 @@ function verdict(i){
   const slower=course.objectives&&log()[i].pace==='slower';
   const advance=!!ev.length&&!gaps.length&&log()[i].self==='ready'&&!slower;
   let reason,focus;
-  if(!ev.length)reason='The checks need source confirmation. Your work is saved without a current score.';
+  if(!ev.length)reason='The checks need source confirmation before they can be scored.';
   else if(log()[i].self==='ungraded')reason='Your reflection is ungraded pending a source check.';
   else if(gaps.length){
     const gap=gaps.find(g=>g.a.shown)||gaps.find(g=>g.practical)||gaps[gaps.length-1];
@@ -1378,7 +1419,7 @@ function stepsFor(i){
 }
 function openNext(){
   const i=nextIndex();
-  if(i===-1)return historyPage();
+  if(i===-1)return finish(path.lessons.length-1);
   current=i;
   if(linked&&(reviewSending||reviewStatus.state==='running')&&!log()[i]){
     window.alert('Your review is in progress. Wait for the updated lesson to appear.');return;
@@ -1416,13 +1457,14 @@ function nextLabel(){
   return (log()[i]?'Resume':'Start')+' lesson '+(i+1)+'  →';
 }
 function meter(parent){
-  const text=countDone()+' of '+path.lessons.length+' lessons complete';
+  const total=path.lessons.length;
+  const text=countDone()+' of '+total+(total===1?' lesson':' lessons')+' complete';
   add(parent,'p','sub',text);
   const bar=add(parent,'div','meter');
   add(bar,'span').style.width=(100*countDone()/path.lessons.length)+'%';
 }
 document.title=course.title+' · Study Plan';
-function screen(name){
+function screen(name,tab=name){
   voicePractice?.leave();
   clearInterval(mockTimer);
   document.body.dataset.study=lessonStyle(course.subject);
@@ -1430,7 +1472,7 @@ function screen(name){
   page=name;
   view.replaceChildren();
   ['brief','plan','lesson','history'].forEach(id=>{
-    if(id===name)byId(id).setAttribute('aria-current','page');
+    if(id===tab)byId(id).setAttribute('aria-current','page');
     else byId(id).removeAttribute('aria-current');
   });
   const i=nextIndex();
@@ -1685,10 +1727,12 @@ function sessionPreview(parent){
   parent.replaceChildren();
   showBookplate(parent);
   const next=nextIndex(),rows=sessions(path);
-  let action=nextLabel(),deadline=Infinity;
+  let action=nextLabel(),go=openNext,deadline=Infinity;
   if(next<0){
-    add(parent,'h2','','Course complete');
-    if(path.followUp)add(parent,'p','sub','Your optional return check is in Progress.');
+    if(path.followUp){
+      action=returnPreview(parent);
+      go=viewReturn;
+    }else add(parent,'h2','','Course complete');
     meter(parent);
   }else{
     const entry=log()[next],unit=path.lessons[next];
@@ -1713,7 +1757,7 @@ function sessionPreview(parent){
     }
   }
   const actions=add(parent,'div','actions');
-  const primary=button(actions,action,openNext);
+  const primary=button(actions,action,go);
   if(Number.isFinite(deadline)){
     // Update the label only. Opening practice still enforces the original cutoff.
     function checkDeadline(){
@@ -1958,7 +2002,12 @@ function prediction(parent,a){
   const slot=add(parent,'div');
   function lock(){
     slot.replaceChildren();
-    if(a.confidence)add(slot,'p','sub hintline','Your prediction · '+a.confidence);
+    if(!a.confidence)return;
+    // A draft selection can already be different. Only a checked choice
+    // stores a numeric index, and a shown solution may have no first try.
+    const first=a.tries?.[0];
+    const label=Number.isInteger(first)?'First try · '+String.fromCharCode(65+first):'Initial prediction';
+    add(slot,'p','sub hintline prediction-record',label+' · '+a.confidence);
   }
   if(a.hint||a.shown||a.ok||a.compared||a.tries?.length||a.criteria?.length){
     lock();
@@ -2134,9 +2183,11 @@ function lesson(index=log()[current].step){
   const actions=add(panel,'div','actions');
   const below=add(panel,'div','actions');
   if(index>0&&!state.mock)button(below,'← Previous step',()=>lesson(index-1),'plain');
-  function say(text,warm=false){
+  function say(text,warm=false,cue=''){
     message.hidden=false;
-    message.textContent=text;
+    message.replaceChildren();
+    if(cue)add(message,'strong','retry-cue',cue);
+    message.append(document.createTextNode(text));
     message.classList.toggle('warm',warm);
   }
   // Only move focus when an explicit check replaces or disables its control.
@@ -2219,10 +2270,18 @@ function lesson(index=log()[current].step){
     // Objective courses let learners read all options before predicting.
     // Older courses keep one-click answers.
     const check=task.objectiveId?button(actions,'Check my answer',submit):null;
+    const retry=check&&button(actions,'Choose again',()=>{
+      // Focus the group, without suggesting a particular choice or changing the draft.
+      body.className='retry-choices';
+      body.setAttribute('role','group');
+      body.setAttribute('aria-label','Answer choices');
+      body.tabIndex=-1;
+      body.focus();
+    });
     function submit(){
       if(result.selection<0||result.ok)return;
-      lockPrediction();
       result.tries.push(result.selection);
+      lockPrediction();
       result.ok=result.selection===task.correct;
       save();show();focusFeedback();
     }
@@ -2233,8 +2292,16 @@ function lesson(index=log()[current].step){
         el.disabled=result.ok;
       });
       const tried=result.tries[result.tries.length-1]===result.selection;
-      if(check)check.disabled=result.selection<0||tried;
-      if(result.shown||tried)say((result.shown?'Solution shown. ':'')+task.feedback[result.selection],!result.ok);
+      if(check){
+        check.disabled=result.selection<0||tried;
+        check.hidden=tried;
+        retry.hidden=!tried||result.ok;
+      }
+      if(result.shown)say('Solution shown. '+task.feedback[result.selection]);
+      else if(tried){
+        const cue=!result.ok?'Try a different answer':result.tries.length>1?'Correct after feedback':'';
+        say(task.feedback[result.selection],!result.ok,cue);
+      }
       else message.hidden=true;
       if(result.ok)proceed();
     }
@@ -2280,7 +2347,8 @@ function lesson(index=log()[current].step){
     const normalize=text=>normalizeAnswer(task,text);
     function solved(){
       input.disabled=true;
-      say((result.shown?'Worked solution shown. ':'')+task.success);
+      const cue=!result.shown&&!result.hint&&result.tries.length>1?'Correct after feedback':'';
+      say((result.shown?'Worked solution shown. ':'')+task.success,false,cue);
       proceed();
     }
     function check(){
@@ -2405,11 +2473,15 @@ function showEvidence(panel,i){
     add(note,'p','',warmup.prompt);
     add(note,'p','output',warmup.response);
   }
-  for(const {task,a,label,practical} of data.ev){
+  for(const {task,a,label,practical,unanswered} of data.ev){
     const line=add(panel,'div','worked');
     add(line,'strong','',course.objectives?.find(o=>o.id===task.objectiveId)?.label||task.skill||task.label);
     const text=add(line,'div');
     add(text,'p','',label+(a.hint&&!label.includes('hint')?' · hint used':''));
+    if(state.mock&&(unanswered||!practical&&!a.ok)){
+      mockCorrection(text,task,a);
+      continue;
+    }
     if(a.confidence)add(text,'p','sub','Prediction · '+predictionNote(task,a));
     if(practical){
       if(state.mock&&!a.ok)continue;
@@ -2445,10 +2517,13 @@ function showEvidence(panel,i){
     if(state.pace)add(work,'p','sub','Preferred pace · '+state.pace);
   }
   const recap=details(panel,'Review the completed lesson');
-  stepsFor(i).forEach(step=>{
+  stepsFor(i).forEach((step,j)=>{
     add(recap,'h3','',step.title);
     add(recap,'p','',step.prompt);
-    if(sourceIssue(step)){add(recap,'p','caution','Discussion only · '+sourceIssue(step));return}
+    if(sourceIssue(step)||state.attempts[j].ungraded){
+      add(recap,'p','caution','Discussion only · '+(sourceIssue(step)||'Not scored at the time'));
+      return;
+    }
     if(step.claimIds?.length)evidenceNotes(recap,step.claimIds);
     if(step.code)add(recap,'pre','',step.code);
     if(step.kind==='trace'){
@@ -2472,7 +2547,7 @@ function resultLead(panel,scores,state){
   const single=scores.length===1?scores[0]:null;
   let title;
   if(state.mock)title='Your practice debrief';
-  else if(!scores.length)title='Your notes are saved';
+  else if(!scores.length)title='Your lesson notes';
   else if(!single){
     const graded=scores.filter(x=>!x.practical);
     title=graded.length===scores.length?graded.filter(x=>x.independent).length+' of '+scores.length+' correct without hints or retries':
@@ -2505,7 +2580,8 @@ function resultLead(panel,scores,state){
 }
 function finish(i){
   current=i;
-  screen('history');
+  // Results are a private record for printing, even with their own navigation tab.
+  screen('history',nextIndex()===-1?'lesson':'history');
   page='result';save();
   const result=verdict(i), state=log()[i], next=i+1;
   const panel=add(view,'article','panel report');
@@ -2535,12 +2611,13 @@ function finish(i){
     else if(blanks)add(panel,'p','sub',blanks+' unanswered');
   }
   else if(!scores.length)stats.push(['—','Ungraded']);
-  else if(!practical.length||!checked.length)stats.push([scores.filter(x=>x.a.hint||x.a.shown).length,'Tasks with help']);
+  else if(!practical.length||!checked.length)stats.push([scores.filter(x=>x.a.hint||x.a.shown).length,'Hints or solutions']);
   stats.push([state.actual!==null?duration(state.actual):duration(allMinutes(i)),state.actual!==null?'Time logged':'Planned time']);
   budgetNote(panel);
   const track=add(panel,'section','result-next');
   const upcoming=nextIndex();
   const offer=linked&&!path.lessons[i].tutor&&i===countDone()-1;
+  let returnAction;
   if(upcoming>=0){
     add(track,'h2','','Lesson '+(upcoming+1)+' · '+titleAt(upcoming)+' · '+allMinutes(upcoming)+' min'+(offer?' planned':''));
     if(log()[upcoming])add(track,'p','sub','Continue where you left off.');
@@ -2548,17 +2625,18 @@ function finish(i){
       const opening=stepsFor(upcoming)[0];
       add(track,'p','sub',opening.title+' · '+path.lessons[upcoming].openingMinutes+' min warm-up');
     }
+  }else if(path.followUp){
+    returnAction=returnPreview(track);
   }else{
     add(track,'h2','','All lessons complete');
     const finalResult=last?result:verdict(path.lessons.length-1);
     add(track,'p','sub',finalResult.advance?'Compare your final work with your original goal. What can you now do on your own?':'Save your progress to revisit the parts that still need practice. Finishing a course does not prove mastery.');
-    if(path.followUp)add(track,'p','sub','Open Progress for your optional return check. Your completed lessons stay closed.');
   }
   const reviewActions=offer?tutorPanel(track,i):null;
   const actions=reviewActions||add(track,'div','actions');
   const skip=reviewActions&&upcoming===next&&!log()[next];
-  button(actions,upcoming<0?'View course progress':skip?'Continue without review':nextLabel(),
-    upcoming<0?historyPage:openNext,reviewActions?'btn alt':'btn');
+  button(actions,returnAction||(upcoming<0?'View course progress':skip?'Continue without review':nextLabel()),
+    returnAction?viewReturn:upcoming<0?historyPage:openNext,reviewActions?'btn alt':'btn');
   if(!offer)tutorPanel(panel,i);
   // A reviewed warm-up belongs to current tutor feedback. Keep unseen checks
   // and any retired prompt out of this summary, including after source expiry.
@@ -2829,7 +2907,8 @@ function historyPage(){
   const info=details(view,'How saving and feedback work');
   if(course.objectives)add(info,'p','','You can mark a prediction before checking your work. It locks when you see help or feedback. Open an objective to compare predictions with first attempts across lessons. Skipping a prediction is fine.');
   add(info,'p','','Objective checks compare with prepared answers. Hints, retries, shown solutions and any criteria you leave unchecked select a review for the next opening. Your explanations and practical work are self-assessed.');
-  if(linked)add(info,'p','','The local tutor saves to your private workbook file. Request a review after completing a lesson. Use the review button when enabled or ask in your study chat. The tutor receives your saved evidence on request.');
+  if(!canStore)add(info,'p','','Autosave is paused. Save a fresh copy after each change. Check the new file before closing this tab.');
+  else if(linked)add(info,'p','','The local tutor saves to your private workbook file. Request a review after completing a lesson. Use the review button when enabled or ask in your study chat. The tutor receives your saved evidence on request.');
   else add(info,'p','','This browser saves your place, attempts and notes when storage is available. A private copy includes the whole workbook and your current history. It is a snapshot, so save again after making progress on another device.');
   if(!linked)add(info,'p','','To request a newly written lesson, share that copy with $study-plan and say what needs to change. No answers are sent automatically.');
   button(add(info,'div','actions'),'Save a copy with progress',backup,'btn alt');

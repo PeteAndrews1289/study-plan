@@ -146,6 +146,23 @@ class ResultBrowserTests(unittest.TestCase):
         self.assertEqual(requests, [])
         self.assertTrue(p.locator(".lesson").is_visible())
 
+    def test_unconfirmed_save_cannot_send_a_review(self):
+        p = self.page
+        p.clock.install()
+        requests = self.connected("Demo reviewer")
+        writes = []
+        p.route("**/save", lambda route: writes.append(route))
+        p.get_by_text("Less time for the next lesson?", exact=True).click()
+        with p.expect_request(p.url + "save"):
+            p.locator(".nextMinutes").select_option("4")
+        self.assertTrue(p.locator("#reviewButton").is_disabled())
+        p.clock.fast_forward(16000)
+        p.locator("#saveAlert").wait_for(timeout=3000)
+        p.clock.fast_forward(30000)
+        self.assertTrue(p.locator("#reviewButton").is_disabled())
+        self.assertEqual(len(writes), 1)
+        self.assertEqual(requests, [])
+
     def test_replaced_file_stops_review_and_preserves_the_open_tab_for_export(self):
         requests = self.connected("Demo reviewer")
         p = self.page

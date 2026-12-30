@@ -191,6 +191,55 @@ class MockPracticeBrowserTest(unittest.TestCase):
         self.assertEqual(final["mock"]["submittedAt"], locked["mock"]["submittedAt"])
         self.assertEqual(self.page.evaluate("knowledgeMap().nodes.map(n=>n.status)"), ["independent", "retry"])
 
+    def test_results_let_me_revisit_each_miss_without_reopening_the_exam(self):
+        self.open()
+        self.click("Practice without timer")
+        self.choices.last.check()
+        self.click("Next question")
+        self.response.fill("119")
+        self.assertEqual(self.page.locator(".review-miss").count(), 0)
+        self.submit()
+        record = self.finish()
+        self.page.reload()
+        self.page.click("#brief")
+        self.click("See my results")
+        self.assertEqual(self.page.locator("nav [aria-current]").get_attribute("id"), "lesson")
+        self.page.set_viewport_size({"width": 320, "height": 720})
+        misses = self.page.locator("details.review-miss")
+        self.assertEqual(misses.count(), 2)
+        for detail, name, given, key, explanation in (
+            (misses.first, "Opening", "One hour", "Ten minutes", "An hour contains 60 minutes."),
+            (misses.last, "Timing", "119", "120", "The hours have equal length."),
+        ):
+            summary = detail.locator("summary")
+            self.assertIn(name, summary.inner_text())
+            self.assertNotIn(key, detail.inner_text())
+            summary.focus()
+            self.page.keyboard.press("Enter")
+            self.assertIn(given, detail.inner_text())
+            self.assertIn(key, detail.inner_text())
+            self.assertIn(explanation, detail.inner_text())
+        self.assertIn("Convert hours into minutes.", misses.first.inner_text())
+        self.assertEqual(self.page.locator(".review-miss input, .review-miss button").count(), 0)
+        self.assertEqual(self.backup(), record)
+        self.page.emulate_media(media="print")
+        self.assertTrue(misses.first.is_hidden())
+        self.page.emulate_media(media="screen")
+
+    def test_unanswered_practice_has_a_rubric_without_a_self_rating(self):
+        self.open(interview=True)
+        self.click("Practice without timer")
+        self.response.fill("Welcome.")
+        self.click("Next question")
+        self.submit()
+        self.finish()
+        details = self.page.locator("details.review-miss")
+        self.assertEqual(details.count(), 1)
+        details.locator("summary").click()
+        self.assertIn("Keep the final check.", details.inner_text())
+        self.assertNotIn("You wrote", details.inner_text())
+        self.assertEqual(details.locator("input").count(), 0)
+
     def test_untimed_interview_withholds_follow_up_and_criteria(self):
         self.open(interview=True)
         self.click("Practice without timer")
@@ -236,6 +285,10 @@ class MockPracticeBrowserTest(unittest.TestCase):
         self.assertEqual(self.backup(), record)
         self.finish()
         self.assertEqual(self.page.evaluate("knowledgeMap().nodes[1].status"), "untested")
+        detail = self.page.locator("details.review-miss")
+        detail.locator("summary").click()
+        self.assertIn("120", detail.inner_text())
+        self.assertNotIn("Your answer", detail.inner_text())
 
     def test_linked_reload_after_deadline_keeps_original_draft_and_cutoff(self):
         self.open(linked=True)

@@ -151,6 +151,39 @@ class TransferTests(unittest.TestCase):
         page.locator(".panel textarea").fill("Working without storage")
         self.open(self.second, self.download(page), "Working without storage")
 
+    def test_blocked_storage_offers_a_keyboard_backup_beside_the_warning(self):
+        page = self.first
+        page.set_viewport_size({"width": 320, "height": 568})
+        page.add_init_script("""Object.defineProperty(window, 'localStorage', {
+          get() { throw new DOMException('Blocked','SecurityError') }
+        })""")
+        self.open(page, self.original, "My first step was")
+        self.assertNotIn("browser saves", page.inner_text("#localInfo"))
+        action = page.locator("#saveAlert button")
+        self.assertTrue(action.evaluate("el=>el.getBoundingClientRect().bottom<innerHeight"))
+        page.locator(".panel textarea").fill("A temporary answer")
+        with page.expect_download() as result:
+            action.press("Enter")
+        target = self.folder / result.value.suggested_filename
+        result.value.save_as(target)
+        receipt = page.locator("#saveAlert + #copyReceipt")
+        self.assertIn(target.name, receipt.inner_text())
+        page.emulate_media(media="print")
+        self.assertTrue(page.locator("#saveAlert").is_hidden())
+        self.assertTrue(receipt.is_hidden())
+        page.emulate_media(media="screen")
+        check = receipt.get_by_role("button", name="I have my copy")
+        self.assertTrue(check.evaluate("el=>el===document.activeElement"))
+        self.assertFalse(page.evaluate("document.documentElement.scrollWidth>innerWidth"))
+        check.press("Enter")
+        self.assertTrue(action.evaluate("el=>el===document.activeElement"))
+        self.open(self.second, target, "A temporary answer")
+        page.locator(".panel textarea").fill("More work")
+        self.assertFalse(receipt.is_visible())
+        self.download(page)
+        self.assertTrue(page.locator("footer #copyReceipt").is_visible())
+        self.assertEqual(page.locator("#copyReceipt").count(), 1)
+
     def test_malformed_browser_record_stays_untouched(self):
         page = self.first
         self.open(page, self.original, "My first step was")

@@ -68,6 +68,45 @@ function followUpReport(now=Date.now()){
     reported:'observe',uncertain:'verify'}[outcome];
   return {...summary,status:'complete',outcome,action,submittedAt:r.submittedAt};
 }
+function returnDate(result){
+  return new Date(result.dueAt).toLocaleString(undefined,
+    {weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})+' local time';
+}
+function returnReason(reason){
+  return {
+    clock:'Check your device clock. We need reliable dates to measure the gap.',
+    deadline:'The full delay won’t fit before your deadline. No extra session was added.',
+    time:'The remaining minutes won’t cover this check. Ask before adding study time.',
+    source:'A linked source needs checking. Ask your tutor to verify it before using this result.',
+    baseline:'There is no comparable attempt from the final lesson.'
+  }[reason];
+}
+// Brief and Results point to the same check in Progress. Only opening the task
+// there ends the gap, even if its availability changed since this page was drawn.
+function returnPreview(parent){
+  const result=followUpReport(),status=result.status;
+  const pending=['waiting','ready','open'].includes(status);
+  add(parent,'div','label','Optional return'+(pending?' · '+duration(result.minutes):''));
+  const [heading,note,action]=status==='waiting'?
+    ['One more check after the break','Available from '+returnDate(result)+'.','View check details']:{
+    ready:['Your return check is ready',result.late?'You can still try it. The longer break will be recorded.':'Try one fresh task from memory. You choose when to begin.','View check details'],
+    open:['Pick up where you left off','Your return check is open. You haven’t submitted an answer yet.','Continue check'],
+    complete:['Return check complete','See how your response compares with your final lesson.','View comparison'],
+    declined:['Return check declined','No score recorded. Your lessons stay complete.','View course progress'],
+    missed:['Return check missed','No score recorded. Your lessons stay complete.','View course progress'],
+    unavailable:['Return check unavailable',returnReason(result.reason),'View details']
+  }[status];
+  add(parent,'h2','',heading);
+  add(parent,'p','sub',note);
+  return action;
+}
+function viewReturn(){
+  historyPage();
+  const panel=byId('followUp'),title=panel.querySelector('h2');
+  title.tabIndex=-1;
+  title.focus({preventScroll:true});
+  panel.scrollIntoView({block:'start'});
+}
 function followUpPanel(parent){
   const panel=add(parent,'section','recall-panel');
   panel.id='followUp';
@@ -92,13 +131,7 @@ function followUpPanel(parent){
       return;
     }
     if(status==='unavailable'){
-      add(panel,'p','feedback warm',{
-        clock:'Check your device clock. We need reliable dates to measure the gap.',
-        deadline:'The full delay won’t fit before your deadline. No extra session was added.',
-        time:'The remaining minutes won’t cover this check. Ask before adding study time.',
-        source:'A linked source needs checking. Ask your tutor to verify it before using this result.',
-        baseline:'There is no comparable attempt from the final lesson.'
-      }[result.reason]);
+      add(panel,'p','feedback warm',returnReason(result.reason));
       add(panel,'p','sub','Retention unknown. No credit or penalty.');
       return;
     }
@@ -120,9 +153,7 @@ function followUpPanel(parent){
       add(detail,'p','sub','This compares one response with your last lesson. Practice outside the workbook is unknown.');
       return;
     }
-    const when=new Date(result.dueAt).toLocaleString(undefined,
-      {weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
-    add(panel,'p','sub','Available from '+when+' local time'+(result.deadline?' · Deadline '+result.deadline+' UTC':''));
+    add(panel,'p','sub','Available from '+returnDate(result)+(result.deadline?' · Deadline '+result.deadline+' UTC':''));
     if(status==='open'){
       question(r);
       return;
@@ -144,7 +175,7 @@ function followUpPanel(parent){
       const latest=followUpReport().status;
       if(!['waiting','ready'].includes(latest)||key==='missedAt'&&latest!=='ready')return show(true);
       state.followUp={version:1,[key]:new Date().toISOString()};
-      historyPage();
+      viewReturn();
     }
     if(result.late)button(actions,'I missed this check',()=>close('missedAt'),'plain');
     button(actions,'Decline check',()=>close('declinedAt'),'plain');
@@ -189,9 +220,7 @@ function followUpPanel(parent){
       if(!r.response.trim()){errors.textContent='Enter an answer first.';return}
       r.assistance=assistance;
       r.submittedAt=end.toISOString();
-      historyPage();
-      const title=byId('followUp').querySelector('h2');
-      title.tabIndex=-1;title.focus();
+      viewReturn();
     }
     if(!r.hint)button(actions,'Submit without help',()=>submit('alone'));
     button(actions,'Submit with help',()=>submit('helped'),'btn alt');

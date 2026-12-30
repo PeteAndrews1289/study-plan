@@ -199,6 +199,29 @@ function mockQuestion(root,entry,unit,questions,heading){
   controls();
   if(tick()&&m.timed)mockTimer=setInterval(tick,250);
 }
+// Only called for completed, currently gradeable questions in the Results record.
+function mockCorrection(parent,task,a){
+  const review=details(parent,'Review · '+task.title);
+  review.className='review-miss';
+  const note=add(review,'div','annotated');
+  add(note,'p','',task.prompt);
+  if(task.code)add(note,'pre','',task.code);
+  if(task.kind==='practice'){
+    add(note,'p','reference','What to include');
+    const list=add(note,'ul');
+    for(const criterion of task.criteria)add(list,'li','',criterion);
+    return;
+  }
+  const choice=task.kind==='choice',value=mockValue(task,a);
+  const explanation=choice?task.feedback[task.correct]:task.success;
+  if(value!==null){
+    add(add(note,'p','','Your answer · '),'bdi','',choice?task.choices[value]:value);
+    const correction=choice?task.feedback[value]:task.retry;
+    if(correction!==explanation)add(note,'p','sub',correction);
+  }
+  add(add(note,'p','reference','Answer · '),'bdi','',choice?task.choices[task.correct]:task.answers[0]);
+  add(note,'p','',explanation);
+}
 function mockReview(root,entry,unit,questions){
   const m=entry.mock,body=add(root,'div','mock-debrief');
   const expired=m.submittedAt===mockEnd(unit,m);
