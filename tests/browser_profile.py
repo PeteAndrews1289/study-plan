@@ -69,6 +69,35 @@ class ProfileBrowserTest(unittest.TestCase):
         self.page.locator(".profile-edit select").select_option(approach)
         self.click("Save correction")
 
+    def test_check_a_tutor_suggestion_from_results_and_retire_it(self):
+        self.open_case(reviewed=True)
+        p = self.page
+        p.set_viewport_size({"width": 320, "height": 720})
+        p.click("#history")
+        self.click("View results")
+        self.assertIn("Scale one ingredient", p.inner_text(".result-next"))
+        memo = p.locator(".tutor-sheet")
+        feedback = self.draft["feedback"]
+        for field in ("observed", "focus", "plan", "verify"):
+            self.assertIn(feedback[field], memo.inner_text())
+        probe = self.draft["next"]["review"]
+        self.assertNotIn(probe, p.inner_text("main"))
+        p.locator(".result-opening summary").press("Enter")
+        self.assertIn(probe, p.inner_text(".result-opening"))
+        self.assertTrue(p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+        self.click("Check this suggestion")
+        self.assertTrue(p.locator(".profile-note h3:focus").count())
+        self.assertIn(feedback["focus"], p.inner_text(".profile-note"))
+        self.correct("Let me compare the proportions.")
+        p.click("#history")
+        self.click("View results")
+        self.assertFalse(p.get_by_role("button", name="Check this suggestion").count())
+        self.assertNotIn(feedback["focus"], p.inner_text(".tutorCard"))
+        self.assertEqual(p.locator(".result-opening").count(), 0)
+        p.locator(".tutorCard summary").click()
+        self.assertIn(feedback["focus"], p.inner_text(".tutorCard"))
+        self.assertIsNone(p.evaluate("log()[1]"))
+
     def test_compare_the_warm_up_before_saving_a_correction(self):
         self.open_case(reviewed=True)
         p = self.page

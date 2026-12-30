@@ -260,6 +260,22 @@ section,p,h3,summary,label,.trace strong,.feedback{overflow-wrap:anywhere}
 @media print{.day button,#saveAlert{display:none}.day{break-inside:avoid}}
 .report .tutorCard{margin:15px 0 0;color:var(--ink)}
 .report .tutorCard p{white-space:pre-wrap}
+.tutor-sheet{display:grid;gap:18px 34px;padding:19px 0 0;border-top:1px solid var(--rule);margin:22px 0 8px}
+.tutor-sheet>div{min-width:0;overflow-wrap:anywhere}
+.tutor-sheet .label{margin:0 0 10px}
+.tutor-sheet .observed{font:400 22px/1.3 var(--display);letter-spacing:-.015em}
+.tutor-sheet p{max-width:62ch;white-space:pre-wrap}
+.tutor-sheet strong{display:block;margin:12px 0 3px;font-size:15px}
+.tutor-sheet .plain{min-height:44px}
+.tutor-sheet>div+div{border-left:2px solid var(--mark);padding-left:16px}
+.report details.result-opening{padding:0;margin:10px 0 0;border-top:1px solid var(--line)}
+.result-opening summary{padding:12px 0;min-height:44px}
+.result-opening p{margin:4px 0 12px;max-width:64ch}
+@media(min-width:800px){
+  .report .tutor-sheet{grid-template-columns:1.08fr 1fr}
+  .report .tutor-sheet>div+div{padding-left:26px;border-left:1px solid var(--rule)}
+}
+body[data-study] .tutorCard .tutor-sheet :focus-visible{outline-color:var(--green)}
 .report .tutorCard strong{display:block;margin:12px 0 2px;color:var(--green)}
 .report .tutorCard .nextMinutes{display:block;max-width:100%;margin:6px 0;padding:7px;border-radius:3px;color:var(--ink);background:#fff}
 .report .tutorCard .review[hidden]{display:none}
@@ -2249,7 +2265,7 @@ function profilePage(message='',key='',previous=''){
     add(upcoming,'div','label','Lesson '+pad(i+1)+'   /   '+task.minutes+' min opening · '+allMinutes(i)+' min total');
     add(upcoming,'h3','',task.title);
     add(upcoming,'p','',task.prompt);
-    if(task.reason)add(upcoming,'p','sub',task.reason);
+    if(task.reason)add(upcoming,'p','sub',task.planNote||task.reason);
     if(previous&&previous!==task.prompt)add(details(upcoming,'Compare with the previous opening'),'p','',previous);
     if(task.personalized&&decisions().filter(d=>d.targetLesson===i+1).length>1)
       add(upcoming,'p','sub','The most recent adjustment sets the opening. Other corrections remain available to your tutor.');
@@ -4945,9 +4961,13 @@ function stepsFor(i){
     }
     return [opening,...unit.steps];
   }
-  if(coach?.adapted)return [{kind:'opening',target:plan?.objectiveId||correctionTarget(coach),label:coach.mode==='review'?'Revisit':'Apply',minutes:unit.openingMinutes,
-    title:coach.mode==='review'?'Practice the key decision':'Try a new challenge',reason:plan?plan.reason+' '+coach.plan:coach.plan,
-    prompt:coach.mode==='review'?unit.review:unit.advance},...unit.steps];
+  if(coach?.adapted){
+    const target=plan?.objectiveId||correctionTarget(coach),review=coach.mode==='review';
+    return [{kind:'opening',target,label:review?'Revisit':'Apply',minutes:unit.openingMinutes,
+      title:mapGoals.get(target)?.label||(review?'Try another example':'Try a new challenge'),
+      reason:plan?plan.reason+' '+coach.plan:coach.plan,planNote:coach.plan,
+      prompt:review?unit.review:unit.advance},...unit.steps];
+  }
   return [{kind:'opening',label:last.advance?'Apply':'Revisit',minutes:unit.openingMinutes,
            title:last.advance?'Try a new case':'Start with a review',reason:last.reason,
            prompt:last.advance?unit.advance:unit.revised?unit.review:(last.focus||unit.review)},...unit.steps];
@@ -5239,18 +5259,39 @@ function tutorPanel(parent,i){
     paintReview();refreshTutor();
     return actions;
   }else{
-    if(!currentCoach(i)){
+    const active=currentCoach(i);
+    if(!active){
       add(box,'div','label','Earlier review   /   Lesson '+pad(i+1));
       add(box,'p','sub',reviewNeedsSourceCheck(i)?
         'A source behind this review needs checking. The original feedback stays here for reference.':
         'Your profile has changed. The original review stays in the workbook as history.');
       box=details(box,'Read historical feedback');
     }
-    add(box,'div','label','Tutor feedback   /   Lesson '+pad(i+1));
-    for(const [key,label] of [['observed','What you showed'],['focus','What to work on'],['plan','How this changes the plan'],['verify','Your next check']]){
-      add(box,'strong','',label);
-      add(box,'p','',review[key]);
-    }
+    const sheet=add(box,'div','tutor-sheet');
+    const left=add(sheet,'div');
+    add(left,'div','label','Tutor feedback   /   Lesson '+pad(i+1));
+    add(left,'p','observed',review.observed);
+    add(left,'strong','','What to work on');
+    add(left,'p','',review.focus);
+    // Historical feedback stays readable. Offer a shortcut only for this
+    // exact observation on this lesson, while the learner can still edit it.
+    const suggestion=active&&profileRows().find(item=>item.lesson===i+1&&
+      item.origin==='tutor'&&item.obs.interpretation===review.focus);
+    if(suggestion)button(left,'Check this suggestion',()=>{
+      const key=suggestion.lesson+'-'+suggestion.check;
+      profilePage('',key);
+      const title=byId('check-'+key)?.querySelector('h3');
+      if(title){
+        title.tabIndex=-1;
+        title.focus({preventScroll:true});
+        title.closest('article').scrollIntoView({block:'start'});
+      }
+    },'plain');
+    const right=add(sheet,'div');
+    add(right,'div','label','Plan after review');
+    add(right,'p','',review.plan);
+    add(right,'strong','','Your next check');
+    add(right,'p','',review.verify);
   }
 }
 function showBookplate(parent){
@@ -6184,8 +6225,9 @@ function finish(i){
   // A reviewed warm-up belongs to current tutor feedback. Keep unseen checks
   // and any retired prompt out of this summary, including after source expiry.
   if(coach?.adapted&&upcoming===next&&!log()[next]&&!adjusted&&!gap&&!recall&&!neutralOpening(next)){
-    const preview=add(panel,'div','result-notes');
-    add(preview,'strong','','Opening question');
+    const preview=details(panel,'Preview your tutor’s warm-up');
+    preview.className='result-opening';
+    if(coach.adaptation)add(preview,'p','sub',coach.adaptation.reason);
     add(preview,'p','',stepsFor(next)[0].prompt);
   }
   if(!coach&&(!status||plan?.reason||!result.advance)){
@@ -6193,7 +6235,6 @@ function finish(i){
     add(panel,'p','result-notes',reason.endsWith('”')?reason+'.':reason);
   }
   if(gap&&coach)add(panel,'p','result-notes',gapReason(gap));
-  else if(!recall&&!adjusted&&coach?.adaptation)add(panel,'p','result-notes',coach.adaptation.reason);
   recallResult(panel,i);
   totals(panel,stats);
   if(!last&&upcoming===next)teachingPreview(panel);

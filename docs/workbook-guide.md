@@ -232,8 +232,8 @@ Course authors [prepare alternatives](../.agents/skills/study-plan/references/wo
 
 Suppose you predicted `11` for `int("4" + "7")` and got `47` after a hint. The tutor wonders whether you mistook text for numbers. You know how strings join. You thought the conversion ran first.
 
-1. Open **Progress → Learner profile**. Choose the check and expand **What happened** to see your attempt and any help you used.
-2. Select **Correct**, explain the mix-up and choose **Walk through the steps**. Compare the revised opening with the previous one before starting. A four-minute warm-up still takes four minutes.
+1. Open **Progress → Learner profile**. Choose the check and expand **See your work** to see your attempt and any help you used. Where the tutor’s feedback matches an active profile note, **Check this suggestion** takes you straight there.
+2. Select **Correct**, explain the mix-up and choose **Walk through the steps**. Preview how the question changes as you try each approach. Choose **Save correction** to apply it. Compare it to the previous opening before starting. A four-minute warm-up still takes four minutes.
 3. The workbook uses your choice immediately, even offline. The next authorized tutor review can use your explanation to write a fresh example. An earlier review stays in your history. Your score, original attempts and lessons already underway stay intact.
 
 You can also confirm a suggestion, dismiss it, remove an observation or reset the profile under **Export or reset**. Each study path has its own profile. A profile export contains a private summary. Save a workbook copy to keep the full lesson history.

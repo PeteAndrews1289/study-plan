@@ -313,7 +313,7 @@ function profilePage(message='',key='',previous=''){
     add(upcoming,'div','label','Lesson '+pad(i+1)+'   /   '+task.minutes+' min opening · '+allMinutes(i)+' min total');
     add(upcoming,'h3','',task.title);
     add(upcoming,'p','',task.prompt);
-    if(task.reason)add(upcoming,'p','sub',task.reason);
+    if(task.reason)add(upcoming,'p','sub',task.planNote||task.reason);
     if(previous&&previous!==task.prompt)add(details(upcoming,'Compare with the previous opening'),'p','',previous);
     if(task.personalized&&decisions().filter(d=>d.targetLesson===i+1).length>1)
       add(upcoming,'p','sub','The most recent adjustment sets the opening. Other corrections remain available to your tutor.');
