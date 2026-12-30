@@ -1,0 +1,241 @@
+{
+  "id": "reading-relationships",
+  "title": "What changed, and why?",
+  "request": "Call a race, date a photograph or make room for a cast. Each short lesson uses an invented case you can solve with the evidence on the page.",
+  "facts": ["3 cases", "Choose one", "8 minutes"],
+  "limit": 8,
+  "question": "Which case would you like to take?",
+  "rhythm": "Spend five minutes exploring a case, two on a new problem and one explaining how you checked your answer.",
+  "lessonNote": "Predict first, then explore. Open the explanation when you’re ready. Only the independent check and reflection count toward your progress.",
+  "objectives": [
+    {
+      "id": "race",
+      "area": "Sports commentary",
+      "label": "Read a lead from two distance curves.",
+      "criterion": "Compare distances at the same time, recognize a tie and calculate the gap in metres."
+    },
+    {
+      "id": "archive",
+      "area": "Archival evidence",
+      "label": "Date a photograph using clues in the scene.",
+      "criterion": "Identify the first and last possible dates, then count the days in that window."
+    },
+    {
+      "id": "theatre",
+      "area": "Theatre production",
+      "label": "Balance audience seating against acting space.",
+      "criterion": "Find the layout that keeps the most seats while meeting a minimum floor area."
+    }
+  ],
+  "paths": [
+    {
+      "id": "race",
+      "name": "Footrace",
+      "detail": "Call the lead as two runners trade places.",
+      "goal": "Compare two distances at the same instant and tell a listener who leads by how much.",
+      "omit": "Use the recorded minutes. Leave the exact moment of a pass between readings open.",
+      "groups": [
+        {
+          "label": "Case file",
+          "title": "Sports commentary",
+          "sessions": [
+            ["Today", 8, 8, "Who takes the lead twice?", "Follow two runners through an eight-minute race.", "Find the margin in a new race."]
+          ]
+        }
+      ],
+      "lessons": [
+        {
+          "steps": [
+            {
+              "kind": "trace",
+              "label": "Commentate",
+              "minutes": 5,
+              "title": "Who takes the lead twice?",
+              "prompt": "Jo runs 150 metres every minute. Kit starts fast, slows down and sprints late. Predict whether Kit can get back in front before the eight-minute whistle.",
+              "lines": [
+                ["Read both distances at minute 2.", "Jo has covered 300 m and Kit has covered 390 m. Subtract the two readings at the same minute.", "Kit leads by 90 m."],
+                ["Find the tie after the start. Who pulls ahead next?", "Both reach 600 m at minute 4. One minute later, Jo has covered 750 m and Kit 660 m.", "Jo leads by 90 m at minute 5."],
+                ["Check minutes 7 and 8 before calling the finish.", "At minute 7, Kit trails by 20 m. In the last minute Kit adds 230 m while Jo adds 150 m.", "Kit finishes 60 m ahead, with 1,260 m to Jo’s 1,200 m."]
+              ],
+              "visual": {
+                "version": 2,
+                "type": "graph",
+                "title": "Distance from the starting line",
+                "description": "Jo runs at a constant pace. Kit starts ahead, draws level at minute four, falls behind and retakes the lead in the final minute. Each point is a whole-minute reading.",
+                "x": {"label": "Elapsed time", "unit": "min", "points": ["0", "1", "2", "3", "4", "5", "6", "7", "8"]},
+                "y": {"label": "Distance", "unit": "m", "digits": 0},
+                "series": [
+                  {"label": "Jo", "expr": "150*x"},
+                  {"label": "Kit", "values": ["0", "210", "390", "525", "600", "660", "810", "1030", "1260"]}
+                ]
+              }
+            },
+            {
+              "kind": "answer",
+              "label": "Check",
+              "minutes": 2,
+              "objectiveId": "race",
+              "title": "Call a new race",
+              "prompt": "Lio runs 130 m every minute. Sol has covered 780 m at minute 6 and 875 m at minute 7. How many metres separate the runners at minute 7? Enter a number.",
+              "answers": ["35", "35 m", "35m"],
+              "hint": "Calculate Lio’s total after seven minutes. Compare it with Sol’s reading at that same minute.",
+              "success": "Lio covers 910 m in seven minutes. Sol covers 875 m. Lio leads by 35 m.",
+              "retry": "Check the minute you used for each runner. Subtract the shorter distance from the longer one."
+            },
+            {
+              "kind": "reflect",
+              "label": "Explain",
+              "minutes": 1,
+              "title": "Give the radio update",
+              "prompt": "In one sentence, tell a listener what changed between minutes 6 and 7 of Lio and Sol’s race.",
+              "rubric": "Mention the tie at 780 m after six minutes and Lio’s 35 m lead a minute later. Both comparisons use the same instant for each runner."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "archive",
+      "name": "Postcard",
+      "detail": "Use a striped awning and a stone arch to date a photograph.",
+      "goal": "Use changes visible in a scene to narrow the possible date of an image.",
+      "omit": "Trust the fictional archive records and assume the photograph is unaltered. Leave the photographer’s identity open.",
+      "groups": [
+        {
+          "label": "Case file",
+          "title": "Archival evidence",
+          "sessions": [
+            ["Today", 8, 8, "When was the postcard photo taken?", "Match two visible landmarks to the quay records.", "Date a different image using installation and removal records."]
+          ]
+        }
+      ],
+      "lessons": [
+        {
+          "steps": [
+            {
+              "kind": "trace",
+              "label": "Investigate",
+              "minutes": 5,
+              "title": "When was the postcard photo taken?",
+              "prompt": "A fictional postcard stamped 28 June 1912 shows a striped awning beneath a stone arch at Gull Quay. The photo was taken in daylight that June. How closely can you date it?",
+              "lines": [
+                ["Find the earliest day the stripes could appear.", "On 1 June the shop still had a plain awning. The first striped one went up at dawn on 4 June.", "A daylight photo showing stripes could date from 4 June onward."],
+                ["Find the last day the arch could appear.", "The crew removed the arch before dawn on 10 June. By daylight that day it was gone.", "The last possible day is 9 June."],
+                ["Count the possible days. Does the postmark help?", "Both features were present on 4, 5, 6, 7, 8 and 9 June. Printing and mailing happened later.", "Six dates fit the photograph. The postmark dates its journey."]
+              ],
+              "visual": {
+                "version": 2,
+                "type": "timeline",
+                "title": "Gull Quay archive, June 1912",
+                "description": "Five records follow the shopfront, the arch and the printed postcard through June. Compare the first appearance of the stripes with the disappearance of the arch.",
+                "unit": "days",
+                "events": [
+                  {"at": 1, "label": "1 Jun", "title": "A plain shopfront", "detail": "A survey sketch shows a plain canvas awning under the old stone arch."},
+                  {"at": 4, "label": "4 Jun", "title": "Stripes arrive", "detail": "The shopkeeper records the first striped awning going up at dawn. It stays up all month."},
+                  {"at": 10, "label": "10 Jun", "title": "The arch comes down", "detail": "The quay crew removes the stone arch before dawn. The shop and its awning remain."},
+                  {"at": 14, "label": "14 Jun", "title": "The printer delivers", "detail": "A delivery receipt lists 200 copies of the postcard showing the striped awning and the arch."},
+                  {"at": 28, "label": "28 Jun", "title": "A card goes in the mail", "detail": "The post office stamps the copy now held in the archive. Its message reads “Wish you were here.”"}
+                ]
+              }
+            },
+            {
+              "kind": "answer",
+              "label": "Check",
+              "minutes": 2,
+              "objectiveId": "archive",
+              "title": "Date the fairground photo",
+              "prompt": "A daylight photograph shows a banner and a wooden gate. The banner first appeared at dawn on 8 September and stayed all month. The gate came down before dawn on 13 September. The photo was printed on 22 September. How many capture dates are possible that September?",
+              "answers": ["5", "5 days", "five"],
+              "hint": "List the daylight dates starting on the day the banner appeared. Stop before the day the gate came down.",
+              "success": "The banner and gate were both visible on 8, 9, 10, 11 and 12 September. Five dates fit.",
+              "retry": "Include the first day the banner was visible. Check whether the gate was still there in daylight on 13 September."
+            },
+            {
+              "kind": "reflect",
+              "label": "Explain",
+              "minutes": 1,
+              "title": "Write the archive caption",
+              "prompt": "Give the possible date range for the fairground photo and explain why the printed date alone would mislead a visitor.",
+              "rubric": "State 8–12 September. The banner and gate set the bounds. The 22 September record tells us when the print was made."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "theatre",
+      "name": "Theatre",
+      "detail": "Find acting space for a dance without losing more seats than necessary.",
+      "goal": "Compare two layout decisions and choose the one that preserves the most seats while meeting a space requirement.",
+      "omit": "Use only the stage model and its two controls. Ticket prices and venue operations are outside this exercise.",
+      "groups": [
+        {
+          "label": "Case file",
+          "title": "Theatre production",
+          "sessions": [
+            ["Today", 8, 8, "Can the dance fit and keep 50 seats?", "Try two ways to extend the acting floor.", "Choose a layout for a new cast and floor requirement."]
+          ]
+        }
+      ],
+      "lessons": [
+        {
+          "steps": [
+            {
+              "kind": "trace",
+              "label": "Rehearse",
+              "minutes": 5,
+              "title": "Can the dance fit and keep 50 seats?",
+              "prompt": "A dance needs at least 28 m². The studio has 24 m² of acting space and 56 seats. Predict which seats to fold away, then try one change at a time.",
+              "lines": [
+                ["Fold only the front row. Check both targets.", "Folding the eight front seats opens a 6 m² strip. The floor grows to 30 m² and the audience shrinks to 48.", "The dance fits, but the studio falls two seats short."],
+                ["Restore the front row and fold only the side benches.", "Four side seats take up 4 m². Folding them leaves 52 seats and opens exactly the extra space the cast needs.", "The side benches alone meet both targets."],
+                ["Fold both sections. What does the extra space cost?", "The two strips add 10 m² in total. Compared with the side benches alone, the extra 6 m² costs eight seats.", "The cast gets 34 m², but only 44 seats remain."]
+              ],
+              "visual": {
+                "version": 2,
+                "type": "scenario",
+                "title": "Space for the cast",
+                "description": "Two seating sections can fold away. Each gives the performers more floor space and leaves fewer seats for the audience.",
+                "assumption": "In this model the front row occupies 6 m² and seats eight. The side benches occupy a separate 4 m² and seat four.",
+                "factors": [
+                  {"label": "Front row", "options": ["In place", "Folded"]},
+                  {"label": "Side benches", "options": ["In place", "Folded"]}
+                ],
+                "metrics": [
+                  {"label": "Acting space", "unit": "m²"},
+                  {"label": "Audience", "unit": "seats"}
+                ],
+                "outcomes": [
+                  {"at": [0, 0], "mechanism": "Both seating sections occupy the edges of the acting floor.", "effect": "Everyone has a seat, but the dance needs another 4 m².", "values": ["24", "56"]},
+                  {"at": [1, 0], "mechanism": "Folding the eight front seats frees a 6 m² strip across the stage.", "effect": "The cast has 2 m² to spare. The audience falls two seats short of its target.", "values": ["30", "48"]},
+                  {"at": [0, 1], "mechanism": "Folding four side seats opens a 4 m² strip along the wing.", "effect": "The cast gets exactly the space it needs. Two seats remain above the target.", "values": ["28", "52"]},
+                  {"at": [1, 1], "mechanism": "Both strips join the acting floor, trading twelve seats for 10 m².", "effect": "This gives the cast the most room. The audience falls six seats short.", "values": ["34", "44"]}
+                ]
+              }
+            },
+            {
+              "kind": "answer",
+              "label": "Check",
+              "minutes": 2,
+              "objectiveId": "theatre",
+              "title": "Set up for the next cast",
+              "prompt": "Another studio starts with 60 seats and 20 m². Folding its front row adds 7 m² and removes nine seats. Folding its side benches adds 5 m² and removes six seats. Both can fold independently. The cast needs at least 26 m². How many seats can you keep at most?",
+              "answers": ["51", "51 seats"],
+              "hint": "The cast needs 6 m² more. Check each section on its own before giving up both.",
+              "success": "Folding only the front row gives 27 m² and leaves 51 seats. The side benches alone give just 25 m².",
+              "retry": "Discard any layout below 26 m². Among those left, choose the one that removes the fewest seats."
+            },
+            {
+              "kind": "reflect",
+              "label": "Explain",
+              "minutes": 1,
+              "title": "Brief the director",
+              "prompt": "How would your recommendation change if the second cast could work with exactly 25 m²?",
+              "rubric": "Fold only the side benches. The cast gets 25 m² and the audience keeps 54 seats, three more than with the front row folded."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

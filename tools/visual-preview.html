@@ -77,6 +77,13 @@ pre{background:#17332f;color:#e9f3e9;max-height:420px;padding:20px;overflow:auto
   nav{grid-template-columns:1fr 1fr}nav button{padding:10px 0;font-size:15px;gap:10px}
   h1{font-size:36px}#prompt{font-size:16px}
 }
+nav.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:600px){
+  nav.trio{grid-template-columns:1fr 1.15fr 1.65fr}
+  nav.trio button{padding:12px 0;font-size:14px;justify-content:center}
+  nav.trio span{display:none}
+}
+#demo .explorer{margin:0}
 </style>
 </head>
 <body>
@@ -85,7 +92,7 @@ pre{background:#17332f;color:#e9f3e9;max-height:420px;padding:20px;overflow:auto
     <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="19" width="8" height="13" rx="2"/><rect x="13" y="11" width="8" height="21" rx="2"/><rect x="25" y="2" width="8" height="30" rx="2"/></svg>
     Study Plan <em>Visual fieldbook</em>
   </div>
-  <a href="fieldbook.html">Open workbook ↗</a>
+  <a href="__WORKBOOK__">Open workbook ↗</a>
 </header>
 <nav aria-label="Choose an experiment"></nav>
 <main>
@@ -103,12 +110,12 @@ pre{background:#17332f;color:#e9f3e9;max-height:420px;padding:20px;overflow:auto
     <div id="demo"></div>
   </section>
   <details id="source">
-    <summary>See the JSON behind this diagram</summary>
-    <div class="footnote"><p>The tutor describes the controls, shapes and calculations. The workbook checks every slider position and draws the results offline.</p><button class="download">Save visual JSON</button></div>
+    <summary>See the JSON behind this visual</summary>
+    <div class="footnote"><p>The tutor supplies the lesson data. The workbook checks each setting before it opens. Save the JSON to adapt this example in another lesson.</p><button class="download">Save visual JSON</button></div>
     <pre tabindex="0" aria-label="Visual JSON"></pre>
   </details>
 </main>
-<footer><span>Study Plan &nbsp; / &nbsp; v0.5 development preview</span><span>Open the workbook to try the independent checks and keep your progress.</span></footer>
+<footer><span>Study Plan &nbsp; / &nbsp; v0.5 development preview</span>__RELATED__</footer>
 <script id="visuals" type="application/json">__VISUALS__</script>
 <script id="samples" type="application/json">__SAMPLES__</script>
 <script>
@@ -126,18 +133,21 @@ function button(parent,text,handler,cls=''){
 }
 /*__JS__*/
 const samples=JSON.parse(get('samples').textContent);
+const formats={graph:'Graph',timeline:'Timeline',scenario:'Cause & effect'};
+const nav=document.querySelector('nav');
+if(samples.length===3)nav.classList.add('trio');
 const num=n=>String(n+1).padStart(2,'0');
 let active=0,step=0;
-const tabs=samples.map(([name],i)=>{
-  const tab=button(document.querySelector('nav'),'',()=>{active=i;step=0;update()});
-  add(tab,'span','',num(i));tab.append(document.createTextNode(name));
+const tabs=samples.map(([name,task],i)=>{
+  const tab=button(nav,'',()=>{active=i;step=0;update()});
+  add(tab,'span','',num(i));tab.append(document.createTextNode(formats[task.visual.type]??name));
   return tab;
 });
 function update(){
   tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(active===i)));
-  const [,task]=samples[active];
+  const [name,task]=samples[active];
   const [action,explain,value]=task.lines[step];
-  get('plate').textContent='Experiment '+num(active)+'  /  '+task.minutes+' min';
+  get('plate').textContent=(task.visual.type?name:'Experiment '+num(active))+'  /  '+task.minutes+' min';
   get('title').textContent=task.title;
   get('prompt').textContent=task.prompt;
   get('counter').textContent='Step '+(step+1)+' of '+task.lines.length;
