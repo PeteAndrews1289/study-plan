@@ -97,6 +97,52 @@ class ReturnBrowserTests(unittest.TestCase):
         self.assertFalse(self.panel.is_visible())
         self.page.emulate_media(media="screen")
 
+    def test_return_route_rechecks_dates_without_opening_or_losing_an_answer(self):
+        self.start("2026-01-08T09:03:59.999Z")
+        page = self.page
+        page.locator("#lesson").click()
+        self.assertEqual(page.locator("nav [aria-current]").get_attribute("id"), "lesson")
+        self.assertIn("local time", page.inner_text(".result-next"))
+        self.assertEqual(self.saved("waiting")["status"], "waiting")
+        self.assertNotIn("tarts", page.inner_text("main"))
+        page.locator(".result-next .btn").press("Enter")
+        self.assertTrue(self.panel.locator("h2:focus").count())
+        self.assertFalse(self.panel.locator("input").count())
+        self.time(DUE)
+        self.click("Check availability")
+        page.locator("#brief").click()
+        self.assertIn("is ready", page.inner_text(".hero-start"))
+        self.assertNotIn("tarts", page.inner_text("main"))
+        # A ready preview is not permission to start early after a clock change.
+        self.time("2026-01-08T09:03:59.999Z")
+        page.locator(".hero-start .btn").press("Enter")
+        self.assertTrue(self.panel.locator("h2:focus").count())
+        self.assertNotIn("Open return check", self.panel.inner_text())
+        self.time(DUE)
+        page.locator("#lesson").click()
+        page.reload()
+        self.assertIn("is ready", page.inner_text(".result-next"))
+        page.locator(".result-next .btn").click()
+        page.once("dialog", lambda d: d.dismiss())
+        self.click("Decline check")
+        self.assertEqual(self.saved()["status"], "ready")
+        self.assertFalse(page.evaluate("sessionState().followUp"))
+        self.click("Open return check")
+        self.panel.locator("input").fill("144")
+        page.locator("#brief").click()
+        self.assertEqual(self.saved("resume")["status"], "open")
+        self.assertIn("Continue check", page.inner_text(".hero-start"))
+        page.locator(".hero-start .btn").press("Enter")
+        self.assertEqual(self.panel.locator("input").input_value(), "144")
+        self.click("I guessed")
+        self.assertTrue(self.panel.locator("h2:focus").count())
+        page.locator("#lesson").click()
+        self.assertIn("Return check complete", page.inner_text(".result-next"))
+        self.time(LATE)
+        self.assertEqual(self.saved("later")["outcome"], "uncertain")
+        page.locator(".result-next .btn").press("Enter")
+        self.assertEqual(self.panel.locator("input,button").count(), 0)
+
     def test_museum_lesson_and_optional_return_fill_twelve_minutes(self):
         path = Path(__file__).resolve().parents[1] / "examples/archive.html"
         self.time("2026-01-01T09:00:00.000Z")
@@ -163,6 +209,8 @@ class ReturnBrowserTests(unittest.TestCase):
                 self.assertEqual(result["status"], status)
                 self.assertNotIn("outcome", result)
                 self.assertEqual(self.panel.locator("button").count(), 0)
+                self.page.locator("#brief").click()
+                self.assertIn("Return check " + status, self.page.inner_text(".hero-start"))
                 self.page.evaluate("localStorage.clear()")
 
     def test_deadline_or_expired_source_while_typing_prevents_scoring(self):
@@ -197,6 +245,8 @@ class ReturnBrowserTests(unittest.TestCase):
         self.start(scenario=(course, progress))
         self.assertEqual(self.saved()["reason"], "time")
         self.assertEqual(self.panel.locator("button").count(), 0)
+        self.page.locator("#lesson").click()
+        self.assertIn("Return check unavailable", self.page.inner_text(".result-next"))
 
 
 if __name__ == "__main__":

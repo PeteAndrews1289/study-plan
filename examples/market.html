@@ -4881,7 +4881,7 @@ function stepsFor(i){
 }
 function openNext(){
   const i=nextIndex();
-  if(i===-1)return historyPage();
+  if(i===-1)return finish(path.lessons.length-1);
   current=i;
   if(linked&&(reviewSending||reviewStatus.state==='running')&&!log()[i]){
     window.alert('Your review is in progress. Wait for the updated lesson to appear.');return;
@@ -4925,7 +4925,7 @@ function meter(parent){
   add(bar,'span').style.width=(100*countDone()/path.lessons.length)+'%';
 }
 document.title=course.title+' · Study Plan';
-function screen(name){
+function screen(name,tab=name){
   voicePractice?.leave();
   clearInterval(mockTimer);
   document.body.dataset.study=lessonStyle(course.subject);
@@ -4933,7 +4933,7 @@ function screen(name){
   page=name;
   view.replaceChildren();
   ['brief','plan','lesson','history'].forEach(id=>{
-    if(id===name)byId(id).setAttribute('aria-current','page');
+    if(id===tab)byId(id).setAttribute('aria-current','page');
     else byId(id).removeAttribute('aria-current');
   });
   const i=nextIndex();
@@ -5188,10 +5188,12 @@ function sessionPreview(parent){
   parent.replaceChildren();
   showBookplate(parent);
   const next=nextIndex(),rows=sessions(path);
-  let action=nextLabel(),deadline=Infinity;
+  let action=nextLabel(),go=openNext,deadline=Infinity;
   if(next<0){
-    add(parent,'h2','','Course complete');
-    if(path.followUp)add(parent,'p','sub','Your optional return check is in Progress.');
+    if(path.followUp){
+      action=returnPreview(parent);
+      go=viewReturn;
+    }else add(parent,'h2','','Course complete');
     meter(parent);
   }else{
     const entry=log()[next],unit=path.lessons[next];
@@ -5216,7 +5218,7 @@ function sessionPreview(parent){
     }
   }
   const actions=add(parent,'div','actions');
-  const primary=button(actions,action,openNext);
+  const primary=button(actions,action,go);
   if(Number.isFinite(deadline)){
     // Update the label only. Opening practice still enforces the original cutoff.
     function checkDeadline(){
@@ -6015,7 +6017,8 @@ function resultLead(panel,scores,state){
 }
 function finish(i){
   current=i;
-  screen('history');
+  // Results are a private record for printing, even with their own navigation tab.
+  screen('history',nextIndex()===-1?'lesson':'history');
   page='result';save();
   const result=verdict(i), state=log()[i], next=i+1;
   const panel=add(view,'article','panel report');
@@ -6051,6 +6054,7 @@ function finish(i){
   const track=add(panel,'section','result-next');
   const upcoming=nextIndex();
   const offer=linked&&!path.lessons[i].tutor&&i===countDone()-1;
+  let returnAction;
   if(upcoming>=0){
     add(track,'h2','','Lesson '+(upcoming+1)+' · '+titleAt(upcoming)+' · '+allMinutes(upcoming)+' min'+(offer?' planned':''));
     if(log()[upcoming])add(track,'p','sub','Continue where you left off.');
@@ -6058,17 +6062,18 @@ function finish(i){
       const opening=stepsFor(upcoming)[0];
       add(track,'p','sub',opening.title+' · '+path.lessons[upcoming].openingMinutes+' min warm-up');
     }
+  }else if(path.followUp){
+    returnAction=returnPreview(track);
   }else{
     add(track,'h2','','All lessons complete');
     const finalResult=last?result:verdict(path.lessons.length-1);
     add(track,'p','sub',finalResult.advance?'Compare your final work with your original goal. What can you now do on your own?':'Save your progress to revisit the parts that still need practice. Finishing a course does not prove mastery.');
-    if(path.followUp)add(track,'p','sub','Open Progress for your optional return check. Your completed lessons stay closed.');
   }
   const reviewActions=offer?tutorPanel(track,i):null;
   const actions=reviewActions||add(track,'div','actions');
   const skip=reviewActions&&upcoming===next&&!log()[next];
-  button(actions,upcoming<0?'View course progress':skip?'Continue without review':nextLabel(),
-    upcoming<0?historyPage:openNext,reviewActions?'btn alt':'btn');
+  button(actions,returnAction||(upcoming<0?'View course progress':skip?'Continue without review':nextLabel()),
+    returnAction?viewReturn:upcoming<0?historyPage:openNext,reviewActions?'btn alt':'btn');
   if(!offer)tutorPanel(panel,i);
   // A reviewed warm-up belongs to current tutor feedback. Keep unseen checks
   // and any retired prompt out of this summary, including after source expiry.

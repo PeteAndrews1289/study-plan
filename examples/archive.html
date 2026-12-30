@@ -4232,6 +4232,36 @@ function followUpReport(now=Date.now()){
     reported:'observe',uncertain:'verify'}[outcome];
   return {...summary,status:'complete',outcome,action,submittedAt:r.submittedAt};
 }
+function returnDate(result){
+  return new Date(result.dueAt).toLocaleString(undefined,
+    {weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})+' local time';
+}
+// Brief and Results point to the same check in Progress. Only opening the task
+// there ends the gap, even if its availability changed since this page was drawn.
+function returnPreview(parent){
+  const result=followUpReport(),status=result.status;
+  const pending=['waiting','ready','open'].includes(status);
+  add(parent,'div','label','Optional return'+(pending?' · '+duration(result.minutes):''));
+  const [heading,note,action]={
+    waiting:['Come back after the break',status==='waiting'?'Available from '+returnDate(result)+'.':'','View check details'],
+    ready:['Your return check is ready',result.late?'You can still try it. The longer break will be recorded.':'Try one fresh task from memory. You choose when to begin.','View check details'],
+    open:['Pick up where you left off','Your return check is open. You haven’t submitted an answer yet.','Continue check'],
+    complete:['Return check complete','See how your response compares with your final lesson.','View comparison'],
+    declined:['Return check declined','No score recorded. Your lessons stay complete.','View course progress'],
+    missed:['Return check missed','No score recorded. Your lessons stay complete.','View course progress'],
+    unavailable:['Return check unavailable','Your lessons stay complete. See why this check is unavailable in Progress.','View details']
+  }[status];
+  add(parent,'h2','',heading);
+  add(parent,'p','sub',note);
+  return action;
+}
+function viewReturn(){
+  historyPage();
+  const title=byId('followUp').querySelector('h2');
+  title.tabIndex=-1;
+  title.focus({preventScroll:true});
+  title.scrollIntoView({block:'start'});
+}
 function followUpPanel(parent){
   const panel=add(parent,'section','recall-panel');
   panel.id='followUp';
@@ -4284,9 +4314,7 @@ function followUpPanel(parent){
       add(detail,'p','sub','This compares one response with your last lesson. Practice outside the workbook is unknown.');
       return;
     }
-    const when=new Date(result.dueAt).toLocaleString(undefined,
-      {weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
-    add(panel,'p','sub','Available from '+when+' local time'+(result.deadline?' · Deadline '+result.deadline+' UTC':''));
+    add(panel,'p','sub','Available from '+returnDate(result)+(result.deadline?' · Deadline '+result.deadline+' UTC':''));
     if(status==='open'){
       question(r);
       return;
@@ -4308,7 +4336,7 @@ function followUpPanel(parent){
       const latest=followUpReport().status;
       if(!['waiting','ready'].includes(latest)||key==='missedAt'&&latest!=='ready')return show(true);
       state.followUp={version:1,[key]:new Date().toISOString()};
-      historyPage();
+      viewReturn();
     }
     if(result.late)button(actions,'I missed this check',()=>close('missedAt'),'plain');
     button(actions,'Decline check',()=>close('declinedAt'),'plain');
@@ -4353,9 +4381,7 @@ function followUpPanel(parent){
       if(!r.response.trim()){errors.textContent='Enter an answer first.';return}
       r.assistance=assistance;
       r.submittedAt=end.toISOString();
-      historyPage();
-      const title=byId('followUp').querySelector('h2');
-      title.tabIndex=-1;title.focus();
+      viewReturn();
     }
     if(!r.hint)button(actions,'Submit without help',()=>submit('alone'));
     button(actions,'Submit with help',()=>submit('helped'),'btn alt');
@@ -5068,7 +5094,7 @@ function stepsFor(i){
 }
 function openNext(){
   const i=nextIndex();
-  if(i===-1)return historyPage();
+  if(i===-1)return finish(path.lessons.length-1);
   current=i;
   if(linked&&(reviewSending||reviewStatus.state==='running')&&!log()[i]){
     window.alert('Your review is in progress. Wait for the updated lesson to appear.');return;
@@ -5112,7 +5138,7 @@ function meter(parent){
   add(bar,'span').style.width=(100*countDone()/path.lessons.length)+'%';
 }
 document.title=course.title+' · Study Plan';
-function screen(name){
+function screen(name,tab=name){
   voicePractice?.leave();
   clearInterval(mockTimer);
   document.body.dataset.study=lessonStyle(course.subject);
@@ -5120,7 +5146,7 @@ function screen(name){
   page=name;
   view.replaceChildren();
   ['brief','plan','lesson','history'].forEach(id=>{
-    if(id===name)byId(id).setAttribute('aria-current','page');
+    if(id===tab)byId(id).setAttribute('aria-current','page');
     else byId(id).removeAttribute('aria-current');
   });
   const i=nextIndex();
@@ -5375,10 +5401,12 @@ function sessionPreview(parent){
   parent.replaceChildren();
   showBookplate(parent);
   const next=nextIndex(),rows=sessions(path);
-  let action=nextLabel(),deadline=Infinity;
+  let action=nextLabel(),go=openNext,deadline=Infinity;
   if(next<0){
-    add(parent,'h2','','Course complete');
-    if(path.followUp)add(parent,'p','sub','Your optional return check is in Progress.');
+    if(path.followUp){
+      action=returnPreview(parent);
+      go=viewReturn;
+    }else add(parent,'h2','','Course complete');
     meter(parent);
   }else{
     const entry=log()[next],unit=path.lessons[next];
@@ -5403,7 +5431,7 @@ function sessionPreview(parent){
     }
   }
   const actions=add(parent,'div','actions');
-  const primary=button(actions,action,openNext);
+  const primary=button(actions,action,go);
   if(Number.isFinite(deadline)){
     // Update the label only. Opening practice still enforces the original cutoff.
     function checkDeadline(){
@@ -6202,7 +6230,8 @@ function resultLead(panel,scores,state){
 }
 function finish(i){
   current=i;
-  screen('history');
+  // Results are a private record for printing, even with their own navigation tab.
+  screen('history',nextIndex()===-1?'lesson':'history');
   page='result';save();
   const result=verdict(i), state=log()[i], next=i+1;
   const panel=add(view,'article','panel report');
@@ -6238,6 +6267,7 @@ function finish(i){
   const track=add(panel,'section','result-next');
   const upcoming=nextIndex();
   const offer=linked&&!path.lessons[i].tutor&&i===countDone()-1;
+  let returnAction;
   if(upcoming>=0){
     add(track,'h2','','Lesson '+(upcoming+1)+' · '+titleAt(upcoming)+' · '+allMinutes(upcoming)+' min'+(offer?' planned':''));
     if(log()[upcoming])add(track,'p','sub','Continue where you left off.');
@@ -6245,17 +6275,18 @@ function finish(i){
       const opening=stepsFor(upcoming)[0];
       add(track,'p','sub',opening.title+' · '+path.lessons[upcoming].openingMinutes+' min warm-up');
     }
+  }else if(path.followUp){
+    returnAction=returnPreview(track);
   }else{
     add(track,'h2','','All lessons complete');
     const finalResult=last?result:verdict(path.lessons.length-1);
     add(track,'p','sub',finalResult.advance?'Compare your final work with your original goal. What can you now do on your own?':'Save your progress to revisit the parts that still need practice. Finishing a course does not prove mastery.');
-    if(path.followUp)add(track,'p','sub','Open Progress for your optional return check. Your completed lessons stay closed.');
   }
   const reviewActions=offer?tutorPanel(track,i):null;
   const actions=reviewActions||add(track,'div','actions');
   const skip=reviewActions&&upcoming===next&&!log()[next];
-  button(actions,upcoming<0?'View course progress':skip?'Continue without review':nextLabel(),
-    upcoming<0?historyPage:openNext,reviewActions?'btn alt':'btn');
+  button(actions,returnAction||(upcoming<0?'View course progress':skip?'Continue without review':nextLabel()),
+    returnAction?viewReturn:upcoming<0?historyPage:openNext,reviewActions?'btn alt':'btn');
   if(!offer)tutorPanel(panel,i);
   // A reviewed warm-up belongs to current tutor feedback. Keep unseen checks
   // and any retired prompt out of this summary, including after source expiry.
