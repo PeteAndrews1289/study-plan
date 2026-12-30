@@ -47,3 +47,9 @@ A failed or rejected review may already have reached the provider. Retrying can 
 2. Clear the relevant site data in the browser profile used for the demo. This may remove other lessons and data on the same site. For local files, storage controls vary by browser. A separate temporary browser profile makes cleanup easier.
 3. Remove unwanted private workbooks, course files, exports, review packets, replies, printed pages and backups. Check Downloads, other devices, synced folders and the recycle bin. [Uninstalling the skill](setup.md#backups-updates-and-removal) only removes the instructions and tools.
 4. Handle copies already shared through the relevant recipient or provider. Local deletion cannot clear another person’s files or a service’s records.
+
+## If you volunteer for a study
+
+Ordinary workbook use does not enroll anyone. A [facilitated study](learning-study.md) needs separate consent, private files and an agreed deletion date. The timer keeps observations in the tab for manual transfer. The scoring desk reads a selected private sheet and saves edits only when the scorer downloads a copy. A coded answer can still identify its author. Organizers must remove identifying details before sharing with the agreed scorer.
+
+Permission to publish combined results is a separate choice, off by default. The public report command prints a draft locally. It does not publish it. Ask the organizer how to withdraw using your private number and what happens to copies already shared. The [session script](study-session.md) covers these decisions.

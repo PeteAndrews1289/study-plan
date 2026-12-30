@@ -4,9 +4,9 @@
 
 The v0.5 release includes v0.4. See the [v0.6 assistant trials](assistant-handoff.md) and [transfer checks](device-transfer.md) for tested routes and remaining device checks. [Release checks](release-testing.md) document automated coverage. First-use sessions, physical device testing and subsequent milestones remain separate. Each section describes a result someone can check. Keep an item open until the result is recorded. In pull requests, include the tested revision, the example, the expected behavior and what happened. Use invented learner data in public examples.
 
-**What can run together.** Start the usability pilot, capture a v0.3 upgrade example and prepare the second-assistant cases now. Once the exercise format works, use it for voice and finish the layouts. Test live handoffs before comparing tutor decisions. Agree on the scoring rules before the learner study. Add failure tests as each feature lands and repeat them together in v0.9.
+**Current status.** The v0.7 [tutor trials](tutor-trials.md) include two assistants and a review of the failed lessons. The [v0.8 rehearsal](learning-study.md) is ready for a facilitator to try with fictional answers. Collect consent and agree on the scoring rules before any real study. Recovery tests can proceed while the follow-up is pending.
 
-## Finish v0.5
+## v0.5 · Reusable practice
 
 See [exercise authoring](reusable-exercises.md) and [design notes](design-notes.md) for the implementation. Use the following acceptance checks for future changes and [record the volunteer pilot](learner-pilot.md) separately.
 

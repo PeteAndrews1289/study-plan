@@ -1,6 +1,8 @@
 # Study Plan
 
-**[Try it now](https://peteandrews1289.github.io/study-plan/examples/market.html)** · [All lessons](https://peteandrews1289.github.io/study-plan/) · [Download v0.7.1](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.1/study-plan-v0.7.1.zip) · [Setup](docs/setup.md)
+**Research preview.** [Rehearse a study](docs/learning-study.md) with fictional records. No participant results yet. [Current regular release](https://github.com/PeteAndrews1289/study-plan/releases/latest).
+
+**[Try it now](https://peteandrews1289.github.io/study-plan/examples/market.html)** · [All lessons](https://peteandrews1289.github.io/study-plan/) · [Download v0.8.0-beta.1](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.8.0-beta.1/study-plan-v0.8.0-beta.1.zip) · [Setup](docs/setup.md)
 
 Turn a goal and time budget into an interactive workbook. In the market demo, try **Lesson 1** with and without a hint. The same correct answer leads to different practice.
 

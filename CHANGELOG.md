@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.0-beta.1 · Learning study preview
+
+[Rehearse with fictional data](docs/learning-study.md) · [Facilitator script](docs/study-session.md)
+
+- Assign both teaching approaches and goal orders across four slots. Track consent to participate separately from permission to include combined results.
+- Time each phase with a local browser timer or print a blank observation sheet. The offline scoring desk can download a draft and resume at the next undecided response.
+- Give a scorer shuffled, coded answers without planner labels. Keep zero, unanswered and unscorable checks distinct.
+- Measure setup and teaching separately from the independent task. Record overruns, missing checks and intervening practice. Report paired scores using the actual denominators.
+
+This preview includes research tools in the full project. No one has been enrolled through this release. The full v0.8 milestone requires independently scored observations and follow-up after a week.
+
 ## 0.7.1 · Keep unfinished writing private
 
 [Download the project](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.1/study-plan-v0.7.1.zip) · [Standalone skill](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.1/study-plan-skill-v0.7.1.zip) · [Upgrade instructions](docs/setup.md#backups-updates-and-removal)

@@ -78,6 +78,8 @@ The student loses time and drops one topic. The revised plan still includes an i
 
 ## How to test the promise
 
+[Rehearse the equal-time comparison](docs/learning-study.md) · [Facilitator script](docs/study-session.md)
+
 Run the [scenario suite](tests/scenarios.md) against a plain assistant on the same model and the skill. Use fresh chats and identical learner prompts. Check the output against the supplied constraints before testing learning.
 
 For a small learner pilot, prepare two comparable tasks and a scoring guide before either lesson. Swap which task and which planner comes first across learners. Hold total time fixed, count setup and reading, and record hints separately. Ask another person to score a fresh independent attempt without seeing which plan produced it. If feasible, run a second, unassisted check a week later with the same follow-up allowance in both conditions.

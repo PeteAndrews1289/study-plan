@@ -2,6 +2,8 @@
 
 **Pilot plan · 3–5 first-time users · 10 minutes each**
 
+Participation in this pilot does not enroll anyone in the [separate equal-time study](learning-study.md).
+
 Watch each volunteer separately. Can they reach the first exercise without coaching and explain why the workbook chose it? This tests usability. Measuring learning requires a [separate study with fresh tasks](../RESEARCH.md#how-to-test-the-promise).
 
 ## Invite and ask permission

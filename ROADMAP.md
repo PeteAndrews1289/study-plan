@@ -2,17 +2,17 @@
 
 **Can you do something on your own next week that you needed help with today?** That is the question we want to answer by v1.0.
 
-[Next changes](docs/delivery-plan.md#v06--continue-with-another-assistant) · [Volunteer pilot](docs/learner-pilot.md) · [Release history](CHANGELOG.md) · [Contribute](CONTRIBUTING.md)
+[Next changes](docs/delivery-plan.md#v08--measure-learning) · [Volunteer pilot](docs/learner-pilot.md) · [Release history](CHANGELOG.md) · [Contribute](CONTRIBUTING.md)
 
 ## Where we are
 
 **v0.7.1 keeps unfinished writing out of reviews and improves keyboard navigation.** [Try the lessons](https://peteandrews1289.github.io/study-plan/) or [upgrade a copy of your workbook](docs/setup.md#backups-updates-and-removal). The [changelog](CHANGELOG.md) lists the contents of the cumulative release.
 
-**Next up** — test learning under an equal time budget with consenting participants. Prepare the recovery checks alongside the study.
+**v0.8 preview** — [rehearse the comparison](docs/learning-study.md) with fictional records. The full milestone depends on actual observations and a week-later check.
 
 | Milestone | Learner outcome | What would demonstrate it |
 | --- | --- | --- |
-| [v0.5 · Practice](docs/delivery-plan.md#finish-v05) | Rehearse in the format the task calls for | One new exercise works in two unrelated subjects, including after a reload. |
+| [v0.5 · Practice](docs/delivery-plan.md#v05--reusable-practice) | Rehearse in the format the task calls for | One new exercise works in two unrelated subjects, including after a reload. |
 | [v0.6 · Portability](docs/delivery-plan.md#v06--continue-with-another-assistant) | Change assistant or device and keep the course | A second live assistant can continue a saved course with the same evidence and time left. |
 | [v0.7 · Tutor decisions](docs/delivery-plan.md#v07--test-teaching-decisions) | Understand why the next lesson changed | Fresh drafts reflect actual attempts, learner corrections and source limits. |
 | [v0.8 · Learning pilot](docs/delivery-plan.md#v08--measure-learning) | Try a new task today and again a week later | Equal-time results, including missed follow-ups, are scored and reported. |
@@ -54,6 +54,7 @@
 
 ## v0.8 · Test learning with people
 
+- [x] Prepare the [facilitator script](docs/study-session.md), balanced assignments, blind scoring and consent-aware reporting. Use the [offline timer](tools/study_timer.html) and [scoring desk](tools/score_sheet.html) from the downloaded project.
 - [ ] Compare a plain assistant and Study Plan under the [same time limit](RESEARCH.md#how-to-test-the-promise). Score new work independently and check again after a week.
 - [ ] Report consented results, missing attempts, costs in time and limitations. If the comparison reveals a problem, fix it and repeat the affected test.
 
