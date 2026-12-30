@@ -6,6 +6,8 @@ Run these checks on a clean, committed revision from the repository root. Keep r
 
 Use the [contributor instructions](../CONTRIBUTING.md) for the offline unit suite and Chromium setup. The [test workflow](../.github/workflows/tests.yml) runs unit tests on Linux, Windows and macOS. On pull requests and pushes to main it also runs Chromium checks for diagnostics, assisted and independent attempts, upgrades, resuming a backup and a rejected tutor reply. Manual runs and version tags exercise the full Chromium suite. The browser tests use local fixtures and require no account.
 
+Before creating a release tag, run the **Tests** workflow manually on the candidate branch and check the exact commit. A branch push can pass while a narrow layout fails with the fonts on Linux. Tag the same revision after the full run passes and check the tag run before publishing downloads.
+
 ```sh
 python -B -m unittest discover -s tests -v
 python -B -m unittest discover -s tests -p "browser_*.py" -v

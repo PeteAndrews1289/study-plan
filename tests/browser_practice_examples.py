@@ -79,8 +79,10 @@ class PracticeExamples(unittest.TestCase):
                 click("Compare my reasoning")
                 click("I can explain it")
                 self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
-                with page.expect_download() as saved:
-                    page.locator("#backup").click()
+                # The OS file handoff can stall under load even after the button is ready.
+                with page.expect_download(timeout=10000) as saved:
+                    page.locator("#backup").click(timeout=10000)
+                self.assertIn(saved.value.suggested_filename, page.locator("#copyReceipt").inner_text())
                 loaded = read_saved(saved.value.path().read_text(encoding="utf-8"))
                 lesson = evidence(*loaded)["history"][0]
                 self.assertEqual(lesson["mock"]["answered"], len(questions))
