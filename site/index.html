@@ -108,12 +108,62 @@ footer{padding:13px 0 34px;gap:8px;flex-wrap:wrap}
   .plate .label,.catalogue>div+div{margin-top:0}
   .entry{padding:5pt 0}.shelf{padding-bottom:4pt}
 }
+/* An edition of one five-minute lesson for each fictional learner. */
+#tutor{border-top:2px solid var(--ink);margin-top:38px;padding:32px 0 18px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:7%;align-items:start}
+#tutor h2{font-size:clamp(38px,4vw,57px);letter-spacing:-.048em;line-height:1.04;margin:14px 0 12px}
+#tutor h2 em{font-weight:400;color:var(--green);white-space:nowrap}
+#tutor .question{font:400 clamp(21px,1.95vw,25px)/1.31 var(--book);max-width:28ch;letter-spacing:-.012em}
+.pancakes{display:block;width:min(95%,328px);height:auto;margin:18px 0 0}
+#tutor fieldset{padding:0;border:0;min-inline-size:0;margin:0}
+#tutor legend{padding:0 0 12px;font-size:16px;font-weight:600}
+.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative}
+.choices label{cursor:pointer;font:400 clamp(20px,1.8vw,25px)/1.1 var(--book);letter-spacing:-.02em;min-height:46px;padding:9px 2px 12px;text-align:center;border-block:1px solid var(--line)}
+.choices label:hover{background:#f1eee2}
+.choices input:focus-visible+label{outline:3px solid var(--rust);outline-offset:-2px;z-index:1}
+.choices input:checked+label{font-style:italic;color:var(--green);background:#e9eddd;border-block-color:var(--green);box-shadow:inset 0 -3px var(--green)}
+.paths{grid-column:1/-1;display:grid}
+.case{grid-area:1/1;visibility:hidden}
+#who-ada:checked~.paths .ada,#who-ben:checked~.paths .ben,#who-cleo:checked~.paths .cleo,#who-drew:checked~.paths .drew{visibility:visible}
+.case .how{font-size:15px;color:var(--quiet);margin-top:16px}
+.case .quote{font:italic clamp(20px,1.85vw,24px)/1.34 var(--book);padding:6px 0 16px}
+.case h3{border-top:1px solid var(--line);padding-top:16px;font:600 12px/1.45 Consolas,ui-monospace,monospace;color:var(--rust);text-transform:uppercase;letter-spacing:.07em}
+.case blockquote{margin:7px 0 12px;font:400 clamp(20px,1.85vw,24px)/1.29 var(--book);letter-spacing:-.012em;overflow-wrap:anywhere}
+.case p:last-child{font-size:15px;line-height:1.5;max-width:61ch}
+.case .mistake strong{color:var(--rust)}
+.notes-link{margin-top:11px;font-size:14px;color:var(--quiet)}
+.notes-link a{display:inline-block}
+@media(max-width:815px){
+  #tutor{grid-template-columns:1fr;gap:19px;margin-top:27px;padding:22px 0 6px}
+  .recipe{display:grid;grid-template-columns:minmax(0,1fr) min(36%,210px);gap:5px 3%;align-items:center}
+  #tutor .question{max-width:none}
+  .recipe .pancakes{grid-area:1/2/4/3;width:100%;margin:0}
+  #tutor h2{margin:4px 0}
+}
+@media(max-width:580px){
+  #tutor .question{grid-column:1/-1;font-size:19px}
+  #tutor h2{font-size:clamp(29px,7.9vw,38px)}
+  #tutor .kicker{font-size:11px;letter-spacing:.05em;gap:6px}
+  #tutor .kicker::before{width:14px}
+  .recipe .pancakes{grid-area:1/2/3/3}
+  .case .quote{padding:4px 0 12px}
+  .case h3{padding-top:13px}
+  #tutor legend{font-size:15px}
+}
+@media(max-width:375px){
+  nav{gap:10px;font-size:13px}
+}
+@media(forced-colors:active){
+  .choices input:checked+label{text-decoration:underline double;text-underline-offset:4px}
+  .choices input:focus-visible+label{outline-color:Highlight}
+  .pancakes{forced-color-adjust:none}
+}
+@media print{#tutor{display:none}}
 </style>
 </head>
 <body>
 <header>
   <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" viewBox="0 0 35 31" fill="currentColor"><path fill-rule="evenodd" d="M1 7H9V30H1ZM2.5 10.1H7.5V11.9H2.5ZM11 1H19V30H11ZM12.5 5.1H17.5V6.9H12.5ZM12.5 23.1H17.5V24.9H12.5ZM21 7L28 5 35 28 28 30ZM24 12L28.6 10.7 29.1 12.4 24.5 13.7ZM27.3 23.4L32 22.1 32.5 23.8 27.8 25.1Z"/></svg>Study Plan</div>
-  <nav aria-label="Main"><a href="#fieldbooks">Fieldbooks</a><a href="#lessons">Lessons</a><a href="https://github.com/PeteAndrews1289/study-plan">GitHub ↗</a></nav>
+  <nav aria-label="Main"><a href="#fieldbooks">Fieldbooks</a><a href="#lessons">Lessons</a><a href="#tutor">Tutor</a><a href="https://github.com/PeteAndrews1289/study-plan">GitHub ↗</a></nav>
 </header>
 <main>
   <section class="hero" aria-labelledby="featured">
@@ -237,6 +287,112 @@ footer{padding:13px 0 34px;gap:8px;flex-wrap:wrap}
           <li><a class="entry" href="examples/python-with-ai.html"><div><h3>Read Python written by AI</h3><div class="time">Programming · 15 weekdays, 7½ hours total</div></div><time class="minutes" datetime="PT30M"><span class="sr-only">First session </span>30 min</time></a></li>
         </ul>
       </div>
+    </div>
+  </section>
+  <section id="tutor" aria-labelledby="answers">
+    <div class="recipe">
+      <div class="kicker">How the tutor adapts</div>
+      <h2 id="answers">They all got <em>180 g.</em></h2>
+      <p class="question">Two pancakes need 60 g of flour. How much for six?</p>
+      <svg class="pancakes" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 225" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+        <defs>
+          <pattern id="batter-check" patternUnits="userSpaceOnUse" width="30" height="23">
+            <path d="M6 0V23M0 5H30" stroke="#749eaa" stroke-opacity=".43" stroke-width="10"/>
+            <path d="M15 0V23M0 13H30" stroke="#476d78" opacity=".55"/>
+          </pattern>
+          <pattern id="batter-dots" patternUnits="userSpaceOnUse" width="7" height="7"><path d="M1 1h.2M4 5h.2" stroke="#9e371e" stroke-width="1.6"/></pattern>
+          <pattern id="batter-ink" patternUnits="userSpaceOnUse" width="4" height="6" patternTransform="rotate(27)"><path d="M1 0V6" stroke="#183731" stroke-width="1.4"/></pattern>
+        </defs>
+        <g transform="translate(128 8) rotate(12)">
+          <path fill="#b9cdc7" d="M-4 155l2 11 216 2 3-9Z"/>
+          <path fill="#f8f1db" d="M0 2Q74 4 219 0l-2 161-221-1Z"/>
+          <path fill="url(#batter-check)" d="M0 2Q74 4 219 0l-2 161-221-1Z"/>
+          <path fill="none" stroke="#476d78" d="M212 2l-1 154-210-1m-5 5 220 1"/>
+        </g>
+        <ellipse cx="208" cy="154" rx="135" ry="48" fill="#183731" opacity=".19"/>
+        <g stroke="#153f38" stroke-width="2.3">
+          <path fill="#97b6aa" d="M54 118C66 228 332 220 342 119Z"/>
+          <path fill="url(#batter-ink)" d="M130 184C182 201 314 194 340 130Q301 193 130 184Z"/>
+          <ellipse fill="#fffae7" cx="198" cy="117" rx="144" ry="69"/>
+          <ellipse fill="none" cx="198" cy="117" rx="138" ry="64"/>
+          <ellipse fill="none" cx="198" cy="117" rx="129" ry="59" stroke-width="4" stroke-dasharray="1 8"/>
+          <ellipse fill="#ebe7c9" cx="198" cy="117" rx="120" ry="53" stroke-width="1.6"/>
+        </g>
+        <ellipse cx="211" cy="121" rx="105" ry="43" fill="#7b3825" opacity=".26"/>
+        <g stroke="#76371f" stroke-width="2.3">
+          <path fill="#ffcf75" d="M96 101Q90 125 113 137C140 153 173 156 208 156Q275 153 298 130Q312 118 302 96Z"/>
+          <path fill="#df7a35" d="M97 98C112 49 288 42 304 99C309 123 263 143 205 143C152 145 92 128 97 98Z"/>
+          <path fill="#ffdd91" d="M92 76Q88 96 109 109C153 139 260 137 289 102Q301 92 295 72Z"/>
+          <path fill="#f8ad4f" d="M92 74C96 53 132 38 164 35Q206 28 252 41C273 47 297 60 296 78C295 101 251 118 204 118C144 120 90 102 92 74Z"/>
+        </g>
+        <path fill="#d96d30" d="M112 66C132 49 160 43 197 42Q236 40 266 59Q259 61 278 70Q293 81 266 96C220 122 129 108 109 85Q101 74 120 70Z"/>
+        <path fill="url(#batter-dots)" d="M101 77Q103 57 158 44Q104 77 145 94Q210 124 287 78Q285 109 208 115C148 118 101 95 101 77M199 119Q266 119 294 88Q281 125 197 129Zm6 25Q270 141 301 114Q281 150 206 154Z"/>
+        <path fill="none" stroke="#fff0ae" stroke-width="3" d="M109 61q19-17 51-20m8-1 9-1m-76 57q2 6 15 12m8 4 7 3m-24 11q7 7 19 12"/>
+        <path fill="none" stroke="#9e371e" stroke-width="2.6" d="M138 58h1m-8 7 3-1m-15 16h1m23 9 2 1m10 3h.3m41 6 3-1m9 4h.2m38-48h1m23 20 3 1m-119 44h1m29 5h.1m-47 17h1m32 6 3 1m21 1h1"/>
+        <path fill="#aa421f" stroke="#82331f" stroke-width="1.9" d="M149 74C143 65 168 61 186 61Q205 47 234 61C246 68 230 70 251 76C277 82 256 89 269 98Q274 105 270 117C266 123 262 120 263 113Q264 102 254 101C233 97 252 108 247 123Q244 130 248 141C248 150 270 143 268 151C265 159 224 165 218 157Q215 152 231 150C237 149 231 132 234 126C238 110 222 101 212 95Q204 88 184 90C159 92 179 81 163 81Q153 81 149 74Z"/>
+        <path stroke="#ffbe53" stroke-width="3" fill="none" d="M155 71q2-3 11-4m35 18q15-2 23 5m13 20q4 5 1 16m0 6v3m31-28-1 7m-43 41 11-1"/>
+        <path fill="#74301e" d="M157 75l36-19 47 13-33 15Z"/>
+        <g stroke="#76371f" stroke-width="2">
+          <path fill="#ffcf51" d="M162 59l69-7-1 14-25 14-43-9Z"/>
+          <path fill="#fff2a0" d="M162 59l25-15 44 8-26 15Z"/>
+          <path fill="#ef9d34" d="M205 67v13l25-14 1-14Z"/>
+        </g>
+        <path stroke="#fff9d5" stroke-width="3" d="M170 58l18-11 22 4" fill="none"/>
+        <path fill="#305c56" opacity=".21" d="M14 195l51-29q35-6 57 14-13 19-64 7l-32 15q-18 6-12-7Z"/>
+        <g stroke="#153f38" stroke-width="2.2">
+          <path fill="#75a796" d="M43 142l4 27q3 13 31 13 27 0 32-15l2-25Z"/>
+          <path fill="#175a4a" d="M87 148q-1 27-19 33 34 3 42-14l2-25Z"/>
+          <ellipse fill="#fffae7" cx="77.5" cy="142" rx="34.5" ry="14"/>
+          <path fill="#b6cebe" d="M49 145L12 181C1 192 14 198 21 193l41-42Z"/>
+          <path fill="#fffbed" d="M50 144q4-12 11-13 4-9 10-8 9-10 19 2 10 2 11 11l6 8q-26 16-57 0Z"/>
+          <path fill="none" stroke-width="3.5" d="M16 187l3-3"/>
+        </g>
+        <path fill="url(#batter-ink)" d="M67 151q31-7 22-25l15 18q-6 7-37 7Z" opacity=".64"/>
+        <path stroke="#fdf8df" stroke-width="3" d="M57 163l2 8m4 2h1m-36 4 19-18"/>
+        <path fill="none" stroke="#476d78" stroke-width="2.2" d="M67 136h.2m7-6h1m2 11h.3m-38 47h.4m8-11h1m-2 13h2m9-4h.2m7 6h1m16-3h1m-9 9h.2"/>
+      </svg>
+    </div>
+    <div>
+      <fieldset>
+        <legend>Choose a fictional learner to see the next question.</legend>
+        <div class="choices">
+          <input type="radio" name="learner" class="sr-only" id="who-ada" checked><label for="who-ada">Ada</label>
+          <input type="radio" name="learner" class="sr-only" id="who-ben"><label for="who-ben">Ben</label>
+          <input type="radio" name="learner" class="sr-only" id="who-cleo"><label for="who-cleo">Cleo</label>
+          <input type="radio" name="learner" class="sr-only" id="who-drew"><label for="who-drew">Drew</label>
+          <div class="paths" aria-live="polite" aria-atomic="true">
+            <article class="case ada">
+              <p class="how">Ada felt unsure and got it right on the first try.</p>
+              <p class="quote">“I tripled the flour.”</p>
+              <h3>Ada’s warm-up · 1 min</h3>
+              <blockquote>Three rolls need 45 g of oats. How many grams do nine rolls need? Explain why, without hints.</blockquote>
+              <p>Ada tripled one batch correctly. Can she explain why it works with another ingredient before trying a smaller batch?</p>
+            </article>
+            <article class="case ben">
+              <p class="how">Ben asked for a hint before answering.</p>
+              <p class="quote">“The hint helped me get 30 per pancake.”</p>
+              <h3>Ben’s warm-up · 1 min</h3>
+              <blockquote>Four rolls need 32 g of seeds. How many grams do six rolls need? Try without a hint and say how you started.</blockquote>
+              <p>The hint told Ben to find the amount for one pancake. This time he has to choose the first step himself.</p>
+            </article>
+            <article class="case cleo">
+              <p class="how">Cleo felt confident, tried 360 g, then used a hint.</p>
+              <p class="quote">“I counted the pair as one.”</p>
+              <h3>Cleo’s warm-up · 1 min</h3>
+              <blockquote>Three buns use 24 g of butter. For six buns, would you multiply 24 g by six or scale by the change in batch size? Predict the grams and explain why.</blockquote>
+              <p class="mistake"><strong>What the tutor missed.</strong> It claimed Cleo counted three pairs to get 180 g. She never said how she corrected it. The tutor should have asked.</p>
+            </article>
+            <article class="case drew">
+              <p class="how">Drew solved it without help and skipped the confidence rating.</p>
+              <p class="quote">“Six is three pairs.”</p>
+              <h3>Drew’s warm-up · 1 min</h3>
+              <blockquote>Two rolls use 18 g of butter. How many grams do five rolls need? Explain how you handle the extra roll unaided.</blockquote>
+              <p>Five rolls leave one without a partner. The new question tests whether Drew can adapt the pairing method.</p>
+            </article>
+          </div>
+        </div>
+      </fieldset>
+      <p class="notes-link">Each learner had five minutes. <a href="https://github.com/PeteAndrews1289/study-plan/blob/main/docs/tutor-evaluation.md">See how we rated the drafts ↗</a></p>
     </div>
   </section>
   <aside><strong>Where your work goes</strong><p>The examples open without signing in. Workbooks can save answers in this browser. Try fictional details on a shared device. The optional voice recorder keeps audio in this tab until you discard it or leave the task. These demos use prepared feedback and make no AI calls. For your own course or an AI review, <a href="https://github.com/PeteAndrews1289/study-plan/blob/main/docs/setup.md">see the setup guide</a>.</p></aside>

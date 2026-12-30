@@ -40,6 +40,34 @@ class KeyboardAccess(unittest.TestCase):
         expect(self.button(action)).to_be_focused()
         self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
 
+    def test_four_openings_come_from_the_published_fictional_drafts(self):
+        p = self.page
+        p.goto((ROOT / "site/index.html").as_uri() + "#tutor")
+        drafts = json.loads((ROOT / "tests/fixtures/first_drafts.json").read_text(encoding="utf-8"))
+        self.assertEqual(p.locator("#tutor input").count(), 4)
+        for width in (320, 390, 768, 1240):
+            p.set_viewport_size({"width": width, "height": 810})
+            p.emulate_media(forced_colors="active" if width == 768 else "none")
+            p.get_by_role("radio", name="Ada").focus()
+            for index, name in enumerate(("Ada", "Ben", "Cleo", "Drew")):
+                if index:
+                    p.keyboard.press("ArrowRight")
+                current = p.get_by_role("radio", name=name)
+                expect(current).to_be_checked()
+                expect(current).to_be_focused()
+                item = p.locator("#tutor .case:visible")
+                self.assertEqual(item.count(), 1)
+                expected = drafts[name]["next"][drafts[name]["mode"]]
+                self.assertEqual(item.locator("blockquote").inner_text(), expected)
+                self.assertEqual(item.locator(".mistake").count(), int(name == "Cleo"))
+                self.assertTrue(p.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+            p.keyboard.press("ArrowRight")
+            expect(p.get_by_role("radio", name="Ada")).to_be_checked()
+            p.locator('label[for="who-ben"]').click()
+            expect(p.get_by_role("radio", name="Ben")).to_be_checked()
+            p.locator('label[for="who-ada"]').click()
+        self.assertEqual(p.evaluate("localStorage.length"), 0)
+
     def test_gallery_links_name_their_workbooks(self):
         self.page.goto((ROOT / "site/index.html").as_uri())
         for subject in ("map", "shape", "graph"):

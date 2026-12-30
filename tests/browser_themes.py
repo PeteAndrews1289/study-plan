@@ -210,6 +210,60 @@ class WorkbookThemes(unittest.TestCase):
         p.evaluate("window.dispatchEvent(new Event('afterprint'))")
         self.assertIn(sessions[0][5], p.locator(".day .check").inner_text())
 
+    def assert_same_ink(self, selector, count):
+        styles = self.page.locator(selector + ":visible").evaluate_all("""els => els.map(el => {
+            const s = getComputedStyle(el);
+            return [s.backgroundColor, s.color, s.borderColor, s.boxShadow];
+        })""")
+        self.assertEqual(len(styles), count)
+        self.assertEqual(styles, [styles[0]] * count)
+
+    def test_print_hides_keyboard_focus_on_a_selected_answer(self):
+        self.open("archive")
+        p = self.page
+        p.click("#lesson")
+        for name in ("Next step", "Continue"):
+            p.get_by_role("button", name=name).click()
+        chosen = p.locator(".panel .choice").nth(1)
+        chosen.press("Space")
+        self.assertTrue(chosen.evaluate("el => el.matches(':focus-visible')"))
+        p.emulate_media(media="print")
+        self.assert_same_ink(".panel .choice", 3)
+        self.assertEqual(chosen.evaluate("el => getComputedStyle(el).outlineStyle"), "none")
+
+    def test_print_keeps_mock_options_indistinguishable_after_a_choice(self):
+        self.open("mock-exam")
+        p = self.page
+        p.click("#lesson")
+        p.get_by_role("button", name="Practice without timer").click()
+        chosen = p.locator(".mock-choice input").first
+        chosen.check()
+        p.emulate_media(media="print")
+        self.assertTrue(chosen.is_hidden())
+        self.assert_same_ink(".mock-choice", 3)
+        p.emulate_media(media="screen")
+        self.assertTrue(chosen.is_checked())
+
+    def test_print_keeps_map_pins_without_highlighting_the_selected_place_or_solution(self):
+        self.open("visuals/atlas")
+        p = self.page
+        p.click("#lesson")
+        p.get_by_role("button", name="Locate Bordeaux").click()
+        for _ in range(2):
+            p.get_by_role("button", name="Next step").click()
+        p.click(".instrument-note summary")
+        note = p.locator(".instrument-note p")
+        self.assertIn("Choose Bordeaux", note.inner_text())
+        p.emulate_media(media="print")
+        self.assertTrue(note.is_hidden())
+        self.assertTrue(p.locator(".atlas-info").is_hidden())
+        for selector in (".atlas-pin", ".atlas-row", ".atlas-pin span", ".atlas-row b", ".atlas-name"):
+            with self.subTest(selector=selector):
+                self.assert_same_ink(selector, 5)
+        p.emulate_media(media="screen")
+        self.assertTrue(note.is_visible())
+        self.assertIn("Bordeaux", p.inner_text(".atlas-info"))
+
     def test_print_leaves_room_for_a_fresh_answer(self):
         self.open("market")
         p = self.page

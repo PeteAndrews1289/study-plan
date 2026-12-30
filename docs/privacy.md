@@ -45,6 +45,10 @@ A failed or rejected review may already have reached the provider. Retrying can 
 | **Record** | Requests the microphone for optional rehearsal. A take stays in the tab. Discard it or leave, hide or reload the step. Audio is excluded from reviews and backups. Typed responses can be saved. Manage microphone permission in your browser. |
 | **Export to calendar** | Creates a local `.ics` with event title, dates, times and durations. Keep **Study session** as the title for discretion. Check sharing settings before importing. Delete imported events separately. |
 
+## Before printing
+
+Review the actual print preview. Older workbooks could show which option you selected, include an expanded explanation or hide a warning about an unverified source. Updating the installed skill does not rewrite an existing HTML file. [Update a copy](setup.md#backups-updates-and-removal) before sharing any pages. A course title, prompt or schedule can contain personal details. Browser headers may also include a filename or address.
+
 ## Remove your copies
 
 1. Back up anything you want to keep. Stop launchers and close workbook tabs.

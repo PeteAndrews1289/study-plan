@@ -260,6 +260,22 @@ section,p,h3,summary,label,.trace strong,.feedback{overflow-wrap:anywhere}
 @media print{.day button,#saveAlert{display:none}.day{break-inside:avoid}}
 .report .tutorCard{margin:15px 0 0;color:var(--ink)}
 .report .tutorCard p{white-space:pre-wrap}
+.tutor-sheet{display:grid;gap:18px 34px;padding:19px 0 0;border-top:1px solid var(--rule);margin:22px 0 8px}
+.tutor-sheet>div{min-width:0;overflow-wrap:anywhere}
+.tutor-sheet .label{margin:0 0 10px}
+.tutor-sheet .observed{font:400 22px/1.3 var(--display);letter-spacing:-.015em}
+.tutor-sheet p{max-width:62ch;white-space:pre-wrap}
+.tutor-sheet strong{display:block;margin:12px 0 3px;font-size:15px}
+.tutor-sheet .plain{min-height:44px}
+.tutor-sheet>div+div{border-left:2px solid var(--mark);padding-left:16px}
+.report details.result-opening{padding:0;margin:10px 0 0;border-top:1px solid var(--line)}
+.result-opening summary{padding:12px 0;min-height:44px}
+.result-opening p{margin:4px 0 12px;max-width:64ch}
+@media(min-width:800px){
+  .report .tutor-sheet{grid-template-columns:1.08fr 1fr}
+  .report .tutor-sheet>div+div{padding-left:26px;border-left:1px solid var(--rule)}
+}
+body[data-study] .tutorCard .tutor-sheet :focus-visible{outline-color:var(--green)}
 .report .tutorCard strong{display:block;margin:12px 0 2px;color:var(--green)}
 .report .tutorCard .nextMinutes{display:block;max-width:100%;margin:6px 0;padding:7px;border-radius:3px;color:var(--ink);background:#fff}
 .report .tutorCard .review[hidden]{display:none}
@@ -283,7 +299,7 @@ body[data-study] .report .tutorCard :focus-visible{outline-color:var(--green)}
 .profile-brief,.profile-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .profile-brief{border-block:1px solid var(--line);margin:24px 0;padding:16px 0}
 .profile-brief .sub,.profile-note p,.profile-next p,.profile-controls p{margin-top:6px}
-.profile-layout{display:grid;grid-template-columns:minmax(270px, .84fr) minmax(0,1.36fr);gap:clamp(18px,4vw,45px);align-items:start;margin:24px 0}
+.profile-layout{display:grid;grid-template-columns:minmax(0,1.36fr) minmax(270px, .84fr);gap:clamp(18px,4vw,45px);align-items:start;margin:24px 0}
 .profile-layout aside,.profile-note,.profile-next{min-width:0;border:1px solid var(--line);background:var(--white);border-radius:14px;padding:clamp(16px,2vw,24px);overflow-wrap:anywhere}
 .profile-next{background:var(--pale);margin-bottom:22px}
 .profile-layout h2{font-size:32px;letter-spacing:-.035em;margin:0 0 12px}
@@ -292,11 +308,35 @@ body[data-study] .report .tutorCard :focus-visible{outline-color:var(--green)}
 .profile-layout .profile summary{font:400 26px/1.2 Georgia,serif;letter-spacing:-.035em}
 .profile-layout .actions{gap:12px;margin-top:14px}
 .profile-layout .btn{padding:9px 15px;font-size:15px}
-.profile-layout .profile-tag{color:#735116;padding:4px 10px;border-radius:15px;background:#fcf0d2;font-size:14px;font-weight:650}
-.profile-layout .corrected,.profile-layout .confirmed{background:var(--pale);color:var(--green)}
-.profile-idea{border-left:3px solid #ce942c;background:#f9f5e8;padding:12px 16px;margin:16px 0}
-.profile-idea.confirmed,.profile-idea.corrected{border-color:var(--green)}
-.profile-idea strong{font-size:14px}
+.profile-layout .profile-tag{font:600 13px/1.45 system-ui,sans-serif;color:var(--mark);border-bottom:1px dotted currentColor}
+.profile-layout .profile-tag:is(.confirmed,.corrected){color:var(--green);border-bottom-style:solid}
+.profile-heading .label{overflow-wrap:anywhere}
+.profile-nav{margin-top:8px}
+.profile-nav .profile-row{gap:20px}
+.profile-nav button,.profile-layout .actions button{min-height:44px}
+.profile-nav+.profile-layout{margin-top:10px}
+.profile-layout>section{min-width:0}
+.profile-layout summary{padding:7px 0}
+.profile-layout .profile summary{padding-top:0}
+.profile-layout textarea{width:100%;padding:9px 11px;resize:vertical}
+.profile-layout .profile label{font-size:14px}
+.profile-layout aside,.profile-layout .profile-edit{scroll-margin-block:20px}
+.profile-layout .profile-next h3{font:400 clamp(23px,2.4vw,31px)/1.16 var(--display);letter-spacing:-.03em}
+.profile-layout .profile-next p{max-width:64ch}
+.profile-layout .profile-next .sub{line-height:1.46}
+.profile-layout .profile-note .label{margin:0}
+.profile-note h3{margin:8px 0 0}
+.profile-note details{margin-top:8px}
+.profile-layout .profile-next .actions{margin-top:12px}
+.profile-layout .profile-edit .actions{margin-top:10px}
+.profile-layout .profile-edit select{margin-bottom:8px}
+.profile-edit .correction-preview{padding:9px 14px 12px;border-block:1px solid var(--line);background:var(--quiet)}
+.correction-preview .label{margin:0}
+.correction-preview .prompt{font:400 18px/1.4 var(--display)}
+.profile-idea{border-left:2px solid var(--mark);padding:1px 0 3px 16px;margin:10px 0 16px}
+.profile-idea:is(.confirmed,.corrected){border-color:var(--green)}
+.profile-idea strong{font-size:14px;color:var(--muted)}
+.profile-idea p.output{padding:0;margin:4px 0 0;background:none;font:400 20px/1.36 var(--display);color:var(--ink)}
 .profile-edit,.profile-controls{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .profile-layout select{font:inherit;font-weight:450;width:100%;border:1px solid #98b7a9;color:var(--ink);padding:10px;background:white;border-radius:8px;margin:6px 0 14px}
 .profile-layout .output{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -1019,21 +1059,25 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
 }
 @media print{
   .lesson .source-print{width:47%;break-inside:avoid}
-  body[data-study] .lesson :is(.reveal-note,.prior-records){display:none}
+  body[data-study] .lesson :is(.reveal-note,.prior-records,.instrument-note){display:none}
 }
 
 @media print{
   @page{margin:15mm}
   body[data-study]{--page:white;--ink:#171717;--green:#222;--line:#999;--muted:#444;--pale:#eee;background:white;font-size:11pt}
   body[data-study] main{padding:0;width:100%}
-  body[data-study] :is(header,footer,.rail,.actions,.btn,.plain,button:not(.choice,.atlas-row),#saveAlert,#liveStatus,.profile,.profile-brief,.profile-layout,.memory-page,.tutorCard,.schedule-panel,.calendar-panel,.strip,.bookplate,.schedule-editor,.private,.output,.worked,.teach-preview){display:none}
+  body[data-study] :is(header,footer,.rail,.actions,.btn,.plain,button:not(.choice,.atlas-row,.atlas-pin),#saveAlert,#liveStatus,.profile,.profile-brief,.profile-layout,.memory-page,.tutorCard,.schedule-panel,.calendar-panel,.strip,.bookplate,.schedule-editor,.private,.output,.worked,.teach-preview){display:none}
   /* A classroom handout should not include saved responses, assessment keys or private reviews. */
   body[data-study] #view[data-page=history]>*,
-  body[data-study] .lesson :is(.feedback,.confidence,.checklist,.reviewnote),
+  body[data-study] .lesson :is(.feedback:not(.source-warning),.source-warning .evidence-notes,.confidence,.checklist,.reviewnote),
   body[data-study] :is(.mock-debrief,.mock-head,.mock-track,.mock-timing,.mock-clock,.profile){display:none}
   body[data-study] :is(.mock-session:has(.mock-debrief),#view[data-page=history])::before{content:"Study Plan · Private record omitted. Open Plan to print the schedule or a lesson to print the current exercise.";display:block}
-  body[data-study] .atlas button.atlas-row{display:grid}
-  body[data-study] .atlas .atlas-pin{display:grid}
+  /* Keep the distance origin and numbered points, without singling out the last place explored. */
+  body[data-study] .atlas .atlas-info{display:none}
+  body[data-study] .atlas button:is(.atlas-row,.atlas-pin){display:grid;outline:none;transition:none}
+  body[data-study] .atlas button.atlas-row:is(:hover,[aria-pressed=true]){background:none;box-shadow:none}
+  body[data-study] .atlas :is(.atlas-pin span,.atlas-row b){background:#165b54}
+  body[data-study] .atlas .atlas-current{background:#fffdf3bf;color:#183838}
   body[data-study] .atlas-compare select{display:block}
   body[data-study] .hero,body[data-study] .overview,body[data-study] .lesson{display:block}
   body[data-study] .overview .timebox{border-top:0;margin:10px 0}
@@ -1045,7 +1089,7 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
   body[data-study] .day p{grid-column:auto;font-size:10pt}
   body[data-study] h1,body[data-study] .hero .cover-copy h1,body[data-study] .overview h1{font-size:28pt}
   body[data-study] :is(pre,.program,.program .string,.program .number,.choice){background:white;color:black}
-  body[data-study] :is(.lesson .choice,.lesson .choice.selected,.lesson .choice[aria-pressed=true],.mock-input .mock-choice:has(:checked)){background:none;color:black;box-shadow:none;border-color:#888}
+  body[data-study] :is(.lesson .choice,.lesson .choice.selected,.lesson .choice[aria-pressed=true],.mock-input .mock-choice){background:none;color:black;box-shadow:none;border-color:#888;outline:none;transition:none}
   body[data-study] :is(.program,.phrasebook,.atlas,.explorer,.visual-study){break-inside:avoid}
   body[data-study] :is(textarea,input:not([type=range])){visibility:hidden}
   body[data-study] label:has(textarea),body[data-study] label:has(input:not([type])){border-bottom:1px solid #999}
@@ -2115,6 +2159,9 @@ function pendingDecision(i){
   return decisions().slice().reverse().find(d=>d.targetLesson===i+1&&
     lessonChecks(d.lesson-1)[d.check-1]?.eligible);
 }
+function practicePrompt(task,approach){
+  return task.title+' · '+approaches[approach][1];
+}
 function adjustedOpening(i){
   const d=log()[i]?log()[i].profileOpening:pendingDecision(i);
   if(!d)return null;
@@ -2122,12 +2169,14 @@ function adjustedOpening(i){
   if(!item?.eligible)return null;
   const task=item.task;
   const dismissed=d.status==='dismissed';
-  const [title,move]=dismissed?['Try a fresh check','Try this task again without a cue. Explain your first decision and what you would check.']:
-    approaches[d.approach||'trace'];
+  const method=d.approach||'trace';
+  const title=dismissed?'Try a fresh check':approaches[method][0];
+  const prompt=dismissed?task.title+' · Try this task again without a cue. Explain your first decision and what you would check.':
+    practicePrompt(task,method);
   return {kind:'opening',target:task.objectiveId,label:'Practice',title,minutes:path.lessons[i].openingMinutes,
     reason:dismissed?'You dismissed a suggestion. This check leaves the cause open.':
       'You corrected the suggestion for lesson '+d.lesson+'. This check uses the practice you chose.',
-    prompt:task.title+' · '+move,example:task,personalized:true};
+    prompt,example:task,personalized:true};
 }
 function correctionTarget(coach){
   const c=coach?.correction;
@@ -2212,7 +2261,9 @@ function evidenceCard(parent,item){
   add(card,'h3','',task.title);
   const goal=course.objectives?.find(o=>o.id===task.objectiveId);
   if(goal)add(card,'p','sub',goal.area+' · '+goal.label);
-  const proof=details(card,'What happened');
+  const observed=task.kind==='practice'?'Self-check':a.shown?'Solution viewed':
+    a.hint?'Hint used':a.tries.length>1?'Retried':a.ok?'First try correct':'First try missed';
+  const proof=details(card,observed+' · See your work');
   const route=log()[lesson-1].diagnostic?.route;
   if(route)add(proof,'p','sub','Starting route · '+({guided:'Guided example',practice:'Focused practice',challenge:'New challenge'}[route]||route));
   add(proof,'p','',task.prompt);
@@ -2258,8 +2309,18 @@ function evidenceCard(parent,item){
   for(const [key,value] of Object.entries(approaches))add(method,'option','',value[0]).value=key;
   method.value=obs.approach||(task.kind==='practice'?'demonstrate':'trace');
   const target=log().findIndex(r=>!r);
-  add(edit,'p','sub',target<0?'All sessions have started. Only your profile will change.':
-    'This adjusts the '+path.lessons[target].openingMinutes+' min opening of lesson '+(target+1)+'. A full tutor review can use your explanation. Started lessons stay intact.');
+  if(target<0){
+    add(edit,'p','sub','All sessions have started. Only your profile will change.');
+  }else{
+    const preview=add(edit,'div','correction-preview');
+    add(preview,'div','label','Preview   /   Lesson '+(target+1)+' · '+duration(path.lessons[target].openingMinutes));
+    const prompt=add(preview,'p','prompt');
+    prompt.setAttribute('role','status');
+    const show=()=>{prompt.textContent=practicePrompt(task,method.value)};
+    method.onchange=show;
+    show();
+    add(edit,'p','sub','Your choice changes the warm-up when you save. If you request a review, the tutor can use your note. Started lessons stay intact.');
+  }
   const actions=add(edit,'div','actions');
   button(actions,'Save correction',()=>{
     if(!input.value.trim()){input.setCustomValidity('Tell the tutor what to change.');input.reportValidity();return}
@@ -2269,16 +2330,27 @@ function evidenceCard(parent,item){
 }
 function profilePage(message='',key='',previous=''){
   screen('history');page='profile';save();
-  const head=add(view,'div','profile-row');
-  add(head,'div','label','Progress   /   '+path.name);
-  button(head,'← Back to progress',historyPage,'plain');
-  add(view,'h1','','Your learner profile');
-  add(view,'p','sub','Only for this path. Changes guide practice and leave your grades and attempts intact.');
+  const heading=add(view,'div','record-heading profile-heading');
+  const name=add(heading,'div');
+  add(name,'div','label','Progress   /   '+path.name);
+  add(name,'h1','','Your learner profile');
+  showBookplate(heading);
+  const head=add(view,'div','profile-row profile-nav');
+  add(head,'p','sub','Changes guide this path. Your past answers and scores stay the same.');
+  const links=add(head,'div','profile-row');
+  button(links,'Edit my details',()=>{
+    const fields=side.querySelector('details.profile');
+    fields.open=true;
+    fields.querySelector('textarea').focus({preventScroll:true});
+    fields.scrollIntoView({block:'start'});
+  },'plain');
+  button(links,'Back to progress',historyPage,'plain');
   if(message){
     const note=add(view,'p','feedback',message);
     note.setAttribute('role','status');
   }
   const grid=add(view,'div','profile-layout');
+  const main=add(grid,'section');
   const side=add(grid,'aside');
   learnerProfile(side,true);
   const memory=add(side,'div','profile-controls');
@@ -2305,7 +2377,6 @@ function profilePage(message='',key='',previous=''){
     sessionState().personalization={version:1,clearedThrough:countDone(),decisions:[]};
     profilePage('Profile reset. New observations will begin with your next completed lesson.');
   },'plain');
-  const main=add(grid,'section');
   const i=log().findIndex(r=>!r);
   if(i>0&&(i===nextIndex()||pendingDecision(i))){
     const task=stepsFor(i)[0];
@@ -2313,7 +2384,7 @@ function profilePage(message='',key='',previous=''){
     add(upcoming,'div','label','Lesson '+pad(i+1)+'   /   '+task.minutes+' min opening · '+allMinutes(i)+' min total');
     add(upcoming,'h3','',task.title);
     add(upcoming,'p','',task.prompt);
-    if(task.reason)add(upcoming,'p','sub',task.reason);
+    if(task.reason)add(upcoming,'p','sub',task.planNote||task.reason);
     if(previous&&previous!==task.prompt)add(details(upcoming,'Compare with the previous opening'),'p','',previous);
     if(task.personalized&&decisions().filter(d=>d.targetLesson===i+1).length>1)
       add(upcoming,'p','sub','The most recent adjustment sets the opening. Other corrections remain available to your tutor.');
@@ -2322,7 +2393,7 @@ function profilePage(message='',key='',previous=''){
   }else if(i>0){
     add(main,'p','sub','Your current lesson is underway. Finish it to see the next opening. Corrections can still guide lesson '+(i+1)+'.');
   }
-  add(main,'h2','','What might help');
+  add(main,'h2','','Notes on your work');
   const rows=profileRows().reverse();
   if(!rows.length)add(main,'p','sub','No active observations. Finish a check to get a practice suggestion.');
   if(rows.length>1){
@@ -4877,7 +4948,20 @@ function stepsFor(i){
   if(gap)return [gapOpening(i,gap),...unit.steps];
   const recall=plannedRecall(i);
   if(recall)return [recallOpening(i,recall),...unit.steps];
-  const coach=log()[i]?path.lessons[i-1].tutor:currentCoach(i-1);
+  const entry=log()[i],coach=entry?path.lessons[i-1].tutor:currentCoach(i-1);
+  // A started warm-up keeps its original note. Recheck its source before
+  // replaying a tutor's advice or choosing a different exercise for that note.
+  if(entry&&course.claims&&!entry.neutralOpening){
+    const id=entry.attempts[0].warmup?.objectiveId;
+    const ref=entry.profileOpening||coach?.correction;
+    const prior=ref?lessonChecks(ref.lesson-1)[ref.check-1]?.task:
+      id&&resolvedSteps(i-1).filter(task=>task.objectiveId===id).at(-1);
+    if((coach?.adapted&&reviewNeedsSourceCheck(i-1))||(prior&&sourceIssue(prior))){
+      return [{kind:'opening',label:'Practice',minutes:unit.openingMinutes,onHold:true,
+        title:'Warm-up on hold',reason:'A source behind this warm-up needs checking.',
+        prompt:'Continue to the next activity. This warm-up is ungraded.'},...unit.steps];
+    }
+  }
   const last=verdict(i-1);
   if(neutralOpening(i)){
     return [{kind:'opening',label:'Practice',minutes:unit.openingMinutes,
@@ -4893,9 +4977,13 @@ function stepsFor(i){
     }
     return [opening,...unit.steps];
   }
-  if(coach?.adapted)return [{kind:'opening',target:plan?.objectiveId||correctionTarget(coach),label:coach.mode==='review'?'Revisit':'Apply',minutes:unit.openingMinutes,
-    title:coach.mode==='review'?'Practice the key decision':'Try a new challenge',reason:plan?plan.reason+' '+coach.plan:coach.plan,
-    prompt:coach.mode==='review'?unit.review:unit.advance},...unit.steps];
+  if(coach?.adapted){
+    const target=plan?.objectiveId||correctionTarget(coach),review=coach.mode==='review';
+    return [{kind:'opening',target,label:review?'Revisit':'Apply',minutes:unit.openingMinutes,
+      title:mapGoals.get(target)?.label||(review?'Try another example':'Try a new challenge'),
+      reason:plan?plan.reason+' '+coach.plan:coach.plan,planNote:coach.plan,
+      prompt:review?unit.review:unit.advance},...unit.steps];
+  }
   return [{kind:'opening',label:last.advance?'Apply':'Revisit',minutes:unit.openingMinutes,
            title:last.advance?'Try a new case':'Start with a review',reason:last.reason,
            prompt:last.advance?unit.advance:unit.revised?unit.review:(last.focus||unit.review)},...unit.steps];
@@ -4980,16 +5068,16 @@ function userField(parent,target,key,title,placeholder,lines=2){
   input.oninput=()=>{target[key]=input.value;save()};
 }
 function learnerProfile(parent,full=false){
-  const prefs=details(parent,full?'What you told me':'Personalize my lessons');
+  const prefs=details(parent,full?'Your details':'Personalize my lessons');
   if(full)prefs.open=true;
   prefs.className='profile';
-  add(prefs,'p','sub','Optional. Use examples that matter to you. You can correct these details as you learn. Keep private or confidential information out.');
+  add(prefs,'p','sub','Optional. Your next review can use these details. Leave private information out.');
   const data=sessionState().profile??={};
   userField(prefs,data,'goal','What do you want to do independently?',path.detail);
   userField(prefs,data,'project','Which project or situation should we use?',path.name);
   userField(prefs,data,'experience','What can you already do?','Tell me what feels familiar and where you get stuck.');
   userField(prefs,data,'preferences','What helps you learn?','Examples, feedback, pace, tools or access needs');
-  add(prefs,'p','sub','These details guide the next tutor review. Your current lesson will stay intact.');
+  if(!full)add(prefs,'p','sub','Your current lesson will stay intact.');
   if(full)preferenceFields(prefs);
   if(!full&&page==='brief')openProfileButton(add(prefs,'div','actions'));
 }
@@ -5109,9 +5197,14 @@ function ungradedNotice(panel,task){
 }
 // Recheck at interaction time too, in case a tab stayed open past a review date.
 function watchEvidence(panel,task){
-  if(!task.claimIds?.length)return;
+  // A warm-up may depend on a previous lesson's evidence without having
+  // claim IDs of its own. Recheck it on the first interaction after a day change.
+  const opening=course.claims&&current>0&&task.kind==='opening'&&!task.onHold;
+  if(!task.claimIds?.length&&!opening)return;
+  const renderedDay=utcDay();
   const guard=event=>{
-    if(!sourceIssue(task))return;
+    const held=opening&&renderedDay!==utcDay()&&stepsFor(current)[0].onHold;
+    if(!held&&!sourceIssue(task))return;
     event.preventDefault();event.stopImmediatePropagation();
     lesson();
   };
@@ -5182,18 +5275,39 @@ function tutorPanel(parent,i){
     paintReview();refreshTutor();
     return actions;
   }else{
-    if(!currentCoach(i)){
+    const active=currentCoach(i);
+    if(!active){
       add(box,'div','label','Earlier review   /   Lesson '+pad(i+1));
       add(box,'p','sub',reviewNeedsSourceCheck(i)?
         'A source behind this review needs checking. The original feedback stays here for reference.':
         'Your profile has changed. The original review stays in the workbook as history.');
       box=details(box,'Read historical feedback');
     }
-    add(box,'div','label','Tutor feedback   /   Lesson '+pad(i+1));
-    for(const [key,label] of [['observed','What you showed'],['focus','What to work on'],['plan','How this changes the plan'],['verify','Your next check']]){
-      add(box,'strong','',label);
-      add(box,'p','',review[key]);
-    }
+    const sheet=add(box,'div','tutor-sheet');
+    const left=add(sheet,'div');
+    add(left,'div','label','Tutor feedback   /   Lesson '+pad(i+1));
+    add(left,'p','observed',review.observed);
+    add(left,'strong','','What to work on');
+    add(left,'p','',review.focus);
+    // Historical feedback stays readable. Offer a shortcut only for this
+    // exact observation on this lesson, while the learner can still edit it.
+    const suggestion=active&&profileRows().find(item=>item.lesson===i+1&&
+      item.origin==='tutor'&&item.obs.interpretation===review.focus);
+    if(suggestion)button(left,'Check this suggestion',()=>{
+      const key=suggestion.lesson+'-'+suggestion.check;
+      profilePage('',key);
+      const title=byId('check-'+key)?.querySelector('h3');
+      if(title){
+        title.tabIndex=-1;
+        title.focus({preventScroll:true});
+        title.closest('article').scrollIntoView({block:'start'});
+      }
+    },'plain');
+    const right=add(sheet,'div');
+    add(right,'div','label','Plan after review');
+    add(right,'p','',review.plan);
+    add(right,'strong','','Your next check');
+    add(right,'p','',review.verify);
   }
 }
 function showBookplate(parent){
@@ -5738,6 +5852,9 @@ function lesson(index=log()[current].step){
       const note=result.warmup??={objectiveId:task.target,prompt:task.prompt,response:''};
       if(note.objectiveId===task.target&&note.prompt===task.prompt)
         userField(body,note,'response','Your warm-up response · optional','Try it here or note what you did. Saved for review, with no automatic score.');
+    }else if(result.warmup?.response){
+      add(body,'p','sub','Your saved warm-up response · ungraded');
+      add(body,'p','output',result.warmup.response);
     }
     if(current>0){
       const previous=log()[current-1];
@@ -6124,8 +6241,9 @@ function finish(i){
   // A reviewed warm-up belongs to current tutor feedback. Keep unseen checks
   // and any retired prompt out of this summary, including after source expiry.
   if(coach?.adapted&&upcoming===next&&!log()[next]&&!adjusted&&!gap&&!recall&&!neutralOpening(next)){
-    const preview=add(panel,'div','result-notes');
-    add(preview,'strong','','Opening question');
+    const preview=details(panel,'Preview your tutor’s warm-up');
+    preview.className='result-opening';
+    if(coach.adaptation)add(preview,'p','sub',coach.adaptation.reason);
     add(preview,'p','',stepsFor(next)[0].prompt);
   }
   if(!coach&&(!status||plan?.reason||!result.advance)){
@@ -6133,7 +6251,6 @@ function finish(i){
     add(panel,'p','result-notes',reason.endsWith('”')?reason+'.':reason);
   }
   if(gap&&coach)add(panel,'p','result-notes',gapReason(gap));
-  else if(!recall&&!adjusted&&coach?.adaptation)add(panel,'p','result-notes',coach.adaptation.reason);
   recallResult(panel,i);
   totals(panel,stats);
   if(!last&&upcoming===next)teachingPreview(panel);

@@ -2,7 +2,7 @@
 
 **Readiness preview.** Try a [backup](docs/workbook-recovery.md). [Participant and device checks](docs/release-readiness.md) are pending. [Stable downloads](https://github.com/PeteAndrews1289/study-plan/releases/latest).
 
-**[Try the museum lesson](https://peteandrews1289.github.io/study-plan/examples/archive.html)** · [All lessons](https://peteandrews1289.github.io/study-plan/) · [Download v1.0.0-alpha.1](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.1/study-plan-v1.0.0-alpha.1.zip) · [Setup](docs/setup.md)
+**[Try the museum lesson](https://peteandrews1289.github.io/study-plan/examples/archive.html)** · [All lessons](https://peteandrews1289.github.io/study-plan/) · [Compare four learners](https://peteandrews1289.github.io/study-plan/#tutor) · [Download v1.0.0-alpha.1](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.1/study-plan-v1.0.0-alpha.1.zip) · [Setup](docs/setup.md)
 
 Turn a goal and the time you have into a workbook you can keep. In the nine-minute museum lesson, examine an envelope and a notebook. Which date can you defend on a museum label?
 
