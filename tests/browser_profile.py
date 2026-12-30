@@ -288,7 +288,7 @@ class ProfileBrowserTest(unittest.TestCase):
         self.addCleanup(server.shutdown)
         p = self.page
         p.goto(server.origin + server.route)
-        self.click("Learner profile")
+        p.get_by_role("button", name="Learner profile", exact=True).click(timeout=12000)
         self.correct("I need two methods.")
         self.click("Back to progress")
         p.get_by_text("test-adapter.py", exact=False).first.wait_for()
@@ -306,6 +306,10 @@ class ProfileBrowserTest(unittest.TestCase):
         p.locator(".panel textarea").fill("Compare the quantities after each step.")
         saved = report(*read_saved(self.export()))
         self.assertEqual(saved["history"][1]["warmup"]["response"], "Compare the quantities after each step.")
+        # The download can finish before the last keystroke reaches the launcher.
+        p.locator("#saveStatus").filter(has_text="Saved to your private workbook").wait_for(timeout=16000)
+        synced = report(*read_saved(self.file.read_text(encoding="utf-8")))
+        self.assertEqual(synced["history"][1]["warmup"]["response"], saved["history"][1]["warmup"]["response"])
 
 
 if __name__ == "__main__":
