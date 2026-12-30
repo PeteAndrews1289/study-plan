@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.4 · Check the tutor’s suggestion
+
+[Download the project](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.4/study-plan-v0.7.4.zip) · [Standalone skill](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.4/study-plan-skill-v0.7.4.zip) · [Update a copy](docs/setup.md#backups-updates-and-removal)
+
+- Follow a tutor’s suggestion to the matching observation in your learner profile. Preview how a different approach would change the warm-up before saving. A written correction stays available for the next requested review.
+- Keep the title and question of a graded prerequisite check out of early previews, including comparisons between profile changes. This protects the first attempt in the ordinary interface. Questions and keys are still present in the offline file.
+- Preserve a draft response when a source needs rechecking. Affected warm-ups go on hold when reopened or used after the date changes. Earlier feedback is available as history.
+- Print a fresh exercise. Earlier workbooks could distinguish a learner’s choice by its outline, hide a source warning, omit map pins or include a worked solution. Check older printouts before sharing. Update the workbook before printing again.
+
 ## 0.7.3 · Pick up where you left off
 
 [Download the project](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.3/study-plan-v0.7.3.zip) · [Standalone skill](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.3/study-plan-skill-v0.7.3.zip) · [Update a copy](docs/setup.md#backups-updates-and-removal)

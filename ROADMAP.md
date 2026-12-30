@@ -6,9 +6,9 @@
 
 ## Where we are
 
-**v0.7.3 makes it easier to retry a question, return after a break and recover an unsaved draft.** [Try the lessons](https://peteandrews1289.github.io/study-plan/) or [upgrade a copy of your workbook](docs/setup.md#backups-updates-and-removal). The [changelog](CHANGELOG.md) lists the contents of the cumulative release.
+**v0.7.4 connects tutor feedback to the learner’s corrections and protects unseen questions.** [Try the lessons](https://peteandrews1289.github.io/study-plan/) or [upgrade a copy of your workbook](docs/setup.md#backups-updates-and-removal). The [changelog](CHANGELOG.md) lists the contents of the cumulative release.
 
-The [combined release rehearsal](https://github.com/PeteAndrews1289/study-plan/releases/tag/v1.0.0-alpha.1) includes the earlier [learning pilot](https://github.com/PeteAndrews1289/study-plan/releases/tag/v0.8.0-beta.1) and [recovery tools](https://github.com/PeteAndrews1289/study-plan/releases/tag/v0.9.0-beta.1). These previews predate v0.7.3. Independent installation, device and accessibility checks and a study with people returning a week later remain open.
+The [combined release rehearsal](https://github.com/PeteAndrews1289/study-plan/releases/tag/v1.0.0-alpha.1) includes the earlier [learning pilot](https://github.com/PeteAndrews1289/study-plan/releases/tag/v0.8.0-beta.1) and [recovery tools](https://github.com/PeteAndrews1289/study-plan/releases/tag/v0.9.0-beta.1). These previews predate v0.7.4. Independent installation, device and accessibility checks and a study with people returning a week later remain open.
 
 | Milestone | Learner outcome | What would demonstrate it |
 | --- | --- | --- |

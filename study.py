@@ -8,7 +8,7 @@ import stat
 import sys
 import tempfile
 
-VERSION = "0.7.3"
+VERSION = "0.7.4"
 ROOT = Path(__file__).resolve().parent
 SKILL = Path(".agents/skills/study-plan")
 EXAMPLES = ("python-with-ai", "drawing", "spanish", "ang-cyber-board", "market", "storytelling", "pluto", "ratios",

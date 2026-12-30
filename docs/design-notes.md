@@ -24,6 +24,12 @@ For a retry, leave the prediction beside the original choice. **Choose again** p
 
 If storage fails, put the private backup action beside the warning. Check that the reported filename matches the download and the copy holds the latest draft, even when an old server reply arrives after the warning.
 
+## From feedback to a correction
+
+Read the tutor’s observation alongside the plan for the next attempt. If a profile note is still current, **Check this suggestion** focuses the exact check. The selected practice changes the preview while you edit. Cancelling leaves an unstarted lesson alone. Previously unseen checks stay out of the comparison.
+
+On a narrow screen the current warm-up and related notes come before optional personal details. **Edit my details** focuses the first field directly. On desktop compare the two columns. The same controls appear in the same keyboard order.
+
 ## Print and access
 
 Use **Plan → Print full plan** to include every group. The schedule omits the check column because it can contain answers. Printing a lesson leaves room for a fresh response. The print layout suppresses typed answers, profile controls, the feedback panel and the private Progress view. Review the preview before sharing. Custom course titles, prompts and schedules can still include personal details.
@@ -31,5 +37,7 @@ Use **Plan → Print full plan** to include every group. The schedule omits the 
 ## Checks for contributors
 
 Run `python -B tests/browser_themes.py` with the [browser test setup](../CONTRIBUTING.md). It exercises all seven layouts in Chromium, changes the viewport width, uses the keyboard to leave and resume an exercise, and checks the print layout. For a visual check, compare [drawing](../examples/drawing.html) with [Python](../examples/python-with-ai.html), then open a [map lesson](../examples/visuals/atlas.html) on a narrow screen.
+
+Chromium 159 produced 47 PDFs before these print fixes and 47 afterward using fictional work. Selected and blank choices matched in the tested mock exam and museum printouts. The atlas kept five numbered points without highlighting the last inspected place. The 15-session Python plan printed on two pages in both Letter and A4.
 
 The automated checks use simulated screen widths and print media. Actual phone use, assistive technology, physical prints and sessions with independent learners still need observation. Record where a learner hesitates, whether they find their next task without help and whether they can explain the choice.
