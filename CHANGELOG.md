@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Evaluate a tutor’s teaching](docs/teaching-evaluation.md) on 18 fictional learners in matched pairs or apply the detailed rubric to 28 existing lesson histories. Try the offline review desk with four sample replies, add cases for a new subject and inspect failures alongside missing work.
+
 - [Test your reasoning](docs/workbook-guide.md#test-my-reasoning) before checking an answer. Ask a connected tutor or bring a question back from another assistant. Keep your first explanation, up to two questions and later revisions separate. Reviewers can use them to choose the next exercise.
 
 - [Flag a confusing step](docs/workbook-guide.md#flag-an-issue-while-you-study) and choose which comments to share with a tutor.

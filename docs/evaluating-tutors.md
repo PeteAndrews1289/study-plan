@@ -2,7 +2,9 @@
 
 [Earlier trial results](tutor-trials.md) · [Eight new cases and their limitations](transfer-trial.md)
 
-Can a tutor turn the evidence into a useful next lesson? Run the same cases through any assistant that accepts a structured prompt. [The evaluation tool](../tools/evaluate_tutor.py) prepares the requests and tests replies in memory. It uses Python’s standard library, requires no credentials and makes no model or network calls.
+Can a tutor turn the evidence into a useful next lesson? Run the same cases through any assistant that accepts a structured prompt. [The evaluation tool](../tools/evaluate_tutor.py) prepares the requests and tests replies in memory. The export and score commands use Python’s standard library and need no model, credentials or network.
+
+For **alpha.5** see [paired reasoning, whole-lesson ratings and the offline review desk](teaching-evaluation.md). Only the optional `collect` command runs an adapter you supply. The original three ratings below remain available to reproduce earlier trials.
 
 The [original 15 cases](../tests/learner_cases.py) preserve the histories behind the [v0.2 evaluation](tutor-evaluation.md). The published 13/15 describes those particular first drafts. Replaying them tests compatibility. A new teaching result needs new replies and an independent review.
 

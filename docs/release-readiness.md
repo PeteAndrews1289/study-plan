@@ -4,6 +4,8 @@
 
 ## What we have checked
 
+- The [alpha.5 evaluation](teaching-evaluation.md) adds paired reasoning and a detailed lesson review. The four-reply exercise uses invented responses to test the grading process. A fresh cross-model study is still pending.
+
 - [Two assistants continued a course](assistant-handoff.md) in a controlled trial. The [20 fictional cases](tutor-trials.md) show how often a draft still failed the teaching review. A [40-draft local experiment](local-format-trial.md) found no reason to switch formats.
 - An [eight-case transfer trial](transfer-trial.md) found that a two-stage writer still repeated exercises and made mistakes in its keys. Review the teaching independently.
 - The [study rehearsal](learning-study.md) exercises the timer, blind scoring and missing follow-ups. Learner retention remains unmeasured.

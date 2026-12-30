@@ -51,6 +51,9 @@
 
 ## v0.7 · Check the tutor’s judgment
 
+- [x] [Compare explanations behind the same decision](docs/teaching-evaluation.md) and review the lesson a tutor would actually deliver. The alpha.5 development tools support custom subjects and separate first attempts from repairs.
+- [ ] Evaluate fresh responses from different assistants with the revised rubric. Publish the complete denominators, specific failure patterns and limits of each trial.
+
 - [x] [Evaluate fresh replies](docs/tutor-trials.md) on 20 fictional histories. Preserve the failed lessons and score targeted retries separately.
 - [x] [Reserve time for a delayed check](examples/archive.html) and distinguish help, uncertain answers, missing work and sources due for review.
 

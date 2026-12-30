@@ -10,6 +10,8 @@ Build a workbook around your goal and schedule. **Offline**, extract the project
 
 An AI reviewer passed **16 of 20** first Codex drafts for fictional learners. Only **1 of 20** local drafts passed. [See every case](docs/tutor-trials.md) and the [earlier 13 of 15](docs/tutor-evaluation.md). Human learning outcomes remain unmeasured.
 
+[Try reviewing four tutor replies](docs/teaching-evaluation.md#try-the-review-desk) or compare how your assistant responds to the same answer reached in two different ways.
+
 [![A photograph and a postmarked envelope next to a question about the museum label.](docs/museum.png)](https://peteandrews1289.github.io/study-plan/examples/archive.html)
 
 ## Make your own course
