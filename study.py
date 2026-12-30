@@ -1,4 +1,4 @@
-"""Install Study Plan, open or upgrade a workbook, or exchange a review with a tutor."""
+"""Install Study Plan, create or upgrade a workbook and review it with a tutor."""
 import argparse
 import json
 import os
@@ -56,6 +56,7 @@ FILES = (
     "assets/recall.js",
     "assets/retention.js",
     "assets/follow-up.js",
+    "references/starter.json",
     "references/local-tutor.md",
     "references/source-guide.md",
     "references/tutoring.md",
@@ -171,22 +172,93 @@ def doctor(project):
     print("Use review for a file exchange or --reviewer for a trusted local adapter.")
 
 
-def private_path(path):
+def private_path(path, suffix=".private.html"):
     path = path.expanduser().absolute()
     parts = path.relative_to(path.anchor)
-    if not path.name.endswith(".private.html") or path.drive.startswith("\\\\") or ":" in str(parts):
-        raise ValueError("Use local workbook filenames ending in .private.html")
+    if not path.name.endswith(suffix) or path.drive.startswith("\\\\") or ":" in str(parts):
+        raise ValueError("Use local filenames ending in " + suffix)
     return checked(Path(path.anchor), parts)
 
 
 def saved_bytes(source):
     if not stat.S_ISREG(source.lstat().st_mode):
-        raise ValueError("Choose an existing, regular saved workbook.")
+        raise ValueError("Choose a regular file.")
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
     with os.fdopen(os.open(source, flags), "rb") as handle:
         if not os.path.samestat(os.fstat(handle.fileno()), source.lstat()):
             raise ValueError("The source changed. Retry with a saved file.")
         return handle.read()
+
+
+def publish_copy(target, payload, suffix, source=None, original=None):
+    if not target.parent.is_dir():
+        raise ValueError("Choose an existing output folder.")
+    if os.path.lexists(target):
+        raise ValueError("Choose a new output filename. No files changed.")
+    # Publish only a complete file. Rename on Windows and link on POSIX both
+    # refuse an existing destination, even if it appeared while we were writing.
+    staged = tempfile.NamedTemporaryFile(dir=target.parent, suffix=suffix, delete=False)
+    try:
+        with staged:
+            staged.write(payload)
+            staged.flush()
+            os.fsync(staged.fileno())
+        if source is not None and saved_bytes(private_path(source, source.suffix)) != original:
+            raise ValueError("The source changed. Stop the launcher and retry with the latest saved file.")
+        publish = os.rename if os.name == "nt" else os.link
+        publish(staged.name, private_path(target, suffix))
+    except FileExistsError:
+        raise ValueError("Another file appeared. Choose a new output filename.") from None
+    finally:
+        Path(staged.name).unlink(missing_ok=True)
+
+def author(args):
+    """Copy an editable starter or build a fresh, independent private workbook."""
+    files = bundle()
+    if args.action == "new":
+        target = private_path(args.course, ".private.json")
+        publish_copy(target, files["references/starter.json"], ".private.json")
+        if args.course == Path("course.private.json"):
+            print("Created a two-lesson starter. Edit course.private.json, then run python study.py build.")
+        else:
+            print("Created a two-lesson starter. Edit the JSON, then use study.py build with the same filename.")
+        return
+
+    source = private_path(args.course, ".json")
+    default = source.with_suffix(".html" if source.name.endswith(".private.json") else ".private.html")
+    target = private_path(args.output or default)
+    original = saved_bytes(source)
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(ROOT / SKILL / "scripts"))
+    from source_check import audit
+    from tutor_server import INVALID, _render, read_saved
+    try:
+        course = json.loads(original.decode("utf-8-sig"))
+        report = audit(course)
+        # Give even two builds of the same course separate browser histories.
+        state = dict(format=2, id=course["id"], version=course.get("version", 1),
+                     active=0, page="brief", revision=0, copy=uuid.uuid4().hex,
+                     paths=[dict(week=0, log=[None] * len(p["lessons"])) for p in course["paths"]])
+        page = _render(course, state)
+        if read_saved(page) != (course, state):
+            raise ValueError("The workbook did not preserve the input course")
+        payload = page.encode("utf-8")
+    except ValueError:
+        raise
+    except INVALID + (ArithmeticError,):
+        raise ValueError("Check the JSON fields against references/starter.json.") from None
+
+    publish_copy(target, payload, ".private.html", source, original)
+    if report["mode"] == "self-contained":
+        print("Self-contained format. Check any factual claims, questions and answer keys before use.")
+    else:
+        print(report["notice"])
+        if report["blocked"] or report["sourceIssues"]:
+            print("Some evidence needs review. Run scripts/source_check.py on the draft for details.")
+    if args.course == Path("course.private.json") and not args.output:
+        print("Open course.private.html offline or run python study.py resume course.private.html.")
+    else:
+        print("Created an independent private workbook. Open it offline or use study.py resume with its filename.")
 
 
 def upgrade(book, output):
@@ -216,22 +288,7 @@ def upgrade(book, output):
     except INVALID + (ArithmeticError,):
         raise ValueError("Use a complete, compatible workbook saved with progress. Keep the original.") from None
 
-    # Publish only a complete file. Rename on Windows and link on POSIX both
-    # refuse an existing destination, even if it appeared while we were writing.
-    staged = tempfile.NamedTemporaryFile(dir=target.parent, suffix=".private.html", delete=False)
-    try:
-        with staged:
-            staged.write(payload)
-            staged.flush()
-            os.fsync(staged.fileno())
-        if saved_bytes(private_path(source)) != original:
-            raise ValueError("The source changed. Stop the launcher and retry with the latest saved file.")
-        publish = os.rename if os.name == "nt" else os.link
-        publish(staged.name, private_path(target))
-    except FileExistsError:
-        raise ValueError("Another file appeared. Choose a new output filename.") from None
-    finally:
-        Path(staged.name).unlink(missing_ok=True)
+    publish_copy(target, payload, ".private.html", source, original)
     print("Created a new private workbook. Check your last answer before continuing. Keep the original.")
 
 
@@ -275,6 +332,13 @@ def main():
         cmd.add_argument("--project", type=Path, metavar="PATH",
                          help="Use an existing project instead of your home folder")
     commands.add_parser("list", help="Show the bundled workbooks")
+    cmd = commands.add_parser("new", help="Copy the editable two-lesson starter")
+    cmd.add_argument("course", nargs="?", type=Path, default=Path("course.private.json"),
+                     help="New .private.json file (default course.private.json)")
+    cmd = commands.add_parser("build", help="Check course JSON and build a new private HTML workbook")
+    cmd.add_argument("course", nargs="?", type=Path, default=Path("course.private.json"),
+                     help="Course JSON filename (default course.private.json)")
+    cmd.add_argument("--output", type=Path, help="New .private.html filename (default beside the draft)")
     cmd = commands.add_parser("upgrade", help="Rebuild saved work as a new offline copy")
     cmd.add_argument("book", type=Path, help="Trusted .private.html file saved with progress")
     cmd.add_argument("--output", type=Path, required=True, help="New .private.html file in a private folder")
@@ -301,6 +365,8 @@ def main():
             install(args.project)
         elif args.action == "doctor":
             doctor(args.project)
+        elif args.action in ("new", "build"):
+            author(args)
         elif args.action == "upgrade":
             try:
                 upgrade(args.book, args.output)

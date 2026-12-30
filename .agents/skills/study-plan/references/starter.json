@@ -1,0 +1,95 @@
+{
+  "id": "paper-stage",
+  "title": "Who gets the spotlight?",
+  "request": "I can read one cue at a time, but I lose track of the puppets.",
+  "facts": ["First rehearsal", "Two four-minute breaks today"],
+  "question": "What do you need to decide when the bell rings?",
+  "rhythm": "Stop at four minutes per break. Save the last minute to explain your call.",
+  "limit": 8,
+  "objectives": [
+    {
+      "id": "cast",
+      "area": "Stage cues",
+      "label": "Track the cast",
+      "criterion": "Given a new list of cues, name the only puppet left on stage without a hint."
+    }
+  ],
+  "paths": [
+    {
+      "name": "The paper stage",
+      "detail": "In this puppet show, the bell is your signal to light the puppet left alone on stage.",
+      "goal": "Name the spotlight puppet in a new scene on your first try.",
+      "omit": "Use just the cues. No puppets or lights needed.",
+      "maxWindowMinutes": 4,
+      "groups": [
+        {
+          "label": "Today",
+          "title": "Dress rehearsal",
+          "sessions": [
+            ["Noon", 4, 4, "The woods", "Watch a scene, then try another.", "Choose one puppet."],
+            ["Evening", 4, 4, "The meadow", "Follow a longer scene with a return.", "Type one name unaided."]
+          ]
+        }
+      ],
+      "lessons": [
+        {
+          "steps": [
+            {
+              "kind": "trace", "label": "Watch", "minutes": 1,
+              "title": "A moving cast",
+              "prompt": "Each scene starts empty. Add a name on entry or return. On exit, remove only that name. Predict the list after each cue, then check it.",
+              "reveal": "on-request",
+              "lines": [
+                ["Fox enters.", "Start the list with Fox.", "Fox"],
+                ["Cat enters.", "Fox stays. Add Cat.", "Fox, Cat"],
+                ["Fox exits. Bell!", "Cross off Fox. Aim the light at the one name left.", "Cat"]
+              ]
+            },
+            {
+              "kind": "choice", "label": "Choose", "minutes": 2,
+              "objectiveId": "cast",
+              "title": "Between the trees",
+              "prompt": "Start empty. Doe enters. Finch enters. Hare enters. Hare exits. Doe exits. Bell! Who gets the spotlight?",
+              "choices": ["Doe", "Finch", "Hare"],
+              "correct": 1,
+              "feedback": [
+                "Doe has the last cue. Check whether it brings Doe on or takes Doe off.",
+                "Finch entered between Doe and Hare. Both left, and Finch stayed.",
+                "Hare was the last to enter. Look at the very next cue."
+              ]
+            },
+            {
+              "kind": "reflect", "label": "Explain", "minutes": 1,
+              "title": "One cue earlier",
+              "prompt": "If the bell rang just before Doe exited, which two puppets would share the light? Explain what changed.",
+              "rubric": "Hare had already left. Doe and Finch would share the light because Doe was still on stage."
+            }
+          ]
+        },
+        {
+          "openingMinutes": 1,
+          "review": "Start empty. Wren enters. Toad enters. Wren exits. Bell! List both names, cross off just the one that left and say where to aim the light.",
+          "advance": "Start empty. Jay enters. Jay exits. Bat enters. Jay returns. Bat exits. Bell! Who gets the light? Explain how you handled the return.",
+          "steps": [
+            {
+              "kind": "answer", "label": "Call", "minutes": 2,
+              "objectiveId": "cast",
+              "title": "In the long grass",
+              "prompt": "Start empty. Ox enters. Bee enters. Ox exits. Ant enters. Ox returns. Bee exits. Ant exits. Bell! Who gets the spotlight? Type one name as printed.",
+              "answers": ["Ox", "ox", "OX", "oX"],
+              "hint": "Write a new list after each cue. A puppet that returns goes back on the list.",
+              "retry": "Pause just before the last two exits. Who is on stage then? Remove one name at a time.",
+              "success": "Ox came back to join Bee and Ant. Bee and Ant both left, so Ox gets the light."
+            },
+            {
+              "kind": "reflect", "label": "Explain", "minutes": 1,
+              "title": "A missing cue",
+              "prompt": "Cut the return from this scene. What would you see on stage at the bell, and why?",
+              "rubric": "The stage would be empty. Ox left earlier and never came back. Bee and Ant both exited."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

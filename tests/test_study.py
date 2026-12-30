@@ -38,6 +38,45 @@ class StudyCommands(unittest.TestCase):
         self.assertEqual(result.returncode, 0 if ok else 2, result.stderr)
         return result.stdout if ok else result.stderr
 
+    def test_edit_and_rebuild_private_course_without_overwriting_earlier_work(self):
+        source = self.work / "course.private.json"
+        first = self.work / "course.private.html"
+        self.assertIn("starter", self.cli("new"))
+        self.assertEqual(source.read_bytes(), (self.repo / SKILL / "references/starter.json").read_bytes())
+        self.cli("build")
+        page = first.read_bytes()
+        course = json.loads(source.read_bytes())
+        course["title"] = "Private course title"
+        source.write_text(json.dumps(course), encoding="utf-8-sig")
+        self.assertIn("new output", self.cli("new", ok=False))
+        self.assertIn("new output", self.cli("build", ok=False))
+        second = self.work / "Rehearsal 2.private.html"
+        result = self.cli("build", source, "--output", second)
+        self.assertIn("Self-contained", result)
+        self.assertNotIn(course["title"], result)
+        self.assertIn(course["title"], second.read_text(encoding="utf-8"))
+        self.assertNotIn(course["title"].encode(), page)
+        self.assertEqual(first.read_bytes(), page)
+        self.assertFalse((self.home / SKILL).exists())
+
+    def test_default_names_and_course_limits(self):
+        self.cli("new", "unprotected.json", ok=False)
+        self.assertFalse((self.work / "unprotected.json").exists())
+        self.cli("new", "Creative class.private.json")
+        self.cli("build", "Creative class.private.json", "--output", "ready.html", ok=False)
+        self.assertFalse((self.work / "ready.html").exists())
+        self.cli("build", "Creative class.private.json")
+        self.assertTrue((self.work / "Creative class.private.html").is_file())
+        source = self.work / "bad.json"
+        course = json.loads((self.work / "Creative class.private.json").read_bytes())
+        course["limit"] = 2
+        source.write_text(json.dumps(course), encoding="utf-8")
+        self.cli("build", source, ok=False)
+        self.assertFalse((self.work / "bad.private.html").exists())
+        source.write_text("{", encoding="utf-8")
+        self.cli("build", source, ok=False)
+        self.assertFalse((self.work / "bad.private.html").exists())
+
     def test_clean_user_install_from_another_directory_copies_only_the_skill(self):
         source = self.repo / SKILL
         expected = {p.relative_to(source): p.read_bytes() for p in source.rglob("*") if p.is_file()}
