@@ -5314,7 +5314,7 @@ function learnerProfile(parent,full=false){
   if(!full&&page==='brief')openProfileButton(add(prefs,'div','actions'));
 }
 function learnerWork(parent,entry){
-  const block=details(parent,'Add your work or a question for the tutor');
+  const block=details(parent,linked?'Add your work or a question for the tutor':'Edit saved notes for a later review');
   block.className='profile';
   userField(block,entry,'work','Work to review','Describe your work or paste a draft. A review also shares saved answers, notes and profile details.',4);
   userField(block,entry,'question','What should the tutor focus on?','Where did the task become confusing? What would you like to try next?');
@@ -6140,23 +6140,23 @@ function lesson(index=log()[current].step){
       if(result.message){say(result.message,true);offerKey()}
     }
   }else if(task.kind==='practice'){
-    let checklist=body;
     if(task.rehearsal)voicePractice?.offer(body,task.rehearsal);
-    if(linked||task.objectiveId||task.rehearsal){
-      userField(body,result,'response',task.rehearsal?'Written preparation · optional':'Your attempt · optional',
-        task.rehearsal?'Only write what you want saved or reviewed.':'Write what you said, your reasoning or the work you want reviewed. Use public, non-sensitive examples only.',4);
-      checklist=details(body,'Compare with the criteria');
-      if(task.objectiveId)panel.insertBefore(checklist,message);
-      checklist.open=!!result.compared;
-      checklist.ontoggle=()=>{
-        if(checklist.open&&!result.compared){
-          lockPrediction();
-          result.compared=true;
-          result.beforeCriteria=result.response||'';
-          save();
-        }
-      };
-    }
+    userField(body,result,'response',task.rehearsal?'Written preparation · optional':'Your attempt · optional',
+      task.rehearsal?'Only write what you want saved or reviewed.':'Write what you said, your reasoning or the work you want reviewed. Use public, non-sensitive examples only.',4);
+    const checklist=details(body,'Compare with the criteria');
+    if(task.objectiveId)panel.insertBefore(checklist,message);
+    // Older offline exercises could show a checklist without recording its opening.
+    // Preserve existing selections without inventing a before-comparison response.
+    const seen=result.compared||result.ok||result.criteria.length>0;
+    checklist.open=!!seen;
+    checklist.ontoggle=()=>{
+      if(checklist.open&&!seen&&!result.compared){
+        lockPrediction();
+        result.compared=true;
+        result.beforeCriteria=result.response||'';
+        save();
+      }
+    };
     add(checklist,'p','reviewnote','After trying it, tick what you can demonstrate. This is your own assessment.');
     const list=add(checklist,'div','checklist');
     task.criteria.forEach((criterion,k)=>{
@@ -6167,14 +6167,14 @@ function lesson(index=log()[current].step){
       checkbox.onchange=()=>{result.criteria[k]=checkbox.checked;save()};
     });
     if(result.hint)say(task.hint,true);
-    button(checklist===body?actions:checklist,'Record my self-check  →',()=>{result.ok=true;next()});
+    button(checklist,'Record my self-check  →',()=>{result.ok=true;next()});
     button(actions,'Hint',()=>{lockPrediction();if(!result.hint)result.hintAfter=result.tries.length;result.hint=true;save();say(task.hint,true)},'plain');
   }else{
     const label=add(body,'label','','Explain it in your own words');
     const text=add(label,'textarea');
     text.value=state.notes;
     text.oninput=()=>{state.notes=text.value;save()};
-    if(linked)learnerWork(body,state);
+    if(linked||state.work||state.question||state.pace)learnerWork(body,state);
     const timing=add(body,'label','','Minutes spent on this lesson');
     const time=add(timing,'input');time.id='sessionMinutes';time.type='number';time.min='0';time.max='1440';time.step='1';
     time.placeholder='Optional';time.value=state.actual??'';
