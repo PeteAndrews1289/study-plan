@@ -7,6 +7,7 @@ checks lesson semantics and the evidence revision before applying any result.
 import json
 from pathlib import Path
 
+from build_workbook import validate_teaching_options
 from visual_engine import VisualBook
 
 
@@ -32,6 +33,11 @@ def _visual_schema():
     return json.loads((SKILL / "references/visual.schema.json").read_text(encoding="utf-8"))
 
 
+def _visual_option(visual):
+    text = {"type": "string"}
+    return obj(method=enum("visual"), title=text, explanation=text, example=text, purpose=text, visual=visual)
+
+
 def schema(adapt, objectives=(), claims=(), adaptation=None, required_mode=None, opening_correction=None,
            opening_gap=None, teaching_plan=None):
     string = {"type": "string"}
@@ -42,6 +48,7 @@ def schema(adapt, objectives=(), claims=(), adaptation=None, required_mode=None,
                 evidence=string, probe=string)
     fields = dict(mode=enum("review", "advance"), skills=array(skill),
                   feedback=obj(observed=string, focus=string, plan=string, verify=string))
+    definitions = {}
     if adapt:
         if teaching_plan:
             fields["teaching"] = obj(objectiveId=enum(teaching_plan["objectiveId"]),
@@ -67,20 +74,48 @@ def schema(adapt, objectives=(), claims=(), adaptation=None, required_mode=None,
                 extra.update(identity)
             return obj(kind=enum(kind), label=string, minutes=integer, title=string,
                        prompt=string, skill=string, **extra)
+        visual = _visual_schema()
+        if objectives and not claims and not teaching_plan:
+            # Reuse the full visual grammar without tripling the schema sent to a provider.
+            definitions["visual"] = visual
+            visual = {"$ref": "#/$defs/visual"}
+        choice = dict(choices=array(string), correct=integer, feedback=array(string))
+        answer = dict(answers=array(string), hint=string, success=string, retry=string)
         variants = [
             step("practice", criteria=array(string), hint=string),
-            step("choice", choices=array(string), correct=integer, feedback=array(string)),
+            step("choice", **choice),
             step("trace", lines=array(array(string))),
-            step("trace", lines=array(array(string)), visual=_visual_schema()),
-            step("answer", answers=array(string), hint=string, success=string, retry=string),
+            step("trace", lines=array(array(string)), visual=visual),
+            step("answer", **answer),
             step("reflect", rubric=string),
         ]
+        if "visual" in definitions:
+            worked = obj(method=enum("worked"), title=string, explanation=string, example=string)
+            trial = obj(level=string, minutes=integer, options=array({"anyOf": [worked, _visual_option(visual)]}))
+            trial["description"] = (
+                "Optional on one fresh check for a scheduled objective. Offer exactly one worked and "
+                "one interactive visual explanation. Use a stable level ID. Include explanation minutes "
+                "in step minutes, leaving at least one minute for the check. Give an answer-free purpose "
+                "up to 240 characters and a text example. The visual has one stage. Use a different example "
+                "from the check. Keep the check independent of both explanations.")
+            definitions["trial"] = trial
+            for kind, fields_for_check in (("choice", choice), ("answer", answer)):
+                variants.append(step(kind, teaching={"$ref": "#/$defs/trial"}, **fields_for_check))
         if claims or teaching_plan:
             # Source-linked tasks and unseen teaching checks stay in the workbook.
             variants.append(obj(kind=enum("keep"), stepNumber=integer, minutes=integer))
+        if teaching_plan and teaching_plan["method"] == "visual" and teaching_plan.get("visualTrial"):
+            format_name = teaching_plan["visualTrial"]["format"]
+            for shape in visual["anyOf"]:
+                if format_name in shape["properties"].get("type", enum("diagram"))["enum"]:
+                    variants.append(obj(kind=enum("keep"), minutes=integer, visualOption=_visual_option(shape),
+                                        stepNumber=dict(type="integer", enum=[teaching_plan["stepNumber"]])))
         fields["next"] = obj(title=string, activity=string, check=string, openingMinutes=integer,
                              review=string, advance=string, steps=array({"anyOf": variants}))
-    return obj(**fields)
+    result = obj(**fields)
+    if definitions:
+        result["$defs"] = definitions
+    return result
 
 
 def instructions(info):
@@ -210,14 +245,11 @@ limit and protected tasks. Never assume retention beyond the gaps actually check
 """
     if "teachingHistory" in info:
         prompt += """
-Use teachingHistory for the approaches the learner actually tried on this path.
-Use only independent and miss outcomes on fresh checks with matching objective, level,
-kind and time allowances when comparing methods. Respect uncertainty, ungraded work,
-self-reports and explicit preferences. A pattern is provisional. Never claim a fixed
-learning style or prove an approach caused an outcome from these attempts.
-Discuss requests to change approaches. An explicit saved method preference takes priority.
-Helpful feedback can guide a practical demonstration without proving independent performance.
-Check actual exposure before relying on an earlier tutor's teaching recommendation.
+Compare teachingHistory only for fresh independent or miss outcomes matching objective,
+level, kind, time and visualFormat when applicable. Read visualComparisons as provisional.
+Separate first attempts from delayed checks at measured gaps. A recommendation, feedback,
+help, uncertainty, self-reports and interaction earn no credit. Honor preferences and
+change requests. Never infer a fixed learning style or causation.
 """
     if "nextLesson" not in info:
         return prompt + "Give feedback only. Do not promise a new lesson. Respect any replan warning."
@@ -237,6 +269,17 @@ reveal, copy or replace the hidden question, examples or answer. The kept step c
 as an assessment and needs no extra fields. The next lesson is an outline to avoid
 giving away the answer. Write new surrounding material from the objective and learner's
 work. Keep any source-linked steps as instructed. Some sessions show only timing.
+"""
+        if info["teachingPlan"]["method"] == "visual" and info["teachingPlan"].get("visualTrial"):
+            prompt += """
+If a misconception calls for a new example, the protected keep may include visualOption.
+Use the same format, one stage, an answer-free purpose and a different text example.
+Keep the question private and the time unchanged. Otherwise use the original keep.
+"""
+    elif info.get("objectives") and not info.get("claims"):
+        prompt += """
+If the work suggests a relationship worth seeing, one fresh answer or choice may include
+teaching to compare a worked example with an interactive visual. See the trial schema.
 """
     if "openingCorrection" in info:
         prompt += """
@@ -325,8 +368,8 @@ index and one feedback string per choice. Trace lines are arrays of exactly thre
 (action, explanation, result). Each answer needs accepted strings for an unambiguous short answer.
 For free responses use practice plus a specific reflection rubric. Avoid placeholders.
 
-Add a visual only to a new ungraded trace of 1-12 lines. Ask the learner to predict, adjust
-and explain. Keep a useful text trace and a fresh assessment separate. Omit visual if words
+Use visual in an ungraded trace of 1-12 lines or a visual teaching option where offered.
+Ask for a prediction, a change and an explanation. Keep a text alternative. Omit visual if words
 suffice, time is tight or the model is uncertain. Supply every field for the chosen format
 as described in the schema. No code, links or markup. Use "" for unused units. Limit title
 to 96 characters, label and option to 48, unit to 12 and other prose to 360.
@@ -390,17 +433,21 @@ def _unique(pairs):
     return data
 
 
-def _matches(value, shape):
-    """Check only the closed objects, arrays, unions and scalar types we emit."""
+def _matches(value, shape, definitions=None):
+    """Check only the local shapes we emit. No external or user-supplied references."""
+    if definitions is None:
+        definitions = shape.get("$defs", {})
+    if "$ref" in shape:
+        shape = definitions[shape["$ref"].split("/")[-1]]
     if "anyOf" in shape:
-        return any(_matches(value, option) for option in shape["anyOf"])
+        return any(_matches(value, option, definitions) for option in shape["anyOf"])
     kind = shape["type"]
     if kind == "object":
         fields = shape["properties"]
         return (isinstance(value, dict) and value.keys() == fields.keys()
-                and all(_matches(value[key], spec) for key, spec in fields.items()))
+                and all(_matches(value[key], spec, definitions) for key, spec in fields.items()))
     if kind == "array":
-        return isinstance(value, list) and all(_matches(item, shape["items"]) for item in value)
+        return isinstance(value, list) and all(_matches(item, shape["items"], definitions) for item in value)
     if kind == "integer":
         valid = type(value) is int  # bool and int compare equal for 0 and 1 in Python.
     else:
@@ -425,9 +472,18 @@ def decode_response(info, raw, *, request_id=None):
         # Only the local compiler can check every reachable visual state.
         if "next" in draft:
             visuals = VisualBook()
+            trial = False
             for step in draft["next"]["steps"]:
                 if "visual" in step:
                     visuals.include(step["visual"], len(step["lines"]))
+                if "teaching" in step:
+                    methods = step["teaching"]["options"]
+                    if trial or sorted(item["method"] for item in methods) != ["visual", "worked"]:
+                        raise ValueError("Use one teaching comparison with a worked and a visual option")
+                    trial = True
+                    validate_teaching_options(step, visuals)
+                if "visualOption" in step:
+                    visuals.include(step["visualOption"]["visual"], 1)
         return normalize(info, draft)
     except (UnicodeError, json.JSONDecodeError, RecursionError):
         raise ValueError("The review must contain one complete UTF-8 JSON response") from None

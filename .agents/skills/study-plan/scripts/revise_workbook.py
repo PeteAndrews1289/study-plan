@@ -337,7 +337,7 @@ def protect_steps(original, replacement):
     for item in array(replacement, "steps"):
         if claims:
             reject_source_edits(item)
-        require(isinstance(item, dict) and "teaching" not in item,
+        require(isinstance(item, dict) and not {"teaching", "visualOption"}.intersection(item),
                 "Use a keep reference for a teaching comparison")
         if item.get("kind") == "keep":
             n = item.get("stepNumber")
@@ -368,7 +368,79 @@ def protect_steps(original, replacement):
             "Keep self-contained checks separate from source-linked objectives")
 
 
-def guard_replacement(original, replacement, objectives):
+def _new_trial(step, original, objectives, history):
+    """A review can introduce a comparison only on a fresh, self-contained check."""
+    require(objectives and "claimIds" not in original["steps"][0] and "diagnostic" not in original
+            and not any("teaching" in task for task in original["steps"])
+            and step.get("kind") in ("answer", "choice") and isinstance(step.get("objectiveId"), str)
+            and (step["objectiveId"], "prepared") in required_checks(original),
+            "Use a keep reference for existing teaching. Add a comparison only to a scheduled independent check")
+    allowed = {"kind", "label", "title", "minutes", "prompt", "skill", "code", "objectiveId", "revisit", "teaching"}
+    allowed.update(("answers", "hint", "success", "retry", "field", "errors", "spacing")
+                   if step["kind"] == "answer" else ("choices", "correct", "feedback"))
+    require(step.keys() <= allowed, "Supply only the teaching comparison and its fresh check")
+    teaching = step["teaching"]
+    require(isinstance(teaching, dict), "Expected a teaching comparison")
+    options = array(teaching, "options")
+    require(len(options) == 2 and all(isinstance(o, dict) for o in options)
+            and any(o.get("method") == "worked" for o in options)
+            and any(o.get("method") == "visual" and "visual" in o for o in options),
+            "Use one worked and one interactive visual teaching option")
+
+    def clean(prompt):
+        return " ".join(prompt.casefold().split())
+
+    require(isinstance(step.get("prompt"), str), "Supply a transfer prompt")
+    prompt = clean(step["prompt"])
+    for row in history:
+        seen = row["checks"] + [p["task"] for p in row.get("diagnostic", {}).get("probes", [])]
+        seen.extend(row[key] for key in ("mapCheck", "recallCheck", "warmup") if key in row)
+        require(all(prompt != clean(task.get("prompt", "")) for task in seen),
+                "Write a fresh teaching check instead of reusing an earlier prompt")
+
+
+def _resolve_steps(original, replacement, objectives, context):
+    """Resolve keep references before modifying any learner-facing explanations."""
+    steps = array(replacement, "steps")
+    changes = [(i, key) for i, task in enumerate(steps) if isinstance(task, dict)
+               for key in ("teaching", "visualOption") if key in task]
+    if not changes:
+        return protect_steps(original, replacement)
+    require(context is not None and len(changes) == 1, "Offer at most one authorized teaching comparison or visual update")
+    index, key = changes[0]
+    proposed = dict(steps[index])
+    plan = context.get("teachingPlan")
+    if key == "teaching":
+        require(not plan, "Use a keep reference for protected teaching")
+        _new_trial(proposed, original, objectives, context["history"])
+    else:
+        require(plan and plan["method"] == "visual" and plan.get("visualTrial")
+                and proposed.get("kind") == "keep" and proposed.get("stepNumber") == plan["stepNumber"],
+                "Offer a visual only on the selected protected teaching step")
+
+    # Keep the normal exact-identity and duration guards. Never let a proposed
+    # example change a question, answer, alternative method or source binding.
+    change = proposed.pop(key)
+    replacement["steps"] = list(steps)
+    replacement["steps"][index] = proposed
+    protect_steps(original, replacement)
+    resolved = replacement["steps"][index]
+    if key == "teaching":
+        resolved["teaching"] = change
+        return
+    require(isinstance(change, dict) and change.get("method") == "visual"
+            and isinstance(change.get("visual"), dict)
+            and change["visual"].get("type", "diagram") == plan["visualTrial"]["format"]
+            and resolved.get("objectiveId") == plan["objectiveId"] and "teaching" in resolved,
+            "Keep the selected teaching objective and visual format")
+    options = resolved["teaching"]["options"]
+    require(any(o["method"] == "visual" and "visual" in o for o in options),
+            "A protected comparison must already offer this visual")
+    updated = [change if o["method"] == "visual" else o for o in options]
+    resolved["teaching"] = dict(resolved["teaching"], options=updated)
+
+
+def guard_replacement(original, replacement, objectives, *, context=None):
     """Protect the scheduled targets in both offline and connected revisions."""
     require(isinstance(replacement, dict) and "tutor" not in replacement,
             "Do not pre-grade a future lesson")
@@ -376,7 +448,7 @@ def guard_replacement(original, replacement, objectives):
             "Keep mock questions intact and separate from ordinary lesson revisions")
     if "claimIds" in original["steps"][0]:
         reject_source_edits(replacement)
-    protect_steps(original, replacement)
+    _resolve_steps(original, replacement, objectives, context)
     if any(obj.get("prerequisites") for obj in objectives):
         # The first occurrence of each skill breaks ties in map recommendations.
         def order(lesson):
@@ -431,7 +503,12 @@ def revise(page, change):
     replacement = dict(change["lesson"], revised=True)
     state = progress["paths"][active]
     working = effective_path(path, state)
-    guard_replacement(working["lessons"][i], replacement, course.get("objectives", ()))
+    context = None
+    if any(isinstance(s, dict) and ("teaching" in s or "visualOption" in s) for s in array(replacement, "steps")):
+        context = report(course, progress)
+        if i != len(context["history"]):
+            context.pop("teachingPlan", None)
+    guard_replacement(working["lessons"][i], replacement, course.get("objectives", ()), context=context)
     slots = [row for group in path["groups"] for row in group["sessions"]]
     effective = scheduled_rows(path, state)[i]
     slots[i][2], slots[i][4] = effective[2], effective[4]

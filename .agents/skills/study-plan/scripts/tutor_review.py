@@ -391,7 +391,7 @@ def revised_page(page, response):
         replacement = deepcopy(change["lesson"])
         state = progress["paths"][progress["active"]]
         upcoming = effective_path(path, state)["lessons"][number]
-        guard_replacement(upcoming, replacement, course.get("objectives", ()))
+        guard_replacement(upcoming, replacement, course.get("objectives", ()), context=info)
         if teaching:
             # Compare the proposed opening against the private original locally.
             info = dict(info, nextLesson=upcoming)
