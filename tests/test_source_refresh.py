@@ -90,6 +90,13 @@ class SourceRefreshTest(unittest.TestCase):
         self.assertEqual(old, self.course["paths"][0]["lessons"][0])
         self.assertEqual(new["steps"][0]["answers"], ["60"])
 
+    def test_new_source_does_not_bypass_question_checks(self):
+        self.change["lessons"][0]["lesson"]["steps"][0]["prompt"] = "\u200b"
+        with self.assertRaisesRegex(ValueError, "visible prompt"):
+            apply(self.book, self.change, self.target)
+        self.assertFalse(self.target.exists())
+        self.assertEqual(self.book.read_bytes(), self.page.encode())
+
     def test_retire_only_preserves_history_without_grading_the_old_limit(self):
         updated = refresh(self.page, dict(basis=self.change["basis"], retire=self.change["retire"]))
         course, progress = read_saved(updated)

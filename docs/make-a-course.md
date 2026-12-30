@@ -44,7 +44,26 @@ The first starter session spends one minute on the example, two on the choice an
 
 For example, 30 minutes each weekday for three weeks is one row on the request form. In the course JSON it becomes 15 session rows and 15 lessons. Set `limit` to 450 and, if adapting the starter, `maxWindowMinutes` to 30. Each row begins with the day, the available minutes and the planned minutes. For a full session both numbers are 30. The [Python course](../examples/python-with-ai.json) shows the three weekly groups.
 
+## Review the questions
+
+Before sharing the course, ask your tutor to review each question as a learner would see it. Include the paths a first-time learner might skip. For multiple choice, a reviewer should be able to name a plausible mistake behind every alternative and explain which detail rules it out. For a performance, check that the criteria allow different good responses.
+
+```sh
+python study.py questions course.private.json --worksheet questions.private.json
+```
+
+Have the reviewer fill in [the private worksheet](../.agents/skills/study-plan/references/question-review.md) before looking at the key, then compare and resolve differences. The worksheet leaves out answer fields and learner attempts. It can still contain private lesson text. Keep it out of public repositories.
+
+```sh
+python study.py questions course.private.json --review questions.private.json
+python study.py build --question-review questions.private.json
+```
+
+The checked build stops if any prompt lacks a review, an answer disagrees with the key or the draft changed. It cannot judge a reviewer's reasoning. For an existing workbook use `python study.py questions course.private.html` for read-only checks. No command here edits your original.
+
 ## Build and try it
+
+For a quick preview with automated checks alone, run the following in place of the checked build.
 
 ```sh
 python study.py build

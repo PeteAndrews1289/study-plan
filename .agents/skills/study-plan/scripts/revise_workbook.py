@@ -512,7 +512,8 @@ def revise(page, change):
         context = report(course, progress)
         if i != len(context["history"]):
             context.pop("teachingPlan", None)
-    guard_replacement(working["lessons"][i], replacement, course.get("objectives", ()), context=context)
+    previous = working["lessons"][i]
+    guard_replacement(previous, replacement, course.get("objectives", ()), context=context)
     slots = [row for group in path["groups"] for row in group["sessions"]]
     effective = scheduled_rows(path, state)[i]
     slots[i][2], slots[i][4] = effective[2], effective[4]
@@ -530,7 +531,7 @@ def revise(page, change):
     payload = json.dumps(progress, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
     updated = base.replace(marker + "null</script>", marker + payload + "</script>", 1)
     read_saved(updated)
-    validate_lesson_answers(replacement, number)
+    validate_lesson_answers(replacement, number, previous=previous)
     return updated
 
 

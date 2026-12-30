@@ -1,8 +1,10 @@
 """Resolve authored lesson routes and verify the saved opening evidence."""
 
 import re
+import unicodedata
 
-from build_workbook import activity_groups, require
+from build_workbook import require
+from question_review import check_display, findings, items, lesson_items, show_advisories
 
 
 def diagnostic_route(lesson, attempts):
@@ -54,10 +56,13 @@ def matches_answer(task, value):
 
 
 def _check_answer_field(task, location):
+    check_display(location, task)
     if task["kind"] == "choice":
         # Choices preserve indentation and case, including in code examples.
         choices = task["choices"]
-        require(len({value.rstrip(SPACE) for value in choices}) == len(choices),
+        shown = {unicodedata.normalize("NFC", value.replace("\u200b", "").replace("\ufeff", "").rstrip(SPACE))
+                 for value in choices}
+        require(len(shown) == len(choices),
                 f"{location} needs distinct choices. Check the labels and correct index.")
     elif task["kind"] == "answer":
         for key in task["answers"]:
@@ -68,27 +73,21 @@ def _check_answer_field(task, location):
                     f"{location} needs a single line per answer. Use practice for multiline work.")
 
 
-def validate_lesson_answers(lesson, number):
-    for group, tasks in activity_groups(lesson):
-        for pos, task in enumerate(tasks, 1):
-            _check_answer_field(task, f"Lesson {number}, {group} {pos}")
+def validate_lesson_answers(lesson, number, previous=None):
+    """Preserve an existing task carried over unchanged from an older workbook."""
+    prefix = f"Lesson {number}"
+    old = dict(lesson_items(previous, prefix)) if previous else {}
+    entries = list(lesson_items(lesson, prefix))
+    for location, task in entries:
+        if old.get(location) != task:
+            _check_answer_field(task, location)
+    show_advisories(findings(entries))
 
 
 def validate_answer_fields(course):
     """Check a structurally valid new course without blocking older saved work."""
-    for pi, path in enumerate(course["paths"], 1):
-        for li, lesson in enumerate(path["lessons"], 1):
-            try:
-                validate_lesson_answers(lesson, li)
-            except ValueError as exc:
-                raise ValueError(f"Path {pi} — {exc}") from exc
-        if "followUp" in path:
-            _check_answer_field(path["followUp"]["task"], f"Path {pi} follow-up")
-    for oi, goal in enumerate(course.get("objectives", []), 1):
-        if "quickCheck" in goal:
-            _check_answer_field(goal["quickCheck"], f"Objective {oi} quick check")
-        for pos, task in enumerate(goal.get("recallChecks", []), 1):
-            _check_answer_field(task, f"Objective {oi} recall check {pos}")
+    for location, task in items(course):
+        _check_answer_field(task, location)
 
 
 def _validate_attempt(task, attempt):

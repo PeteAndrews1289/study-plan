@@ -71,7 +71,7 @@ def _read(path):
     return course, progress, dict(version=course.get("version", 1), revision=revision)
 
 
-def initialize(path, course_file=None):
+def initialize(path, course_file=None, *, question_review=None):
     """Create only missing workbooks. Existing progress always takes precedence."""
     path = Path(path)
     require(path.name.endswith(".private.html") and not path.is_symlink(),
@@ -80,9 +80,13 @@ def initialize(path, course_file=None):
     path.parent.mkdir(parents=True, exist_ok=True)
     with book_lock(path):
         if not path.exists():
+            from question_review import check_build
             course = json.loads(Path(course_file).read_text(encoding="utf-8-sig"))
-            atomic_write(path, render_new(course)[0])
+            page = render_new(course)[0]
+            check_build(course, question_review, quiet=True)
+            atomic_write(path, page)
         else:
+            require(question_review is None, "Use --question-review only when creating a new workbook.")
             course, progress, _ = _read(path)
             _render(course, progress)
 
@@ -365,6 +369,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("workbook", type=Path)
     parser.add_argument("--course", type=Path, help="Course JSON for a new workbook")
+    parser.add_argument("--question-review", type=Path, help="Require a current private review with a new course")
     parser.add_argument("--no-open", action="store_true")
     provider = parser.add_mutually_exclusive_group()
     provider.add_argument("--codex", action="store_true",
@@ -389,7 +394,7 @@ def main():
             from review_exchange import adapter
             reviewer = adapter(args.reviewer)
             provider_name = args.reviewer.name
-        initialize(args.workbook, args.course)
+        initialize(args.workbook, args.course, question_review=args.question_review)
         with WorkbookServer(args.workbook, reviewer, provider=provider_name) as server:
             if args.codex and reviewer is None:
                 server.review_status = dict(state="unavailable", message=(

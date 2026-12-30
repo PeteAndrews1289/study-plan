@@ -3,7 +3,7 @@ name: study-plan
 license: MIT
 metadata:
   version: "1.0.0-alpha.3"
-description: "Turn a topic, goal or supplied materials into a personal study plan with timed lessons, interactive diagrams, practice and independent checks. Use for self-study in any field, mixed-subject board or exam prep, finding or refreshing reliable study resources, creating or resuming a workbook, correcting a learner profile, carrying selected preferences between courses and reviewing lesson work. Skip simple fact questions and classroom administration."
+description: "Turn a topic, goal or supplied materials into a personal study plan with timed lessons, interactive diagrams, practice and independent checks. Use for self-study in any field, mixed-subject board or exam prep, reviewing question quality and answer choices, finding or refreshing reliable study resources, creating or resuming a workbook, correcting a learner profile, carrying selected preferences between courses and reviewing lesson work. Skip simple fact questions and classroom administration."
 ---
 
 # Study Plan
@@ -12,6 +12,7 @@ Help one learner do something specific in the time they have. Give them a lesson
 
 ## Start or continue
 
+- For “review the questions” or “these choices are obvious”, inspect the [questions and keys](references/question-review.md). Identify the affected steps and how to fix them. Avoid revealing future solutions to a learner. Preserve progress and keep started lessons intact. Do not submit a learner review or advance their course for a question audit.
 - Start each new course with a clean record. When the learner asks to carry something over, follow [course memory](references/workbook.md#share-selected-items-between-courses) in a workbook or chat. Preview items individually. Use only the learner’s choices for this destination. Prior practice may suggest a fresh check here. It earns no credit.
 - For “find resources”, “is this still current?” or “refresh my sources”, follow [source research](references/source-guide.md). For a resource request only, return a short annotated reading path with direct links. For a refresh, inspect the saved evidence, search again and keep the learner’s work intact.
 - For “review my work”, “I finished my lesson” or “continue my course” in a learning context, locate the existing private workbook first. Follow [local tutor](references/local-tutor.md) and [tutoring one learner](references/tutoring.md). You are the tutor. Read the saved evidence, write feedback and teach the next lesson in the same file. Never ask for another upload when the current file is accessible.
@@ -68,6 +69,12 @@ python scripts/check_time.py --slots 15 35 20 --blocks 2+4+6+3 5+15+5 3+12+5 --t
 ```
 
 Each block sums the activities for one slot in order. Use 0 for an unused slot. Omit `--total` when there is no separate cap. Check capped weeks individually as well as the whole plan. The script checks minute sums only. Verify dates, overlaps, task feasibility and the match to the final text separately. Without Python, add the same sums manually. Fix overruns by cutting or replacing work and recheck. Show planned versus available minutes, including any gap between the sum of windows and a tighter cap.
+
+## Review each question before delivery
+
+Apply [the same question review](references/tutoring.md#review-each-question) in every subject, language and host. Cover all routes, including Explore, recall and new tutor prompts. Try each task from the learner’s position. Fix ambiguity, unsupported keys, giveaways and implausible alternatives before showing it. A learner asking what a question means deserves a clearer prompt without a penalty.
+
+For authored workbooks use the [private question worksheet](references/question-review.md) and verify it against the finished draft. For chat, a live follow-up or a host without file tools, run the review directly. Never claim an independent check by the same author. Keep keys and review notes out of learner prompts.
 
 ## Deliver the lesson
 

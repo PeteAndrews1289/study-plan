@@ -60,6 +60,7 @@ FILES = (
     "references/local-tutor.md",
     "references/source-guide.md",
     "references/tutoring.md",
+    "references/question-review.md",
     "references/workbook.md",
     "references/visuals.md",
     "references/adaptive-visuals.md",
@@ -71,6 +72,8 @@ FILES = (
     "scripts/atlas.py",
     "scripts/check_time.py",
     "scripts/diagnostics.py",
+    "scripts/question_review.py",
+    "scripts/question_signals.py",
     "scripts/confidence.py",
     "scripts/learner_profile.py",
     "scripts/knowledge_map.py",
@@ -231,12 +234,14 @@ def author(args):
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(ROOT / SKILL / "scripts"))
     from build_workbook import render_new
+    from question_review import check_build
     from source_check import audit
     from tutor_server import INVALID, read_saved
     try:
         course = json.loads(original.decode("utf-8-sig"))
         report = audit(course)
         page, state = render_new(course)
+        check_build(course, args.question_review)
         if read_saved(page) != (course, state):
             raise ValueError("The workbook did not preserve the input course")
         payload = page.encode("utf-8")
@@ -336,6 +341,12 @@ def main():
     cmd.add_argument("course", nargs="?", type=Path, default=Path("course.private.json"),
                      help="Course JSON filename (default course.private.json)")
     cmd.add_argument("--output", type=Path, help="New .private.html filename (default beside the draft)")
+    cmd.add_argument("--question-review", type=Path, help="Require a complete, current .private.json question review")
+    cmd = commands.add_parser("questions", help="Check every authored prompt or prepare a private review")
+    cmd.add_argument("course", type=Path, help="Course JSON or trusted workbook HTML")
+    mode = cmd.add_mutually_exclusive_group()
+    mode.add_argument("--worksheet", type=Path, help="New key-free .private.json review form")
+    mode.add_argument("--review", type=Path, help="Check a completed .private.json review")
     cmd = commands.add_parser("upgrade", help="Rebuild saved work as a new offline copy")
     cmd.add_argument("book", type=Path, help="Trusted .private.html file saved with progress")
     cmd.add_argument("--output", type=Path, required=True, help="New .private.html file in a private folder")
@@ -364,6 +375,12 @@ def main():
             doctor(args.project)
         elif args.action in ("new", "build"):
             author(args)
+        elif args.action == "questions":
+            bundle()
+            sys.dont_write_bytecode = True
+            sys.path.insert(0, str(ROOT / SKILL / "scripts"))
+            from question_review import run
+            run(args)
         elif args.action == "upgrade":
             try:
                 upgrade(args.book, args.output)

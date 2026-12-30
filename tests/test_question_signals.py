@@ -1,0 +1,72 @@
+"""Cross-subject checks for possible shortcuts, kept separate from grading."""
+
+from copy import deepcopy
+from pathlib import Path
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / ".agents/skills/study-plan/scripts"))
+from question_signals import signals
+
+
+def choice(options, **fields):
+    item = dict(kind="choice", prompt="Which matches the sample?", choices=options, correct=0,
+                feedback=["Reason %d" % i for i in range(len(options))])
+    item.update(fields)
+    return item
+
+
+def codes(item):
+    return [code for code, _ in signals(item)]
+
+
+class QuestionSignals(unittest.TestCase):
+    def test_highly_detailed_outlier_independent_of_key(self):
+        item = choice(["A transfer", "A receipt", "A balance that includes the deposit and pending charges."])
+        original = deepcopy(item)
+        self.assertEqual(codes(item), ["option-length"])
+        self.assertEqual(signals(dict(item, correct=2)), signals(item))
+        self.assertEqual(item, original)
+        for value in item["choices"] + item["feedback"] + [item["prompt"]]:
+            self.assertNotIn(value, repr(signals(item)))
+
+    def test_similar_display_in_different_scripts(self):
+        self.assertEqual(codes(choice(["café noir", "cafe\u0301 noir"])), ["options-look-alike"])
+        self.assertEqual(codes(choice(["白い 車", "白い\u3000車"])), ["options-look-alike"])
+
+    def test_option_copied_from_prompt_or_hint(self):
+        item = choice(["Le jardin partagé", "Le sentier privé", "Le jardin public"])
+        for key in ("prompt", "hint"):
+            with self.subTest(key=key):
+                self.assertEqual(codes(dict(item, **{key: "Repérez le jardin partagé."})), ["option-echo"])
+        self.assertEqual(codes(dict(item, prompt="Comparez le sentier privé et le jardin public.")), [])
+
+    def test_specific_feedback_and_useful_hint(self):
+        item = choice(["شرق", "غرب", "شمال"], feedback=["اتجاه الشروق", "حاول مرة أخرى", "حاول  مرة أخرى"])
+        self.assertEqual(codes(item), ["feedback-shared"])
+        item["feedback"][0] = item["choices"][0]
+        self.assertEqual(codes(item), ["feedback-shared", "feedback-echo"])
+        item = dict(kind="answer", prompt="Find the missing value.", answers=["42"],
+                    hint="42", success="42", retry="Check the units.")
+        self.assertEqual(codes(item), ["feedback-echo", "hint-echo"])
+        self.assertEqual(codes(dict(kind="practice", prompt="Sketch the box.", hint="Sketch the box.")),
+                         ["hint-echo"])
+
+    def test_leave_case_indentation_numbers_and_short_labels_alone(self):
+        for options in (["Yes", "No"], ["US", "us"], ["x", "X", " x"],
+                        ["1", "3", "40000000000000000000000000000000000"],
+                        ["A", "B", "Neither"], ["Jo", "Lee", "Both have the same unit cost"],
+                        ["x", "x**2", "multiply(x, vector_coordinates[index])"]):
+            with self.subTest(options=options):
+                self.assertEqual(signals(choice(options)), [])
+        self.assertEqual(signals(choice(["a  b", "a b", "a"], code="print(text)")), [])
+
+    def test_bare_prompts_and_unrelated_optional_fields(self):
+        for kind in ("trace", "reflect", "answer", "practice", "opening"):
+            self.assertEqual(signals(dict(kind=kind, prompt="Décrivez le premier geste.")), [])
+        self.assertEqual(signals(dict(kind="trace", prompt="Observe.", answers=1, hint={})), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

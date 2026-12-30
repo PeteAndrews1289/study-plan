@@ -13,6 +13,8 @@ import study
 
 sys.path.insert(0, str(ROOT / study.SKILL / "scripts"))
 from build_workbook import render
+from diagnostics import validate_answer_fields
+from question_review import check_build
 from build_visual_preview import sampler
 
 # Explicitly opt in to public courses. Never walk a folder that can contain backups.
@@ -87,6 +89,8 @@ def public_pages(root):
         folder = "examples/visuals" if nested else "examples"
         course = json.loads(read(f"{folder}/{name}.json"), object_hook=public_content)
         page = render(course)
+        validate_answer_fields(course)
+        check_build(course, quiet=True)
         filename = f"{folder}/{name}.html"
         if page != read(filename) or '<script id="progress" type="application/json">null</script>' not in page:
             raise ValueError(f"Rebuild {filename} from its clean public course before deploying")

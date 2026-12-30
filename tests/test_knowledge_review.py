@@ -100,7 +100,13 @@ class KnowledgeReviewTests(unittest.TestCase):
         expected = self.apply(self.reply())
 
         def cli(command, **kwargs):
-            self.assertEqual(json.loads(kwargs["input"])["openingGap"], info["openingGap"])
+            guide, payload = command[-1], kwargs["input"].decode("utf-8")
+            if guide == "-":
+                guide, block = payload.split("\n\n<stdin>\n")
+                payload, trailing = block.split("\n</stdin>\n")
+                self.assertFalse(trailing)
+            self.assertEqual(guide, request(info)["instructions"])
+            self.assertEqual(json.loads(payload)["openingGap"], info["openingGap"])
             output = Path(command[command.index("--output-last-message") + 1])
             output.write_text(json.dumps(self.draft), encoding="utf-8")
             return subprocess.CompletedProcess(command, 0)

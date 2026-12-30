@@ -85,8 +85,13 @@ class ReviewProtocolTest(unittest.TestCase):
                 encoded = json.dumps(draft).encode("utf-8")
 
                 def run(command, **options):
-                    self.assertEqual(command[-1], packet["instructions"])
-                    self.assertEqual(json.loads(options["input"]), packet["evidence"])
+                    guide, payload = command[-1], options["input"].decode("utf-8")
+                    if guide == "-":
+                        guide, block = payload.split("\n\n<stdin>\n")
+                        payload, trailing = block.split("\n</stdin>\n")
+                        self.assertFalse(trailing)
+                    self.assertEqual(guide, packet["instructions"])
+                    self.assertEqual(json.loads(payload), packet["evidence"])
                     shape = Path(command[command.index("--output-schema") + 1])
                     self.assertEqual(json.loads(shape.read_text(encoding="utf-8")), packet["responseSchema"])
                     Path(command[command.index("--output-last-message") + 1]).write_bytes(encoded)

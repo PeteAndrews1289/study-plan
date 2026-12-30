@@ -797,8 +797,10 @@ def render_new(course):
 
 
 def main():
+    from question_review import check_build
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("course", type=Path, help="Lesson JSON")
+    parser.add_argument("--question-review", type=Path, help="Require a complete, current .private.json question review")
     parser.add_argument("output", type=Path, help="New HTML file")
     parser.add_argument("--public-example", action="store_true",
                         help="Build a reproducible public example with shared progress by course ID and version")
@@ -811,6 +813,7 @@ def main():
             validate_answer_fields(course)
         else:
             page, _ = render_new(course)
+        check_build(course, args.question_review)
         require(args.output.suffix.lower() == ".html", "Use an .html output path")
         with args.output.open("x", encoding="utf-8", newline="\n") as handle:
             handle.write(page)

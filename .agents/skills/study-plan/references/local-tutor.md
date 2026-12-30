@@ -28,10 +28,10 @@ The learner can shorten the next session or use **Plan → Replan remaining less
 
 Use a shared local workspace where the learner's browser can reach this machine and you can read and edit files. Resolve the workbook from the conversation, an explicit path, or a single matching course in the workspace's private study folder. Check only the relevant location. If several courses match, ask which one. Use a stable file per learner and course. Avoid treating public examples as the learner's work.
 
-Keep both files out of shared source control. A private workspace folder such as `.private/` is suitable. The scripts use the Python standard library.
+For a new workbook, finish the [private question review](question-review.md) first. Keep the review, course and workbook out of shared source control. A private workspace folder such as `.private/` is suitable. The scripts use the Python standard library. When resuming, omit both `--course` and `--question-review`.
 
 ```sh
-python -B scripts/tutor_server.py "/workspace/.private/garden.private.html" --course "/workspace/.private/garden.private.json" --no-open
+python -B scripts/tutor_server.py "/workspace/.private/garden.private.html" --course "/workspace/.private/garden.private.json" --question-review "/workspace/.private/questions.private.json" --no-open
 ```
 
 1. For a new workbook, create the [course JSON](workbook.md) using the learner’s goal, example, experience, constraints and anticipated practice. Provide usable fallback lessons throughout the plan. Customize the first one immediately. Do not put private details in reusable examples.

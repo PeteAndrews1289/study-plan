@@ -13,6 +13,7 @@ from pathlib import Path
 import uuid
 
 from build_workbook import activity_groups, array, positive, require, required_checks, strings, validate
+from diagnostics import validate_lesson_answers
 from revise_workbook import public_objectives, read_json_element, read_saved
 from tutor_server import _render, atomic_write, book_lock
 
@@ -154,6 +155,7 @@ def refresh(page, patch, *, in_place=False):
                         for i in original["flex"]["steps"]),
                     "Keep each deferred activity and its duration unchanged")
         check_replacement(course, original, replacement)
+        validate_lesson_answers(replacement, n, previous=original)
     course["version"] = course.get("version", 1) + 1
     if progress is not None:
         progress["version"] = course["version"]

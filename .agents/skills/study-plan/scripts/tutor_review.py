@@ -450,6 +450,7 @@ def revised_page(page, response, *, expected=None):
                     choice["reviewedIn"] = number
     if skills:
         path["lessons"][number-1]["tutor"]["skills"] = skills
+    validate_lesson_answers(dict(steps=[], tutor=path["lessons"][number-1]["tutor"]), number)
     course["version"] = progress["version"] = progress["version"] + 1
     progress["revision"] = progress.get("revision", 0) + 1
     if not any(r and not r["finished"] for r in progress["paths"][progress["active"]]["log"]):
@@ -459,7 +460,7 @@ def revised_page(page, response, *, expected=None):
     updated = render(course).replace(marker + "null</script>", marker + data + "</script>", 1)
     read_saved(updated)
     if change:
-        validate_lesson_answers(replacement, number + 1)
+        validate_lesson_answers(replacement, number + 1, previous=upcoming)
     return updated
 
 
