@@ -236,6 +236,9 @@ def evidence(course, progress):
                 history["replan"] = "Too little time remains for all required checks after reserving later sessions."
     # Exclude routine navigation and status updates. Any learner edits invalidate a draft.
     relevant = [course, active, state["log"], state.get("profile", {})]
+    # Bind replies to the export locally without disclosing its ID to a tutor.
+    if "copy" in progress:
+        relevant.append({"copy": progress["copy"]})
     if "personalization" in state:
         relevant.append(state["personalization"])
     if "teachingPreferences" in state:
@@ -334,8 +337,10 @@ def require_fresh_opening(info, lesson, opening):
             "Write a fresh opening instead of copying a scheduled task or answer")
 
 
-def revised_page(page, response):
+def revised_page(page, response, *, expected=None):
     course, progress = read_book(page)
+    require(expected is None or expected.accepts(course, progress),
+            "Reopen the replaced workbook")
     if "claims" in course:
         reject_source_edits(response)
     info = evidence(course, progress)
@@ -456,10 +461,10 @@ def revised_page(page, response):
     return updated
 
 
-def apply(book, response):
+def apply(book, response, *, expected=None):
     require(book.name.endswith(".private.html") and not book.is_symlink(), "Apply only to a private workbook")
     with book_lock(book):
-        updated = revised_page(book.read_text(encoding="utf-8-sig"), response)
+        updated = revised_page(book.read_text(encoding="utf-8-sig"), response, expected=expected)
         atomic_write(book, updated)
 
 

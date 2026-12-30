@@ -20,6 +20,10 @@ The launcher listens on `127.0.0.1` with a new private link each time. Treat the
 
 ## Before you ask for a review
 
+Stop the launcher before moving, replacing or restoring its workbook. An older launcher could send the wrong work to the selected reviewer if a different export replaced the open file. The updated launcher checks the course and export and rejects different content at a revision it already knows. Files duplicated outside the workbook can share an ID. The launcher cannot distinguish every external edit from a legitimate update. Keep one working copy.
+
+If the page reports a replacement, save a separate copy of the tab you can still see. Stop the launcher, inspect both files offline and resume only the one you intend to use. Generate a fresh request for that copy. An update cannot recall a review already sent.
+
 **Review my work** starts a request immediately. Read the recipient and sharing notice first. A review can include your original goal and course details, sources, study windows, profile and corrections, imported memory, completed lessons, answers, hints, confidence, reflections, questions, pace, prior feedback and upcoming lesson material. It draws on the active path and shared course content. Blank optional text boxes still leave the rest of the evidence available.
 
 The current review helper leaves out unfinished lesson entries. It can still account for reserved time and the fact that a lesson has started. A delayed follow-up contributes a summary without its question, answer key or typed response. These limits apply to review requests. Sharing an entire workbook gives the recipient much more.

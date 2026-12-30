@@ -13,6 +13,7 @@ from test_teaching_review import ROOT
 from build_workbook import render
 from learner_cases import cases
 from review_protocol import decode_response
+from revise_workbook import read_saved
 from tutor_server import WorkbookServer, _render
 
 
@@ -144,6 +145,25 @@ class ResultBrowserTests(unittest.TestCase):
         self.action("Continue without review").click()
         self.assertEqual(requests, [])
         self.assertTrue(p.locator(".lesson").is_visible())
+
+    def test_replaced_file_stops_review_and_preserves_the_open_tab_for_export(self):
+        requests = self.connected("Demo reviewer")
+        p = self.page
+        course, original = read_saved(self.book.read_text(encoding="utf-8"))
+        # Another export takes this filename while the old tab still shows its lesson.
+        replacement = json.loads(json.dumps(original))
+        replacement["copy"] = "other-export"
+        replacement["paths"][0]["log"][0]["notes"] = "Another learner's reflection"
+        self.book.write_text(_render(course, replacement), encoding="utf-8")
+        before = self.book.read_bytes()
+        p.locator("#saveAlert", has_text="was replaced").wait_for()
+        self.assertTrue(p.locator("#reviewButton").is_disabled())
+        self.assertEqual(requests, [])
+        with p.expect_download() as download:
+            p.locator("#backup").click()
+        _, saved = read_saved(download.value.path().read_text(encoding="utf-8"))
+        self.assertEqual(saved["paths"][0]["log"], original["paths"][0]["log"])
+        self.assertEqual(self.book.read_bytes(), before)
 
     def test_practice_is_self_rated_and_hint_is_not_credited_as_independent(self):
         for name, text in (("Nia", "self-check"), ("Ben", "hint")):

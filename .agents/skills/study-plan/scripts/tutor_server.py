@@ -2,6 +2,7 @@
 import argparse
 from contextlib import contextmanager, ExitStack
 import errno
+import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import math
@@ -90,9 +91,34 @@ def initialize(path, course_file=None):
             _render(course, progress)
 
 
-def save(path, request):
+class OpenWorkbook:
+    """Track the last version seen on this private link, always under book_lock."""
+
+    def __init__(self, course, progress):
+        self.identity = course["id"], (progress or {}).get("copy")
+        self.revision = -1
+        self.accepts(course, progress)
+
+    def accepts(self, course, progress):
+        # Two separate exports can have the same revision. Two copies of the
+        # same export (and older books without an ID) can also diverge in place.
+        state = progress or {}
+        revision = state.get("revision", 0)
+        if (course["id"], state.get("copy")) != self.identity or revision < self.revision:
+            return False
+        data = json.dumps([course, progress], sort_keys=True, separators=(",", ":")).encode()
+        stamp = hashlib.sha256(data).digest()
+        if revision == self.revision:
+            return stamp == self.stamp
+        self.revision, self.stamp = revision, stamp
+        return True
+
+
+def save(path, request, *, expected=None):
     with book_lock(path):
         course, previous, status = _read(path)
+        require(expected is None or expected.accepts(course, previous),
+                "Reopen the replaced workbook")
         for key, value in status.items():
             require(type(request[key]) is int and request[key] == value, "Stale workbook")
         progress = request["progress"]
@@ -106,6 +132,8 @@ def save(path, request):
         read_saved(updated)
         preserve_follow_up(previous, progress)
         atomic_write(path, updated)
+        if expected is not None:
+            expected.accepts(course, progress)
         return dict(version=status["version"], revision=revision)
 
 
@@ -196,6 +224,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             with book_lock(self.server.book):
                 course, progress, status = _read(self.server.book)
+                if not self.server.open_book.accepts(course, progress):
+                    return self.reply(409, {"error": "This file changed. Reopen the local launcher."})
             if self.path == self.server.route:
                 page = _render(course, progress)
                 self.server.last_use = time.monotonic()
@@ -224,7 +254,7 @@ class Handler(BaseHTTPRequestHandler):
                 request = json.loads(body, object_pairs_hook=review_request)
                 require(isinstance(request, dict), "Invalid request")
                 return self.reply(*self.server.start_review(request))
-            status = save(self.server.book, json.loads(body))
+            status = save(self.server.book, json.loads(body), expected=self.server.open_book)
         except INVALID:
             if review:
                 return self.reply(409, dict(state="failed", message=(
@@ -250,6 +280,11 @@ class WorkbookServer(ThreadingHTTPServer):
         self.server_name, self.server_port = self.server_address
 
     def __init__(self, path, reviewer=None, provider=None):
+        # Bind before opening the socket. Never follow a swapped file on a live link.
+        path = Path(path)
+        with book_lock(path):
+            course, progress, _ = _read(path)
+            self.open_book = OpenWorkbook(course, progress)
         super().__init__(("127.0.0.1", 0), Handler)
         self.book = Path(path)
         self.host = f"{self.server_name}:{self.server_port}"
@@ -280,7 +315,8 @@ class WorkbookServer(ThreadingHTTPServer):
                 return 409, dict(state="running", message="A review is running in another session.")
             with book_lock(self.book):
                 course, progress, status = _read(self.book)
-                require(progress and all(request[k] == value for k, value in status.items()),
+                require(progress and self.open_book.accepts(course, progress)
+                        and all(request[k] == value for k, value in status.items()),
                         "Stale workbook")
                 info = evidence(course, progress)
                 require(info["number"] == request["number"]
@@ -307,7 +343,7 @@ class WorkbookServer(ThreadingHTTPServer):
                 # The generator uses RuntimeError only for controlled messages safe for the UI.
                 result = dict(state="failed", message=str(error))
                 return
-            apply(self.book, reply)
+            apply(self.book, reply, expected=self.open_book)
             result = dict(state="ready", message="Review saved.")
         except INVALID:
             result = dict(state="failed", message=(
