@@ -57,6 +57,20 @@ class LessonDesign(unittest.TestCase):
         self.panel.locator(".choice").nth(self.steps[0]["correct"]).click()
         self.click("Continue")
 
+    def test_forced_colors_keeps_a_selection_cue_after_focus_moves(self):
+        self.page.emulate_media(forced_colors="active")
+        self.start("archive")
+        self.click("Next step")
+        self.click("Continue")
+        for selector in (".choice", ".confidence button"):
+            controls = self.panel.locator(selector)
+            controls.first.press("Space")
+            self.page.keyboard.press("Tab")
+            style = "el => getComputedStyle(el).textDecorationLine"
+            self.assertEqual(controls.first.evaluate(style), "underline")
+            self.assertNotEqual(controls.nth(1).evaluate(style), "underline")
+        self.assert_fits()
+
     def test_code_trace_reveals_one_line_at_a_time_before_experiment(self):
         self.start("python-with-ai")
         program = self.panel.locator(".program")

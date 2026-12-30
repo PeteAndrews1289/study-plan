@@ -591,6 +591,9 @@ body[data-study] .btn:not(.alt):enabled:hover{background:var(--ink)}
 .lesson .choice{border-color:var(--line);border-radius:4px;min-height:48px;background:transparent}
 .lesson .choice:is(:hover,.selected,[aria-pressed=true]){background:var(--pale);border-color:var(--green);color:var(--ink)}
 .lesson .choice span{font-size:14px}
+@media screen and (forced-colors:active){
+  :is(.choice,.confidence button)[aria-pressed=true]{text-decoration:underline 2px;text-underline-offset:.2em}
+}
 .lesson .trace{margin:14px 0 0;padding:0;background:transparent;border:0}
 .lesson .trace strong{color:var(--green);font-size:18px}
 .lesson .trace p{max-width:64ch}
