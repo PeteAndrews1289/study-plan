@@ -11,7 +11,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from build_demo import NAVIGATION, build, study
+from build_demo import NAVIGATION, SAMPLERS, VISUAL_COURSES, build, study
 
 
 class DemoTests(unittest.TestCase):
@@ -25,6 +25,7 @@ class DemoTests(unittest.TestCase):
         shutil.copyfile(ROOT / "site/index.html", self.source / "site/index.html")
         self.examples = self.source / "examples"
         self.examples.mkdir()
+        shutil.copytree(ROOT / "examples/visuals", self.examples / "visuals")
         for name in study.EXAMPLES:
             for ext in ("json", "html"):
                 shutil.copyfile(ROOT / "examples" / f"{name}.{ext}", self.examples / f"{name}.{ext}")
@@ -33,9 +34,11 @@ class DemoTests(unittest.TestCase):
     def test_only_clean_allowlisted_examples_and_the_index_are_staged(self):
         for extra in ("examples/session.private.html", "examples/notes.json", "site/request.private.json"):
             (self.source / extra).write_text("Private notes", encoding="utf-8")
+        (self.examples / "visuals/old.private.html").write_text("Private backup", encoding="utf8")
         self.output.mkdir()
         build(self.output, self.source)
         expected = {"examples/" + name + ".html" for name in (*study.EXAMPLES, "rate-changes")}
+        expected |= {f"examples/visuals/{name}.html" for name in (*VISUAL_COURSES, *SAMPLERS.values())}
         actual = {f.relative_to(self.output).as_posix() for f in self.output.rglob("*") if f.is_file()}
         self.assertEqual(actual, expected | {"index.html"})
         index = (self.output / "index.html").read_text(encoding="utf-8")
@@ -43,9 +46,23 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(set(re.findall(r'href="(examples/[^"]+)"', index)), expected)
         for filename in expected:
             page = (self.output / filename).read_text(encoding="utf-8")
-            self.assertEqual(page.count(NAVIGATION), 1)
-            self.assertIn("../index.html", page)
-            self.assertEqual(page.replace(NAVIGATION, ""), (self.source / filename).read_text(encoding="utf-8"))
+            nav = NAVIGATION.replace("../index.html", "../../index.html") if "/visuals/" in filename else NAVIGATION
+            self.assertEqual(page.count(nav), 1)
+            self.assertEqual(page.replace(nav, ""), (self.source / filename).read_text(encoding="utf-8"))
+
+    def test_rejects_nested_private_data_modified_samplers_and_broken_links(self):
+        for target, old, new, error in (
+                ("examples/visuals/compare.json", "{", '{"tutor":{},', "learner data"),
+                ("examples/visuals/maps.html", "<body>", "<body>stale", "Rebuild"),
+                ("site/index.html", "examples/market.html", "examples/backup.private.html", "Unexpected link")):
+            path = self.source / target
+            original = path.read_text(encoding="utf8")
+            with self.subTest(target=target):
+                path.write_text(original.replace(old, new, 1), encoding="utf8")
+                with self.assertRaisesRegex(ValueError, error):
+                    build(self.output, self.source)
+                self.assertFalse(self.output.exists())
+                path.write_text(original, encoding="utf8")
 
     def test_stale_html_or_saved_workbook_fails_before_staging(self):
         page = self.examples / "ratios.html"

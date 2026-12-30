@@ -512,6 +512,7 @@ pre.teach-example{background:var(--ink);border:0;white-space:pre;overflow:auto;f
 }
 @media print{.mock-actions,.mock-clock,.mock-input button{display:none}.mock-item{break-inside:avoid}}
 
+
 /* A subject changes the working page. Navigation, planning and reporting keep their structure. */
 body[data-study=code]{--page:#f6f8fb;--ink:#192942;--green:#244bc0;--pale:#e6ecfc;--line:#ccd5e2;--muted:#536278;--mark:#3357c8}
 body[data-study=language]{--page:#faf7ee;--ink:#33221b;--green:#842e32;--pale:#f6e8df;--line:#dbcebc;--muted:#765440;--mark:#a54e33}
@@ -614,6 +615,160 @@ body[data-study=art] .lesson .panel h1{letter-spacing:-.035em}
 .rim-study input[type=range]{margin:0;padding:0;min-width:0;height:44px;border:0;cursor:pointer;accent-color:#a04427;background:transparent}
 .rim-study label span{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:690px){.rim-study svg{max-width:330px}}
+/* The same ink, scale and navigation follow the learner from the cover to their record. */
+body[data-study]{--quiet:color-mix(in srgb,var(--green) 9%,var(--page));--rule:color-mix(in srgb,var(--green) 43%,var(--page));--display:Georgia,"Times New Roman",serif;--folio:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+body:is([data-study=code],[data-study=interview]){--display:system-ui,sans-serif}
+body[data-study] header{border-bottom:1.5px solid var(--ink);padding:16px 0}
+body[data-study] .brand{font:700 23px/1.2 Georgia,serif;letter-spacing:-.05em;gap:9px}
+body[data-study] .brand svg{width:26px}
+body[data-study] nav{gap:24px}
+body[data-study] nav button{border-radius:0;min-height:44px;padding-inline:0;font-weight:550}
+body[data-study] nav b{display:none}
+body[data-study] nav button[aria-current]{color:var(--ink);text-decoration-color:var(--green);text-underline-offset:9px;font-weight:700}
+body[data-study] button.btn{border-radius:3px;font-weight:620}
+body[data-study] .btn.alt{border-color:var(--rule)}
+body[data-study] .btn:enabled:not(.alt,.review):hover{background:var(--ink);text-decoration:underline;text-underline-offset:4px}
+body[data-study] .plain,body[data-study] summary{font-weight:600}
+body[data-study] summary{padding:3px 0}
+body[data-study] :is(.label,small,.minute){font-weight:600;letter-spacing:.07em}
+body[data-study] h1{font-family:var(--display);letter-spacing:-.043em;overflow-wrap:anywhere}
+body:is([data-study=code],[data-study=interview]) :is(h1,.hero-start h2,.summary h2){font-weight:640;line-height:1.1}
+body[data-study] .bookplate{display:block;width:100%;max-height:175px;color:var(--green);background:var(--quiet);margin:0 0 22px}
+.plate-wash{fill:color-mix(in srgb,var(--green) 22%,var(--page));stroke:none}
+.plate-paper{fill:var(--page)}
+body[data-study] .hero{padding-top:6px;gap:28px clamp(30px,6vw,88px);grid-template-columns:minmax(0,1.16fr) minmax(0,1fr)}
+.hero .cover-copy{align-self:start;min-width:0}
+body[data-study] .hero h1{font-size:clamp(42px,5vw,68px)}
+body[data-study=code] .hero h1,body[data-study=interview] .hero h1{font-size:clamp(39px,4.6vw,62px)}
+body[data-study] .hero .lead{line-height:1.58}
+body[data-study] .hero .stats{margin-top:16px;font:500 14px/1.6 var(--folio);color:var(--green);letter-spacing:-.02em}
+body[data-study] .hero-start{border:none;padding:0}
+body[data-study] .hero-start h2{font-family:var(--display);font-size:clamp(27px,2.8vw,38px);letter-spacing:-.036em}
+.hero-start .row.label{margin-bottom:9px;letter-spacing:.065em}
+.hero-start .actions{margin-top:18px}
+.hero-start ol{margin-top:25px}
+.hero-start li{padding:13px 0}
+body[data-study] .summary h2{font-family:var(--display);font-size:24px;letter-spacing:-.03em}
+body[data-study] .brief-choice .choice{display:grid;grid-template-columns:18px minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border:none;border-bottom:1px solid var(--line);margin:0;background:none;border-radius:0;font-size:16px;font-weight:500}
+body[data-study] .brief-choice .choice::before{content:"";width:15px;height:15px;border:1px solid var(--muted);border-radius:50%}
+body[data-study] .brief-choice .choice.selected{color:var(--green);font-weight:650}
+body[data-study] .brief-choice .choice.selected::before{border-color:var(--green);background:var(--green);box-shadow:inset 0 0 0 3px var(--page)}
+body[data-study] .brief-choice .choice:hover{text-decoration:underline;text-underline-offset:3px}
+body[data-study] .brief-choice h2{margin-bottom:6px}
+/* A timetable with a single time estimate in its margin. */
+body[data-study] .overview{grid-template-columns:minmax(0,1fr) minmax(235px,265px);gap:7%}
+body[data-study] .overview h1{font-size:clamp(34px,4vw,52px)}
+body[data-study] .timebox{background:none;border-top:2px solid var(--green);padding:12px 0;border-radius:0}
+.timebox strong{font:400 40px/1.4 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+body[data-study] .meter{border-radius:0;height:4px;background:var(--line)}
+body[data-study] .strip{gap:10px 18px}
+body[data-study] .strip button{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 0 12px;font-weight:500;overflow-wrap:anywhere}
+body[data-study] .strip button[aria-pressed=true]{background:none;color:var(--green);box-shadow:inset 0 -3px 0 var(--green);border-color:var(--green)}
+body[data-study] .strip button[aria-pressed=true] small{color:var(--green)}
+body[data-study] .strip button:hover{background:var(--quiet)}
+body[data-study] .day{padding-block:17px}
+body[data-study] .day .check,body[data-study] .day .plain{color:var(--green)}
+body[data-study] .printgroup>h3{font-weight:500;font-size:15px;padding:8px 0;color:var(--muted)}
+body[data-study] .calendar-panel{border:none;border-block:1px solid var(--line);background:none;padding:11px 0;border-radius:0;margin-top:20px}
+body[data-study] .schedule-panel>.actions>.alt{padding-inline:0;border:0;text-decoration:underline;text-underline-offset:4px;color:var(--green)}
+/* Keep the step rail and learner record readable without status tiles. */
+.lesson .rail button:not(.plain){border-radius:0;padding-inline:6px;min-height:46px;overflow-wrap:anywhere}
+.lesson .rail button[aria-current]{background:none;box-shadow:inset 3px 0 0 var(--green)}
+.lesson .rail i,.lesson .rail button[aria-current] i{border:0;font-style:normal;color:inherit;background:none;flex:none;font-size:14px}
+.lesson .rail button[aria-current] span:first-of-type{text-decoration:underline;text-underline-offset:4px}
+.lesson .rail button:disabled{color:var(--muted);opacity:1}
+.lesson .rail .plain{padding-left:0}
+body[data-study] :is(.confidence button,.panel .choice,.feedback,.tutorCard,.teach-result,.map-focus,.teach-recommend,.recall-note,.checklist label,.teach-pref,.teach-track,.teach-track span,.status,.output){border-radius:3px}
+body[data-study] .confidence button{min-height:42px;border-color:var(--rule)}
+body[data-study] .mock-session{box-shadow:none;border-radius:0;border:0;background:none}
+body[data-study] .mock-session :is(.mock-summary,.mock-choice,.mock-timing,.mock-clock,.mock-track span){border-radius:3px}
+body[data-study] .mock-session .mock-choice{border-color:var(--rule)}
+body[data-study] input:not([type=range],[type=radio],[type=checkbox]),body[data-study] textarea{border-radius:3px;border-color:var(--rule)}
+body[data-study] .teach-track{background:var(--line)}
+body[data-study] :is(.recall-panel,.teaching-progress,.profile-layout aside,.profile-note,.profile-next){padding:18px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+body[data-study] .retention-stats>div{border-radius:0}
+body[data-study] .totals{gap:0;border-block:1px solid var(--line);margin:24px 0}
+body[data-study] .total{padding:16px 0;min-width:0;background:none;border-radius:0}
+body[data-study] .total strong{font:400 clamp(22px,3.1vw,40px)/1.26 var(--display);letter-spacing:-.045em;overflow-wrap:anywhere}
+body[data-study] .total small{color:var(--muted);overflow-wrap:anywhere}
+body[data-study] .entry .num{width:auto;border-radius:0;background:none;color:var(--muted);font-size:14px}
+body[data-study] .entry .num.now{color:var(--green);box-shadow:inset 0 -2px 0 var(--green)}
+body[data-study] .entry .num.done{color:var(--green)}
+body[data-study] .entry .btn.alt{border:none;color:var(--green);padding-inline:0;text-decoration:underline;text-underline-offset:4px}
+body[data-study] #view[data-page=history]{max-width:950px}
+body[data-study] #view[data-page=history]>h1{font-size:clamp(34px,4.4vw,55px)}
+body[data-study] .next-lesson{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:6px 35px;background:none;border:0;padding:10px 0}
+.next-lesson strong{font:500 clamp(21px,2vw,26px)/1.25 var(--display);letter-spacing:-.025em}
+.next-lesson p{grid-column:1;margin:0}
+.next-lesson .actions{grid-column:2;grid-row:1/span 3;margin:0}
+body[data-study] :is(.profile-brief,.map-flow){border-color:var(--line)}
+body[data-study] :focus-visible:not(h1,h2){outline-color:var(--green);outline-offset:3px}
+body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
+@media(max-width:850px){
+  body[data-study] .hero{gap:24px 30px}
+  body[data-study] .overview{gap:22px}
+}
+@media(max-width:690px){
+  body[data-study] .hero,body[data-study] .overview,body[data-study] .next-lesson{grid-template-columns:minmax(0,1fr)}
+  body[data-study] .hero{gap:20px;padding:6px 0}
+  body[data-study] .hero .stats{font-size:13px;margin-top:10px}
+  body[data-study] .hero .cover-copy h1{font-size:clamp(32px,8.9vw,44px)}
+  body[data-study] .cover-copy>.lead{font-size:16px;margin-top:12px}
+  body[data-study] .hero-start .bookplate{max-height:100px;margin-bottom:15px}
+  body[data-study] .hero:has(.brief-choice) .bookplate{display:none}
+  body[data-study] .hero-start h2{margin-bottom:7px}
+  body[data-study] .hero-start .actions{margin-top:15px}
+  body[data-study] .hero-start li{padding:11px 0}
+  body[data-study] .brief-choice{margin-top:15px;padding-top:14px}
+  body[data-study] .brief-choice .choice{padding:11px 0;font-size:15px}
+  body[data-study] .bookplate{margin-bottom:10px}
+  body[data-study] .strip{gap:10px}
+  body[data-study] .strip button{min-width:85px}
+  body[data-study] .timebox{padding-bottom:0}
+  body[data-study] .total{padding:11px 6px 11px 0}
+  body[data-study] .total small{letter-spacing:0;font-size:11px}
+  body[data-study] .next-lesson .actions{grid-column:1;grid-row:auto;margin-top:8px}
+  body[data-study] .lesson .rail h3{font-size:16px}
+  body[data-study] .brand{font-size:19px;gap:7px}
+  body[data-study] nav{gap:16px}
+  body[data-study] nav button{min-height:44px;font-size:14px}
+  body[data-study] header{padding:10px 0 4px;gap:0}
+  body[data-study] .panel h1{font-size:clamp(30px,7vw,40px)}
+  body[data-study] .entry{gap:4px 10px}
+  body[data-study] .entry .btn.alt{padding-block:7px;min-height:42px}
+}
+@media(max-width:470px){
+  body[data-study] header{justify-content:flex-start}
+  body[data-study] nav{gap:5px}
+}
+@media print{
+  @page{margin:15mm}
+  body[data-study]{--page:white;--ink:#171717;--green:#222;--line:#999;--muted:#444;--pale:#eee;background:white;font-size:11pt}
+  body[data-study] main{padding:0;width:100%}
+  body[data-study] :is(header,footer,.rail,.actions,.btn,.plain,button:not(.choice,.atlas-row),#saveAlert,#liveStatus,.profile,.profile-brief,.profile-layout,.memory-page,.tutorCard,.schedule-panel,.calendar-panel,.strip,.bookplate,.schedule-editor,.private,.output,.worked,.teach-preview){display:none}
+  /* A classroom handout should not include saved responses, assessment keys or private reviews. */
+  body[data-study] #view[data-page=history]>*,
+  body[data-study] .lesson :is(.feedback,.confidence,.checklist,.reviewnote),
+  body[data-study] :is(.mock-debrief,.mock-head,.mock-track,.mock-timing,.mock-clock,.profile){display:none}
+  body[data-study] :is(.mock-session:has(.mock-debrief),#view[data-page=history])::before{content:"Study Plan · Private record omitted. Open Plan to print the schedule or a lesson to print the current exercise.";display:block}
+  body[data-study] .atlas button.atlas-row{display:grid}
+  body[data-study] .atlas .atlas-pin{display:grid}
+  body[data-study] .atlas-compare select{display:block}
+  body[data-study] .hero,body[data-study] .overview,body[data-study] .lesson{display:block}
+  body[data-study] .overview .timebox{border-top:0;margin:10px 0}
+  body[data-study] .overview .timebox strong{font-size:20pt}
+  body[data-study] .printgroup{break-inside:auto}
+  body[data-study] .printgroup>h3{break-after:avoid;color:black;font-weight:700}
+  body[data-study] .day{break-inside:avoid;grid-template-columns:16% 1fr 1.6fr;padding:9px 0;gap:12px}
+  body[data-study] .day .check{display:none}
+  body[data-study] .day p{grid-column:auto;font-size:10pt}
+  body[data-study] h1,body[data-study] .hero .cover-copy h1,body[data-study] .overview h1{font-size:28pt}
+  body[data-study] :is(pre,.program,.program .string,.program .number,.choice){background:white;color:black}
+  body[data-study] :is(.lesson .choice,.lesson .choice.selected,.lesson .choice[aria-pressed=true],.mock-input .mock-choice:has(:checked)){background:none;color:black;box-shadow:none;border-color:#888}
+  body[data-study] :is(.program,.phrasebook,.atlas,.explorer,.visual-study){break-inside:avoid}
+  body[data-study] :is(textarea,input:not([type=range])){visibility:hidden}
+  body[data-study] label:has(textarea),body[data-study] label:has(input:not([type])){border-bottom:1px solid #999}
+}
 
 </style>
 </head>
@@ -630,6 +785,111 @@ body[data-study=art] .lesson .panel h1{letter-spacing:-.035em}
 <p id="localInfo">Works offline. A saved copy includes your answers and notes. Keep it private. Use a new copy when switching browsers or devices.</p>
 </footer>
 <noscript>This interactive workbook needs JavaScript enabled in your browser.</noscript>
+<template id="cover-plate">
+  <svg class="bookplate" viewBox="0 0 440 154" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+      <pattern id="plate-hatch" patternUnits="userSpaceOnUse" width="4" height="4">
+        <path d="M-1 1 1-1M0 4 4 0M3 5 5 3" stroke-width=".85"/>
+      </pattern>
+      <pattern id="plate-keys" patternUnits="userSpaceOnUse" width="9" height="6">
+        <path d="M1 1h6v3H1Z" stroke-width=".85"/>
+      </pattern>
+    </defs>
+    <!-- Portable terminal with a folded instruction sheet. -->
+    <g data-plate="code">
+      <path class="plate-wash" d="M105 40h224v81H105z"/>
+      <path d="M48 124h350M85 130h60m108 3h104" stroke-width="1"/>
+      <path d="M240 124h118l23-19h-87z" fill="url(#plate-hatch)" stroke="none"/>
+      <path class="plate-paper" d="m279 120 10-46 43-33 40 9-23 56Z"/>
+      <path d="m332 41-16 54-37 25m38-28 32 11M337 50l24 6m-26-1 18 4m-20 1 24 6m-25 0 18 4m-20 3 23 6m-25-1 19 5m-39-12 14-11m-18 21 17-13m-20 20 15-12" stroke-width="1.1"/>
+      <path class="plate-paper" d="m150 25 14-9h102l15 10v72l-17 18H150Z"/>
+      <path d="M254 25v91l26-18V27Z" fill="url(#plate-hatch)"/>
+      <rect class="plate-paper" x="146" y="24" width="111" height="92" rx="5"/>
+      <path d="M146 98h111m-65 10h47m-2-3h-25m52-67v31m4-33v30m4-31v29m4-30v28"/>
+      <rect x="153" y="31" width="96" height="60" rx="6"/>
+      <rect x="159" y="36" width="84" height="50" rx="8" fill="currentColor"/>
+      <path d="m171 49 9 7-9 7m14 0h12" stroke="var(--page)" stroke-width="3"/>
+      <path d="M163 77h74" stroke="var(--page)" stroke-width=".9" opacity=".6"/>
+      <path d="M136 112h117l-11 18H117Z" class="plate-paper"/>
+      <path d="M138 115h107l-7 11H125Z" fill="url(#plate-keys)" stroke="none"/>
+      <path d="M117 130v5h125l11-18v-5m-11 18v5"/>
+      <path d="M147 91C90 84 96 119 68 110S52 69 79 73h15"/>
+      <path d="M95 68h12v10H95zm12 3h9m-9 4h9"/>
+    </g>
+    <!-- A still life with a pencil and a cast shadow. -->
+    <g data-plate="art">
+      <circle cx="183" cy="79" r="63" class="plate-wash"/>
+      <path d="M43 121h357m-310 8h186M97 21h202m-95-10v129m-56-125v115m112-115v115" stroke-width=".8" opacity=".6"/>
+      <ellipse cx="243" cy="118" rx="99" ry="13" fill="url(#plate-hatch)" stroke="none"/>
+      <path class="plate-paper" d="M257 53c49-31 66 37-4 50l1-11c52-12 42-55 2-22Z"/>
+      <path d="M264 56c41-24 47 25-2 40" stroke-width=".95"/>
+      <path class="plate-paper" d="M149 35q2 49 11 80c4 15 85 14 89-1q11-39 11-79Z"/>
+      <path d="M223 44q4 60-12 81c23-2 37-6 38-11q8-32 11-79Z" fill="url(#plate-hatch)" stroke="none"/>
+      <path d="M156 99c5 18 94 17 97-2m-99-15c1 18 99 21 102 0M166 56l5 35" stroke-width="1"/>
+      <ellipse class="plate-paper" cx="204.5" cy="35" rx="55.5" ry="14"/>
+      <ellipse cx="204.5" cy="35" rx="50" ry="10.5" fill="url(#plate-hatch)" stroke-width=".9"/>
+      <path class="plate-paper" d="m279 105 81-76 8 9-82 75-19 6Z"/>
+      <path d="m278 105 8 8m-4-4 77-71m-7-1 9 8m-93 73 7-5 1 3Z"/>
+      <path d="m66 100 18-40m-11 49 19-43m-8 37 18-38m-14 54 21-47m-10 41 19-41m-10 47 16-36" opacity=".65" stroke-width="1.3"/>
+    </g>
+    <!-- Voice and reply, cut in opposite directions. -->
+    <g data-plate="language">
+      <path class="plate-wash" d="M86 51 266 7l85 94-133 44Z"/>
+      <path class="plate-paper" d="M120 30h121v76h-82l-28 25 5-25h-16c-15 0-23-13-23-37s9-39 23-39Z"/>
+      <path d="M113 96c-7-9-7-42-1-53m6-5h78M146 79q-8-28 19-31l2 6q-14 5-11 13h12v19h-20Zm32 0q-8-28 19-31l2 6q-14 5-11 13h12v19h-20Z" fill="currentColor"/>
+      <path d="M224 49h88q38 0 38 35t-36 36h-7l4 19-27-19h-60Z" fill="url(#plate-hatch)"/>
+      <path d="M219 43h91q34 0 34 35t-34 35h-11l5 20-28-20h-57Z" fill="currentColor"/>
+      <path d="M296 72q8 25-19 29l-2-6q14-5 11-13h-12V64h20Zm-30 0q8 25-19 29l-2-6q14-5 11-13h-12V64h20Z" stroke="none" fill="var(--page)"/>
+      <path d="m65 28 17 11M52 56l23 3m-17 25 16-4m284 22 19 12m-14-31 25 3m-34-25 17-5"/>
+    </g>
+    <!-- A compass and a ruled triangle, after a geometry primer. -->
+    <g data-plate="math">
+      <circle cx="247" cy="78" r="59" class="plate-wash"/>
+      <circle cx="247" cy="78" r="59"/>
+      <path d="M181 78h143m-77-69v135M86 15v121h284M94 108Q202-31 356 93M72 63h309m-202-53v131" stroke-width=".8" stroke-dasharray="3 4"/>
+      <path d="M92 37v87h153Zm20 32v36h63Z" class="plate-paper" fill-rule="evenodd"/>
+      <path d="M92 37 245 124h-15L92 45Z" fill="url(#plate-hatch)"/>
+      <path d="M100 123v-7m8 7v-4m8 4v-4m8 4v-7m8 7v-4m8 4v-4m8 4v-7m8 7v-4m8 4v-4m8 4v-7m8 7v-4m8 4v-4m8 4v-7m8 7v-4m8 4v-4"/>
+      <path class="plate-paper" d="M287 31h16l42 100-11-7-39-76-39 76-11 7Z"/>
+      <circle cx="295" cy="32" r="12" class="plate-paper"/>
+      <circle cx="295" cy="32" r="4" fill="currentColor"/>
+      <path d="M271 74h46m-58 23 11 5m52-2 11-5m-43-75v-8h10v8"/>
+    </g>
+    <!-- Ribbon microphone on its desk stand. -->
+    <g data-plate="interview">
+      <circle cx="219" cy="74" r="59" class="plate-wash"/>
+      <ellipse cx="244" cy="130" rx="78" ry="9" stroke="none" fill="url(#plate-hatch)"/>
+      <path class="plate-paper" d="M213 96h14v24l28 5v6h-70v-6l28-5Z"/>
+      <path d="M186 126h67m-32-25v20m-36-59v9a35 35 0 0 0 70 0v-9" stroke-width="3"/>
+      <rect x="193" y="14" width="54" height="79" rx="25" class="plate-paper"/>
+      <path d="M207 19v8m7-11v11m6-12v12m6-11v11m7-7v7M198 34h16m12 0h16m-46 8h18m12 0h18m-48 8h18m12 0h18m-48 8h18m12 0h18m-48 8h18m12 0h18m-46 8h16m12 0h16" stroke-width="3"/>
+      <path d="M70 58h20l8-11 7 26 9-43 8 57 10-43 7 25 6-11h14m122 0h15l8-17 7 32 8-44 8 56 9-42 6 23 6-8h20"/>
+    </g>
+    <!-- Letterpress nib writing a single stroke. -->
+    <g data-plate="story">
+      <path class="plate-wash" d="M115 19h152v115H115Z"/>
+      <path d="M60 41h182m-167 24h157M64 90h129M84 115h289" stroke-width=".8"/>
+      <path d="M59 122q54-38 65-41c14-3-45 60-10 37s60-61 28-15c-24 34 22-15 20 0-3 22 23-18 18-4-7 23 8 1 14 10 4 5-10 11-2 14s26-16 48-9" stroke-width="2.25"/>
+      <path d="m239 114 75-83 37 30-101 67Z" class="plate-paper"/>
+      <path d="m240 114 37-57 26 22-53 49Z" fill="url(#plate-hatch)"/>
+      <path d="M239 114q9-24 16-48l22-9 26 22-10 20Z" class="plate-paper"/>
+      <path d="M239 114 273 85m-12-20 32 26" stroke-width="1.2"/>
+      <circle cx="273" cy="85" r="3.5" fill="currentColor"/>
+      <path d="m277 57 48-43h53l-75 65Z" fill="currentColor"/>
+      <path d="m287 54 21 18m-16-23 21 18m-13-20 31-27" stroke="var(--page)" stroke-width="2"/>
+    </g>
+    <!-- The same open volume covers every subject without a specialist plate. -->
+    <g data-plate="reading">
+      <circle class="plate-wash" cx="218" cy="75" r="62"/>
+      <ellipse cx="222" cy="123" rx="155" ry="13" fill="url(#plate-hatch)" stroke="none"/>
+      <path d="M83 111 128 45l92 12 92-12 45 66-130 18h-14Z" fill="currentColor"/>
+      <path class="plate-paper" d="M92 104q68-6 128 19 60-25 128-19l-36-64q-50-9-92 21-42-30-92-21Z"/>
+      <path class="plate-paper" d="M103 94q61-8 117 27 56-35 117-27l-35-66q-39-5-82 33-43-38-82-33Z"/>
+      <path d="M220 61v60m-7-56q-36-29-72-28m69 35q-32-26-73-27m70 34q-31-23-74-25m63 24q-24-13-66-15m72 29q-33-18-75-20m74 27q-35-17-78-19m103-14q34-29 72-30m-70 35q33-26 74-26m-72 34q30-24 77-26m-71 31q31-23 75-22m-70 31q33-19 74-22m-63 24q30-15 66-15" stroke-width="1.1"/>
+      <path d="M265 35q9-13 22-14l35 68-10-1-7 7Z" fill="currentColor"/>
+    </g>
+  </svg>
+</template>
 <template id="cafe-engraving">
   <svg viewBox="0 0 290 145" class="engraving" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <g stroke-width="1">
@@ -3707,7 +3967,8 @@ function mockQuestion(root,entry,unit,questions,heading){
     }),'plain');
   }else{
     const spoken=task.kind==='practice',key=spoken?'response':'input';
-    const label=add(form,'label','',spoken?'Your reply':task.field||'Your answer');
+    if(task.rehearsal)voicePractice?.offer(form,task.rehearsal,deadline);
+    const label=add(form,'label','',task.rehearsal?'Written reply · required to submit this answer':spoken?'Your reply':task.field||'Your answer');
     const input=add(label,spoken?'textarea':'input');
     input.id='mockResponse';
     input.setAttribute('aria-describedby',prompt.id);
@@ -3797,6 +4058,7 @@ function mockReview(root,entry,unit,questions){
   add(actions,'span','sub',duration(unit.steps.at(-1).minutes)+' planned'+(self?' · ratings lock here':''));
 }
 
+const voicePractice = null;
 // Ignore malformed imported context without discarding the learner’s work.
 snapshot.paths.forEach((state,i)=>{
   for(const entry of state.log){
@@ -3902,9 +4164,10 @@ function meter(parent){
 }
 document.title=course.title+' · Study Plan';
 function screen(name){
+  voicePractice?.leave();
   clearInterval(mockTimer);
-  if(name==='lesson')document.body.dataset.study=lessonStyle(course.subject);
-  else delete document.body.dataset.study;
+  document.body.dataset.study=lessonStyle(course.subject);
+  view.dataset.page=name;
   page=name;
   view.replaceChildren();
   ['brief','plan','lesson','history'].forEach(id=>{
@@ -4145,6 +4408,12 @@ function tutorPanel(parent,i){
 function sessionPreview(parent){
   clearInterval(mockTimer);
   parent.replaceChildren();
+  // The plate is decorative. It never reads a future question or a learner's answers.
+  const plate=byId('cover-plate').content.cloneNode(true);
+  for(const drawing of plate.querySelectorAll('[data-plate]')){
+    if(drawing.dataset.plate!==document.body.dataset.study)drawing.remove();
+  }
+  parent.append(plate);
   const next=nextIndex(),rows=sessions(path);
   let action=nextLabel(),deadline=Infinity;
   if(next<0){
@@ -4202,11 +4471,12 @@ function sessionPreview(parent){
 function brief(){
   screen('brief');
   const hero=add(view,'section','hero');
-  const text=add(hero,'div');
+  const text=add(hero,'div','cover-copy');
   add(text,'h1','',course.title);
   add(text,'p','lead',course.request);
   const facts=add(text,'p','stats');
   const startHere=add(hero,'section','hero-start');
+  startHere.setAttribute('aria-label','Your next step');
   const left=add(hero,'div','brief');
   const multiple=course.paths.length>1;
   const question=multiple?add(text,'div','brief-choice'):left;
@@ -4305,7 +4575,7 @@ function plan(){
   scheduleSummary(schedulePanel);
   calendarPanel(view);
   const strip=add(view,'div','strip');
-  const area=add(view,'div');
+  const area=add(view,'div','schedule-pages');
   function pick(i){
     sessionState().week=i;save();
     Array.from(strip.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
@@ -4435,7 +4705,8 @@ function startingCheck(state){
       b.append(document.createTextNode(option));
     });
   }else{
-    const label=add(body,'label','',practical?'What did you try? · optional':task.field||'Your answer');
+    if(task.rehearsal&&!comparing)voicePractice?.offer(body,task.rehearsal);
+    const label=add(body,'label','',task.rehearsal?'Written preparation · optional':practical?'What did you try? · optional':task.field||'Your answer');
     const field=add(label,practical?'textarea':'input',course.subject==='code'?'codeinput':'');
     field.value=a.input;field.autocomplete='off';field.disabled=comparing;
     if(practical)field.maxLength=14000;
@@ -4696,8 +4967,10 @@ function lesson(index=log()[current].step){
     }
   }else if(task.kind==='practice'){
     let checklist=body;
-    if(linked||task.objectiveId){
-      userField(body,result,'response','Your attempt · optional','Write what you said, your reasoning or the work you want reviewed. Use public, non-sensitive examples only.',4);
+    if(task.rehearsal)voicePractice?.offer(body,task.rehearsal);
+    if(linked||task.objectiveId||task.rehearsal){
+      userField(body,result,'response',task.rehearsal?'Written preparation · optional':'Your attempt · optional',
+        task.rehearsal?'Only write what you want saved or reviewed.':'Write what you said, your reasoning or the work you want reviewed. Use public, non-sensitive examples only.',4);
       checklist=details(body,'Compare with the criteria');
       if(task.objectiveId)panel.insertBefore(checklist,message);
       checklist.open=!!result.compared;
@@ -5037,7 +5310,7 @@ function historyPage(){
   reviewPanel(view);
   if(!mapFirst&&nextIndex()!==-1){
     const i=nextIndex();
-    const box=add(view,'div','feedback');
+    const box=add(view,'div','feedback next-lesson');
     add(box,'strong','','Next · '+titleAt(i)+' · '+allMinutes(i)+' min');
     if(scheduledLabel(i))add(box,'p','sub','Scheduled · '+scheduledLabel(i));
     const entry=log()[i];

@@ -1,6 +1,9 @@
 """Stage only the public lessons and gallery for GitHub Pages."""
 import argparse
 import json
+from html.parser import HTMLParser
+import posixpath
+from urllib.parse import urlsplit
 from pathlib import Path
 import sys
 
@@ -10,6 +13,11 @@ import study
 
 sys.path.insert(0, str(ROOT / study.SKILL / "scripts"))
 from build_workbook import render
+from build_visual_preview import sampler
+
+# Explicitly opt in to public courses. Never walk a folder that can contain backups.
+VISUAL_COURSES = ("atlas", "compare", "relations", "fieldbook", "rehearsal")
+SAMPLERS = {"atlas": "maps", "relations": "explore", "fieldbook": "index"}
 
 
 # Remove the hosted script before the workbook clones its original HTML for
@@ -30,10 +38,27 @@ if(location.protocol==='https:'||location.protocol==='http:'){
 </script>"""
 
 
-def hosted(page):
-    if page.count("</header>") != 1 or '<div class="brand"><svg' not in page:
+def hosted(page, *, nested=False):
+    if page.count("</header>") != 1 or '<div class="brand">' not in page or "<svg" not in page:
         raise ValueError("Expected a lesson header with the Study Plan brand")
-    return page.replace("</header>", "</header>" + NAVIGATION, 1)
+    navigation = NAVIGATION.replace("../index.html", "../../index.html") if nested else NAVIGATION
+    return page.replace("</header>", "</header>" + navigation, 1)
+
+
+class GalleryLinks(HTMLParser):
+    def __init__(self, pages, filename):
+        super().__init__()
+        self.pages, self.filename = pages, filename
+
+    def handle_starttag(self, tag, attrs):
+        if tag != "a":
+            return
+        link = urlsplit(dict(attrs).get("href") or "")
+        if link.scheme == "https" and link.netloc:
+            return
+        target = posixpath.normpath(posixpath.join(posixpath.dirname(self.filename), link.path))
+        if link.scheme or link.netloc or (link.path and target not in self.pages):
+            raise ValueError(f"Unexpected link in {self.filename} to {target}")
 
 
 def public_content(obj):
@@ -55,13 +80,25 @@ def public_pages(root):
     if any('id="progress"' in page for page in (index, standalone)):
         raise ValueError("Unexpected saved workbook in a static page")
     pages = {"index.html": index, "examples/rate-changes.html": hosted(standalone)}
-    for name in study.EXAMPLES:
-        course = json.loads(read(f"examples/{name}.json"), object_hook=public_content)
+    for name in (*study.EXAMPLES, *VISUAL_COURSES):
+        nested = name in VISUAL_COURSES
+        folder = "examples/visuals" if nested else "examples"
+        course = json.loads(read(f"{folder}/{name}.json"), object_hook=public_content)
         page = render(course)
-        filename = f"examples/{name}.html"
+        filename = f"{folder}/{name}.html"
         if page != read(filename) or '<script id="progress" type="application/json">null</script>' not in page:
             raise ValueError(f"Rebuild {filename} from its clean public course before deploying")
-        pages[filename] = hosted(page)
+        pages[filename] = hosted(page, nested=nested)
+        if name in SAMPLERS:
+            filename = f"{folder}/{SAMPLERS[name]}.html"
+            preview = sampler(course, explorers=name != "fieldbook")
+            if preview != read(filename):
+                raise ValueError(f"Rebuild {filename} from its clean public course before deploying")
+            pages[filename] = hosted(preview, nested=True)
+    for filename, page in pages.items():
+        parser = GalleryLinks(pages, filename)
+        parser.feed(page)
+        parser.close()
     return pages
 
 
@@ -72,7 +109,7 @@ def build(output, root=ROOT):
         raise ValueError("Choose a new or empty output directory")
     # Validate every source before creating any part of the site.
     pages = public_pages(root)
-    (output / "examples").mkdir(parents=True)
+    (output / "examples/visuals").mkdir(parents=True)
     for name, page in pages.items():
         with (output / name).open("xb") as stream:
             stream.write(page.encode("utf-8"))

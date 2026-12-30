@@ -2,111 +2,188 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Try an adaptive lesson in your browser. Practice Spanish, drawing, Python and more with eight interactive Study Plan workbooks.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Work through a market puzzle, draw a mug or edit a film. Open a free Study Plan workbook with feedback and a fresh task to try on your own.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Study Plan · Try a lesson</title>
+<title>Study Plan · The lesson library</title>
 <style>
-:root{--ink:#163b35;--paper:#f8f7ef;--line:#c7d4c9;--green:#096650;--muted:#466159;--mint:#a6e3bd;--gold:#ffd189}
+:root{--ink:#173934;--paper:#faf8f0;--line:#b0bdb1;--rust:#a0391f;--green:#075848;--quiet:#455e55}
 *{box-sizing:border-box}
-body{background:var(--paper);color:var(--ink);margin:0;font:17px/1.55 system-ui,sans-serif}
-header,main,footer{max-width:1160px;width:90%;margin:auto}
-header,.brand,nav,footer,.hero,.entry,.section-title{display:flex;align-items:center;justify-content:space-between}
-header{padding:26px 0}
-.brand{font-size:23px;font-weight:750;letter-spacing:-1px;gap:10px}
-nav{gap:24px}
-nav a,footer a{font-size:15px;font-weight:650}
-a{color:var(--green);text-underline-offset:4px;text-decoration-thickness:1px}
-a:focus-visible{outline:3px solid #c86214;outline-offset:4px}
-.hero{background:#123f37;color:#fffdf4;border-radius:24px;padding:clamp(26px,4.6vw,68px);overflow:hidden;gap:24px}
-.copy{max-width:55%}
-.kicker{font:700 13px/1.5 Consolas,monospace;letter-spacing:1.5px;text-transform:uppercase;color:var(--mint)}
-h1,h2,h3{font:400 1em/1.08 Georgia,serif;margin:0;letter-spacing:-.035em}
-h1{font-size:clamp(44px,5.3vw,76px);margin:14px 0 20px}
-.hero p{color:#ebf4ec;max-width:480px;font-size:clamp(17px,1.5vw,20px)}
-.hero a{display:inline-flex;align-items:center;gap:21px;border-radius:9px;padding:13px 21px;background:var(--gold);color:var(--ink);text-decoration:none;font-weight:730;margin-top:10px}
-.hero a:hover{background:#ffe4af}
-.art{width:40%;height:auto}
-.section-title{margin:46px 0 18px;gap:12px;flex-wrap:wrap}
-h2{font-size:clamp(32px,3.7vw,48px)}
-.section-title span,footer{color:var(--muted);font-size:15px}
-ul{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 42px;padding:0;margin:0}
+body{background:var(--paper);color:var(--ink);margin:auto;max-width:1190px;width:89%;font:16px/1.55 system-ui,sans-serif}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px}
+a:focus-visible{outline:3px solid var(--rust);outline-offset:4px}
+header,.brand,nav,footer,.hero,.bar,.entry{display:flex;align-items:center;justify-content:space-between}
+header{padding:23px 0 19px;border-bottom:2px solid var(--ink)}
+.brand{font-family:Georgia,serif;font-weight:700;font-size:24px;letter-spacing:-1px;gap:10px}
+.brand svg{fill:var(--green);width:30px}
+nav{gap:25px;font-size:15px;font-weight:570}
+nav a{text-decoration:none}
+nav a:hover,footer a:hover,.entry:hover h3,.plate a:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.hero{padding:clamp(34px,4vw,60px) 0;gap:6%}
+.copy{flex:1 1 48%}
+.kicker,.plate .label,.number{font:600 13px/1.5 Consolas,ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--rust)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font:400 1em/1.06 Georgia,serif;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(53px,6.65vw,94px);line-height:.98;letter-spacing:-.058em;margin:18px 0 22px}
+h1 em{font-weight:400;color:var(--green)}
+.hero p{font-size:clamp(17px,1.45vw,20px);max-width:43ch;line-height:1.5}
+.begin{display:flex;align-items:center;flex-wrap:wrap;gap:12px 19px;margin-top:25px}
+.begin a{background:var(--green);color:var(--paper);border-radius:3px;padding:13px 20px;text-decoration:none;font-weight:600;display:flex;gap:27px}
+.begin a:hover{background:var(--ink)}
+.begin small,.bar span,footer,.time,aside{color:var(--quiet)}
+.art{width:47%;height:auto}
+.bar{border-top:2px solid var(--ink);padding:20px 0 22px;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2{font-size:clamp(33px,3.1vw,45px)}
+.bar span,footer{font-size:15px}
+.plates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3.5%;margin-bottom:50px}
+.plate svg{width:100%;height:auto;display:block}
+.plate .label{display:block;margin-top:15px;font-size:12px}
+.plate a{color:inherit;text-decoration:none;display:block}
+.plate h3{font-size:clamp(24px,2.25vw,33px);margin:6px 0 10px}
+.plate a:last-child{color:var(--green);text-decoration:underline;padding:5px 0;width:fit-content;font-size:15px}
+.plate a:hover h3,.entry:hover{color:var(--green)}
+ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4%}
 li{display:flex;border-top:1px solid var(--line)}
-.entry{flex:1;gap:14px;padding:24px 4px;text-decoration:none;color:var(--ink);justify-content:flex-start}
-.entry:hover h3,.entry:focus-visible h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;color:var(--green)}
-.entry .number{border-radius:50%;background:#e2ecde;color:var(--green);font:700 14px/44px Consolas,monospace;min-width:44px;text-align:center}
-li:nth-child(3n+2) .number{background:#fae5cb;color:#884621}
-li:nth-child(3n) .number{background:#dce9ec;color:#2b5364}
-.entry .time{font-size:14px;line-height:1.4;color:var(--muted)}
-h3{font-size:clamp(23px,2.1vw,29px);letter-spacing:-.02em;margin-bottom:5px}
-.arrow{margin-left:auto;font-size:24px;color:var(--green)}
-aside{border-block:1px solid var(--line);padding:23px 0;color:var(--muted);font-size:16px;margin-top:16px}
+.entry{flex:1;gap:19px;padding:20px 0;text-decoration:none;color:var(--ink);justify-content:flex-start}
+.number{font-weight:400;align-self:baseline;margin-top:6px}
+.time{font-size:14px;margin-top:6px}
+h3{font-size:clamp(23px,2vw,28px)}
+.arrow{margin-left:auto;font-size:21px;color:var(--green)}
+aside{margin:28px 0 0;border-block:1px solid var(--line);padding:22px 0}
 aside strong{color:var(--ink)}
-footer{padding:16px 0 34px;gap:18px;flex-wrap:wrap}
-@media(max-width:830px){.hero{flex-direction:column-reverse;align-items:start;gap:12px}.copy{max-width:none}.art{width:min(100%,300px);align-self:center}ul{display:block}.hero p{max-width:none}h1{font-size:clamp(38px,8vw,55px)}}
-@media(max-width:535px){header{padding:19px 0}.brand{font-size:19px;gap:6px}.brand svg{width:24px}nav{gap:13px}nav a{font-size:14px}.entry{gap:12px;padding:19px 0}.entry .number{line-height:36px;min-width:36px}.art{width:216px}.section-title{margin:32px 0 16px}.kicker{font-size:11px;letter-spacing:1px}.hero{padding:20px 22px 27px}.hero a{font-size:16px;gap:12px}.hero p{margin:10px 0}h1{margin-bottom:12px}}
+footer{padding:18px 0 46px;gap:14px;flex-wrap:wrap}
+@media(max-width:850px){
+  body{width:91%}.hero{gap:3%}.art{width:43%}nav{gap:16px}.entry{gap:11px}ul{display:block}
+}
+@media(max-width:670px){
+  header{padding:16px 0}.brand{font-size:19px;gap:7px}.brand svg{width:25px}nav{font-size:14px;gap:12px}nav a:first-child{display:none}
+  .hero{flex-direction:column-reverse;align-items:stretch;gap:17px;padding:17px 0 32px}.art{width:min(100%,332px);margin:auto}
+  h1{font-size:clamp(45px,11.7vw,62px);line-height:1;margin:10px 0 14px}h1 br{display:none}.hero p{font-size:17px}
+  .begin{margin-top:20px}.begin a{font-size:15px;gap:17px;padding:13px 17px}.bar{gap:6px;padding:18px 0}
+  .plates{display:block;margin-bottom:28px}.plate{margin-bottom:22px}.plate .label{margin-top:10px}.plate h3{font-size:28px;margin:3px 0 5px}
+  .entry{padding:16px 0;gap:12px}.kicker{font-size:12px}aside,footer{font-size:14px}
+}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><svg aria-hidden="true" viewBox="0 0 34 30" width="32" height="30" fill="#086855"><rect x="0" y="17" width="8" height="13" rx="2"/><rect x="12" y="9" width="8" height="21" rx="2"/><rect x="24" width="8" height="30" rx="2"/></svg>Study Plan</div>
-  <nav aria-label="Main"><a href="#lessons">Lessons</a><a href="https://github.com/PeteAndrews1289/study-plan">GitHub ↗</a></nav>
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 34 30"><rect x="0" y="17" width="8" height="13" rx="1"/><rect x="12" y="9" width="8" height="21" rx="1"/><rect x="24" width="8" height="30" rx="1"/></svg>Study Plan</div>
+  <nav aria-label="Main"><a href="#fieldbooks">Fieldbooks</a><a href="#lessons">Lessons</a><a href="https://github.com/PeteAndrews1289/study-plan">GitHub ↗</a></nav>
 </header>
 <main>
   <section class="hero" aria-labelledby="featured">
     <div class="copy">
-      <div class="kicker">Try a one-minute question</div>
-      <h1 id="featured">Which stall<br>costs less?</h1>
-      <p>Four peaches cost $3.20. Start with the price of one. Try it on your own or ask for a hint and see how the next exercise changes.</p>
-      <a href="examples/market.html">Try the market lesson <span aria-hidden="true">→</span></a>
+      <div class="kicker">At the market &nbsp; / &nbsp; Everyday math</div>
+      <h1 id="featured">Which stall <br>costs <em>less?</em></h1>
+      <p>Four peaches cost $3.20. What would you pay for one? Try it on your own or take a hint and see how your next exercise changes.</p>
+      <div class="begin"><a href="examples/market.html">Try the market lesson <span aria-hidden="true">→</span></a><small>1 min to start</small></div>
     </div>
-    <svg class="art" viewBox="0 0 440 326" aria-hidden="true">
+    <svg class="art" viewBox="0 -25 520 399" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.5" fill="#a6e3bd" opacity=".24"/></pattern>
-        <linearGradient id="skin" x2=".9" y2=".65"><stop stop-color="#ffcf81"/><stop offset=".75" stop-color="#fa9453"/><stop offset="1" stop-color="#ed6448"/></linearGradient>
+        <pattern id="grain" width="9" height="11" patternUnits="userSpaceOnUse"><circle cx="4" cy="2" r="1.2" fill="#b64123"/><circle cx="1" cy="6" r="1" fill="#b64123"/></pattern>
+        <pattern id="shade" width="4" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(24)"><path d="M2 0V6" stroke="#87361f" stroke-width="1.5"/></pattern>
+        <pattern id="cloth" width="47" height="47" patternUnits="userSpaceOnUse"><path d="M0 9H47 M9 0V47" stroke="#82a9b6" stroke-width="18" opacity=".38"/><path d="M0 23H47 M23 0V47" stroke="#476d78" opacity=".55"/></pattern>
         <g id="peach">
-          <path d="M0 -46 Q-4 -68 9 -84" stroke="#683b27" stroke-width="7" fill="none" stroke-linecap="round"/>
-          <path d="M0 -61Q-55 -47 -67 -98 Q-22 -101 0 -61" fill="#a2d197"/>
-          <path d="M-5 -63L-54 -91" stroke="#376956" stroke-width="2.5"/>
-          <path d="M0 -48C41 -78 87 -14 53 33 Q30 64 3 64 C-47 62 -77 9 -53 -32 Q-31 -65 0 -48" fill="url(#skin)" stroke="#753d2e" stroke-width="2.3"/>
-          <path d="M0 -48 Q35 -15 21 21" fill="none" stroke="#ce6341" stroke-width="3.5" stroke-linecap="round"/>
-          <path d="M-40 -13 Q-34 -32 -22 -33" fill="none" stroke="#ffe2a4" stroke-width="8" stroke-linecap="round"/>
+          <path d="M2-57C-62-94-103 9-42 48Q-19 64-5 70Q48 67 70 18C93-41 48-90 2-57Z" fill="#ffae59" stroke="#7b3825" stroke-width="2"/>
+          <path d="M5-54C83-93 116 48-5 70Q-39 58-54 32C22 57 40 6 5-54Z" fill="#df5b34"/>
+          <path d="M4-53C53-81 87-31 63 20C50 44 21 60-6 65Q-31 51-52 28Q47 45 4-53" fill="url(#grain)"/>
+          <path d="M65-32Q78 43-7 67Q30 47 30 26C50 18 62-5 65-32Z" fill="url(#shade)"/>
+          <path d="M12-51Q33-24 24 4M-13-57Q-1-55 14-49M6-52Q-2-75 7-91" fill="none" stroke="#68371d" stroke-width="3" stroke-linecap="round"/>
+          <path d="M-48 1Q-55-38-27-46Q-46-26-48 1" fill="#ffdd93"/>
+          <path d="M3-75Q-37-123-94-89Q-59-50 3-75Z" fill="#21584a" stroke="#1b423b" stroke-width="1.8"/>
+          <path d="M-83-88Q-30-87 1-76M-52-86L-65-95M-32-82L-52-75M-27-82L-41-93" stroke="#f6ca7e" stroke-width="1.8" fill="none"/>
         </g>
       </defs>
-      <rect width="440" height="305" fill="url(#dots)"/>
-      <ellipse cx="223" cy="294" rx="188" ry="15" fill="#0b322d"/>
-      <use href="#peach" transform="translate(142 114) rotate(-17)"/>
-      <use href="#peach" transform="translate(271 116) rotate(18)"/>
-      <use href="#peach" transform="translate(206 170) rotate(-3)"/>
-      <use href="#peach" transform="translate(325 185) rotate(8) scale(.9)"/>
-      <path d="M51 172 L389 172 357 288 85 288Z" fill="#cca469" stroke="#654624" stroke-width="3"/>
-      <path d="M71 217H374 M79 253H365" stroke="#7a5735" stroke-width="4"/>
-      <path d="M103 189L123 285M338 189L321 285" stroke="#f4d091" stroke-width="26"/>
-      <rect x="42" y="164" width="358" height="28" rx="6" fill="#efc680" stroke="#72502e" stroke-width="3"/>
-      <g transform="translate(169 178) rotate(-7 77 53)">
-        <rect x="3" y="5" width="158" height="98" rx="7" fill="#594e32" opacity=".4"/>
-        <rect width="158" height="98" rx="7" fill="#fff9e6"/>
-        <text x="79" y="30" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="15" letter-spacing="1" fill="#196051">4 PEACHES</text>
-        <text x="79" y="76" text-anchor="middle" font-family="Georgia,serif" font-size="48" fill="#173f37">$3.20</text>
+      <g transform="rotate(5 237 190)">
+        <path fill="#f5f0df" d="M33 45H480V340H33Z"/>
+        <path fill="url(#cloth)" d="M33 45H480V340H33Z"/>
+      </g>
+      <ellipse cx="240" cy="215" rx="204" ry="120" fill="#305c56" opacity=".22"/>
+      <g stroke="#153f38" stroke-width="2.7">
+        <ellipse cx="233" cy="200" rx="205" ry="125" fill="#fffae7"/>
+        <ellipse cx="233" cy="200" rx="196" ry="117" fill="none"/>
+        <ellipse cx="233" cy="200" rx="170" ry="96" fill="#ece6c5"/>
+      </g>
+      <use href="#peach" transform="translate(159 144) rotate(-26) scale(.99)"/>
+      <use href="#peach" transform="translate(278 113) rotate(30) scale(.97)"/>
+      <use href="#peach" transform="translate(317 210) rotate(86) scale(.97)"/>
+      <use href="#peach" transform="translate(183 231) rotate(-36) scale(1.04)"/>
+      <g transform="translate(344 229) rotate(8)">
+        <rect x="4" y="6" width="149" height="94" fill="#432c18" opacity=".24"/>
+        <path fill="#fffbeb" stroke="#493e2e" stroke-width="2" d="M0 0H149V94H0Z"/>
+        <g fill="#153f38" text-anchor="middle"><text x="75" y="25" font-size="14" font-family="monospace" letter-spacing="1.7">4 PEACHES</text>
+        <text x="75" y="76" font-family="Georgia,serif" font-style="italic" font-size="49">$3.20</text></g>
       </g>
     </svg>
   </section>
+  <section id="fieldbooks" aria-labelledby="fields">
+    <div class="bar"><h2 id="fields">Interactive fieldbooks</h2><span>Explore an idea or try a full lesson</span></div>
+    <div class="plates">
+      <div class="plate">
+        <a href="examples/visuals/maps.html">
+          <svg viewBox="0 0 340 158" aria-hidden="true">
+            <defs><pattern id="grid" width="48" height="34" x="8" y="12" patternUnits="userSpaceOnUse"><path d="M48 0H0V34" stroke="#56808b" fill="none" stroke-dasharray="3 3"/></pattern></defs>
+            <rect width="340" height="158" fill="#bddde3"/>
+            <path fill="#fff2c9" stroke="#778875" d="M0 0H83L68 22 55 29 61 40 39 39 46 52 30 62 0 55ZM202 0Q176 18 209 28L203 46 222 46 231 21 256 19 266 0ZM340 67L316 77 289 73 289 88 275 91 265 115 248 128 248 141 218 158H340ZM94 103L91 124 78 120 66 134 85 149 113 130 120 106Z"/>
+            <rect width="340" height="158" fill="url(#grid)"/>
+            <path d="M39 39Q126 162 220 42" fill="none" stroke="#a13d23" stroke-dasharray="6 5" stroke-width="2.4"/>
+            <g fill="#a13d23" stroke="#fff9e5" stroke-width="2"><circle cx="39" cy="39" r="7"/><circle cx="220" cy="42" r="7"/></g>
+            <path fill="#163a35" d="M303 9L294 42 303 35 312 42Z"/>
+          </svg>
+          <span class="label">01 &nbsp; Map reading</span><h3>Two sides of 180°</h3>
+        </a>
+        <a href="examples/visuals/atlas.html">Try a map puzzle · 8 min →</a>
+      </div>
+      <div class="plate">
+        <a href="examples/visuals/index.html">
+          <svg viewBox="0 0 340 158" aria-hidden="true">
+            <defs><pattern id="thread" width="6" height="7" patternUnits="userSpaceOnUse"><path stroke="#35604f" stroke-width=".8" d="M1 0L4 7"/></pattern></defs>
+            <rect width="340" height="158" fill="#f2dbb8"/>
+            <path fill="#d6a56e" d="M70 132 170 111 292 105 260 125 187 143Z"/>
+            <g stroke="#753d2d" stroke-width="2"><path fill="#c75e3d" d="M89 42H211L203 61C249 114 194 147 125 135Q53 130 96 62Z"/><ellipse fill="#fba772" cx="150" cy="42" rx="61" ry="13"/><ellipse cx="150" cy="42" rx="51" ry="7" fill="#703327"/></g>
+            <path d="M204 68Q248 128 159 135Q183 125 182 76L198 62Z" fill="url(#thread)"/>
+            <path d="M85 95Q149 119 220 90M84 91Q153 112 219 86M92 72Q154 94 210 71" fill="none" stroke="#ffcd8c" stroke-width="3"/>
+            <g stroke="#2b4c44" stroke-width="1.5" fill="none"><path d="M225 42H266 M225 135H266 M256 42V135 M252 49L256 42 260 49M252 128L256 135 260 128"/></g>
+          </svg>
+          <span class="label">02 &nbsp; Shape and volume</span><h3>How deep is the pot?</h3>
+        </a>
+        <a href="examples/visuals/fieldbook.html">Run an experiment · 7–10 min →</a>
+      </div>
+      <div class="plate">
+        <a href="examples/visuals/explore.html">
+          <svg viewBox="0 0 340 158" aria-hidden="true">
+            <rect width="340" height="158" fill="#ccd9bf"/>
+            <path d="M0 158V136C14 74 85 31 191 31H340V127H199Q112 128 105 158Z" fill="#a64b30"/>
+            <path d="M0 158Q24 30 195 30H340M33 158Q52 61 195 61H340M68 158Q90 92 195 92H340M105 158Q135 119 191 124H340M247 31V124" stroke="#fff4dc" stroke-width="2.4" fill="none"/>
+            <path stroke="#263f32" stroke-width="3" d="M244 19V144"/>
+            <path d="M245 19Q278 29 300 13V50Q271 61 245 55Z" fill="#f9df78" stroke="#394937" stroke-width="1.5"/>
+            <path d="M155 45H209M152 76H182M182 107H228" stroke="#fae882" stroke-width="5" stroke-linecap="round"/>
+            <g fill="#163c34" stroke="#fff5dc" stroke-width="2"><circle cx="209" cy="45" r="8"/><circle cx="182" cy="76" r="8"/><circle cx="228" cy="107" r="8"/></g>
+          </svg>
+          <span class="label">03 &nbsp; Reading a graph</span><h3>Who wins the race?</h3>
+        </a>
+        <a href="examples/visuals/relations.html">Solve a case · 8 min →</a>
+      </div>
+    </div>
+  </section>
   <section id="lessons" aria-labelledby="other">
-    <div class="section-title"><h2 id="other">More lessons to try</h2><span>Open in your browser · No sign-in</span></div>
+    <div class="bar"><h2 id="other">More lessons to try</h2><span>Open in your browser · No sign-in</span></div>
     <ul>
-      <li><a class="entry" href="examples/spanish.html"><span class="number" aria-hidden="true">01</span><div><h3>Order in Spanish</h3><div class="time">Conversation · 2 × 12 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="examples/drawing.html"><span class="number" aria-hidden="true">02</span><div><h3>Draw a mug from life</h3><div class="time">Observation · 3 × 20 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="examples/storytelling.html"><span class="number" aria-hidden="true">03</span><div><h3>Tell a one-minute story</h3><div class="time">Speaking · 12 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="examples/ratios.html"><span class="number" aria-hidden="true">04</span><div><h3>Run the neighborhood fair</h3><div class="time">Proportions · 7 sessions, 41 min total</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="examples/python-with-ai.html"><span class="number" aria-hidden="true">05</span><div><h3>Read Python written by AI</h3><div class="time">Programming · 15 × 30 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="examples/pluto.html"><span class="number" aria-hidden="true">06</span><div><h3>Why did Pluto’s label change?</h3><div class="time">Astronomy · 2 × 12 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="examples/ang-cyber-board.html"><span class="number" aria-hidden="true">07</span><div><h3>Air National Guard cyber board</h3><div class="time">Fictional board practice · 6 × 20 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="examples/rate-changes.html"><span class="number" aria-hidden="true">08</span><div><h3>Did the rate really rise by 5%?</h3><div class="time">Interactive planning example · 1 hour budget</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="examples/mock-exam.html"><span class="number" aria-hidden="true">09</span><div><h3>Plan a community book swap</h3><div class="time">Mock exam · 5 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
-      <li><a class="entry" href="examples/mock-interview.html"><span class="number" aria-hidden="true">10</span><div><h3>Lead the opening shift</h3><div class="time">Mock interview · 6 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
+      <li><a class="entry" href="examples/visuals/rehearsal.html"><span class="number" aria-hidden="true">01</span><div><h3>Say it in one take</h3><div class="time">Spanish or a board briefing · 6 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
+      <li><a class="entry" href="examples/visuals/compare.html"><span class="number" aria-hidden="true">02</span><div><h3>Cut a day in town</h3><div class="time">Film editing · 6 sessions, 35 min total</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
+      <li><a class="entry" href="examples/spanish.html"><span class="number" aria-hidden="true">03</span><div><h3>Order in Spanish</h3><div class="time">Conversation · 2 × 12 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
+      <li><a class="entry" href="examples/drawing.html"><span class="number" aria-hidden="true">04</span><div><h3>Draw a mug from life</h3><div class="time">Observation · 3 × 20 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
+      <li><a class="entry" href="examples/storytelling.html"><span class="number" aria-hidden="true">05</span><div><h3>Tell a one-minute story</h3><div class="time">Speaking · 12 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
+      <li><a class="entry" href="examples/ratios.html"><span class="number" aria-hidden="true">06</span><div><h3>Run the neighborhood fair</h3><div class="time">Proportions · 7 sessions, 41 min total</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
+      <li><a class="entry" href="examples/python-with-ai.html"><span class="number" aria-hidden="true">07</span><div><h3>Read Python written by AI</h3><div class="time">Programming · 15 × 30 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
+      <li><a class="entry" href="examples/pluto.html"><span class="number" aria-hidden="true">08</span><div><h3>Why did Pluto’s label change?</h3><div class="time">Astronomy · 2 × 12 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
+      <li><a class="entry" href="examples/ang-cyber-board.html"><span class="number" aria-hidden="true">09</span><div><h3>Air National Guard cyber board</h3><div class="time">Fictional board practice · 6 × 20 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
+      <li><a class="entry" href="examples/rate-changes.html"><span class="number" aria-hidden="true">10</span><div><h3>Did the rate really rise by 5%?</h3><div class="time">Interactive planning example · 1 hour budget</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
+      <li><a class="entry" href="examples/mock-exam.html"><span class="number" aria-hidden="true">11</span><div><h3>Plan a community book swap</h3><div class="time">Mock exam · 5 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
+      <li><a class="entry" href="examples/mock-interview.html"><span class="number" aria-hidden="true">12</span><div><h3>Lead the opening shift</h3><div class="time">Mock interview · 6 min</div></div><span class="arrow" aria-hidden="true">→</span></a></li>
     </ul>
   </section>
-  <aside><strong>Where your work goes.</strong> The example workbooks can save answers in this browser. Try fictional details on a shared device. These demos use prepared feedback and make no AI calls. For your own course or an AI review, <a href="https://github.com/PeteAndrews1289/study-plan/blob/main/docs/setup.md">see the setup guide</a>.</aside>
+  <aside><strong>Where your work goes.</strong> The example workbooks can save answers in this browser. Try fictional details on a shared device. The optional voice recorder keeps audio in this tab until you discard it or leave the task. These demos use prepared feedback and make no AI calls. For your own course or an AI review, <a href="https://github.com/PeteAndrews1289/study-plan/blob/main/docs/setup.md">see the setup guide</a>.</aside>
 </main>
 <footer><span>Study Plan · Open source under the MIT license</span><a href="https://github.com/PeteAndrews1289/study-plan/blob/main/docs/tutor-evaluation.md">How we tested the tutor ↗</a></footer>
 </body>
