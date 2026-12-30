@@ -4,7 +4,7 @@ An art student should recognize the same course when they leave the drawing exer
 
 ## What stays familiar
 
-Brief puts the next task, its duration and the start or resume control together. Plan lists the work in a timetable. Progress leads with time and completed lessons, then the next action and the evidence behind it. A single underlined navigation item marks the current view. The workbook keeps its ink color and type choices across those views.
+Brief puts the next task, its duration and the start or resume control together. Plan lists the work in a timetable. A bookmark marks the current row and a shortcut moves keyboard focus to it. Progress leads with time and completed lessons, then the next action and the evidence behind it. The warm-up explanation leaves unseen checks in the lesson. A single underlined navigation item marks the current view. The workbook keeps its ink color and type choices across those views.
 
 Use the course's existing [lesson presentation](../.agents/skills/study-plan/references/workbook.md#lesson-presentation) setting. The code and interview layouts have sans-serif headings. The art, language, math, story and general reading layouts use a book face. Each has a small, original cover illustration. An unfamiliar subject gets an open book. The artwork carries no instructions, question content, personal information or assessment evidence. On narrow screens with several starting choices, those choices take precedence over the illustration.
 

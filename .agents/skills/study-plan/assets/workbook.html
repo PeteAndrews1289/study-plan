@@ -1816,7 +1816,7 @@ function printGroup(parent,g,printing=false){
     }
     if(entry?.finished&&!printing){
       const check=add(info,'p','check');
-      add(check,'b','','Check');
+      add(check,'b','','Target');
       check.append(document.createTextNode(' '+test));
     }
     const booked=scheduledLabel(idx);
@@ -1852,13 +1852,15 @@ function plan(){
   showReadings(intro);
   evidenceNotes(intro);
   const box=add(grid,'aside','timebox');
+  showBookplate(box);
   const total=add(box,'div','plan-total');
   add(total,'small','',sessionState().schedule?'Projected total':'Time planned');
   add(total,'strong','',duration(used));
   if(followUpMinutes())add(box,'p','sub',followUpPlan());
   if(used!==course.limit)add(box,'p','sub','Study limit · '+duration(course.limit));
   if(sessionState().schedule?.deadline)add(box,'p','plan-date','Finish by '+sessionState().schedule.deadline);
-  if(countDone())meter(box);
+  const place=add(box,'div','plan-place');
+  if(countDone())meter(place);
   const links=add(box,'div','plan-links');
   button(links,'View progress',historyPage,'plain');
   button(links,'Print full plan',()=>window.print(),'plain');
@@ -1875,9 +1877,18 @@ function plan(){
     if(strip)Array.from(strip.children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
     area.replaceChildren();
     printGroup(area,path.groups[i]);
-    box.querySelector('.btn')?.remove();
+    box.querySelector('.btn,.plan-jump')?.remove();
     const next=nextIndex();
-    if(next!==-1&&groupAt(next)!==i)button(box,nextLabel(),openNext);
+    if(next===-1)return;
+    if(groupAt(next)!==i)button(box,nextLabel(),openNext);
+    else if(area.querySelector('.day[aria-current]:not(:first-child)')){
+      const jump=button(place,'Find lesson '+(next+1),()=>{
+        const action=area.querySelector('[aria-current=step] .btn');
+        action.focus({preventScroll:true});
+        action.scrollIntoView({block:'center'});
+      },'plain plan-jump');
+      jump.setAttribute('aria-controls',area.id);
+    }
   }
   if(strip){
     strip.setAttribute('role','group');
@@ -2701,11 +2712,18 @@ function recordNext(parent,i,review,gap){
     const first=path.lessons[i].openingMinutes;
     add(box,'p','','Review due · '+mapGoals.get(review.next.objectiveId).label+
       '. The check takes the first '+duration(first)+' of this lesson.');
-  }else if(i&&!log()[i]&&currentCoach(i-1)?.adapted){
+  }else if(i&&!log()[i]){
+    // Name the same opening as Results. Leave all unseen checks in the lesson.
     const opening=stepsFor(i)[0];
     if(opening.kind==='opening'){
-      const preview=details(box,'Preview your tutor’s warm-up');
-      add(preview,'p','',opening.prompt);
+      if(currentCoach(i-1)?.adapted&&!opening.personalized&&!neutralOpening(i)){
+        const preview=details(box,'Preview your tutor’s warm-up');
+        add(preview,'p','',opening.prompt);
+      }else{
+        const why=details(box,opening.title+' · '+duration(opening.minutes)+' warm-up');
+        why.className='opening-reason';
+        add(why,'p','',opening.reason);
+      }
     }
   }
   const actions=add(box,'div','actions');
@@ -2724,7 +2742,7 @@ function recordNext(parent,i,review,gap){
         tooShort:'Allow more time for the next warm-up.'};
       add(box,'p','sub record-return','Review due · '+(message[review.reason]||'See the review schedule.'));
     }else if(fresh){
-      add(box,'p','sub record-return','Next review available from '+recallTime(fresh)+' local time.');
+      add(box,'p','sub record-return','Next spaced review available from '+recallTime(fresh)+' local time.');
     }
   }
 }
@@ -2760,8 +2778,10 @@ function historyPage(){
   const follow=path.followUp?followUpReport():null;
   const reserved=follow&&['planned','waiting','ready','open'].includes(follow.status)?follow.minutes:0;
   const remaining=sum(rows.slice(records.length))+reserved;
-  add(view,'div','label','Progress   /   '+records.length+' of '+rows.length+(rows.length===1?' lesson':' lessons')+' complete');
-  add(view,'h1','',course.paths.length>1?path.name:course.title);
+  const heading=add(view,'div','record-heading');
+  const title=add(heading,'div');
+  add(title,'div','label','Progress   /   '+records.length+' of '+rows.length+(rows.length===1?' lesson':' lessons')+' complete');
+  add(title,'h1','',course.paths.length>1?path.name:course.title);
   const time=add(view,'div','record-time');
   add(time,'span','',duration(remaining)+' left in plan');
   add(time,'span','',entries.length?'Time logged · '+duration(logged):'No time entered');
@@ -2799,7 +2819,7 @@ function historyPage(){
     const detailsBox=details(notes,'Review history · '+reminders.length+(reminders.length===1?' lesson':' lessons'));
     for(const [i,v] of reminders)add(detailsBox,'p','',titleAt(i)+' — '+v.reason);
   }
-  if(!notes.childElementCount)showBookplate(notes);
+  showBookplate(notes.childElementCount?heading:notes);
   profileIntro(view);
   const info=details(view,'How saving and feedback work');
   if(course.objectives)add(info,'p','','You can mark a prediction before checking your work. It locks when you see help or feedback. Open an objective to compare predictions with first attempts across lessons. Skipping a prediction is fine.');
