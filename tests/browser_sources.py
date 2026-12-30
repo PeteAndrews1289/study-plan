@@ -95,6 +95,16 @@ class SourceBrowserTests(unittest.TestCase):
         p.goto(snapshot.as_uri())
         self.assertEqual(p.locator(".objectives .status").first.inner_text(), "Ungraded")
 
+    def test_print_keeps_source_warning_without_discussion_notes(self):
+        self.set_date("2026-03-10")
+        self.open_course(sample())
+        p = self.page
+        p.fill(".panel textarea", "My private question")
+        p.emulate_media(media="print")
+        self.assertIn("Discussion only", p.inner_text("main"))
+        self.assertIn("Ask the organizer", p.inner_text("main"))
+        self.assertTrue(p.locator(".panel textarea").is_hidden())
+
     def test_midnight_while_answer_is_open_prevents_grading(self):
         p = self.page
         self.set_date("2026-03-31")

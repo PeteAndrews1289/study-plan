@@ -454,21 +454,25 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
 }
 @media print{
   .lesson .source-print{width:47%;break-inside:avoid}
-  body[data-study] .lesson :is(.reveal-note,.prior-records){display:none}
+  body[data-study] .lesson :is(.reveal-note,.prior-records,.instrument-note){display:none}
 }
 
 @media print{
   @page{margin:15mm}
   body[data-study]{--page:white;--ink:#171717;--green:#222;--line:#999;--muted:#444;--pale:#eee;background:white;font-size:11pt}
   body[data-study] main{padding:0;width:100%}
-  body[data-study] :is(header,footer,.rail,.actions,.btn,.plain,button:not(.choice,.atlas-row),#saveAlert,#liveStatus,.profile,.profile-brief,.profile-layout,.memory-page,.tutorCard,.schedule-panel,.calendar-panel,.strip,.bookplate,.schedule-editor,.private,.output,.worked,.teach-preview){display:none}
+  body[data-study] :is(header,footer,.rail,.actions,.btn,.plain,button:not(.choice,.atlas-row,.atlas-pin),#saveAlert,#liveStatus,.profile,.profile-brief,.profile-layout,.memory-page,.tutorCard,.schedule-panel,.calendar-panel,.strip,.bookplate,.schedule-editor,.private,.output,.worked,.teach-preview){display:none}
   /* A classroom handout should not include saved responses, assessment keys or private reviews. */
   body[data-study] #view[data-page=history]>*,
-  body[data-study] .lesson :is(.feedback,.confidence,.checklist,.reviewnote),
+  body[data-study] .lesson :is(.feedback:not(.source-warning),.source-warning .evidence-notes,.confidence,.checklist,.reviewnote),
   body[data-study] :is(.mock-debrief,.mock-head,.mock-track,.mock-timing,.mock-clock,.profile){display:none}
   body[data-study] :is(.mock-session:has(.mock-debrief),#view[data-page=history])::before{content:"Study Plan · Private record omitted. Open Plan to print the schedule or a lesson to print the current exercise.";display:block}
-  body[data-study] .atlas button.atlas-row{display:grid}
-  body[data-study] .atlas .atlas-pin{display:grid}
+  /* Keep the distance origin and numbered points, without singling out the last place explored. */
+  body[data-study] .atlas .atlas-info{display:none}
+  body[data-study] .atlas button:is(.atlas-row,.atlas-pin){display:grid;outline:none;transition:none}
+  body[data-study] .atlas button.atlas-row:is(:hover,[aria-pressed=true]){background:none;box-shadow:none}
+  body[data-study] .atlas :is(.atlas-pin span,.atlas-row b){background:#165b54}
+  body[data-study] .atlas .atlas-current{background:#fffdf3bf;color:#183838}
   body[data-study] .atlas-compare select{display:block}
   body[data-study] .hero,body[data-study] .overview,body[data-study] .lesson{display:block}
   body[data-study] .overview .timebox{border-top:0;margin:10px 0}
@@ -480,7 +484,7 @@ body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
   body[data-study] .day p{grid-column:auto;font-size:10pt}
   body[data-study] h1,body[data-study] .hero .cover-copy h1,body[data-study] .overview h1{font-size:28pt}
   body[data-study] :is(pre,.program,.program .string,.program .number,.choice){background:white;color:black}
-  body[data-study] :is(.lesson .choice,.lesson .choice.selected,.lesson .choice[aria-pressed=true],.mock-input .mock-choice:has(:checked)){background:none;color:black;box-shadow:none;border-color:#888}
+  body[data-study] :is(.lesson .choice,.lesson .choice.selected,.lesson .choice[aria-pressed=true],.mock-input .mock-choice){background:none;color:black;box-shadow:none;border-color:#888;outline:none;transition:none}
   body[data-study] :is(.program,.phrasebook,.atlas,.explorer,.visual-study){break-inside:avoid}
   body[data-study] :is(textarea,input:not([type=range])){visibility:hidden}
   body[data-study] label:has(textarea),body[data-study] label:has(input:not([type])){border-bottom:1px solid #999}
