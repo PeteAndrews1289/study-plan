@@ -14,6 +14,8 @@ from review_protocol import MAX_RESPONSE_BYTES, decode_response, instructions, n
 
 
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+# Leave space under CreateProcessW's 32,767 UTF-16 units for the npm launcher.
+MAX_COMMAND_UNITS = 32000
 
 
 def path_folders():
@@ -89,6 +91,13 @@ def generate(exe, info):
         for flag in ("apps", "plugins", "hooks", "shell_tool", "unified_exec", "computer_use", "multi_agent_v2"):
             command.extend(["--disable", flag])
         command.extend(["--output-schema", str(shape), "--output-last-message", str(output), packet["instructions"]])
+        # Count the complete quoted Windows command, including paths and flags.
+        # For long guides, reproduce the CLI's separate stdin block in one pipe.
+        # Escaping '<' prevents an evidence string from closing the block.
+        if len(subprocess.list2cmdline(command).encode("utf-16-le")) // 2 > MAX_COMMAND_UNITS:
+            command[-1] = "-"
+            payload = (packet["instructions"].encode("utf-8") + b"\n\n<stdin>\n"
+                       + payload.replace(b"<", b"\\u003c") + b"\n</stdin>\n")
         try:
             result = subprocess.run(command, input=payload, stdout=subprocess.DEVNULL,
                                     stderr=subprocess.PIPE, cwd=tmp, env=env, creationflags=HIDDEN,
