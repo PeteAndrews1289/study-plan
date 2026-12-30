@@ -4,7 +4,7 @@
 
 ## What we have checked
 
-- [Two assistants continued a course](assistant-handoff.md) in a controlled trial. The [20 fictional cases](tutor-trials.md) show how often a draft still failed the teaching review.
+- [Two assistants continued a course](assistant-handoff.md) in a controlled trial. The [20 fictional cases](tutor-trials.md) show how often a draft still failed the teaching review. A [40-draft local experiment](local-format-trial.md) found no reason to switch formats.
 - The [study rehearsal](learning-study.md) exercises the timer, blind scoring and missing follow-ups. Learner retention remains unmeasured.
 - [Older exports](workbook-recovery.md), [long courses](workbook-limits.md) and a [Windows to Linux transfer](device-transfer.md) survived specific automated tests. The linked records identify the revisions tested. Linux WebKit does not establish iPhone support.
 

@@ -4,7 +4,7 @@
 
 The first Codex run produced a usable lesson or review for **16 of 20** cases under the rubric below. A local model produced **one passing response out of 20**. The workbook rejected 11 of its drafts before a reviewer read them. The gap matters when choosing an assistant. A successful save is only the first check.
 
-[Run the evaluation](evaluating-tutors.md) · [See the original 15-case study](tutor-evaluation.md) · [Switch assistants](assistant-handoff.md)
+[Run the evaluation](evaluating-tutors.md) · [Subsequent comparison of two local formats](local-format-trial.md) · [See the original 15-case study](tutor-evaluation.md) · [Switch assistants](assistant-handoff.md)
 
 ## What we counted
 
