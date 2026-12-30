@@ -37,6 +37,8 @@ Edit `protocol.private.json` **before** enrollment. Use one folder per subject, 
 - Reserve the same minutes per task. Set `immediateMinutes` for the complete first session, `checkMinutes` for the independent check within it, and `weekMinutes` for the later check. Adjust the instruction to match the time available for teaching. For example, allow 15 minutes of teaching and 5 minutes for the immediate check, then 5 minutes a week later. One person would need 50 minutes plus consent and scheduling. Keep the instruction and limits consistent. Set a stop time for each part.
 - Decide the number of participants, stopping rule and analysis before looking at scores. Four consecutive enrollments cover all combinations of starting task and starting planner in shuffled order. Each person then switches both. An unfinished block, withdrawals or missing results can unbalance the comparison. Record that limitation.
 
+Before enrolling, run `python tools/learning_study.py validate ../comparison`. Teaching, the independent check and the week check each take 1 to 1,440 whole minutes. The first session is the sum of its two parts. If an older study exceeds these limits, keep its protocol unchanged. You can still use `blind` and `report` with its original times.
+
 ## Ask separately before collecting anything
 
 Explain the tasks, time, tutor provider, scorer access, storage location, deletion date and withdrawal process first. Use only a provider and storage method the person accepts. Make it easy to stop. The tool records a facilitator’s confirmation. It cannot obtain or independently verify consent.
@@ -82,6 +84,8 @@ Follow the two `sessions` in that person's file. Change observation fields only.
 Spare time cannot move between teaching and the check. Reports show `teachingOver` and `checkOver` alongside the overall overrun count. Either stage exceeding its cap excludes that session from both paired comparisons. The time fields come from facilitator observation.
 
 Leave **all fields of a missing check session** null, including the timer. A timed session without a submitted check counts as incomplete. If help is uncertain, mark the check assisted. The tool supports redacted text that a scorer can assess directly. A self-report of a performance cannot establish that the learner performed it correctly.
+
+Each prompt, rubric item and redacted answer can contain up to 5,000 Unicode code points. The limit excludes leading and trailing whitespace. The scoring desk preserves the entire text, including those spaces, when saving a draft or returning scores.
 
 ## Check the records after each entry
 

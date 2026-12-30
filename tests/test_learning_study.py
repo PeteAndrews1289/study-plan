@@ -90,6 +90,50 @@ class LearningStudyTests(unittest.TestCase):
                 self.assertEqual({a[0] for a in pair}, set(study.ARMS))
                 self.assertEqual({a[1] for a in pair}, set("AB"))
 
+    def test_timer_caps_each_stage_without_limiting_their_combined_minutes(self):
+        self.cmd("init")
+        path = self.folder / study.PLAN
+        plan = dict(study.read(path), model="Example", build="Example",
+                    immediateMinutes=2880, checkMinutes=1440, weekMinutes=1440)
+        for changes in (dict(immediateMinutes=2881), dict(checkMinutes=1441), dict(weekMinutes=1441)):
+            with self.subTest(changes=changes):
+                self.save(path, dict(plan, **changes))
+                self.cmd("validate", error="1,440")
+                self.cmd("enroll", "--consented", "--baseline", "new", error="1,440")
+                self.assertEqual(list(self.folder.iterdir()), [path])
+        self.save(path, plan)
+        self.cmd("validate")
+        self.assertEqual(self.cmd("enroll", "--consented", "--baseline", "new"), "session-000001.private.json")
+
+    def test_older_protocol_can_still_be_scored_with_its_original_limits(self):
+        # Reconstruct a fictional study from before the per-stage timer check.
+        plan, people = self.demo()
+        plan["weekMinutes"] = 1441
+        self.save(self.folder / study.PLAN, plan)
+        for slot, person in people.items():
+            person["protocol"] = study.stamp(plan, slot)
+            self.save(self.folder / f"session-{slot:06d}.private.json", person)
+        before = {p: p.read_bytes() for p in self.folder.iterdir()}
+        self.cmd("blind", self.sheet)
+        sheet = study.read(self.sheet)
+        for item in sheet["items"]:
+            item["points"] = 1
+        self.save(self.sheet, sheet)
+        result = json.loads(self.cmd("report", self.sheet, "--scope", "internal"))
+        self.assertEqual(result["week"]["limitMinutes"], 1441)
+        self.assertEqual({p: p.read_bytes() for p in before}, before)
+
+    def test_scorer_text_length_excludes_outer_whitespace_and_counts_code_points(self):
+        answer = "\x85 \n" + "🌱" * 5000 + "\u2003\t"
+        self.assertTrue(study.text(answer))
+        for bad in ("\x85\u2003", "🌱" * 5001, "\ud800"):
+            with self.subTest(length=len(bad)):
+                self.assertFalse(study.text(bad))
+        plan, people = self.demo()
+        people[1]["sessions"][0]["immediate"]["answer"] = answer
+        sheet, _ = study.packet(plan, people, "f" * 32)
+        self.assertIn(answer, [row["answer"] for row in sheet["items"]])
+
     def test_consent_precedes_enrollment_and_public_permission_defaults_off(self):
         self.cmd("init")
         group = ("--baseline", "new")

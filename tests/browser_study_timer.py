@@ -98,6 +98,22 @@ class StudyTimerTests(unittest.TestCase):
         self.assertIn("Teaching · 121 s · 1 s over", p.inner_text("#timing-notes"))
         self.assertEqual(self.values(), dict(seconds=123, teachingSeconds=121, firstAttemptSeconds=None, hints=0))
 
+    def test_each_stage_uses_the_same_limit_as_the_protocol(self):
+        p = self.page
+        for field in ("#teach", "#check", "#week"):
+            if field == "#week":
+                p.check("input[value=week]")
+            p.fill(field, "1441")
+            p.click("#advance")
+            self.assertTrue(p.is_visible("#setup"))
+            self.assertIn("1,440", p.inner_text("#status"))
+            p.fill(field, "1440")
+            self.assertEqual(p.inner_text("#status"), "")
+            if field == "#check":
+                self.assertEqual(p.inner_text("#allocation"), "2880 min total")
+        p.click("#advance")
+        self.assertEqual(p.inner_text("#time"), "1440:00")
+
     def test_last_fifteen_seconds_give_one_cue_without_moving_the_button_or_extending_time(self):
         p = self.page
         p.click("#advance")

@@ -152,7 +152,16 @@ function valid(raw) {
   const data = JSON.parse(raw);
   const keys = (obj, names) => obj && typeof obj === 'object' && !Array.isArray(obj) &&
     Object.keys(obj).length === names.length && names.every(name => Object.hasOwn(obj,name));
-  const text = value => typeof value === 'string' && value.trim() && [...value].length <= 5000;
+  // Match Python str.strip() for the length check only. Return the exact original to the organizer.
+  const space = /[\p{White_Space}\u001c-\u001f]/u;
+  const text = value => {
+    if (typeof value !== 'string' || /[\ud800-\udfff]/u.test(value)) return false;
+    const chars = [...value];
+    let start = 0, end = chars.length;
+    while (start < end && space.test(chars[start])) start++;
+    while (end > start && space.test(chars[end-1])) end--;
+    return end > start && end - start <= 5000;
+  };
   if (!keys(data,['fictional','batch','rubric','items']) || typeof data.fictional !== 'boolean' ||
       typeof data.batch !== 'string' || !/^[a-f0-9]{32}$/.test(data.batch) ||
       !Array.isArray(data.rubric) || !data.rubric.length || data.rubric.length > 20 ||

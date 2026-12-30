@@ -55,7 +55,9 @@ def whole(value, minimum=0):
 
 
 def text(value):
-    return type(value) is str and 0 < len(value.strip()) <= 5000
+    # Keep the original text for scoring. Unpaired surrogates cannot be written as UTF-8.
+    return (type(value) is str and 0 < len(value.strip()) <= 5000
+            and not re.search(r"[\ud800-\udfff]", value))
 
 
 def protocol(demo):
@@ -74,7 +76,7 @@ def protocol(demo):
                       week="Which is faster, 4 km in 2 hours or 9 km in 3? Show both rates.")})
 
 
-def validate_plan(plan):
+def validate_plan(plan, *, for_scoring=False):
     fields(plan, ("fictional", "seed", "model", "build", "subject", "instruction",
                   "immediateMinutes", "checkMinutes", "weekMinutes", "rubric", "tasks"))
     require(type(plan["fictional"]) is bool and text(plan["seed"])
@@ -84,6 +86,11 @@ def validate_plan(plan):
     require(all(whole(plan[p + "Minutes"], 1) for p in PHASES), "Use positive whole minutes.")
     require(whole(plan["checkMinutes"], 1) and plan["checkMinutes"] < plan["immediateMinutes"],
             "Reserve a positive check interval inside the initial session.")
+    if not for_scoring:
+        # Match the three timer controls. Older studies retain their original scoring limits.
+        stages = (plan["immediateMinutes"] - plan["checkMinutes"], plan["checkMinutes"], plan["weekMinutes"])
+        require(max(stages) <= 1440, "Allow at most 1,440 minutes each for teaching, the check and the week check. "
+                "Keep older assignments unchanged and use blind or report to score them.")
     rubric = plan["rubric"]
     require(type(rubric) is list and 1 <= len(rubric) <= 20 and all(map(text, rubric))
             and len(set(rubric)) == len(rubric), "Use one distinct criterion per point.")
@@ -138,9 +145,9 @@ def validate_check(phase, check):
                 "Record the actual gap in hours and intervening practice.")
 
 
-def load(folder):
+def load(folder, *, for_scoring=False):
     plan = read(folder / PLAN)
-    validate_plan(plan)
+    validate_plan(plan, for_scoring=for_scoring)
     people = {}
     for path in sorted(folder.glob("session-*.private.json")):
         match = re.fullmatch(r"session-([0-9]{6})\.private\.json", path.name)
@@ -184,6 +191,7 @@ def next_slot(folder):
 
 def enroll(folder, plan, slot, baseline, consent):
     require(consent is True and baseline in BASELINES, "Ask permission before enrolling.")
+    validate_plan(plan)
     require(whole(slot, 1) and slot <= 999999, "No enrollment numbers left in this study.")
     sessions = [dict(planner=arm, task=task, sameSetup=None, immediate=blank("immediate"), week=blank("week"))
                 for arm, task in order(plan, slot)]
@@ -396,7 +404,7 @@ def main(argv=None):
                     enroll(folder, plan, slot, "new", True)
             print("Fictional rehearsal ready." if args.demo else "Complete the private protocol before enrollment.")
             return
-        plan, people = load(folder)
+        plan, people = load(folder, for_scoring=args.command in ("blind", "report"))
         if args.command == "validate":
             print("Protocol and session records are valid.")
             return

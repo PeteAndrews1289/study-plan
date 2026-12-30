@@ -129,6 +129,27 @@ class ScoringDesk(unittest.TestCase):
         self.page.emulate_media(media="screen")
         self.assertEqual(self.save(True)["items"][0], dict(sheet["items"][0], points=20))
 
+    def test_padded_unicode_answer_survives_scoring_at_the_cli_limit(self):
+        for bad in ("\x85\u2003", "🌱" * 5001, "\ud800"):
+            invalid = deepcopy(self.sheet)
+            invalid["items"][0]["answer"] = bad
+            self.open(json.dumps(invalid).encode("ascii"), False)
+        answer = "\x85 \n" + "x" * 4999 + "🌱\u2003\t"
+        check = self.people[1]["sessions"][0]["immediate"]
+        check["answer"] = answer
+        study.validate_check("immediate", check)
+        sheet, key = study.packet(self.plan, self.people, "f" * 32)
+        for item in sheet["items"]:
+            if item["answer"] != answer:
+                item["points"] = 0
+        self.open(sheet)
+        self.assertEqual(self.page.locator("#answer").text_content(), answer)
+        self.choose(2)
+        graded = self.save(True)
+        row = next(item for item in graded["items"] if item["answer"] == answer)
+        scores = study.scores(self.plan, self.people, graded)
+        self.assertEqual(scores[key[row["code"]]], 2)
+
     def test_bad_input_stays_closed_and_dirty_sheet_prompts_before_discard(self):
         duplicate = deepcopy(self.sheet)
         duplicate["items"].append(duplicate["items"][0])
