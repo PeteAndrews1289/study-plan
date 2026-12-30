@@ -91,10 +91,13 @@ def initialize(path, course_file=None):
 
 def save(path, request):
     with book_lock(path):
-        course, _, status = _read(path)
+        course, previous, status = _read(path)
         for key, value in status.items():
             require(type(request[key]) is int and request[key] == value, "Stale workbook")
         progress = request["progress"]
+        # A different export may have the very same course edition and revision.
+        require(isinstance(progress, dict) and progress.get("copy") == (previous or {}).get("copy"),
+                "This file was replaced with another workbook copy")
         revision = progress["revision"]
         require(type(revision) is int and revision == status["revision"] + 1,
                 "Invalid next revision")

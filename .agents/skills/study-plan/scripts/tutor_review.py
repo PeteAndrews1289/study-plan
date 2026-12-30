@@ -449,7 +449,7 @@ def revised_page(page, response):
     if skills:
         path["lessons"][number-1]["tutor"]["skills"] = skills
     course["version"] = progress["version"] = progress["version"] + 1
-    progress["revision"] += 1
+    progress["revision"] = progress.get("revision", 0) + 1
     if not any(r and not r["finished"] for r in progress["paths"][progress["active"]]["log"]):
         progress.update(page="result", current=number-1)
     marker = '<script id="progress" type="application/json">'
