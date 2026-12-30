@@ -1849,7 +1849,7 @@ function teachingReason(plan){
   };
   return why[plan.reason];
 }
-const visualNames={diagram:'Interactive diagram',graph:'Interactive graph',timeline:'Interactive timeline',scenario:'Cause & effect'};
+const visualNames={diagram:'Interactive diagram',graph:'Interactive graph',timeline:'Interactive timeline',scenario:'Cause & effect',map:'Interactive map'};
 function teachingLabel(method,format){
   return method==='visual'&&format?visualNames[format]:methodNames[method];
 }

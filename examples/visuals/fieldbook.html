@@ -1871,7 +1871,7 @@ function teachingReason(plan){
   };
   return why[plan.reason];
 }
-const visualNames={diagram:'Interactive diagram',graph:'Interactive graph',timeline:'Interactive timeline',scenario:'Cause & effect'};
+const visualNames={diagram:'Interactive diagram',graph:'Interactive graph',timeline:'Interactive timeline',scenario:'Cause & effect',map:'Interactive map'};
 function teachingLabel(method,format){
   return method==='visual'&&format?visualNames[format]:methodNames[method];
 }
@@ -3611,6 +3611,7 @@ const renderVisual=(()=>{
       add(parent,'p','sub',spec.description);
       return;
     }
+    if(spec.type==='map')return renderAtlas(parent,spec,plan,positions);
     if(spec.version===2)return renderExplorer(parent,spec,plan.frames,positions,measure);
     // Keep settings across trace rows. Never write them into progress or review evidence.
     const current=positions.get(spec)??spec.controls.map(control=>control.value);

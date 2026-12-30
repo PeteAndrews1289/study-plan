@@ -534,6 +534,8 @@ def visual_assets(visuals):
     stems = ["visual-engine"]
     if any(spec["version"] == 2 for _, spec, _ in visuals.plans):
         stems.append("explorers")
+    if any(spec.get("type") == "map" for _, spec, _ in visuals.plans):
+        stems.append("atlas")
 
     def combine(ext):
         return "\n".join((assets / (name + ext)).read_text(encoding="utf-8") for name in stems)

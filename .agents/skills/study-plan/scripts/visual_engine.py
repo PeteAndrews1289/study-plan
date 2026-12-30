@@ -277,7 +277,19 @@ def compile_visual(spec, stages):
                "timeline": ("unit events", timeline_frames),
                "scenario": ("assumption factors metrics outcomes", scenario_frames)}
     kind = spec.get("type")
-    check(isinstance(kind, str) and kind in formats, "Use graph, timeline or scenario for visual version 2")
+    if kind == "map":
+        from atlas import compile_map
+        fields(spec, "version type title description places")
+        for point in items(spec["places"], 2, 12, "map places"):
+            fields(point, "name country detail", "id")
+            label(point["name"], 96)
+            label(point["country"], 96)
+            label(point["detail"], 360)
+            if "id" in point:
+                check(isinstance(point["id"], str) and re.fullmatch("[0-9]{1,20}", point["id"]),
+                      "Use a decimal Natural Earth place id from scripts/atlas.py")
+        return compile_map(spec["places"])
+    check(isinstance(kind, str) and kind in formats, "Use graph, timeline, scenario or map for visual version 2")
     keys, prepare = formats[kind]
     fields(spec, "version type title description " + keys)
     return {"staged": False, "frames": prepare(spec)}

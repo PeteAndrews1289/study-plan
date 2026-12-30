@@ -461,6 +461,89 @@
       ],
       "additionalProperties": false,
       "description": "State the assumption. Use 1-2 factors with 2-4 options each. The first options form the baseline. Include one outcome for every combination. Its at array gives one zero-based option index per factor in order. Explain the mechanism and effect. Provide one value per metric (0-3). Use [] for metrics and each values array for qualitative cases. Each factor must change an effect or value somewhere. Use distinct factor, option and metric labels."
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "integer",
+          "enum": [
+            2
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "map"
+          ]
+        },
+        "places": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "country": {
+                    "type": "string"
+                  },
+                  "detail": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "country",
+                  "detail"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "country": {
+                    "type": "string"
+                  },
+                  "detail": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "country",
+                  "detail",
+                  "id"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "version",
+        "title",
+        "description",
+        "type",
+        "places"
+      ],
+      "additionalProperties": false,
+      "description": "Use 2-12 distinct populated places from the bundled Natural Earth atlas. Match name and country (up to 96 characters each). Add id only to distinguish namesakes using the atlas NE_ID as a decimal string. Supply a lesson detail of up to 360 characters. The atlas supplies approximate locations only. Verify lesson facts separately. Never invent an ID, coordinate, route or URL. Outside reviews, authors can look up names with python scripts/atlas.py <name>."
     }
   ]
 }

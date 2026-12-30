@@ -374,8 +374,10 @@ suffice, time is tight or the model is uncertain. Supply every field for the cho
 as described in the schema. No code, links or markup. Use "" for unused units. Limit title
 to 96 characters, label and option to 48, unit to 12 and other prose to 360.
 Visual version 1 draws shapes with sliders and optional stage changes. Visual version 2 uses
-graph for quantities, timeline for sequence or scenario for consequences. Label assumptions
-and hypothetical data. Sequence and correlation alone cannot establish causation. Write points
+graph for quantities, timeline for sequence, scenario for consequences or map for locations.
+Use places and lesson claims supported by the supplied material. The atlas checks locations
+only. If uncertain, omit the map or keep the original without edits. Label assumptions and
+hypothetical data. Sequence and correlation alone cannot establish causation. Write points
 and sample values as decimal strings within ±1000000 with ≤4 decimal places and no exponent.
 Write expr, coordinates, count and when as strings ≤120 characters. Arithmetic allows numbers,
 + - * / %, (), < <= == != > >=, sin cos tan (degrees), sqrt abs floor ceil min max.

@@ -41,6 +41,7 @@ const renderVisual=(()=>{
       add(parent,'p','sub',spec.description);
       return;
     }
+    if(spec.type==='map')return renderAtlas(parent,spec,plan,positions);
     if(spec.version===2)return renderExplorer(parent,spec,plan.frames,positions,measure);
     // Keep settings across trace rows. Never write them into progress or review evidence.
     const current=positions.get(spec)??spec.controls.map(control=>control.value);
