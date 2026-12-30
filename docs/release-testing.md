@@ -15,6 +15,15 @@ The [upgrade fixture](../tests/fixtures/v030-ratios.json) holds fictional work c
 
 The fixture preserves the exported course and progress, the original browser storage key and the pre-export revision. A portable copy has its own identifier and starts at revision zero. The [browser checks](../tests/browser_upgrade.py) exercise both storage paths. The [file tests](../tests/test_upgrade.py) check a save in the current format, preservation of the original, and rejection of invalid and stale writes. Keep a fixture from each supported release when changing the format.
 
+## Check access on a real device
+
+These checks need a person. Record the exact build, operating system, browser, input method, assistive technology and observed result. Mark untested combinations as pending. Use fictional answers.
+
+- With only the keyboard, open the market demo, ask for a hint and type an answer. In the museum lesson, try a wrong caption, retry and compare a reflection. Check that focus stays visible and that Tab after feedback reaches the next action.
+- Repeat with a screen reader, for example NVDA on Windows or VoiceOver on iPhone. Listen for distinct gallery links, the selected answer, hint, feedback and next heading. Flag missing or repeated announcements. Use the atlas place list to reach the same decision as on the map.
+- Try narrow portrait mode, 400% desktop zoom and forced colors. Check the menu, selected options, focus ring, hint and save warning. The on-screen keyboard should leave the answer reachable.
+- In print preview, check that prompts, source notes and diagrams remain readable and answers, feedback and private notes stay hidden. Save a private copy, disconnect and reopen it. Check that your place and draft survived.
+
 ## Build and verify downloads
 
 Use a new or empty folder **outside** the checkout. For example, to prepare v0.5.0 with Git and Python installed, run the following after setting the release version in [study.py](../study.py) and committing the change.

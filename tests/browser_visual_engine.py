@@ -139,6 +139,25 @@ class InteractiveVisuals(unittest.TestCase):
             self.assertIn(part, text)
         self.fits()
 
+    def test_keyboard_at_map_and_step_limits(self):
+        p = self.page
+        p.set_viewport_size({"width": 320, "height": 600})
+        p.goto((ROOT / "examples/visuals/maps.html").as_uri())
+        zoom = p.get_by_role("button", name="Zoom in")
+        zoom.press("Enter")
+        p.keyboard.press("Enter")
+        self.assertTrue(zoom.is_disabled())
+        self.assertEqual(p.locator(".atlas-surface:focus").count(), 1)
+        p.keyboard.press("Home")
+        self.assertTrue(p.get_by_role("button", name="Fit all places").is_disabled())
+        zoom.press("Enter")
+        p.get_by_role("button", name="Fit all places").press("Enter")
+        self.assertEqual(p.locator(".atlas-surface:focus").count(), 1)
+        p.locator("#next").press("Enter")
+        p.locator("#prev").press("Enter")
+        self.assertEqual(p.locator("#next:focus").count(), 1)
+        self.fits()
+
     def test_atlas_gallery_and_data_export(self):
         paths = self.atlas()
         self.page.goto((ROOT / "examples/visuals/maps.html").as_uri())

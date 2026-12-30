@@ -306,6 +306,7 @@ function update(){
   get('action').textContent=action;
   get('explain').textContent=explain+' '+value;
   get('why').open=false;
+  if(!step&&get('prev').matches(':focus-visible'))get('next').focus();
   get('prev').disabled=!step;
   get('next').textContent=step+1===task.lines.length?'Start again ↺':'Next step →';
   document.querySelector('pre').textContent=JSON.stringify(task.visual,null,2);

@@ -151,9 +151,11 @@ function renderAtlas(parent,spec,plan,positions){
     const left=cx-400/z,top=cy-240/z;
     svg.setAttribute('viewBox',[left,top,800/z,480/z].join(' '));
     surface.classList.toggle('atlas-magnified',z>1);
+    const keyTool=[minus,plus,fit].find(el=>el.matches(':focus-visible'));
     minus.disabled=z===1;
     plus.disabled=z===4;
     fit.disabled=z===1;
+    if(keyTool?.disabled)surface.focus();
     const {lon,lat,sx,sy}=plan.view;
     grid.replaceChildren();
     graticule('lon',lon+(left-400)/sx,lon+(left+800/z-400)/sx,w);

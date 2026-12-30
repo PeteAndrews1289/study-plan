@@ -4853,9 +4853,11 @@ function renderAtlas(parent,spec,plan,positions){
     const left=cx-400/z,top=cy-240/z;
     svg.setAttribute('viewBox',[left,top,800/z,480/z].join(' '));
     surface.classList.toggle('atlas-magnified',z>1);
+    const keyTool=[minus,plus,fit].find(el=>el.matches(':focus-visible'));
     minus.disabled=z===1;
     plus.disabled=z===4;
     fit.disabled=z===1;
+    if(keyTool?.disabled)surface.focus();
     const {lon,lat,sx,sy}=plan.view;
     grid.replaceChildren();
     graticule('lon',lon+(left-400)/sx,lon+(left+800/z-400)/sx,w);
@@ -5805,6 +5807,12 @@ function prediction(parent,a){
   }
   return lock;
 }
+function labelChoice(b,index,option){
+  const letter=String.fromCharCode(65+index);
+  b.setAttribute('aria-label',letter+'. '+option);
+  add(b,'span','',letter);
+  b.append(document.createTextNode(option));
+}
 function startingCheck(state){
   const config=path.lessons[current].diagnostic,d=state.diagnostic;
   const index=d.attempts.filter(a=>a.result).length;
@@ -5839,8 +5847,10 @@ function startingCheck(state){
   const comparing=a.criteria!==null;
   const body=add(panel,'div');
   const hint=add(panel,'p','feedback warm',task.hint||'');
+  hint.id='diagnosticHint';
   hint.setAttribute('role','status');
   hint.hidden=!a.hint;
+  const responses=[];
   let submit;
   if(task.kind==='choice'){
     task.choices.forEach((option,n)=>{
@@ -5850,13 +5860,14 @@ function startingCheck(state){
         submit.disabled=false;save();
       },'choice');
       b.setAttribute('aria-pressed',String(a.input===String(n)));
-      add(b,'span','',String.fromCharCode(65+n));
-      b.append(document.createTextNode(option));
+      labelChoice(b,n,option);
+      responses.push(b);
     });
   }else{
     if(task.rehearsal&&!comparing)voicePractice?.offer(body,task.rehearsal);
     const label=add(body,'label','',task.rehearsal?'Written preparation · optional':practical?'What did you try? · optional':task.field||'Your answer');
     const field=add(label,practical?'textarea':'input',course.subject==='code'?'codeinput':'');
+    responses.push(field);
     field.value=a.input;field.autocomplete='off';field.disabled=comparing;
     if(practical)field.maxLength=14000;
     field.oninput=()=>{a.input=field.value;submit.disabled=!practical&&!a.input.trim();save()};
@@ -5887,8 +5898,14 @@ function startingCheck(state){
     startingCheck(state);
   });
   submit.disabled=!practical&&!a.input.trim();
+  function describeHint(){
+    for(const response of responses)response.setAttribute('aria-describedby',hint.id);
+  }
+  if(a.hint)describeHint();
   if(task.hint&&!a.hint&&!comparing)button(actions,'Hint',event=>{
     a.hint=true;lockPrediction();hint.hidden=false;event.currentTarget.hidden=true;save();
+    describeHint();
+    (responses.find(el=>el.getAttribute('aria-pressed')==='true')||responses[0]).focus();
   },'plain');
   const skip=add(panel,'div','actions');
   if(!index)button(skip,'I’m new to this',()=>record('new'),'plain');
@@ -5951,6 +5968,12 @@ function lesson(index=log()[current].step){
     message.hidden=false;
     message.textContent=text;
     message.classList.toggle('warm',warm);
+  }
+  // Only move focus when an explicit check replaces or disables its control.
+  function focusFeedback(){
+    message.tabIndex=-1;
+    message.focus({preventScroll:true});
+    message.scrollIntoView({block:'nearest'});
   }
   function next(){
     if(index+1===steps.length){
@@ -6031,7 +6054,7 @@ function lesson(index=log()[current].step){
       lockPrediction();
       result.tries.push(result.selection);
       result.ok=result.selection===task.correct;
-      save();show();
+      save();show();focusFeedback();
     }
     function show(){
       Array.from(body.children).forEach((el,i)=>{
@@ -6051,12 +6074,11 @@ function lesson(index=log()[current].step){
         if(!check)return submit();
         save();show();
       },'choice');
-      add(b,'span','',String.fromCharCode(65+i));
-      b.append(document.createTextNode(option));
+      labelChoice(b,i,option);
     });
     show();
     if(!result.ok)button(actions,'Show the explanation',()=>{
-      lockPrediction();result.shown=true;result.selection=task.correct;result.ok=true;save();show();
+      lockPrediction();result.shown=true;result.selection=task.correct;result.ok=true;save();show();focusFeedback();
     },'plain');
   }else if(task.kind==='trace'){
     function reveal(restoreFocus=false){
@@ -6092,7 +6114,7 @@ function lesson(index=log()[current].step){
       result.tries.push(value);
       if(matchesAnswer(task,value)){
         result.ok=true;
-        solved();
+        solved();focusFeedback();
       }else{
         const specific=(task.errors||[]).find(row=>normalize(row[0])===normalize(value));
         result.message=specific?specific[1]:task.retry;
@@ -6104,7 +6126,7 @@ function lesson(index=log()[current].step){
     function offerKey(){
       if(!actions.querySelector('.key'))button(actions,'Show a solution',()=>{
         lockPrediction();result.shown=true;result.ok=true;result.input=task.answers[0];
-        input.value=result.input;save();solved();
+        input.value=result.input;save();solved();focusFeedback();
       },'plain key');
     }
     if(result.ok)solved();
@@ -6160,7 +6182,7 @@ function lesson(index=log()[current].step){
       if(level==='ready'&&!state.notes.trim()){say('Add a sentence or request another try.',true);return}
       state.self=level;next();
     }
-    function compare(){
+    function compare(event){
       if(!state.notes.trim()){say('Try a sentence first, or choose another try.',true);return}
       if(!result.shown)state.beforeRubric=state.notes;
       result.shown=true;save();
@@ -6168,6 +6190,7 @@ function lesson(index=log()[current].step){
       actions.replaceChildren();
       button(actions,'I can explain it',()=>done('ready'));
       button(actions,'I need another try',()=>done('review'),'btn alt');
+      if(event)focusFeedback();
     }
     button(actions,'Compare my reasoning',compare);
     button(actions,'I need another try',()=>done('review'),'btn alt');
