@@ -44,7 +44,10 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(actual, expected | {"index.html", "plan.html"})
         self.assertEqual((self.output / "plan.html").read_bytes(), (ROOT / "site/plan.html").read_bytes())
         index = (self.output / "index.html").read_text(encoding="utf-8")
-        self.assertEqual(index, (ROOT / "site/index.html").read_text(encoding="utf-8"))
+        offline = (ROOT / "site/index.html").read_text(encoding="utf-8")
+        files = set(re.findall(r'href="\.\./(examples/[^"]+)"', offline))
+        self.assertEqual(files, expected)
+        self.assertEqual(index, offline.replace('href="../examples/', 'href="examples/'))
         self.assertIn('href="plan.html"', index)
         self.assertEqual(set(re.findall(r'href="(examples/[^"]+)"', index)), expected)
         for filename in expected:

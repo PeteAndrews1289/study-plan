@@ -75,7 +75,8 @@ def public_pages(root):
     def read(relative):
         return study.checked(root, relative).read_text(encoding="utf-8")
 
-    index = read("site/index.html")
+    # The project keeps the gallery in site/. Pages puts it beside examples/.
+    index = read("site/index.html").replace('href="../examples/', 'href="examples/')
     request = read("site/plan.html")
     standalone = read("examples/rate-changes.html")
     if any('id="progress"' in page for page in (index, request, standalone)):
