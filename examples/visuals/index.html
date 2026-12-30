@@ -126,6 +126,13 @@ nav.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
   nav.trio span{display:none}
 }
 #demo .explorer{margin:0}
+@media(min-width:901px){
+  .spread:has(.atlas) article{align-self:flex-start;position:sticky;top:26px}
+  .spread:has(.atlas) aside{margin-top:26px;border-top:1px solid var(--line)}
+}
+@media(max-width:600px){
+  body:has(.atlas) nav.trio{grid-template-columns:1fr 1.2fr 1.05fr}
+}
 </style>
 </head>
 <body>
@@ -216,6 +223,7 @@ const renderVisual=(()=>{
       add(parent,'p','sub',spec.description);
       return;
     }
+    if(spec.type==='map')return renderAtlas(parent,spec,plan,positions);
     if(spec.version===2)return renderExplorer(parent,spec,plan.frames,positions,measure);
     // Keep settings across trace rows. Never write them into progress or review evidence.
     const current=positions.get(spec)??spec.controls.map(control=>control.value);

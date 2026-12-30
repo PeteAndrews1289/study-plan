@@ -60,6 +60,88 @@ class InteractiveVisuals(unittest.TestCase):
         self.course = json.loads((ROOT / "examples/visuals/relations.json").read_text(encoding="utf8"))
         return self.course["paths"]
 
+    def atlas(self):
+        self.course = json.loads((ROOT / "examples/visuals/atlas.json").read_text(encoding="utf8"))
+        return self.course["paths"]
+
+    def test_map_exploration_never_scores_or_persists_but_survives_trace_steps(self):
+        self.atlas()
+        self.start()
+        before = self.page.evaluate("log()")
+        self.click("Locate Lyon")
+        self.assertIn("391 km from Paris", self.panel.locator(".atlas-summary").inner_text())
+        self.panel.get_by_role("combobox", name="Distance from").select_option(label="Barcelona")
+        self.assertIn("532 km from Barcelona", self.panel.locator(".atlas-summary").inner_text())
+        self.click("Zoom in")
+        svg = self.panel.locator(".atlas-surface svg")
+        view = svg.get_attribute("viewBox")
+        self.panel.locator(".atlas-surface").press("ArrowRight")
+        self.assertNotEqual(view, svg.get_attribute("viewBox"))
+        self.assertEqual(before, self.page.evaluate("log()"))
+        self.click("Next step")
+        self.assertIn("532 km from Barcelona", self.panel.locator(".atlas-summary").inner_text())
+        self.assertIn("400 240", svg.get_attribute("viewBox"))
+        with self.page.expect_download() as event:
+            self.page.locator("#backup").click()
+        saved = self.book.with_name("atlas.private.html")
+        event.value.save_as(saved)
+        course, state = read_saved(saved.read_text(encoding="utf8"))
+        self.assertEqual(course, self.course)
+        self.assertEqual(state["paths"][0]["log"], self.page.evaluate("log()"))
+        self.page.goto(saved.as_uri())
+        self.assertEqual(svg.get_attribute("viewBox"), "0 0 800 480")
+        self.assertIn("Paris", self.panel.locator(".atlas-summary").inner_text())
+        self.click("Next step")
+        self.click("Continue")
+        self.assertFalse(self.panel.locator(".atlas").count())
+        self.assertIn("Oak depot", self.panel.inner_text())
+        self.panel.locator("input").fill("70")
+        self.click("Check answer")
+        self.assertTrue(self.panel.get_by_role("button", name="Continue").is_visible())
+
+    def test_atlas_text_route_is_complete_offline_and_keyboard_operable(self):
+        self.atlas()
+        self.page.set_viewport_size(dict(width=320, height=800))
+        self.start(2)
+        self.fits()
+        self.panel.locator(".atlas-row").nth(1).press("Enter")
+        self.assertIn("1,150 km from Suva", self.panel.locator(".atlas-summary").inner_text())
+        self.click("Zoom in")
+        self.click("Zoom in")
+        self.panel.locator(".atlas-row").last.press("Space")
+        self.assertTrue(self.panel.get_by_role("button", name="Locate Auckland").is_visible())
+        self.click("Fit all places")
+        self.assertEqual(self.panel.locator(".atlas-pin:visible").count(), 3)
+        self.click("Reset map")
+        self.assertIn("Suva", self.panel.locator(".atlas-summary").inner_text())
+        self.panel.locator(".atlas-source summary").press("Enter")
+        text = self.panel.locator(".atlas-source").inner_text()
+        for part in ("Natural Earth", "Samoa", "NE 1159151197", "171.7686°W", "printer"):
+            self.assertIn(part, text)
+        self.fits()
+
+    def test_atlas_gallery_and_data_export(self):
+        paths = self.atlas()
+        self.page.goto((ROOT / "examples/visuals/maps.html").as_uri())
+        for i, path in enumerate(paths):
+            self.page.locator("nav button").nth(i).click()
+            for width in (320, 390, 768, 1330):
+                self.page.set_viewport_size(dict(width=width, height=900))
+                self.fits()
+                if i==1:
+                    self.page.get_by_role("button", name="Locate Lima").click()
+                    self.assertIn("Lima", self.page.locator(".atlas-summary").inner_text())
+                self.assertTrue(self.page.locator(".atlas-lon span").evaluate_all(
+                    "els=>els.length>0 && els.every(el=>el.getBoundingClientRect().height<24)"))
+            self.page.locator("#source summary").click()
+            with self.page.expect_download() as event:
+                self.page.locator(".download").click()
+            self.assertEqual(json.loads(event.value.path().read_text(encoding="utf8")),
+                             path["lessons"][0]["steps"][0]["visual"])
+            self.page.locator("#source summary").click()
+        self.page.get_by_role("link", name="Open workbook").click()
+        self.assertTrue(self.page.locator(".hero-start").is_visible())
+
     def test_graph_discrete_samples_click_keyboard_backup_and_transfer(self):
         self.explorers()
         self.start()

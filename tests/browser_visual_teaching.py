@@ -142,6 +142,21 @@ class AdaptiveVisualBrowser(unittest.TestCase):
             self.assertEqual(info["teachingHistory"][0]["visualFormat"], ("graph","timeline","scenario")[i])
             self.assertEqual(info["teachingPlan"]["visualTrial"]["visual"]["attempts"], 0)
 
+    def test_map_explanation_uses_a_separate_trial_and_hides_for_the_question(self):
+        task = self.trial.step(0)
+        maps = json.loads((DEMO.parent / "atlas.json").read_text(encoding="utf8"))
+        task["teaching"]["options"][1]["visual"] = maps["paths"][1]["lessons"][0]["steps"][0]["visual"]
+        self.open()
+        self.page.locator("#lesson").click()
+        self.click("Interactive map")
+        self.click("Locate Quito")
+        self.assertNotIn(task["prompt"], self.page.locator(".panel").inner_text())
+        self.click("Try it on my own")
+        self.assertFalse(self.page.locator(".atlas").count())
+        info = self.finish("37")
+        self.assertEqual(info["teachingHistory"][0]["visualFormat"], "map")
+        self.assertEqual(info["teachingPlan"]["visualTrial"]["visual"]["attempts"], 0)
+
     def test_text_fallback_never_counts_as_interactive(self):
         html = render(self.trial.course).replace('id="visuals"', 'id="unavailable"')
         self.open(html)

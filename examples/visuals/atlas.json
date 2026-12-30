@@ -1,0 +1,234 @@
+{
+  "id": "three-atlas-puzzles",
+  "title": "Three puzzles in an atlas",
+  "request": "Find a home for a spare wheel, match a loose page to its author or check the fold in a Pacific map. The stories are fictional. The city locations come from Natural Earth.",
+  "facts": ["3 cases", "Choose one", "8 minutes"],
+  "limit": 8,
+  "question": "Which puzzle would you like to solve?",
+  "rhythm": "Spend five minutes with the map, two solving a fresh puzzle and one explaining your reasoning.",
+  "lessonNote": "Make a prediction, then select a place on the map or in the list. Open the explanation to check your reasoning. The questions after the map count toward your progress.",
+  "objectives": [
+    {
+      "id": "train",
+      "area": "Operations planning",
+      "label": "Choose a depot that keeps the farthest station close.",
+      "criterion": "Identify the longer distance for each candidate and choose the smallest of those distances."
+    },
+    {
+      "id": "journal",
+      "area": "Travel writing",
+      "label": "Match an unsigned page to a place using coordinates.",
+      "criterion": "Check the hemisphere, the east–west relationship and the distance in degrees from the equator."
+    },
+    {
+      "id": "pacific",
+      "area": "Cartography",
+      "label": "Read longitudes on opposite sides of 180°.",
+      "criterion": "Find the smaller angular gap between two meridians and distinguish it from distance in kilometres."
+    }
+  ],
+  "paths": [
+    {
+      "id": "train",
+      "name": "Train game",
+      "detail": "Pick one spare wheel depot for two stations in a board game.",
+      "goal": "Choose a depot that protects you against the longest delivery in the game.",
+      "omit": "Use the map’s approximate direct distances. The game ignores rail routes, travel times and costs.",
+      "groups": [
+        {
+          "label": "Atlas puzzle",
+          "title": "Operations planning",
+          "sessions": [
+            ["Today", 8, 8, "Where should the spare go?", "Compare three depots against both stations.", "Find the smallest delivery budget in a new round."]
+          ]
+        }
+      ],
+      "lessons": [
+        {
+          "steps": [
+            {
+              "kind": "trace",
+              "label": "Plan",
+              "minutes": 5,
+              "title": "Where should the spare go?",
+              "prompt": "In a board game, a wheel will break in Paris or Barcelona. Stash the spare in Brussels, Lyon or Bordeaux before your opponent chooses the station. You lose one point per kilometre to that station. Which depot keeps your worst loss smallest?",
+              "lines": [
+                ["Start in Paris. Check Brussels, Lyon and Bordeaux. Which depot looks best so far?", "From Paris the three depots are about 262 km, 391 km and 499 km away, respectively.", "Brussels wins if the wheel breaks in Paris."],
+                ["Change the starting city to Barcelona. Check the same three depots in order.", "From Barcelona the gaps are about 1,064 km to Brussels, 532 km to Lyon and 447 km to Bordeaux.", "Brussels now costs the most. Bordeaux costs the least."],
+                ["Take the larger loss for each depot. Which of those three numbers is smallest?", "Your opponent can cost you about 1,064 points from Brussels, 532 from Lyon or 499 from Bordeaux.", "Choose Bordeaux. Even the more expensive delivery, to Paris, costs under 500 points."]
+              ],
+              "visual": {
+                "version": 2,
+                "type": "map",
+                "title": "Two stations, one spare wheel",
+                "description": "Paris and Barcelona are the two stations. Brussels, Lyon and Bordeaux are possible depots. Compare the distance from each station to each depot.",
+                "places": [
+                  {"name": "Paris", "country": "France", "detail": "Station A has a train waiting for the first roll of the dice."},
+                  {"name": "Brussels", "country": "Belgium", "detail": "The blue depot offers a space beside the clock tower."},
+                  {"name": "Lyon", "country": "France", "detail": "The red depot has a free shelf in the workshop."},
+                  {"name": "Bordeaux", "country": "France", "detail": "The green depot can fit the spare under a tarpaulin."},
+                  {"name": "Barcelona", "country": "Spain", "detail": "Station B gives your opponent a second place to break a wheel."}
+                ]
+              }
+            },
+            {
+              "kind": "answer",
+              "label": "Check",
+              "minutes": 2,
+              "objectiveId": "train",
+              "title": "Budget for the next round",
+              "prompt": "On a new board, the two stations are 25 and 90 km from Oak depot, 65 and 70 km from Ash, and 80 and 54 km from Pine. Choose one depot. What is the smallest point budget that covers either station? Enter a number.",
+              "answers": ["70", "70 points", "seventy"],
+              "hint": "Your opponent chooses the more expensive station after you choose a depot. Keep the higher number in each pair.",
+              "success": "The worst losses are 90 for Oak, 70 for Ash and 80 for Pine. Choosing Ash lets you cover either station with 70 points.",
+              "retry": "Find the most you could lose at each depot. Take the smallest of those three losses."
+            },
+            {
+              "kind": "reflect",
+              "label": "Explain",
+              "minutes": 1,
+              "title": "Settle a dispute at the table",
+              "prompt": "A friend chooses Oak because its two distances add up to just 115 km. Why can that choice still lose a game with a 70-point budget?",
+              "rubric": "Oak has the lowest total, but your opponent can choose its 90 km delivery. That costs 20 points more than the budget. Ash keeps either delivery within budget."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "journal",
+      "name": "Travel journal",
+      "detail": "Find the artist who sent an unsigned sketch to an editor in Bogotá.",
+      "goal": "Use a writer’s location clues to identify a place and credit the right artist.",
+      "omit": "Use the city reference points for this puzzle. Leave the artists’ exact addresses and journeys open.",
+      "groups": [
+        {
+          "label": "Atlas puzzle",
+          "title": "Travel writing",
+          "sessions": [
+            ["Today", 8, 8, "Who wrote the missing page?", "Match a loose sketch to one of three artists.", "Use a different set of coordinates to file a second sketch."]
+          ]
+        }
+      ],
+      "lessons": [
+        {
+          "steps": [
+            {
+              "kind": "trace",
+              "label": "Investigate",
+              "minutes": 5,
+              "title": "Who wrote the missing page?",
+              "prompt": "Three artists sent sketches to a travel journal in Bogotá. A loose page says, “I’m south of the equator, west of your office and less than one degree from the equator.” Which artist should get the credit?",
+              "lines": [
+                ["Find the three artists in the place list. Check the N or S on each latitude.", "Luz in Lima is about 12° south. Teo in Manaus is about 3° south. Inés in Quito is about 0.2° south.", "All three artists meet the first clue."],
+                ["Compare each longitude with Bogotá at about 74°W. Which artist lies east of the office?", "For these western longitudes, a larger W number lies farther west. Lima is near 77°W and Quito near 79°W. Manaus is near 60°W.", "Cross off Teo in Manaus. Both Luz and Inés are west of the office."],
+                ["Look at the two remaining latitudes. Which lies within one degree of zero?", "Lima lies about 12° from the equator. Quito lies only about 0.2° from it.", "Credit Inés in Quito. Her location fits every clue."]
+              ],
+              "visual": {
+                "version": 2,
+                "type": "map",
+                "title": "The sketchbook register",
+                "description": "The editor works in Bogotá. Luz draws in Lima, Teo in Manaus and Inés in Quito. Use latitude to check the equator clue and longitude to check the office clue.",
+                "places": [
+                  {"name": "Bogotá", "country": "Colombia", "detail": "The editor keeps the original sketchbook at this office."},
+                  {"name": "Lima", "country": "Peru", "detail": "Luz sent a page in an envelope lined with blue paper."},
+                  {"name": "Manaus", "country": "Brazil", "detail": "Teo sent a page folded into a paper boat."},
+                  {"name": "Quito", "country": "Ecuador", "detail": "Inés sent a page tied with yellow thread."}
+                ]
+              }
+            },
+            {
+              "kind": "choice",
+              "label": "Check",
+              "minutes": 2,
+              "objectiveId": "journal",
+              "title": "File a second sketch",
+              "prompt": "Another page came from north of the equator, east of 48°W and less than three degrees from the equator. Which entry fits all three clues?",
+              "choices": ["2°N, 50°W", "2°S, 44°W", "4°N, 46°W", "1°N, 45°W"],
+              "correct": 3,
+              "feedback": [
+                "50°W lies farther west than 48°W. Look for a smaller W number.",
+                "The S puts this entry south of the equator.",
+                "4°N lies four degrees from the equator. Check the limit again.",
+                "1°N lies north of the equator and within three degrees of it. At 45°W this entry also lies east of 48°W."
+              ]
+            },
+            {
+              "kind": "reflect",
+              "label": "Explain",
+              "minutes": 1,
+              "title": "Leave a note for the next editor",
+              "prompt": "An editor reads 50°W as east of 48°W because 50 is bigger. How would you explain the direction using 0° longitude?",
+              "rubric": "Both readings count degrees west from zero. Reaching 50°W means going two degrees farther west than 48°W. Moving east here brings the W number closer to zero."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pacific",
+      "name": "Pacific atlas",
+      "detail": "Check whether two cities at opposite edges of a printed map are really far apart.",
+      "goal": "Measure the smaller gap in longitude when the shortest way around crosses 180°.",
+      "omit": "Use the 180° meridian as a map seam. Leave calendar dates, time zones and travel routes outside the puzzle.",
+      "groups": [
+        {
+          "label": "Atlas puzzle",
+          "title": "Cartography",
+          "sessions": [
+            ["Today", 8, 8, "How wide is the gap?", "Compare Pacific cities on either side of a printed map seam.", "Calculate the smaller longitude gap for a new pair."]
+          ]
+        }
+      ],
+      "lessons": [
+        {
+          "steps": [
+            {
+              "kind": "trace",
+              "label": "Compare",
+              "minutes": 5,
+              "title": "How wide is the gap?",
+              "prompt": "A printer cuts a world map at 180° longitude. Suva and Auckland appear near one edge, Apia near the other. A caption calls Apia the farther city from Suva. Would you send that caption to print?",
+              "lines": [
+                ["Start in Suva and select Apia. How far is each longitude from the 180° seam?", "Suva sits near 178.4°E, about 1.6° short of the seam. Apia sits near 171.8°W, about 8.2° from the same seam on the other side.", "The smaller longitude gap is about 1.6° + 8.2° = 9.8°."],
+                ["Keep Suva as your starting point. Compare Auckland’s longitude and latitude with Suva’s.", "Auckland sits near 174.8°E. Its longitude is less than 4° from Suva’s, but their latitudes differ by almost 19°. Apia and Suva differ by about 4° in latitude.", "Auckland is closer in longitude. The kilometre reading also accounts for latitude."],
+                ["Compare both distances from Suva in kilometres. Keep the caption or change it?", "The direct distances are about 1,150 km to Apia and 2,112 km to Auckland. Imagine joining the two paper edges into a cylinder.", "Change the caption. Apia is closer to Suva despite the break in the printed map."]
+              ],
+              "visual": {
+                "version": 2,
+                "type": "map",
+                "title": "Either side of 180°",
+                "description": "Suva and Auckland have east longitudes. Apia has a west longitude. Compare each city with Suva across a continuous view of the Pacific.",
+                "places": [
+                  {"name": "Suva", "country": "Fiji", "detail": "The printer uses this city as the starting point for both comparisons."},
+                  {"name": "Apia", "country": "Samoa", "detail": "The proof puts this label across the paper seam from Suva."},
+                  {"name": "Auckland", "country": "New Zealand", "detail": "This label shares Suva’s edge of the proof but sits much farther south."}
+                ]
+              }
+            },
+            {
+              "kind": "answer",
+              "label": "Check",
+              "minutes": 2,
+              "objectiveId": "pacific",
+              "title": "Check a second sheet",
+              "prompt": "The new proof marks two meridians at 169°E and 177°W. How many degrees lie between them along the shorter arc of the equator? Enter a number.",
+              "answers": ["14", "14°", "14 degrees", "fourteen"],
+              "hint": "Find the gap from 169°E to 180°. Do the same for 177°W. The two short pieces meet at the seam.",
+              "success": "The pieces measure 11° and 3°. Together they span 14° across 180°.",
+              "retry": "A full circle has 360°. If your answer goes almost all the way around, try the arc on the other side."
+            },
+            {
+              "kind": "reflect",
+              "label": "Explain",
+              "minutes": 1,
+              "title": "Write a caption for the printer",
+              "prompt": "A colleague wants to use the 14° gap to report the distance between two towns on those meridians. What information is missing?",
+              "rubric": "Ask for both latitudes. The towns could be level with each other or far apart north to south. An angular gap in longitude alone cannot give their distance in kilometres."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

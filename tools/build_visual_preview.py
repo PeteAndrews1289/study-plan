@@ -24,9 +24,11 @@ def sampler(course, *, explorers=False):
         return json.dumps(data, separators=(",", ":"), ensure_ascii=False).replace("<", "\\u003c")
 
     js, css = visual_assets(book)
+    atlas = samples[0][1]["visual"].get("type") == "map"
     values = {
-        "__WORKBOOK__": "relations.html" if explorers else "fieldbook.html",
-        "__RELATED__": ('<a href="index.html">Explore four more diagrams →</a>' if explorers else
+        "__WORKBOOK__": "atlas.html" if atlas else "relations.html" if explorers else "fieldbook.html",
+        "__RELATED__": ('<a href="maps.html">Try three interactive maps →</a>' if explorers and not atlas else
+                        '<a href="index.html">Explore four more diagrams →</a>' if explorers else
                         '<a href="explore.html">Try graphs, timelines and scenarios →</a>'),
         "__LICENSE__": (SKILL / "LICENSE").read_text(encoding="utf-8").strip(),
         "__SAMPLES__": dump(samples),
@@ -35,11 +37,15 @@ def sampler(course, *, explorers=False):
         "/*__JS__*/": js,
     }
     source = Path(__file__).with_name("visual-preview.html").read_text(encoding="utf-8")
+    if atlas:
+        source = source.replace("Visual fieldbook", "Field atlas")
+        source = source.replace("The workbook checks each setting before it opens.",
+                                "The workbook finds each place in its offline Natural Earth atlas.")
     return re.sub("|".join(map(re.escape, values)), lambda match: values[match[0]], source)
 
 
 if __name__ == "__main__":
-    for name, page in (("fieldbook", "index"), ("relations", "explore")):
+    for name, page in (("fieldbook", "index"), ("relations", "explore"), ("atlas", "maps")):
         data = json.loads((EXAMPLES / (name + ".json")).read_text(encoding="utf-8"))
-        html = sampler(data, explorers=page == "explore")
+        html = sampler(data, explorers=page != "index")
         (EXAMPLES / (page + ".html")).write_bytes(html.encode("utf-8"))
