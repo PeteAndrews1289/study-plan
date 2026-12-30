@@ -8,6 +8,8 @@ For ongoing AI feedback see [local tutor](local-tutor.md). A local launcher can 
 
 ## Create the workbook
 
+For a small, complete example open [the two-lesson starter](starter.json). If needed, copy it to a private working folder, replace its fictional material and update the course ID. Use one matching lesson for each scheduled session. The first lesson has no opening. In subsequent lessons both opening alternatives share the same `openingMinutes`. To preview an edited course, use a fresh destination. Reopening an existing connected workbook preserves the old course and the learner’s work.
+
 1. Clarify only the missing constraints in chat. Calculate the usable minutes and design a final demonstration. Include only context needed for study. Use one path unless the user actually needs alternative courses.
 2. Prepare UTF-8 JSON in the working area. Write a complete lesson for each scheduled session. For long courses, assemble and check the groups in manageable batches, then render them together. Each session after the first starts with either targeted review or an application. Both alternatives use the same time. Preserve an independent attempt. Count setup, breaks and feedback inside the schedule.
 3. For connected study use the [local launcher](local-tutor.md) with the course JSON. For offline study, from the skill directory run `python scripts/build_workbook.py course.json workbook.html` with the correct input and a new output path. This uses [the local template](../assets/workbook.html). The renderer checks session counts, activity durations, individual windows and total cap. Check actual dates and recurring weekly limits separately.

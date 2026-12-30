@@ -12,7 +12,7 @@ An AI reviewer passed **16 of 20** first Codex drafts for fictional learners. On
 
 ## Make your own course
 
-Open the extracted folder in Codex and start a new chat, or give a compatible assistant [the skill instructions](.agents/skills/study-plan/SKILL.md).
+Open the folder in Codex, give a compatible assistant [the skill folder](.agents/skills/study-plan), or [edit a two-lesson starter](docs/make-a-course.md).
 
 ```text
 $study-plan I have 12 minutes today and 12 tomorrow.
