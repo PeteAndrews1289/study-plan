@@ -34,6 +34,10 @@ h1 svg{position:absolute;left:1%;bottom:-.08em;width:99%;height:.15em;color:var(
 .begin{justify-content:flex-start;flex-wrap:wrap;gap:12px 20px;margin-top:25px}
 .begin a{background:var(--green);color:var(--paper);border-radius:2px;padding:13px 20px;text-decoration:none;font-weight:600;display:flex;align-items:center;gap:25px;min-height:50px}
 .begin a:hover{background:var(--ink)}
+.own{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin-top:16px;color:var(--quiet);font-size:14px}
+.own a{display:inline-flex;align-items:center;min-height:44px;font-weight:640;font-size:16px}
+@media(max-width:720px){.own{margin-top:7px;row-gap:0}.own span{display:block;width:100%;margin-top:-3px}}
+@media print{.own{display:none}}
 .begin small,.bar span,footer,.time,aside{color:var(--quiet)}
 .begin small{font-size:14px;line-height:1.45}
 .begin strong{display:block;color:var(--ink);font-weight:630}
@@ -172,6 +176,7 @@ footer{padding:13px 0 34px;gap:8px;flex-wrap:wrap}
       <h1 id="featured">Which stall <br>costs <em>less?<svg aria-hidden="true" viewBox="0 0 176 14" fill="none" preserveAspectRatio="none"><path d="M3 10Q64-2 173 5Q88 4 27 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></em></h1>
       <p>Four peaches cost $3.20. What would you pay for one? Try it on your own or ask for a hint. See how that changes the next exercise.</p>
       <div class="begin"><a href="examples/market.html">Try the market lesson <span aria-hidden="true">→</span></a><small><strong>1 min to start</strong>Two 20-minute visits</small></div>
+      <div class="own"><a href="plan.html">Make my own course</a><span>Bring your topic and schedule to your AI tutor.</span></div>
     </div>
     <svg class="art" viewBox="0 -25 520 399" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
       <defs>

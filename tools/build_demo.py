@@ -76,10 +76,11 @@ def public_pages(root):
         return study.checked(root, relative).read_text(encoding="utf-8")
 
     index = read("site/index.html")
+    request = read("site/plan.html")
     standalone = read("examples/rate-changes.html")
-    if any('id="progress"' in page for page in (index, standalone)):
+    if any('id="progress"' in page for page in (index, request, standalone)):
         raise ValueError("Unexpected saved workbook in a static page")
-    pages = {"index.html": index, "examples/rate-changes.html": hosted(standalone)}
+    pages = {"index.html": index, "plan.html": request, "examples/rate-changes.html": hosted(standalone)}
     for name in (*study.EXAMPLES, *VISUAL_COURSES):
         nested = name in VISUAL_COURSES
         folder = "examples/visuals" if nested else "examples"

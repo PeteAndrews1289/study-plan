@@ -4,6 +4,10 @@ For the least sharing, open a trusted workbook from the extracted download in a 
 
 **A filename ending in `.private.html` or `.private.json` is a reminder.** Study Plan stores these files as readable text. Anyone with access to the files can read them, including any assistant you give access to the folder. Use invented examples in public demos, bug reports and screenshots. Leave out passwords, restricted material and other people’s details.
 
+## Before creating a course
+
+[Make my own course](https://peteandrews1289.github.io/study-plan/plan.html) formats your goal and study times in the open tab. It makes no AI calls and puts no answers in the address or the site’s storage. **Copy request** puts text on your clipboard. Read it before pasting it into another service. Clearing the form leaves anything you copied on the clipboard. On shared devices, use fictional information and close the tab when you finish. The page also works from `site/plan.html` in the project download.
+
 ## Where a lesson goes
 
 | How you study | What is saved | What leaves the workbook |

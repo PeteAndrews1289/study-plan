@@ -22,7 +22,8 @@ class DemoTests(unittest.TestCase):
         self.output = self.folder / "public demo"
         self.source = self.folder / "source"
         (self.source / "site").mkdir(parents=True)
-        shutil.copyfile(ROOT / "site/index.html", self.source / "site/index.html")
+        for filename in ("index.html", "plan.html"):
+            shutil.copyfile(ROOT / "site" / filename, self.source / "site" / filename)
         self.examples = self.source / "examples"
         self.examples.mkdir()
         shutil.copytree(ROOT / "examples/visuals", self.examples / "visuals")
@@ -40,9 +41,11 @@ class DemoTests(unittest.TestCase):
         expected = {"examples/" + name + ".html" for name in (*study.EXAMPLES, "rate-changes")}
         expected |= {f"examples/visuals/{name}.html" for name in (*VISUAL_COURSES, *SAMPLERS.values())}
         actual = {f.relative_to(self.output).as_posix() for f in self.output.rglob("*") if f.is_file()}
-        self.assertEqual(actual, expected | {"index.html"})
+        self.assertEqual(actual, expected | {"index.html", "plan.html"})
+        self.assertEqual((self.output / "plan.html").read_bytes(), (ROOT / "site/plan.html").read_bytes())
         index = (self.output / "index.html").read_text(encoding="utf-8")
         self.assertEqual(index, (ROOT / "site/index.html").read_text(encoding="utf-8"))
+        self.assertIn('href="plan.html"', index)
         self.assertEqual(set(re.findall(r'href="(examples/[^"]+)"', index)), expected)
         for filename in expected:
             page = (self.output / filename).read_text(encoding="utf-8")

@@ -1,6 +1,6 @@
 # Study Plan
 
-**[Try the museum lesson](https://peteandrews1289.github.io/study-plan/examples/archive.html)** · [All lessons](https://peteandrews1289.github.io/study-plan/) · [Compare four learners](https://peteandrews1289.github.io/study-plan/#tutor) · [Download v0.7.4](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.4/study-plan-v0.7.4.zip) · [Setup](docs/setup.md)
+**[Try the museum lesson](https://peteandrews1289.github.io/study-plan/examples/archive.html)** · [Make a course](https://peteandrews1289.github.io/study-plan/plan.html) · [All lessons](https://peteandrews1289.github.io/study-plan/) · [Compare four learners](https://peteandrews1289.github.io/study-plan/#tutor) · [Download v0.7.4](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.4/study-plan-v0.7.4.zip) · [Setup](docs/setup.md)
 
 Turn a goal and the time you have into a workbook you can keep. In the nine-minute museum lesson, examine an envelope and a notebook. Which date can you defend on a museum label?
 
@@ -10,7 +10,7 @@ An AI reviewer passed **16 of 20** first Codex drafts for fictional learners. On
 
 ## Make your own course
 
-Open the extracted folder in Codex and start a new chat, or give a compatible assistant [the skill instructions](.agents/skills/study-plan/SKILL.md).
+[Prepare a request](https://peteandrews1289.github.io/study-plan/plan.html), [edit a starter](docs/make-a-course.md) or open the extracted folder in a compatible assistant and try this.
 
 ```text
 $study-plan I have 12 minutes today and 12 tomorrow.
@@ -20,7 +20,7 @@ Help me answer the server’s next question without looking down.
 
 The examples use prepared feedback and save progress in your browser. To have an AI tutor review your answers and write the next lesson in the same workbook, [choose a review setup](docs/setup.md#choose-a-setup). You can [change tutors](docs/assistant-handoff.md), [move a copy to another device](docs/device-transfer.md) and decide [what carries between courses](docs/workbook-guide.md#choose-what-carries-over).
 
-**More to try** · [Market arithmetic](https://peteandrews1289.github.io/study-plan/examples/market.html) · [Python with AI](https://peteandrews1289.github.io/study-plan/examples/python-with-ai.html) · [Private voice rehearsal](https://peteandrews1289.github.io/study-plan/examples/visuals/rehearsal.html) · [Map puzzles](https://peteandrews1289.github.io/study-plan/examples/visuals/maps.html) · [Film editing](https://peteandrews1289.github.io/study-plan/examples/visuals/compare.html)
+[Printmaking](https://peteandrews1289.github.io/study-plan/examples/press.html) · [Python with AI](https://peteandrews1289.github.io/study-plan/examples/python-with-ai.html) · [Private voice rehearsal](https://peteandrews1289.github.io/study-plan/examples/visuals/rehearsal.html) · [Map puzzles](https://peteandrews1289.github.io/study-plan/examples/visuals/maps.html) · [Film editing](https://peteandrews1289.github.io/study-plan/examples/visuals/compare.html)
 
 ## How it was built
 

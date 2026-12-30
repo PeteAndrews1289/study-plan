@@ -2,6 +2,12 @@
 
 [Editable example](../.agents/skills/study-plan/references/starter.json) · [Full course format](../.agents/skills/study-plan/references/workbook.md) · [Review options](setup.md#choose-a-setup)
 
+## Prepare a request
+
+Open [Make my own course](https://peteandrews1289.github.io/study-plan/plan.html) or open `site/plan.html` locally from the project. Give a goal and the time you can spend. For three 25-minute mornings and one 20-minute evening, add two rows. The page should show 95 minutes in four sessions. If you are still deciding, select **I don’t know my schedule yet**.
+
+Choose **In a chat** to start with any assistant that can follow the request. Choose **In a Study Plan workbook** when the assistant can use the skill and run Python. Select **Prepare my request**. Check the text and share it only with the assistant you intended. You can copy it manually if the browser blocks clipboard access. The form has no connection to the assistant.
+
 ## Start with what you want to do
 
 Give an assistant the [skill folder](../.agents/skills/study-plan) and a realistic task. For example, a first-time facilitator could ask this.

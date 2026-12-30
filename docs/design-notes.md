@@ -2,6 +2,10 @@
 
 An art student should recognize the same course when they leave the drawing exercise to adjust tomorrow's practice. A student using a different workbook should still know how to find the next lesson.
 
+## Start with the learner’s own task
+
+The [gallery](../site/index.html) pairs an immediate exercise with a second route for someone who already has a goal. The [request form](../site/plan.html) accepts different lengths of study session and an undecided schedule. It formats a prompt without contacting an assistant. Check that a changed time is reflected in the final request, that the learner can read and select it without clipboard permission, and that clearing the fields removes the generated text.
+
 ## What stays familiar
 
 Brief puts the next task, its duration and the start or resume control together. Plan lists the work in a timetable. A bookmark marks the current row and a shortcut moves keyboard focus to it. Progress leads with time and completed lessons, then the next action and the evidence behind it. The warm-up explanation leaves unseen checks in the lesson. A single underlined navigation item marks the current view. The workbook keeps its ink color and type choices across those views.
