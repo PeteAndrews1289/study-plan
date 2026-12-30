@@ -25,7 +25,7 @@ You can also use `resume` on a manual duplicate. Opening alone leaves it unchang
 | Symptom | Recovery |
 | --- | --- |
 | Browser storage is blocked, full or incompatible | Keep working in the tab only while it remains open. Download a fresh copy after every change you need to keep. Check that file before clearing any browser data. |
-| The connected session stopped saving | Save a separate copy immediately. Check disk space, write access and the launcher. Resume the verified download. The last completed save remains the fallback. |
+| The connected session stopped saving | Save a separate copy immediately. After 15 seconds without a complete save reply, the tab stops writing and disables reviews. The original file may already include the last edit. Compare both copies before resuming one. Check disk space, write access and the launcher. |
 | Another tab saved first | Export the stale tab before reloading. Compare the saved answers, then continue one history. Keep the other for reference. There is no automatic merge. |
 | The tutor response was rejected | Check the saved work, then retry with a fresh request. A changed schedule, new answer or different file can invalidate an old reply. |
 | The file cannot open or shows an empty lesson unexpectedly | Preserve the file. Try a compatible release on a duplicate or return to the last verified backup. Older pages may show no warning. Do not change the version number, clear storage or replace the original to force an import. |
