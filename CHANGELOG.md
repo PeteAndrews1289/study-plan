@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.0-alpha.1 · Release rehearsal
+
+[What's ready and what's pending](docs/release-readiness.md) · [Test the packages](docs/release-testing.md#rehearse-the-packaged-workbook) · [Keep your original workbook](docs/workbook-recovery.md)
+
+This preview combines the v0.7.2 field guides and review protections with the v0.8 study and v0.9 recovery tools. The stable v1.0 decision stays open.
+
+- Find the next lesson in a long plan without starting it. Progress explains the warm-up separately from the next spaced review.
+- Use `python study.py upgrade "saved.private.html" --output "updated.private.html"` to create a new offline copy with the current controls. Review the saved work before switching. Export browser-only changes first.
+- Rehearse both installation routes, an offline draft, an upgrade, resume and a simulated manual tutor reply using the release archives. Check recorded evidence when preparing a stable v1.0 tag.
+- Compare [40 first drafts from one local model](docs/local-format-trial.md). Keep the original adapter and the experimental status of local model review.
+
 ## 0.9.0-beta.1 · Recovery preview
 
 [Restore a workbook](docs/workbook-recovery.md) · [Large courses](docs/workbook-limits.md) · [Privacy](docs/privacy.md) · [Device checklist](docs/device-transfer.md)

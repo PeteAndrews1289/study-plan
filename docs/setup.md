@@ -2,6 +2,8 @@
 
 [Download Study Plan v1.0.0-alpha.1](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.1/study-plan-v1.0.0-alpha.1.zip) and extract the entire folder, including the hidden `.agents` directory. Run the commands below beside [study.py](../study.py). [Back up your work before updating](#backups-updates-and-removal).
 
+This is a rehearsal build. See the [tested routes and pending checks](release-readiness.md#what-you-can-try) or [choose a stable download](https://github.com/PeteAndrews1289/study-plan/releases/latest).
+
 ## Choose a setup
 
 | I want to… | What I need | How to begin |

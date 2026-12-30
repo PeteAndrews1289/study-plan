@@ -8,6 +8,19 @@
 - The [study rehearsal](learning-study.md) exercises the timer, blind scoring and missing follow-ups. Learner retention remains unmeasured.
 - [Older exports](workbook-recovery.md), [long courses](workbook-limits.md) and a [Windows to Linux transfer](device-transfer.md) survived specific automated tests. The linked records identify the revisions tested. Linux WebKit does not establish iPhone support.
 
+## What you can try
+
+| Route | What has been exercised | What still needs a person |
+| --- | --- | --- |
+| [Offline lesson](workbook-guide.md#try-a-lesson) | Chromium opens prepared lessons, records answers and restores downloaded copies. | Start without help, explain the next step and compare the printed lesson. |
+| [Move an export](device-transfer.md) | A Windows Chromium export continued on three Linux browser engines using one fictional exercise. | Finish a desktop to phone to desktop transfer. Local file handling and download support vary by device. |
+| [Upgrade a saved workbook](workbook-recovery.md#upgrade-on-a-duplicate) | The new command checks a rebuilt copy before publishing it to a new filename. Only work saved in the original file is included. | Verify real workflows on the intended filesystems with a backup. |
+| [Review with a tutor](assistant-handoff.md) | Two specific assistants completed handoffs. A simulated reply also exercises the packaged command. | Check the generated teaching and every claim. Each provider, model and adapter can behave differently. |
+| [Voice practice](workbook-guide.md#rehearse-aloud) | Rehearsals work with a text route. Browser checks use simulated input. | Use a physical microphone, decline access, play a clip and delete it. |
+| [Keyboard and screen reader](release-testing.md#check-access-on-a-real-device) | Browser tests check focus, names and layout. | Listen to the announcements and complete the tasks with assistive technology. |
+
+**For everyday use**, choose the [stable download](https://github.com/PeteAndrews1289/study-plan/releases/latest). To check this preview, use the [matching project](setup.md) and its own offline examples. The public gallery follows the stable branch. Never run a study or file recovery test with someone else's workbook.
+
 ## Open decisions
 
 | Check | State | Public record |
