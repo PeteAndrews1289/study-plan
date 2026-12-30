@@ -30,6 +30,37 @@ def read_json_element(page, key):
     return json.loads(value)
 
 
+def validate_coach_attempt(task, attempt):
+    """Accept in-progress notes. Only the associated controls can lock them for review."""
+    spec, saved = task.get("coach"), attempt["coach"]
+    require(spec and isinstance(saved, dict), "Unexpected coaching record")
+    flags = {"read": "reading", "skippedReading": "reading", "borrowed": "prerequisite",
+             "rephrased": "rephrase", "options": "commitFirst",
+             "comparedProbe": "probe", "comparedTransfer": "transfer"}
+    notes = {"commit": "commitFirst", "probe": "probe", "transfer": "transfer"}
+    for key, value in saved.items():
+        if key in flags:
+            require(flags[key] in spec and value is True, "Unexpected coaching action")
+        elif key in notes:
+            require(notes[key] in spec and isinstance(value, str) and len(value) <= 2000,
+                    "Invalid coaching response")
+        else:
+            require(key == "commitConfidence" and "commitFirst" in spec
+                    and value in ("guessing", "unsure", "confident"), "Unexpected coaching field")
+    if saved.get("read") or saved.get("borrowed"):
+        require(attempt.get("hint") is True and "hintAfter" in attempt,
+                "Preserve the timing of reading or prerequisite help")
+    if "probe" in saved or "comparedProbe" in saved:
+        require(task["kind"] in ("choice", "answer") and attempt["tries"]
+                and not matches_answer(task, str(attempt["tries"][0])),
+                "A coaching probe follows a missed first attempt")
+    if saved.get("comparedProbe"):
+        require(attempt.get("ok"), "Finish the exercise before comparing the probe")
+    if "transfer" in saved or "comparedTransfer" in saved:
+        require(attempt.get("ok") or task["kind"] == "practice" and attempt.get("compared"),
+                "Try the exercise before the transfer case")
+
+
 def read_saved(page):
     course = read_json_element(page, "data")
     validate(course)
@@ -80,6 +111,18 @@ def read_saved(page):
                     require(type(attempt["hintAfter"]) is int
                             and 0 <= attempt["hintAfter"] <= len(attempt["tries"]),
                             "Invalid hint timing")
+                if "coach" in attempt or "activeSeconds" in attempt:
+                    j = index - int(i != 0)
+                    require(j >= 0 and index <= entry["unlocked"] and "mock" not in unit and steps[j]["kind"] in CHECKS
+                            and ("diagnostic" not in entry or entry["diagnostic"]["route"]),
+                            "Coaching and timing are for ordinary exercises only")
+                    if "coach" in attempt:
+                        validate_coach_attempt(steps[j], attempt)
+                    if "activeSeconds" in attempt:
+                        require(type(attempt["activeSeconds"]) is int and 3 <= attempt["activeSeconds"] <= 3600
+                                and attempt.get("ok") is True and not attempt["shown"]
+                                and not attempt.get("skipped"),
+                                "Invalid active seconds for a completed exercise")
                 if attempt.get("confidence") is not None:
                     j = index - int(i != 0)
                     require((quick or (j >= 0 and "objectiveId" in steps[j]))
@@ -164,6 +207,28 @@ def check_status(task, attempt):
     return "unknown" if attempt.get("confidence") == "guessing" else "independent"
 
 
+def coach_evidence(task, attempt):
+    """Share actions and locked writing only. A comparison is no grade."""
+    spec, saved = task.get("coach", {}), attempt.get("coach", {})
+    data = {}
+    if saved.get("read"):
+        data["readingOpened"] = spec["reading"]["title"]
+    if saved.get("skippedReading"):
+        data["skippedReading"] = True
+    if saved.get("borrowed"):
+        data["prerequisiteOpened"] = spec["prerequisite"]["title"]
+    if saved.get("rephrased"):
+        data["rephrased"] = spec["rephrase"]
+    if saved.get("options") and saved.get("commit", "").strip():
+        data["beforeOptions"] = dict(response=saved["commit"], confidence=saved.get("commitConfidence"))
+    for key in ("probe", "transfer"):
+        if saved.get("compared" + key.title()):
+            data[key] = {"prompt": spec[key]["prompt"]}
+            if saved.get(key, "").strip():
+                data[key]["beforeComparison"] = saved[key]
+    return dict(data, ungraded=True) if data else None
+
+
 def check_evidence(task, attempt, issues):
     responses = attempt["tries"]
     if task["kind"] == "choice":
@@ -179,6 +244,15 @@ def check_evidence(task, attempt, issues):
                     status="unknown" if withheld else check_status(task, attempt))
     if "hintAfter" in attempt:
         item["attemptsBeforeHint"] = attempt["hintAfter"]
+    if not withheld:
+        if "coach" in attempt:
+            coach = coach_evidence(task, attempt)
+            if coach:
+                item["coach"] = coach
+        if "activeSeconds" in attempt:
+            item.update(activeSeconds=attempt["activeSeconds"], stepMinutes=task["minutes"])
+            if attempt.get("teaching", {}).get("seen"):
+                item["includesTeaching"] = True
     if task.get("skill"):
         item["skill"] = task["skill"]
     if task["kind"] == "practice":

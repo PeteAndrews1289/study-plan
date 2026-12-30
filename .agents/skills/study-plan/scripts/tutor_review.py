@@ -9,7 +9,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from build_workbook import activity_groups, require, required_checks, strings, render
+from build_workbook import activity_groups, require, required_checks, strings, render, teaching_strings
 from confidence import recommend
 from diagnostics import resolved_steps, validate_lesson_answers
 from learner_profile import inactive_corrections, withdrawn_reviews
@@ -96,7 +96,9 @@ def teaching_context(unit, entry=None, cleared=False):
     """Retain only seen examples. Keep future checks and their keys local."""
     if entry is None:
         if not has_teaching(unit):
-            return unit
+            # Future practice material can contain worked solutions to other checks.
+            return dict(unit, steps=[{k: v for k, v in step.items() if k != "coach"}
+                                     for step in unit["steps"]])
         # A reflection, code sample or warm-up can repeat the answer. Share only
         # the structure needed to retain source assignments, objectives and time.
         outline = {k: unit[k] for k in ("openingMinutes", "readings") if k in unit}
@@ -111,13 +113,25 @@ def teaching_context(unit, entry=None, cleared=False):
 
     steps = list(unit["steps"])
     for index, step in enumerate(steps):
-        if "teaching" not in step:
-            continue
-        config = step["teaching"]
-        if cleared:
-            steps[index] = {k: v for k, v in step.items() if k != "teaching"}
+        if "teaching" not in step and "coach" not in step:
             continue
         attempt = entry["attempts"][index + int(bool(unit.get("openingMinutes")))]
+        if cleared or attempt.get("ungraded"):
+            steps[index] = {k: v for k, v in step.items() if k not in ("teaching", "coach")}
+            continue
+        if "coach" in step:
+            if step["kind"] == "trace":
+                # This passage was presented up front. Exposure does not imply comprehension.
+                continue
+            # Unopened examples and comparison answers are neither work nor evidence.
+            actions = {"reading": "read", "prerequisite": "borrowed", "rephrase": "rephrased",
+                       "probe": "comparedProbe", "transfer": "comparedTransfer", "commitFirst": "options"}
+            visible = {k: v for k, v in step["coach"].items() if attempt.get("coach", {}).get(actions[k])}
+            steps[index] = {k: v for k, v in step.items() if k != "coach"}
+            if visible:
+                steps[index]["coach"] = visible
+            continue
+        config = step["teaching"]
         seen = attempt.get("teaching", {}).get("seen", [])
         visible = dict(config, options=[item for item in config["options"] if item["method"] in seen])
         steps[index] = dict(step, teaching=visible)
@@ -318,6 +332,9 @@ def require_fresh_opening(info, lesson, opening):
         # A prerequisite can come from an older lesson. A new check should
         # test transfer instead of replaying the question that exposed it.
         existing.extend(check["prompt"] for check in record["checks"] if "prompt" in check)
+        for check in record["checks"]:
+            coach = check.get("coach", {})
+            existing.extend(coach[key]["prompt"] for key in ("probe", "transfer") if key in coach)
         existing.extend(probe["task"]["prompt"] for probe in record.get("diagnostic", {}).get("probes", []))
         for key in ("mapCheck", "recallCheck"):
             if key in record:
@@ -325,6 +342,7 @@ def require_fresh_opening(info, lesson, opening):
         if "warmup" in record:
             existing.append(record["warmup"]["prompt"])
     for step in info["submittedLesson"]["steps"] + original["steps"] + lesson["steps"]:
+        existing.extend(teaching_strings(step.get("coach", {})))
         if "prompt" in step:
             existing.append(step["prompt"])
         if step["kind"] == "answer" and "answers" in step:
@@ -394,7 +412,7 @@ def revised_page(page, response, *, expected=None):
         state = progress["paths"][progress["active"]]
         upcoming = effective_path(path, state)["lessons"][number]
         guard_replacement(upcoming, replacement, course.get("objectives", ()), context=info)
-        if teaching:
+        if teaching or any("coach" in step for step in upcoming["steps"]):
             # Compare the proposed opening against the private original locally.
             info = dict(info, nextLesson=upcoming)
         if "adaptation" in info:

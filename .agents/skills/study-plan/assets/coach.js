@@ -1,0 +1,188 @@
+// All explanations and comparisons are authored with the course. The page never grades prose.
+function showReading(content,block){
+  add(content,'p','',block.text).dir='auto';
+  if(block.example){
+    const example=add(content,'div','coach-example');
+    add(example,'strong','','Worked example');
+    add(example,'p','',block.example).dir='auto';
+  }
+}
+function openingReading(panel,block,a){
+  // The ungraded walkthrough teaches up front. Its case solution stays on request.
+  const note=details(panel,block.title);
+  note.className='coach-reading coach-intro';
+  note.open=a.lines===1;
+  showReading(note,block);
+}
+function validCoachState(a){
+  const c=a.coach;
+  if(!c||typeof c!=='object'||Array.isArray(c))return false;
+  const flags=['read','skippedReading','borrowed','rephrased','options','comparedProbe','comparedTransfer'];
+  return Object.entries(c).every(([key,value])=>{
+    if(flags.includes(key))return value===true;
+    if(key==='commitConfidence')return ['guessing','unsure','confident'].includes(value);
+    return ['commit','probe','transfer'].includes(key)&&typeof value==='string'&&value.length<=2000;
+  })&&(!(c.read||c.borrowed)||a.hint);
+}
+function coachSummary(parent,c){
+  const used=[c.read?'Opened reading':'',c.borrowed?'Used prerequisite':'',c.rephrased?'Reworded question':''];
+  if(used.some(Boolean))add(parent,'p','sub',used.filter(Boolean).join(' · '));
+  for(const [key,locked,name] of [['commit',c.options,'Before choices'],['probe',c.comparedProbe,'Reasoning'],['transfer',c.comparedTransfer,'New case']]){
+    if(!locked||!c[key]?.trim())continue;
+    const note=details(parent,name+' · written response, ungraded');
+    note.className='coach-private';
+    add(note,'p','output',c[key]);
+    if(key==='commit'&&c.commitConfidence)add(note,'p','sub','Initial confidence · '+c.commitConfidence);
+  }
+}
+function lessonCoach(panel,task,a,lockPrediction){
+  const spec=task.coach,c=a.coach||{};
+  const update=values=>{Object.assign(c,values);a.coach=c;save()};
+  const aid=add(panel,'div','coach-aid');
+  let clarification;
+  function jump(node){
+    node.tabIndex=-1;node.focus({preventScroll:true});node.scrollIntoView({block:'nearest'});
+  }
+  function teach(key,flag,label){
+    const block=spec[key];
+    if(!block||a.ok&&!c[flag])return;
+    const shelf=add(aid,'div','coach-shelf');
+    const toggle=button(shelf,'',()=>{
+      if(!c[flag]){
+        if(a.ok)return;
+        lockPrediction();
+        if(!a.hint)a.hintAfter=a.tries.length;
+        a.hint=true;
+        update({[flag]:true});
+        retireProbe();
+      }
+      display(content.hidden);
+    },'coach-toggle');
+    add(toggle,'span','',label);
+    add(toggle,'strong','',block.title);
+    const content=add(shelf,'section','coach-reading');
+    content.id='coach-'+key;
+    toggle.setAttribute('aria-controls',content.id);
+    function display(open){
+      toggle.setAttribute('aria-expanded',String(open));
+      content.hidden=!open;
+      // Keep closed help out of the reading order and print output.
+      content.replaceChildren();
+      if(!open)return;
+      showReading(content,block);
+      add(content,'p','sub','Help recorded for this attempt. You can try a fresh case later.');
+      button(content,'Back to the question',()=>{
+        display(false);jump(panel.querySelector('.lead'));
+      },'plain');
+    }
+    display(false);
+  }
+  teach('reading','read','Read first');
+  teach('prerequisite','borrowed','Need a refresher?');
+  if(!aid.childElementCount)aid.remove();
+  function clarify(){
+    if(!spec.rephrase||a.ok&&!c.rephrased)return;
+    const note=add(panel,'p','coach-rephrase');
+    clarification=note;
+    const show=()=>{note.replaceChildren();add(note,'strong','','In other words · ');note.append(spec.rephrase)};
+    if(c.rephrased)show();
+    else button(note,'Rephrase the question',()=>{update({rephrased:true});show();jump(note)},'plain');
+  }
+  function write(parent,key,caption){
+    const label=add(parent,'label','',caption);
+    const field=add(label,'textarea','personal');
+    field.rows=2;field.maxLength=2000;field.value=c[key]||'';
+    field.oninput=()=>update({[key]:field.value});
+    return field;
+  }
+  function beforeChoices(body,reopen){
+    if(!spec.commitFirst)return false;
+    if(c.options||a.ok||a.tries.length||a.selection>=0){
+      if(c.options&&c.commit?.trim()){
+        const saved=details(panel,'Your first thought · ungraded');
+        saved.className='coach-private';
+        add(saved,'p','output',c.commit);
+        if(c.commitConfidence)add(saved,'p','sub','Before choices · '+c.commitConfidence);
+        panel.insertBefore(saved,body);
+      }
+      return false;
+    }
+    body.className='coach-commit';
+    const field=write(body,'commit','What would you say before seeing the choices?');
+    field.placeholder='A rough answer is enough. You can also pass.';
+    const confidence=add(body,'fieldset','confidence');
+    add(confidence,'legend','','How sure are you? · optional');
+    for(const value of ['guessing','unsure','confident']){
+      const control=button(confidence,value[0].toUpperCase()+value.slice(1),()=>{
+        if(c.commitConfidence===value)delete c.commitConfidence;
+        else c.commitConfidence=value;
+        for(const b of confidence.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===control&&!!c.commitConfidence));
+        update({});
+      },'');
+      control.setAttribute('aria-pressed',String(c.commitConfidence===value));
+    }
+    add(body,'p','sub','Seeing the choices locks this first thought for review. It earns no score.');
+    const open=button(body,'Show choices',()=>{
+      const flags={options:true};
+      if(spec.reading&&!c.read)flags.skippedReading=true;
+      update(flags);reopen();
+      const first=panel.ownerDocument.querySelector('.lesson .panel .choice');
+      if(first)first.focus();
+    });
+    open.classList.add('coach-options');
+    return true;
+  }
+  function compare(parent,key,locked){
+    const part=spec[key],probe=key==='probe';
+    const section=add(parent,'section','coach-case');
+    add(section,'h3','',probe?'Check your reasoning':'Try a different case');
+    add(section,'p','',part.prompt);
+    if(probe&&c.probe?.trim())add(section,'p','output',c.probe);
+    const field=probe?null:write(section,key,'Your reasoning · optional');
+    const reveal=()=>{
+      if(field)field.readOnly=true;
+      compareButton.hidden=true;
+      const example=add(section,'div','coach-example');
+      add(example,'strong','','One way to reason it through');
+      add(example,'p','',part.comparison);
+      add(example,'p','sub','Compare the deciding detail. Your response has not been graded.');
+      return example;
+    };
+    const compareButton=button(section,'Compare reasoning',()=>{
+      update({[locked]:true});
+      jump(reveal());
+    },'plain');
+    if(c[locked])reveal();
+  }
+  let probeArea;
+  function retireProbe(){
+    if(probeArea)probeArea.remove();
+  }
+  function miss(parent){
+    if(a.tries.length!==1||a.hint)retireProbe();
+    if(!spec.probe||a.tries.length!==1||c.borrowed||c.read||a.hint||parent.childElementCount)return;
+    const section=add(parent,'section','coach-case');
+    probeArea=section;
+    add(section,'h3','','Before you retry');
+    add(section,'p','',spec.probe.prompt);
+    write(section,'probe','Your reasoning · optional');
+    add(section,'p','sub','You can also retry directly or ask for an explanation.');
+  }
+  function after(parent){
+    parent.replaceChildren();
+    if(!c.rephrased)clarification?.remove();
+    // Looking at a card after solving must never change first-attempt evidence.
+    for(const shelf of aid.children){
+      const read=shelf.querySelector('section').id==='coach-reading'?c.read:c.borrowed;
+      if(!read)shelf.hidden=true;
+    }
+    if(c.read||c.borrowed)add(parent,'p','sub','Completed with help · a fresh attempt will show what you remember.');
+    if(spec.probe&&c.probe?.trim())compare(parent,'probe','comparedProbe');
+    if(spec.transfer){
+      const more=details(parent,'Optional challenge · a new case without choices');
+      more.open=!!c.transfer||!!c.comparedTransfer;
+      compare(more,'transfer','comparedTransfer');
+    }
+  }
+  return {clarify,beforeChoices,miss,after,retireProbe};
+}

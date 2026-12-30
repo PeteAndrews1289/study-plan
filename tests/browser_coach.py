@@ -1,0 +1,147 @@
+"""A new subject, keyboard-only controls, real progress copies and no solution before the attempt."""
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILL = ROOT / ".agents/skills/study-plan"
+sys.path.insert(0, str(SKILL / "scripts"))
+from build_workbook import render, embed_progress
+from revise_workbook import read_saved
+
+
+class CoachBrowser(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.play = sync_playwright().start()
+        cls.browser = cls.play.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.play.stop()
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.book = Path(directory.name) / "scene.html"
+        self.p = self.browser.new_page(viewport={"width": 320, "height": 660})
+        self.addCleanup(self.p.close)
+        self.errors = []
+        self.p.on("pageerror", lambda e: self.errors.append(str(e)))
+        self.p.set_default_timeout(2200)
+        self.panel = self.p.locator(".lesson .panel")
+        self.course = json.loads((SKILL / "references/starter.json").read_text(encoding="utf-8"))
+        self.help = dict(reading=dict(title="Track entrances", text="Keep a list of names.",
+                                      example="Bird enters and Bee enters. Two puppets now share the stage."),
+                         prerequisite=dict(title="What is a cue?", text="A cue tells us what happens next."),
+                         rephrase="Name the puppet still on stage when the bell rings.",
+                         probe=dict(prompt="Which cue takes a puppet off stage?",
+                                    comparison="Only an exit takes a puppet away."),
+                         transfer=dict(prompt="Bat enters twice with an exit in between. Is Bat present?",
+                                       comparison="Yes. The second entrance brings Bat back."),
+                         commitFirst=True)
+
+    def tearDown(self):
+        self.assertFalse(self.errors)
+        self.assertTrue(self.p.locator("#saveAlert").is_hidden())
+        self.assertTrue(self.p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+
+    def begin(self):
+        self.course["paths"][0]["lessons"][0]["steps"][1]["coach"] = self.help
+        self.base = render(self.course)
+        self.book.write_text(self.base, encoding="utf-8")
+        self.p.goto(self.book.as_uri())
+        self.p.locator(".hero-start .btn").click()
+        for action in ("Next step", "Next step", "Continue"):
+            self.press(action)
+
+    def press(self, name):
+        self.panel.get_by_role("button", name=name).first.press("Enter")
+
+    def record(self):
+        data = self.p.evaluate("JSON.parse(JSON.stringify(snapshot))")
+        _, progress = read_saved(embed_progress(self.base, data))
+        return progress["paths"][0]["log"][0]["attempts"][1]
+
+    def test_explanation_and_prerequisite_are_optional_persistent_support(self):
+        self.begin()
+        self.assertNotIn("Bird enters", self.panel.inner_text())
+        self.press("Rephrase")
+        self.assertFalse(self.record()["hint"])
+        self.press("Read first")
+        self.assertIn("Bird enters", self.panel.inner_text())
+        self.press("Back to the question")
+        self.press("Need a refresher")
+        self.assertIn("A cue tells us", self.panel.inner_text())
+        self.press("Show choices")
+        self.p.reload()
+        self.panel.locator(".choice").nth(1).press("Space")
+        self.press("Check my answer")
+        self.assertIn("Completed with help", self.panel.inner_text())
+        saved = self.record()
+        self.assertTrue(saved["coach"]["borrowed"] and saved["coach"]["read"])
+        self.assertEqual(saved["hintAfter"], 0)
+        self.assertTrue(saved["hint"] and saved["ok"])
+        self.assertNotIn("commit", saved["coach"])
+
+    def test_first_thought_single_probe_and_transfer_survive_reload(self):
+        self.begin()
+        self.assertEqual(self.panel.locator(".choice").count(), 0)
+        self.panel.locator("textarea").fill("Maybe Doe")
+        self.press("Unsure")
+        self.p.reload()
+        self.press("Show choices")
+        self.assertEqual(self.panel.locator("textarea").count(), 0)
+        self.panel.locator(".choice").first.press("Space")
+        self.press("Check my answer")
+        self.assertNotIn("Only an exit", self.panel.inner_text())
+        self.panel.locator(".coach-case textarea").fill("An exit")
+        self.panel.locator(".choice").nth(1).press("Space")
+        self.press("Check my answer")
+        self.press("Compare reasoning")
+        self.assertIn("Only an exit", self.panel.inner_text())
+        self.panel.locator(".coach-follow summary").press("Enter")
+        self.assertNotIn("second entrance", self.panel.inner_text())
+        self.panel.locator(".coach-case textarea").fill("Bat returned")
+        self.panel.get_by_role("button", name="Compare reasoning").last.press("Enter")
+        self.p.reload()
+        self.assertTrue(self.panel.locator(".coach-case textarea").evaluate("el=>el.readOnly"))
+        self.assertIn("second entrance", self.panel.inner_text())
+        self.p.emulate_media(media="print")
+        self.assertNotIn("second entrance", self.panel.inner_text())
+        self.assertNotIn("Maybe Doe", self.panel.inner_text())
+        self.p.emulate_media(media="screen")
+        saved = self.record()
+        self.assertEqual(saved["tries"], [0, 1])
+        self.assertFalse(saved["hint"])
+        self.assertEqual(saved["coach"], dict(commit="Maybe Doe", commitConfidence="unsure", options=True,
+                                              skippedReading=True, probe="An exit", comparedProbe=True,
+                                              transfer="Bat returned", comparedTransfer=True))
+
+    def test_correct_click_never_opens_a_probe_or_awards_a_written_explanation(self):
+        self.help.pop("commitFirst")
+        self.begin()
+        self.panel.locator(".choice").nth(1).click()
+        self.press("Check my answer")
+        self.assertNotIn("Before you retry", self.panel.inner_text())
+        self.assertFalse(self.record()["hint"])
+        self.assertNotIn("coach", self.record())
+        self.assertNotIn("second entrance", self.panel.inner_text())
+
+    def test_walkthrough_teaches_before_asking_while_the_solution_stays_closed(self):
+        first = self.course["paths"][0]["lessons"][0]["steps"][0]
+        first["coach"] = dict(reading=self.help["reading"])
+        self.book.write_text(render(self.course), encoding="utf-8")
+        self.p.goto(self.book.as_uri())
+        self.p.locator(".hero-start .btn").click()
+        self.assertIn("Bird enters", self.panel.inner_text())
+        self.assertNotIn(first["lines"][0][1], self.panel.inner_text())
+        self.panel.locator(".reveal-note summary").press("Enter")
+        self.assertIn(first["lines"][0][1], self.panel.inner_text())
+        self.assertFalse(self.p.evaluate("log()[0].attempts[0].hint"))

@@ -45,15 +45,25 @@ class VisualReviewTest(unittest.TestCase):
         packet = request(self.info)
         variants = packet["responseSchema"]["properties"]["next"]["properties"]["steps"]["items"]["anyOf"]
         traces = [v for v in variants if v["properties"]["kind"]["enum"] == ["trace"]]
-        extensions = ("visual", "documents", "reveal")
+        extensions = ("visual", "documents", "reveal", "coach")
         self.assertCountEqual([tuple(key for key in extensions if key in v["required"]) for v in traces],
-                              [(), ("visual",), ("documents",), ("reveal",)])
+                              [(), ("visual",), ("documents",), ("reveal",), ("reveal", "coach")])
         self.assertIn("Omit visual", packet["instructions"])
         self.assertIn("stage", packet["instructions"])
         self.assertNotIn("Visual version", request({})["instructions"])
         del self.trace["visual"]
         reply = decode_response(self.info, json.dumps(self.draft))
         self.assertEqual(reply["next"]["lesson"]["steps"][0], self.trace)
+
+    def test_upfront_reading_can_precede_a_hidden_case_in_a_portable_review(self):
+        del self.trace["visual"]
+        self.trace.update(reveal="on-request", coach=dict(reading=dict(
+            title="One portion", text="Divide the total by the number of equal portions.",
+            example="Three buns need 12 g of butter. Each needs 4 g.")))
+        output = revised_page(self.page, decode_response(self.info, json.dumps(self.draft)))
+        course, saved = read_saved(output)
+        self.assertEqual(course["paths"][0]["lessons"][1]["steps"][0], self.trace)
+        self.assertEqual(saved["paths"], self.progress["paths"])
 
     def test_portable_documents_survive_a_real_review_without_changing_old_evidence(self):
         del self.trace["visual"]

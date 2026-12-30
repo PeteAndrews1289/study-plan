@@ -554,7 +554,7 @@ pre.teach-example{background:var(--ink);border:0;white-space:pre;overflow:auto;f
 }
 /*__MOCK_CSS__*/
 /*__VOICE_CSS__*/
-/*__LESSON_CSS__*//*__VISUAL_CSS__*/
+/*__LESSON_CSS__*//*__COACH_CSS__*//*__VISUAL_CSS__*/
 </style>
 </head>
 <body>
@@ -987,6 +987,8 @@ function compatible(x){
             entry.step<count&&entry.unlocked>=entry.step&&entry.unlocked<count&&
             Array.isArray(entry.attempts)&&entry.attempts.length===count&&
             entry.attempts.every(a=>a&&Array.isArray(a.tries)&&Array.isArray(a.criteria)&&
+              (!Object.hasOwn(a,'activeSeconds')||(Number.isInteger(a.activeSeconds)&&a.activeSeconds>=3&&a.activeSeconds<=3600))&&
+              (!Object.hasOwn(a,'coach')||validCoachState(a))&&
               (a.confidence==null||['guessing','unsure','confident'].includes(a.confidence)))&&
             validMock(p.lessons[j],entry);
         });
@@ -1271,7 +1273,7 @@ function outcomes(i){
     const unanswered=!!record.mock&&mockValue(task,a)===null;
     const label=unanswered?'Unanswered':practical?met+' / '+task.criteria.length+' criteria met · self-check':
       a.shown?'Solution viewed':!a.ok?(record.mock?'Incorrect':'In progress'):independent?'First try':
-      a.hint?'With a hint':'After feedback';
+      a.coach?.borrowed?'With prerequisite help':a.coach?.read?'With the reading':a.hint?'With a hint':'After feedback';
     return [{task,a,independent,label,practical,unanswered}];
   });
 }
@@ -1290,7 +1292,7 @@ function verdict(i){
     reason=gap.unanswered?'You left “'+gap.task.title+'” unanswered.':
       log()[i].mock&&!gap.practical?'Review your answer to “'+gap.task.title+'”.':
       missing?'Revisit this self-check from lesson '+(i+1)+' — '+missing:
-      (gap.a.shown?'You viewed the solution to “':gap.a.hint?'You used a hint for “':'You retried “')+gap.task.title+'”';
+      (gap.a.shown?'You viewed the solution to “':gap.a.coach?.borrowed||gap.a.coach?.read?'Try a fresh case without help for “':gap.a.hint?'You used a hint for “':'You retried “')+gap.task.title+'”';
   }else if(slower)reason='You asked for smaller steps. Begin with a short review.';
   else if(!advance)reason='You asked for another try with your explanation.';
   else reason=ev.some(x=>x.practical)?'You reported meeting the assessed criteria without hints and checked your explanation.':
@@ -1409,6 +1411,8 @@ function personalizedOpening(plan,minutes){
 /*__FOLLOW_UP_CODE__*/
 /*__CALENDAR_CODE__*/
 /*__LESSON_DESIGN__*//*__VISUAL_ENGINE__*/
+/*__COACH_CODE__*/
+/*__PACE_CODE__*/
 /*__MOCK_CODE__*/
 /*__VOICE_CODE__*/
 // Ignore malformed imported context without discarding the learner’s work.
@@ -1534,6 +1538,7 @@ function meter(parent){
 }
 document.title=course.title+' · Study Plan';
 function screen(name,tab=name){
+  studyPace.leave();
   voicePractice?.leave();
   if(!hydrating)document.querySelector('.path-notice')?.remove();
   clearInterval(mockTimer);
@@ -2136,7 +2141,7 @@ function prediction(parent,a){
     return lock;
   }
   const confidence=add(slot,'fieldset','confidence');
-  add(confidence,'legend','','How sure are you? · optional');
+  add(confidence,'legend','',a.coach?.options?'How sure are you after seeing the choices? · optional':'How sure are you? · optional');
   for(const [value,label] of [['guessing','Guessing'],['unsure','Unsure'],['confident','Confident']]){
     const b=button(confidence,label,()=>{
       a.confidence=a.confidence===value?null:value;
@@ -2269,7 +2274,8 @@ function lesson(index=log()[current].step){
   const panel=add(box,'article','panel');
   const task=steps[index], result=state.attempts[index];
   const start=checkMinutes(current)+steps.slice(0,index).reduce((a,x)=>a+x.minutes,0);
-  add(panel,'div','label','Step '+(index+1)+' of '+steps.length+'   /   '+start+'–'+(start+task.minutes)+' min');
+  add(panel,'div','label','Step '+(index+1)+' of '+steps.length+'   /   Budget · '+start+'–'+(start+task.minutes)+' min');
+  studyPace.begin(panel,task,result,index,state);
   if(task.teaching&&!result.teaching?.done&&!result.ungraded&&!sourceIssue(task))
     return explainBeforeCheck(panel,task,result,index);
   const h=add(panel,'h1','',task.title);
@@ -2285,8 +2291,13 @@ function lesson(index=log()[current].step){
     const left=task.minutes-(result.teaching.seen.length?task.teaching.minutes:0);
     add(panel,'p','sub','Fresh task · up to '+left+' min. Try it on your own first.');
   }
+  const teachingAllowed=task.coach&&!state.mock&&!sourceIssue(task)&&!result.ungraded;
+  if(teachingAllowed&&task.kind==='trace')openingReading(panel,task.coach.reading,result);
+  const coached=teachingAllowed&&task.kind!=='trace';
+  const coach=coached?lessonCoach(panel,task,result,()=>lockPrediction()):null;
   add(panel,'p','lead',task.prompt);
   if(task.code)lessonCode(panel,task.code);
+  coach?.clarify();
   if(!sourceIssue(task)&&!result.ungraded){
     watchEvidence(panel,task);
     if(task.claimIds?.length){
@@ -2297,11 +2308,13 @@ function lesson(index=log()[current].step){
   }
   const body=add(panel,'div');
   const openingCheck=index===0&&(state.mapOpening?.quickCheck||state.recallOpening);
-  const lockPrediction=task.objectiveId&&!sourceIssue(task)&&!result.ungraded&&!result.skipped&&
+  const commit=coach?.beforeChoices(body,()=>lesson(index));
+  const lockPrediction=!commit&&task.objectiveId&&!sourceIssue(task)&&!result.ungraded&&!result.skipped&&
       ['answer','choice','practice'].includes(task.kind)?prediction(panel,result):()=>{};
   const message=add(panel,'div','feedback');
   message.hidden=true;
   message.setAttribute('role','status');
+  const follow=coach?add(panel,'div','coach-follow'):null;
   const actions=add(panel,'div','actions');
   const below=add(panel,'div','actions');
   if(index>0&&!state.mock)button(below,'← Previous step',()=>lesson(index-1),'plain');
@@ -2319,6 +2332,7 @@ function lesson(index=log()[current].step){
     message.scrollIntoView({block:'nearest'});
   }
   function next(){
+    studyPace.complete();
     if(index+1===steps.length){
       state.finished=new Date().toISOString();
       if(current+1<path.lessons.length)sessionState().week=groupAt(current+1);
@@ -2330,6 +2344,7 @@ function lesson(index=log()[current].step){
   }
   function proceed(){
     actions.replaceChildren();
+    if(coach&&result.ok)coach.after(follow);
     button(actions,'Continue  →',next);
   }
   if(openingCheck&&!result.skipped&&!result.ok&&!result.tries.length){
@@ -2346,6 +2361,7 @@ function lesson(index=log()[current].step){
     panel.addEventListener('keydown',update);
     update();
   }
+  if(commit){focusTitle();return}
   if(openingCheck&&result.skipped){
     add(body,'p','sub','You skipped this check. Your earlier evidence stays on the map.');
     proceed();
@@ -2424,8 +2440,9 @@ function lesson(index=log()[current].step){
       }
       if(result.shown)say('Solution shown. '+task.feedback[result.selection]);
       else if(tried){
-        const cue=!result.ok?'Try a different answer':result.tries.length>1?'Correct after feedback':'';
+        const cue=!result.ok?'Try a different answer':result.tries.length>1?'Correct after feedback':coach?'Correct choice':'';
         say(task.feedback[result.selection],!result.ok,cue);
+        if(!result.ok)coach?.miss(follow);
       }
       else message.hidden=true;
       if(result.ok)proceed();
@@ -2472,7 +2489,7 @@ function lesson(index=log()[current].step){
     const normalize=text=>normalizeAnswer(task,text);
     function solved(){
       input.disabled=true;
-      const cue=!result.shown&&!result.hint&&result.tries.length>1?'Correct after feedback':'';
+      const cue=!result.shown&&!result.hint&&result.tries.length>1?'Correct after feedback':coach&&!result.shown?'Correct answer':'';
       say((result.shown?'Worked solution shown. ':'')+task.success,false,cue);
       proceed();
     }
@@ -2489,6 +2506,7 @@ function lesson(index=log()[current].step){
         const specific=(task.errors||[]).find(row=>normalize(row[0])===normalize(value));
         result.message=specific?specific[1]:task.retry;
         say(result.message,true);
+        coach?.miss(follow);
         offerKey();
       }
       save();
@@ -2502,9 +2520,9 @@ function lesson(index=log()[current].step){
     if(result.ok)solved();
     else{
       button(actions,'Check answer',check);
-      button(actions,'Hint',()=>{lockPrediction();if(!result.hint)result.hintAfter=result.tries.length;result.hint=true;result.message=task.hint;save();say(task.hint,true);offerKey()},'plain');
+      button(actions,'Hint',()=>{lockPrediction();coach?.retireProbe();if(!result.hint)result.hintAfter=result.tries.length;result.hint=true;result.message=task.hint;save();say(task.hint,true);offerKey()},'plain');
       input.onkeydown=event=>{if(event.key==='Enter')check()};
-      if(result.message){say(result.message,true);offerKey()}
+      if(result.message){say(result.message,true);offerKey();coach?.miss(follow)}
     }
   }else if(task.kind==='practice'){
     if(task.rehearsal)voicePractice?.offer(body,task.rehearsal);
@@ -2533,9 +2551,27 @@ function lesson(index=log()[current].step){
       label.append(document.createTextNode(criterion));
       checkbox.onchange=()=>{result.criteria[k]=checkbox.checked;save()};
     });
-    if(result.hint)say(task.hint,true);
-    button(checklist,'Record my self-check  →',()=>{result.ok=true;next()});
-    button(actions,'Hint',()=>{lockPrediction();if(!result.hint)result.hintAfter=result.tries.length;result.hint=true;save();say(task.hint,true)},'plain');
+    if(result.hint&&!result.coach?.borrowed&&!result.coach?.read)say(task.hint,true);
+    function selfFeedback(){
+      const gap=task.criteria.find((_,j)=>!result.criteria[j]);
+      const cue=gap?.length>240?'Compare your work with point '+(task.criteria.indexOf(gap)+1)+'. What detail would you add?':
+        'Compare your work with this point first. '+gap;
+      say(gap?cue:
+        'You marked each point. Try explaining the hardest one from memory.',
+        !!gap,'Self-check · your work has not been graded');
+    }
+    if(coach)list.addEventListener('change',selfFeedback);
+    const record=button(checklist,'Record my self-check  →',()=>{
+      result.ok=true;
+      if(!coach)return next();
+      save();finishSelfCheck();focusFeedback();
+    });
+    function finishSelfCheck(){
+      record.hidden=true;
+      selfFeedback();proceed();
+    }
+    if(coach&&result.ok)finishSelfCheck();
+    else button(actions,'Hint',()=>{lockPrediction();if(!result.hint)result.hintAfter=result.tries.length;result.hint=true;save();say(task.hint,true)},'plain');
   }else{
     const label=add(body,'label','','Explain it in your own words');
     const text=add(label,'textarea');
@@ -2602,7 +2638,8 @@ function showEvidence(panel,i){
     const line=add(panel,'div','worked');
     add(line,'strong','',course.objectives?.find(o=>o.id===task.objectiveId)?.label||task.skill||task.label);
     const text=add(line,'div');
-    add(text,'p','',label+(a.hint&&!label.includes('hint')?' · hint used':''));
+    add(text,'p','',label+(a.hint&&!a.coach?.read&&!a.coach?.borrowed&&!label.includes('hint')?' · hint used':''));
+    if(a.coach)coachSummary(text,a.coach);
     if(state.mock&&(unanswered||!practical&&!a.ok)){
       mockCorrection(text,task,a);
       continue;

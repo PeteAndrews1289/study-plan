@@ -5,6 +5,7 @@ from datetime import date
 import json
 from pathlib import Path
 import re
+import unicodedata
 import uuid
 from urllib.parse import urlsplit
 
@@ -145,6 +146,49 @@ def validate_rehearsal(step):
             "Use 5–120 seconds per rehearsal and reserve time for playback within the step")
 
 
+def validate_coach(step):
+    """Optional, authored help for one ordinary check. No executable or graded branches."""
+    coach = step["coach"]
+    blocks = {"reading": {"title", "text", "example"}, "prerequisite": {"title", "text"},
+              "probe": {"prompt", "comparison"}, "transfer": {"prompt", "comparison"}}
+    trace = step.get("kind") == "trace"
+    require(isinstance(coach, dict) and coach and "teaching" not in step
+            and (step.get("kind") in CHECKS or (trace and set(coach) == {"reading"}))
+            and set(coach) <= set(blocks) | {"rephrase", "commitFirst"},
+            "Use coach on ordinary checks or a reading alone on an ungraded trace")
+    if "commitFirst" in coach:
+        require(step["kind"] == "choice" and coach["commitFirst"] is True,
+                "Use commitFirst only on a choice and set it to true")
+    require("probe" not in coach or step["kind"] != "practice",
+            "A probe needs an objectively checked first miss")
+
+    def check(key, value):
+        require(text(value) and len(value) <= (100 if key == "title" else 2000)
+                and any(not c.isspace() and unicodedata.category(c) not in ("Cf", "Cc", "Cs")
+                        for c in value), f"Give coach {key} short visible text")
+
+    prompts = {" ".join(step["prompt"].split())}
+    for name, keys in blocks.items():
+        if name not in coach:
+            continue
+        block = coach[name]
+        require(isinstance(block, dict) and set(block) == keys, f"Check the coach {name} fields")
+        for key in keys:
+            check(key, block[key])
+        if "prompt" in keys:
+            prompt = " ".join(block["prompt"].split())
+            require(prompt not in prompts, f"Give the coach {name} a different question")
+            prompts.add(prompt)
+        elif name == "reading":
+            example = " ".join(block["example"].split())
+            require(example not in prompts and example != " ".join(block["text"].split()),
+                    "Show a distinct worked example in the reading")
+    if "rephrase" in coach:
+        check("rephrase", coach["rephrase"])
+        require(" ".join(coach["rephrase"].split()) not in prompts,
+                "Use different wording for the coach rephrase")
+
+
 def validate_step(step, objectives=frozenset(), visuals=None):
     strings(step, "kind label title prompt", "skill code revisit")
     require(positive(step.get("minutes")), "Step minutes must be a positive integer")
@@ -154,6 +198,8 @@ def validate_step(step, objectives=frozenset(), visuals=None):
         require(text(key) and key in objectives, "Each check needs a known objectiveId")
     else:
         require("objectiveId" not in step, "Only checks with course objectives may use objectiveId")
+    if "coach" in step:
+        validate_coach(step)
     if "teaching" in step:
         validate_teaching_options(step, visuals)
     if "rehearsal" in step:
@@ -262,7 +308,7 @@ def validate_mock(lesson):
             "Use a mock exam or interview with a brief and optional followUps")
     steps = lesson["steps"]
     require(not {"diagnostic", "flex"}.intersection(lesson)
-            and all(not step.get("claimIds") and "teaching" not in step for step in steps),
+            and all(not step.get("claimIds") and "teaching" not in step and "coach" not in step for step in steps),
             "Keep diagnostics, optional cuts, source-linked steps and teaching outside a mock")
     require(len(steps) >= 3 and all(step["kind"] in CHECKS for step in steps[:-1]),
             "Use two or more mock questions before the reflection")
@@ -302,7 +348,7 @@ def validate_lesson(lesson, number, planned, objectives=frozenset(), visuals=Non
     require(len(probes) <= 2, "Use one or two diagnostic probes")
     for i, probe in enumerate(probes, 1):
         try:
-            require("teaching" not in probe, "Keep teaching out of diagnostic probes")
+            require("teaching" not in probe and "coach" not in probe, "Keep teaching out of diagnostic probes")
             validate_step(probe, objectives)
             require(probe["kind"] in CHECKS, "A diagnostic probe must be a check")
             if "hint" in probe:
@@ -539,6 +585,7 @@ def validate_quick_checks(course):
             checks.extend(("recallChecks", t) for t in array(goal, "recallChecks"))
         for field, task in checks:
             validate_step(task)
+            require("coach" not in task, f"Keep coaching outside {field}")
             if "reviewFocus" in task:
                 require(field == "recallChecks" and task["reviewFocus"] in ("foundation", "transfer"),
                         "Use foundation or transfer as reviewFocus on recall checks")
@@ -575,7 +622,7 @@ def validate_follow_ups(course, objectives):
             iso_day(spec["deadline"], "the follow-up deadline")
         task = spec["task"]
         require(isinstance(task, dict) and task.get("kind") in CHECKS and objectives
-                and not {"teaching", "rehearsal", "claimIssues", "ungraded", "readings"}.intersection(task),
+                and not {"teaching", "coach", "rehearsal", "claimIssues", "ungraded", "readings"}.intersection(task),
                 "Use one follow-up answer, choice or performance without teaching aids")
         validate_step(task, objectives)
         minutes = task["minutes"]
@@ -748,6 +795,9 @@ def render(course):
     calendar = (template.parent / "calendar.js").read_text(encoding="utf-8")
     page = page.replace("/*__CALENDAR_CODE__*/", calendar)
     for marker, filename in (("/*__LESSON_DESIGN__*/", "lesson-design.js"),
+                             ("/*__COACH_CODE__*/", "coach.js"),
+                             ("/*__PACE_CODE__*/", "study-pace.js"),
+                             ("/*__COACH_CSS__*/", "coach.css"),
                              ("/*__LESSON_CSS__*/", "lesson-design.css"),
                              ("/*__MOCK_CODE__*/", "mock-practice.js"),
                              ("/*__MOCK_CSS__*/", "mock-practice.css")):
