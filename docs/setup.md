@@ -1,6 +1,6 @@
 # Setup and troubleshooting
 
-[Download Study Plan v0.7.2](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.2/study-plan-v0.7.2.zip) and extract the entire folder, including the hidden `.agents` directory. Run the commands below beside [study.py](../study.py). [Back up your work before updating](#backups-updates-and-removal).
+[Download Study Plan v0.7.3](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.3/study-plan-v0.7.3.zip) and extract the entire folder, including the hidden `.agents` directory. Run the commands below beside [study.py](../study.py). [Back up your work before updating](#backups-updates-and-removal).
 
 ## Choose a setup
 
@@ -137,7 +137,7 @@ This opens the saved course with the current controls. Add `--codex` or [choose 
 **To update from an earlier version**
 
 1. Save your latest work and stop any active launcher. Keep the old download and backups intact. Use a separate folder for the newer checkout or release.
-2. If you installed the skill separately, move that installation outside the skill discovery folders, then repeat the original install command from the new folder. If you use the checkout directly, open that folder. Run `python study.py --version` to check for `Study Plan 0.7.2` in this release.
+2. If you installed the skill separately, move that installation outside the skill discovery folders, then repeat the original install command from the new folder. If you use the checkout directly, open that folder. Run `python study.py --version` to check for `Study Plan 0.7.3` in this release.
 3. Copy your latest private workbook to a private folder and run the command above on the copy. The launcher keeps the course content and progress. Earlier courses need their own prepared recall questions or shorter lessons to use those features. [Try them with a fresh example](#try-v040-locally).
 
 **To uninstall**, move the installed `study-plan` folder out of the user or project skills directory. Keep your backups before removing the checkout. The helper does not install a background service.

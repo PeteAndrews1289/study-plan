@@ -1,6 +1,6 @@
 # Study Plan
 
-**[Try the museum lesson](https://peteandrews1289.github.io/study-plan/examples/archive.html)** · [All lessons](https://peteandrews1289.github.io/study-plan/) · [Download v0.7.2](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.2/study-plan-v0.7.2.zip) · [Setup](docs/setup.md)
+**[Try the museum lesson](https://peteandrews1289.github.io/study-plan/examples/archive.html)** · [All lessons](https://peteandrews1289.github.io/study-plan/) · [Download v0.7.3](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.3/study-plan-v0.7.3.zip) · [Setup](docs/setup.md)
 
 Turn a goal and the time you have into a workbook you can keep. In the nine-minute museum lesson, examine an envelope and a notebook. Which date can you defend on a museum label?
 

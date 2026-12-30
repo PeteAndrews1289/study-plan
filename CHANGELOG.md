@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.3 · Pick up where you left off
+
+[Download the project](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.3/study-plan-v0.7.3.zip) · [Standalone skill](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.3/study-plan-skill-v0.7.3.zip) · [Update a copy](docs/setup.md#backups-updates-and-removal)
+
+- Find the active lesson in a long plan. See why its warm-up changed without revealing the question.
+- Keep the first confidence prediction attached to the original choice after a retry. Use **Choose again** to return to the options with the keyboard.
+- In Results, reopen a missed or blank mock question with its explanation or criteria. Exercises stay locked and the score stays the same.
+- See when an optional return check opens in local time. Results and Brief show the same status. A visit to Progress still leaves the task unopened until you start it.
+- If autosave stops, [save this tab separately](docs/device-transfer.md) beside the warning. A missing or partial local save reply pauses further writes and reviews after 15 seconds of active use. A late reply can no longer hide the warning.
+
 ## 0.7.2 · Illustrated field guides
 
 [Download the project](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.2/study-plan-v0.7.2.zip) · [Standalone skill](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.7.2/study-plan-skill-v0.7.2.zip) · [Upgrade instructions](docs/setup.md#backups-updates-and-removal)

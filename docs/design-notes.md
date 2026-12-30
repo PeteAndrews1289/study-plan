@@ -16,6 +16,14 @@ In the Python lesson the active line appears on a paper listing. The result wait
 
 On narrow screens a document and its label move above the question. Each new record moves keyboard focus to the heading. The next Tab reaches the explanation when no other resource comes first. Check connected and offline copies. A practice draft, an earlier comparison and any submitted answer should keep their separate roles.
 
+## Help someone come back
+
+A learner who returns after a week should see when a task opens, how long it takes and whether they already started it. Keep the new question behind the start control. The brief and final results use the same dates and availability as Progress. Open the [museum](../examples/archive.html), complete a caption and check that viewing the return date leaves the task closed.
+
+For a retry, leave the prediction beside the original choice. **Choose again** puts focus on the group of answers. It leaves the draft unchanged. In the [mock exam](../examples/mock-exam.html), submit a wrong answer and leave one blank. After reflection, expand each missed question under **What you did**. The first one shows your answer, the key and the reason. The blank has no invented attempt.
+
+If storage fails, put the private backup action beside the warning. Check that the reported filename matches the download and the copy holds the latest draft, even when an old server reply arrives after the warning.
+
 ## Print and access
 
 Use **Plan → Print full plan** to include every group. The schedule omits the check column because it can contain answers. Printing a lesson leaves room for a fresh response. The print layout suppresses typed answers, profile controls, the feedback panel and the private Progress view. Review the preview before sharing. Custom course titles, prompts and schedules can still include personal details.
