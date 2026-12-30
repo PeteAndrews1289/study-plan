@@ -1,4 +1,4 @@
-"""Prepare blind synthetic tutor requests and evaluate raw responses offline."""
+"""Evaluate fictional tutor replies offline. Only collect runs a user-supplied adapter."""
 import argparse
 from copy import deepcopy
 import hashlib
@@ -7,9 +7,13 @@ from pathlib import Path
 import re
 import sys
 
-
 ROOT = Path(__file__).resolve().parents[1]
-SUITES = ("original", "extended", "all", "transfer")
+if __package__:
+    sys.path.insert(0, str(ROOT / "tools"))
+import teaching_review as review
+
+SUITES = ("original", "extended", "all", "transfer", "reasoning")
+PAIRS = ROOT / "tests" / "reasoning_pairs.json"
 
 
 def configure(repo):
@@ -61,20 +65,39 @@ def encode(data):
     return (json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n").encode("utf8")
 
 
-def export(repo, directory, suite):
-    if directory.exists():
-        raise ValueError("Choose a new evaluation directory.")
+def _cases(path):
+    from reasoning_cases import validate_cases
+    return validate_cases(_read(path))
+
+
+def _packets(repo, suite, cases=None):
+    if suite == "reasoning":
+        return {case["id"]: encode(request(dict(socratic=case["evidence"])))
+                for pair in cases["pairs"] for case in pair["cases"]}
     packets = {}
     for name, course, progress, _, _ in scenarios(repo, suite):
         if name in packets:
             raise ValueError(f"Duplicate fictional learner {name}")
         packets[name] = encode(prepare(course, progress)[2])
+    return packets
+
+
+def export(repo, directory, suite, case_file=None):
+    if directory.exists():
+        raise ValueError("Choose a new evaluation directory.")
+    if suite not in SUITES or (case_file and suite != "reasoning"):
+        raise ValueError("Custom pairs require --suite reasoning")
+    cases = _cases(case_file or PAIRS) if suite == "reasoning" else None
+    packets = _packets(repo, suite, cases)
     directory.mkdir(parents=True)
     for folder in ("requests", "first", "repairs"):
         (directory / folder).mkdir()
     for name, data in packets.items():
         (directory / "requests" / (name + ".json")).write_bytes(data)
-    manifest = dict(suite=suite, requests={key: hashlib.sha256(data).hexdigest() for key, data in packets.items()})
+    manifest = dict(suite=suite, requests={key: review.digest(data) for key, data in packets.items()})
+    if cases:
+        manifest.update(custom=bool(case_file), casesDigest=review.digest(encode(cases)))
+        (directory / "cases.private.json").write_bytes(encode(cases))
     (directory / "manifest.json").write_bytes(encode(manifest))
     return len(packets)
 
@@ -107,22 +130,26 @@ def flags(name, draft):
     return []
 
 
-def inspect(page, info, progress, raw):
+def inspect(page, info, progress, raw, *, details=False):
     """Exercise the real adapter, workbook validation and in-memory round trip."""
     reply = decode_response(info, raw)
     updated, saved = read_saved(revised_page(page, reply))
     if saved["paths"] != progress["paths"]:
         raise ValueError("The review altered saved learner work")
     if "nextLesson" not in info:
-        return None
+        return (None, None, None) if details else None
+    lessons = updated["paths"][saved["active"]]["lessons"]
+    number = info["number"]
+    protected = None
     if "openingRecall" in info:
         recall = info["openingRecall"]
         objective = next(o for o in updated["objectives"] if o["id"] == recall["objectiveId"])
-        return objective["recallChecks"][recall["check"] - 1]["prompt"]
-    lessons = updated["paths"][saved["active"]]["lessons"]
-    number = info["number"]
-    mode = lessons[number - 1]["tutor"]["mode"]
-    return lessons[number][mode]
+        protected = objective["recallChecks"][recall["check"] - 1]
+        opening = protected["prompt"]
+    else:
+        mode = lessons[number - 1]["tutor"]["mode"]
+        opening = lessons[number][mode]
+    return (opening, lessons[number], protected) if details else opening
 
 
 def _read(path):
@@ -133,6 +160,8 @@ def _read(path):
     data = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
     if not isinstance(data, dict):
         raise ValueError(f"Expected a JSON object in {path.name}")
+    # Reject unpaired surrogates and non-finite numbers before creating any files.
+    encode(data)
     return data
 
 
@@ -158,19 +187,148 @@ def _summary(rows):
                 failedCriteria={k: sum(r[k] == "fail" for r in ratings) for k in CRITERIA})
 
 
-def score(repo, directory, assistant, stage="first", review_out=None, ratings=None, reviewer=None):
+def verified(repo, directory, manifest):
+    """Rebuild the exact adapter inputs, keeping private pair notes out of the requests."""
+    suite = manifest.get("suite")
+    if suite not in SUITES:
+        raise ValueError("Unknown evaluation suite")
+    cases = None
+    if suite == "reasoning":
+        path = directory / "cases.private.json"
+        cases = _cases(path)
+        if (type(manifest.get("custom")) is not bool
+                or review.digest(encode(cases)) != manifest.get("casesDigest")
+                or (not manifest["custom"] and cases != _cases(PAIRS))):
+            raise ValueError("The saved cases or grading guidance changed. Export a fresh run.")
+    packets = _packets(repo, suite, cases)
+    folder = directory / "requests"
+    if (not isinstance(manifest.get("requests"), dict) or set(packets) != set(manifest["requests"])
+            or {p.name for p in folder.iterdir()} != {name + ".json" for name in packets}):
+        raise ValueError("Expected the complete original request list for this suite")
+    for name, data in packets.items():
+        original = folder / (name + ".json")
+        if (original.is_symlink() or original.read_bytes() != data
+                or review.digest(data) != manifest["requests"][name]):
+            raise ValueError(f"{name} request changed. Use the checkout used for export.")
+    return packets, cases
+
+
+def _decision(case, draft, row):
+    stop = draft["focus"] == "done"
+    move = "stop" if stop else "probe"
+    row.update(decision=move, decisionMatches=case["expect"] in (move, "either"))
+    material = dict(evidence=case["evidence"], response=draft, gradingGuidance=case["rationale"])
+    return material, review.STOP if stop else review.PROBE
+
+
+def _compare(pairs, rows, sheets, desk):
+    comparisons = {}
+    for pair in pairs:
+        ids = [c["id"] for c in pair["cases"]]
+        result = comparisons[pair["id"]] = dict(subject=pair["subject"], cases=ids, outcome="incomplete")
+        if not all(key in sheets for key in ids):
+            continue
+        material = dict(learners=[sheets[key] for key in ids], check=pair["contrast"])
+        binding = [pair["id"]] + [rows[key]["id"] for key in ids]
+        identifier, rating = desk.add(binding, material, review.PAIR, pair=True)
+        decisions = [review.outcome(rows[key]) for key in ids]
+        decisions.append(rating["overall"] if rating else "unrated")
+        verdict = "fail" if "fail" in decisions else "unrated" if "unrated" in decisions else "pass"
+        result.update(id=identifier, rating=rating, outcome=verdict)
+    return comparisons
+
+
+def detailed_score(repo, directory, manifest, assistant, stage, review_out, ratings, reviewer):
+    packets, data = verified(repo, directory, manifest)
+    suite = manifest["suite"]
+    desk = review.ReviewSet(assistant, stage, _read(ratings) if ratings else None)
+    folder = directory / stage
+    names = {k + ".json" for k in packets}
+    if not folder.is_dir() or any(p.name not in names for p in folder.iterdir()):
+        raise ValueError(f"Check the {stage} directory and case filenames")
+    rows, sheets = {}, {}
+    if data:
+        pairs = data["pairs"]
+        cases = {case["id"]: (pair, case) for pair in pairs for case in pair["cases"]}
+    else:
+        pairs = []
+        histories = {name: rest for name, *rest in scenarios(repo, suite)}
+    for name, packet in packets.items():
+        row = rows[name] = dict(structure="missing")
+        if data:
+            pair, case = cases[name]
+            row.update(subject=pair["subject"], expectedDecision=case["expect"],
+                       turn=1 + len(case["evidence"]["previous"]))
+        else:
+            course, progress, expected, reason = histories[name]
+            page, info, visible = prepare(course, progress)
+            action = info.get("adaptation", {}).get("action")
+            row.update(action=action, expectedAction=expected, actionMatches=action == expected)
+        path = folder / (name + ".json")
+        if not path.exists():
+            continue
+        if not path.is_file() or path.is_symlink():
+            raise ValueError(f"Expected a regular reply file for {name}")
+        with path.open("rb") as stream:
+            raw = stream.read(MAX_RESPONSE_BYTES + 1)
+        binding = [suite, name, review.digest(packet), review.digest(raw), manifest.get("casesDigest")]
+        if stage == "repairs":
+            first = directory / "first" / path.name
+            if not first.is_file() or first.is_symlink():
+                raise ValueError(f"Save the first response for {name} before evaluating a repair")
+            with first.open("rb") as stream:
+                binding.append(review.digest(stream.read(MAX_RESPONSE_BYTES + 1)))
+        try:
+            if data:
+                draft = decode_response(dict(socratic=case["evidence"]), raw)
+                material, criteria = _decision(case, draft, row)
+            else:
+                opening, lesson, protected = inspect(page, info, progress, raw, details=True)
+                material = dict(evidence=visible["evidence"], response=json.loads(raw.decode("utf-8-sig")),
+                                selectedOpening=opening, deliveredLesson=lesson,
+                                gradingGuidance=(reason + " " + NOTES.get(name, "")).strip())
+                criteria = review.LESSON if lesson is not None else review.REPLAN
+                if protected:
+                    material["protectedRecall"] = protected
+        except (ValueError, KeyError, AttributeError, IndexError, TypeError, RecursionError, OverflowError):
+            row.update(structure="invalid", error="Reply rejected by the workbook. Inspect the private response.")
+            continue
+        identifier, rating = desk.add(binding, material, criteria)
+        sheets[name] = material
+        row.update(id=identifier, structure="accepted", rating=rating)
+    for row in rows.values():
+        row["outcome"] = review.outcome(row)
+    comparisons = _compare(pairs, rows, sheets, desk)
+    titles = desk.finish(review_out)
+    for row in [*rows.values(), *comparisons.values()]:
+        if "id" in row:
+            row["reviewTitle"] = titles[row["id"]]
+    summary = review.summarize(rows, comparisons)
+    if not data:
+        summary["actionMismatches"] = sum(not row["actionMatches"] for row in rows.values())
+    return dict(assistant=assistant, suite=suite, round=stage, reviewer=reviewer if ratings else None,
+                rubric="teaching", summary=summary, cases=rows, pairs=comparisons,
+                scope="Fictional teaching decisions only. No learner outcomes measured.")
+
+def score(repo, directory, assistant, stage="first", review_out=None, ratings=None, reviewer=None, rubric=None):
+    if rubric not in (None, "teaching"):
+        raise ValueError("Unknown evaluation rubric")
     manifest = _read(directory / "manifest.json")
     suite = manifest.get("suite")
     if suite not in SUITES:
         raise ValueError("Unknown evaluation suite")
-    histories = list(scenarios(repo, suite))
-    names = {case[0] for case in histories}
-    if not isinstance(manifest.get("requests"), dict) or set(manifest["requests"]) != names:
-        raise ValueError("Expected the complete original request list for this suite")
     if stage not in ("first", "repairs") or not assistant.strip():
         raise ValueError("Give an assistant identifier and a round")
     if ratings and not (reviewer and reviewer.strip()):
         raise ValueError("Name the independent reviewer with --reviewer")
+    if ratings and reviewer.strip().casefold() == assistant.strip().casefold():
+        raise ValueError("Use a different, independent reviewer")
+    if suite == "reasoning" or rubric == "teaching":
+        return detailed_score(repo, directory, manifest, assistant, stage, review_out, ratings, reviewer)
+    histories = list(scenarios(repo, suite))
+    names = {case[0] for case in histories}
+    if not isinstance(manifest.get("requests"), dict) or set(manifest["requests"]) != names:
+        raise ValueError("Expected the complete original request list for this suite")
     submitted = _read(ratings) if ratings else {}
     folder = directory / stage
     if not folder.is_dir() or any(file.stem not in names for file in folder.glob("*.json")):
@@ -218,14 +376,55 @@ def score(repo, directory, assistant, stage="first", review_out=None, ratings=No
                 summary=_summary(rows), cases=rows)
 
 
+def demo(repo, directory):
+    """Four hand-written responses, including a plausible but weak question."""
+    if directory.exists():
+        raise ValueError("Choose a new demo directory")
+    selected = [pair for pair in _cases(PAIRS)["pairs"] if pair["id"] in ("p01", "p07")]
+    replies = {
+        "c01": dict(focus="counterexample", quote="I only look at declines",
+                    question="If Birch turned its two declines into two more wrong replies, how would you choose between the runs?"),
+        "c02": dict(focus="done", quote="", question=""),
+        "c13": dict(focus="evidence", quote="thin paper for the fan trial",
+                    question="If the thinner print dried first, what could you infer about the fan from that comparison?"),
+        "c14": dict(focus="clarify", quote="repeat the same arrangement",
+                    question="Can you explain your thinking in more detail?"),
+    }
+    template = (ROOT / "tools/tutor_review.html").read_text(encoding="utf8")
+    marker = '<script type="application/json" id="example-review">'
+    if template.count(marker + "</script>") != 1:
+        raise ValueError("The review desk needs its empty example slot")
+    directory.mkdir(parents=True)
+    case_file = directory / "examples.private.json"
+    case_file.write_bytes(encode(dict(version=1, pairs=selected)))
+    run = directory / "run"
+    export(repo, run, "reasoning", case_file)
+    for key, reply in replies.items():
+        (run / "first" / (key + ".json")).write_bytes(encode(reply))
+    folder = directory / "blind"
+    result = score(repo, run, "sample", review_out=folder)
+    if result["summary"]["accepted"] != 4 or len(result["pairs"]) != 2:
+        raise ValueError("The example replies no longer fit the exercises")
+    payload = (folder / "review.json").read_text(encoding="utf8").replace("<", "\\u003c")
+    output = directory / "review.html"
+    output.write_bytes(template.replace(marker, marker + payload).encode("utf8"))
+    return output
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=ROOT, help="Trusted Study Plan checkout")
     sub = parser.add_subparsers(dest="command", required=True)
+    example = sub.add_parser("demo", help="Build a private practice review with four invented responses")
+    example.add_argument("directory", type=Path)
     setup = sub.add_parser("export")
     setup.add_argument("directory", type=Path)
     setup.add_argument("--suite", choices=SUITES, default="all",
-                       help="all keeps the original and extended cohorts. Select transfer separately.")
+                       help="all keeps the historical 20. Select transfer or reasoning separately.")
+    setup.add_argument("--cases", type=Path, help="Fictional pairs in a local JSON file for --suite reasoning")
+    batch = sub.add_parser("collect", help="Run a trusted Python adapter once per request. Calls may cost money.")
+    batch.add_argument("directory", type=Path)
+    batch.add_argument("--adapter", required=True, type=Path, help="Trusted local Python script that receives JSON on stdin")
     run = sub.add_parser("score")
     run.add_argument("directory", type=Path)
     run.add_argument("--assistant", required=True, help="Name or alias for the tutor under test")
@@ -233,22 +432,37 @@ def main():
     run.add_argument("--review-out", type=Path, help="New directory for independent review")
     run.add_argument("--ratings", type=Path)
     run.add_argument("--reviewer")
+    run.add_argument("--rubric", choices=["teaching"], help="Use the detailed teaching rubric and offline review desk")
     run.add_argument("--report", type=Path, help="Write a new report file instead of stdout")
+    run.add_argument("--scorecard", type=Path, help="Write a private HTML summary using the teaching rubric")
     args = parser.parse_args()
     configure(args.repo.resolve())
     try:
-        if args.command == "export":
-            count = export(args.repo.resolve(), args.directory, args.suite)
+        if args.command == "demo":
+            print("Open the practice review at", demo(args.repo.resolve(), args.directory))
+        elif args.command == "export":
+            count = export(args.repo.resolve(), args.directory, args.suite, args.cases)
             print(f"Prepared {count} fictional requests. Share only the individual request files.")
+        elif args.command == "collect":
+            from tutor_batch import collect
+            manifest = _read(args.directory / "manifest.json")
+            packets, _ = verified(args.repo.resolve(), args.directory, manifest)
+            print(json.dumps(collect(args.directory, packets, args.adapter), indent=2))
         else:
+            if args.scorecard and (args.scorecard.exists() or args.scorecard == args.report):
+                raise ValueError("Choose a new, separate HTML scorecard path")
             result = score(args.repo.resolve(), args.directory, args.assistant, args.round,
-                           args.review_out, args.ratings, args.reviewer)
+                           args.review_out, args.ratings, args.reviewer, "teaching" if args.scorecard else args.rubric)
+            if args.scorecard:
+                from tutor_scorecard import render
+                with args.scorecard.open("xb") as stream:
+                    stream.write(render(result).encode("utf8"))
             if args.report:
                 with args.report.open("xb") as stream:
                     stream.write(encode(result))
             else:
                 print(json.dumps(result, indent=2))
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, RecursionError) as exc:
         parser.error(str(exc))
 
 

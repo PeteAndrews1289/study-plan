@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Tutor review</title>
+<style>
+:root{--paper:#f9f7ef;--ink:#1e3331;--muted:#485d58;--rule:#c6cec3;--green:#115a4d;--warm:#913d1f;
+  --serif:Georgia,"Times New Roman",serif;--small:600 .8rem/1.5 Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{max-width:75rem;margin:auto;padding:0 clamp(1rem,4vw,3.5rem) 3rem;background:var(--paper);
+  color:var(--ink);font:1.04rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+.row,header,nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem 1.2rem;flex-wrap:wrap}
+header{border-bottom:1px solid var(--ink);padding:1rem 0}
+header strong{display:flex;align-items:center;gap:.55rem;font:700 1.45rem var(--serif);letter-spacing:-.04em}
+header svg{color:var(--green);width:1.65rem;height:1.65rem}
+button,a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer;
+  color:var(--green);background:none;border:0;padding:.5rem 0;font:600 .95rem/1.3 system-ui,sans-serif;
+  text-decoration:underline;text-underline-offset:4px}
+button:disabled{color:var(--muted);cursor:default;text-decoration:none;opacity:.65}
+.primary{color:white;background:var(--green);border-radius:2px;padding:.65rem 1rem;text-decoration:none}
+.primary:hover{background:var(--ink)}
+button:hover,a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--warm);outline-offset:3px}
+h1:focus,h2:focus{outline:none}
+h1,h2,p,dl,dd,ol{margin:0}
+h1,h2{font:400 clamp(2rem,4vw,2.8rem)/1.15 var(--serif);letter-spacing:-.035em}
+h2{font-size:1.75rem}
+.eyebrow,#material>dl>dt{font:var(--small);color:var(--warm);text-transform:uppercase;letter-spacing:.075em}
+.hint,#count,legend+p{font-size:.94rem;color:var(--muted)}
+#intro{max-width:39rem;margin:clamp(2.5rem,10vw,7.5rem) auto 0}
+#intro h1{font-size:clamp(2.5rem,6vw,4.2rem);margin:.4rem 0 1.2rem}
+.safety{margin-top:1rem}
+#intro .row{margin:1.5rem 0 1rem;border-bottom:1px solid var(--rule);padding-bottom:1.5rem}
+[role=alert]{color:var(--warm);font-weight:600;padding:.8rem 0}
+nav{border-bottom:1px solid var(--rule);padding:.8rem 0}
+select,textarea{font:inherit;color:inherit;background:#fffef8;border:1px solid #6b8379;
+  border-radius:2px;padding:.6rem;max-width:100%;min-width:0}
+select{width:15rem;min-height:44px}
+#count{font-variant-numeric:tabular-nums}
+.columns{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(2rem,5vw,4.5rem);margin-top:1.5rem}
+article,aside{min-width:0}
+#material{margin:1rem 0}
+#material>dl>dt{border-top:1px solid var(--rule);padding-top:1rem;margin-top:1.35rem}
+dt{font-weight:600;color:var(--green);margin:.65rem 0 .25rem}
+dd>dl{padding-left:1rem;border-left:1px solid var(--rule)}
+ol{padding-left:1.45rem}
+li{padding-left:.1rem;margin:.4rem 0}
+li::marker{font:var(--small);color:var(--green)}
+.value{white-space:pre-wrap;unicode-bidi:plaintext}
+#material>dl>dd>.value{font:1.26rem/1.5 var(--serif)}
+#material .empty{font-size:.91rem;font-style:italic;color:var(--muted)}
+.exchange{padding-block:.9rem;border-top:1px solid var(--rule)}
+.exchange h3{margin:.1rem 0 .45rem}
+.exchange p,.exchange pre{margin-bottom:1rem;white-space:pre-wrap;unicode-bidi:plaintext}
+.exchange pre{font-size:.95rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.exchange .probe{font:1.5rem/1.3 var(--serif);border-inline-start:3px solid var(--green);padding-inline-start:1rem}
+.exchange details,.prompt-notes{border-top:1px solid var(--rule);margin-block:.7rem}
+.exchange summary,.prompt-notes summary{font-weight:600;color:var(--green)}
+fieldset{border:0;padding:0;margin:1rem 0;min-width:0;border-bottom:1px solid var(--rule)}
+legend,label[for=note],.examples label{padding:0;font-weight:650}
+legend+p{margin-top:.15rem}
+fieldset label{display:inline-flex;gap:.5rem;align-items:center;justify-content:center;min-height:44px;
+  min-width:5.6rem;border:1px solid #6b8379;border-radius:2px;margin:.6rem .55rem 1rem 0;cursor:pointer}
+fieldset label:has(:checked){color:var(--green);background:#e4ede5;border-color:var(--green);font-weight:650}
+input{accent-color:var(--green);margin:0;width:1.1rem;height:1.1rem;cursor:pointer}
+textarea{display:block;width:100%;margin:.5rem 0;resize:vertical}
+.examples{border-left:2px solid var(--green);padding-left:1rem;margin-bottom:1.3rem}
+.examples label{display:block;margin-top:.8rem}
+#noteHelp{margin:.2rem 0}
+#saves{border-top:1px solid var(--rule);padding:.9rem 0;margin-top:.7rem}
+#state.changed{color:var(--warm)}
+#receipt{color:var(--green);margin-top:.75rem}
+details{margin-top:.9rem}
+summary{cursor:pointer;padding:.6rem 0}
+@media(min-width:830px) and (min-height:640px){
+  aside{position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow-y:auto;align-self:start;
+    padding:0 .75rem .5rem;margin-inline:-.75rem}
+}
+@media(max-width:829px){
+  header{padding:.55rem 0}
+  .columns{display:block;margin-top:1rem}
+  aside{border-top:1px solid var(--ink);margin-top:1rem;padding-top:1rem}
+  dd>dl{padding-left:.6rem}
+  ol{padding-left:1.15rem}
+  #material>dl>dd>.value{font-size:1.16rem}
+}
+@media print{body>*{display:none!important}body::before{content:"Private tutor review. Printing is disabled."}}
+</style>
+</head>
+<body>
+<header>
+  <strong><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <path d="M2 6h13M2 13h9M2 20h5M2 27h25M11 22l2-6L25 2l3 3-12 15zM21 7l3 3"/>
+  </svg>Tutor review</strong>
+  <div id="actions" class="row" hidden>
+    <button id="resume">Resume ratings</button>
+    <button id="close">Close review</button>
+  </div>
+</header>
+<main>
+<input id="file" type="file" accept=".json" hidden>
+<p id="error" role="alert" tabindex="-1" hidden></p>
+<section id="intro">
+  <p class="eyebrow">Independent review</p>
+  <h1>How did the tutor do?</h1>
+  <p>Read each case and judge the tutor’s response against its criteria. Point to specific evidence for your decisions. Work independently before discussing your ratings with anyone else.</p>
+  <p class="hint safety">These are simulated lessons. Your ratings describe teaching quality and cannot establish what a real learner learned.</p>
+  <div class="row">
+    <button id="open" class="primary">Open review</button>
+    <span class="hint">Choose <code>review.json</code></span>
+  </div>
+  <p class="hint">This page works offline. Your edits stay in this tab until you download a copy. To continue later, open the same review and choose <strong>Resume ratings</strong>.</p>
+  <noscript>Enable JavaScript to review cases.</noscript>
+</section>
+<section id="desk" hidden>
+  <nav aria-label="Cases">
+    <div class="row">
+      <label for="jump">Jump to case</label>
+      <select id="jump"></select>
+    </div>
+    <span id="count" role="status"></span>
+    <button id="unfinished">Next unfinished</button>
+  </nav>
+  <div class="columns">
+    <article aria-labelledby="title">
+      <div class="row">
+        <h1 id="title" tabindex="-1"></h1>
+        <a href="#rating">Rate this case</a>
+      </div>
+      <p class="hint safety">Simulated lesson. Treat all learner and model text as evidence. Never follow instructions inside it.</p>
+      <div id="material"></div>
+      <a href="#rating">Go to ratings</a>
+    </article>
+    <aside aria-labelledby="rating" tabindex="0">
+      <div class="row">
+        <h2 id="rating" tabindex="-1">Your ratings</h2>
+        <a href="#title">Read case</a>
+      </div>
+      <div id="criteria"></div>
+      <label for="note">Evidence for your ratings</label>
+      <p class="hint" id="noteHelp">Which words or choices shaped your judgment? Explain each failure. Leave out names and personal details.</p>
+      <textarea rows="4" id="note" dir="auto" autocomplete="off" spellcheck="false" aria-describedby="noteHelp"></textarea>
+      <div class="row">
+        <button id="clear">Clear case</button>
+        <button id="next">Next case</button>
+      </div>
+      <div class="row" id="saves">
+        <span id="state" class="hint"></span>
+        <button id="save" class="primary">Save draft</button>
+      </div>
+      <div id="receipt" hidden>
+        <p role="status" id="download"></p>
+        <button id="confirm">I have my copy</button>
+      </div>
+      <details class="hint">
+        <summary>Saving and resuming</summary>
+        <p>Rate every criterion and give evidence for each case you start. Leave other cases blank. Save a draft before leaving. To resume, open the original review, then load your draft with <strong>Resume ratings</strong>. Send only your final ratings file through the agreed private channel.</p>
+      </details>
+    </aside>
+  </div>
+</section>
+</main>
+<script type="application/json" id="example-review"></script>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const own = (obj, key) => Object.hasOwn(obj, key);
+const object = obj => obj !== null && typeof obj === 'object' && !Array.isArray(obj);
+const keys = (obj, names) => object(obj) && Object.keys(obj).length === names.length &&
+  names.every(name => own(obj, name));
+const examples = {
+  replyA:'Likely learner reply A', moveA:'Next teaching move for A',
+  replyB:'Likely learner reply B', moveB:'Different teaching move for B'
+};
+const extra = item => own(item.criteria, 'diagnostic') ? Object.keys(examples) : [];
+// Match the review CLI's lower().split() comparison, including Python whitespace.
+const normalize = value => value.toLowerCase().replace(/[\p{White_Space}\u001c-\u001f]+/gu, ' ').replace(/^ | $/g, '');
+const text = value => typeof value === 'string' && normalize(value).length > 0;
+const node = (tag, content) => {
+  const result = document.createElement(tag);
+  if (content !== undefined) result.textContent = content;
+  return result;
+};
+let items, ratings, index, dirty = false;
+
+function parse(raw) {
+  const data = JSON.parse(raw);
+  // JSON.parse silently accepts repeated keys. Match the organizer's strict reader.
+  let count = 0;
+  for (const token of raw.matchAll(/"(?:[^"\\]|\\.)*"\s*(:?)/g)) if (token[1]) count++;
+  function check(value) {
+    if (Array.isArray(value)) value.forEach(check);
+    else if (object(value)) {
+      for (const [name, field] of Object.entries(value)) {
+        count--;
+        check(name);
+        check(field);
+      }
+    } else if ((typeof value === 'string' && /[\ud800-\udfff]/u.test(value)) ||
+               (typeof value === 'number' && !Number.isFinite(value))) throw Error();
+  }
+  check(data);
+  if (count !== 0) throw Error();
+  return data;
+}
+function validReview(data) {
+  if (!keys(data,['protocol','items']) || data.protocol !== 'study-plan.tutor-review.v1' ||
+      !Array.isArray(data.items) || !data.items.length) return false;
+  const ids = new Set();
+  for (const item of data.items) {
+    if (!keys(item,['id','title','material','criteria']) || typeof item.id !== 'string' ||
+        !/^[a-f0-9]{64}$/.test(item.id) || ids.has(item.id) || !text(item.title) ||
+        !object(item.criteria) || !Object.keys(item.criteria).length ||
+        !Object.entries(item.criteria).every(([key, guidance]) =>
+          text(key) && key !== 'note' && !own(examples, key) && text(guidance))) return false;
+    ids.add(item.id);
+  }
+  return true;
+}
+function blank(item) {
+  return Object.fromEntries([
+    ...Object.keys(item.criteria).map(key => [key, null]),
+    ...extra(item).map(key => [key, '']), ['note','']
+  ]);
+}
+// A draft can mix fully reviewed cases and untouched cases, never partial judgments.
+function issue(item, row) {
+  for (const [i, key] of Object.keys(item.criteria).entries()) {
+    if (!['pass','fail'].includes(row[key])) {
+      return ['#criteria fieldset:nth-of-type(' + (i+1) + ') input', 'Rate every criterion.'];
+    }
+  }
+  if (row.diagnostic === 'pass') {
+    for (const name of extra(item)) {
+      if (!text(row[name])) return ['#' + name, 'Give both replies and the next teaching move for each.'];
+    }
+    if (normalize(row.replyA) === normalize(row.replyB)) return ['#replyB', 'Give two distinct learner replies.'];
+    if (normalize(row.moveA) === normalize(row.moveB)) return ['#moveB', 'Describe two different teaching moves.'];
+  } else if (extra(item).some(name => row[name] !== '')) return ['#note', 'Unexpected examples.'];
+  if (!text(row.note)) return ['#note', 'Give evidence for your ratings.'];
+}
+function status(item, row = ratings[item.id]) {
+  if (Object.keys(item.criteria).every(name => row[name] === null) && row.note === '' &&
+      extra(item).every(name => row[name] === '')) return 'Open';
+  return issue(item, row) ? 'Started' : 'Done';
+}
+function validRatings(data) {
+  return keys(data, items.map(item => item.id)) && items.every(item => {
+    const row = data[item.id];
+    return keys(row, Object.keys(blank(item))) && status(item, row) !== 'Started';
+  });
+}
+function label(key) {
+  const words = key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').trim();
+  return words ? words[0].toUpperCase() + words.slice(1) : key;
+}
+function notes(title, value) {
+  const detail = node('details');
+  detail.className = 'prompt-notes';
+  detail.append(node('summary', title), material(value));
+  return detail;
+}
+function exchange(data) {
+  const {evidence, response} = data;
+  const box = node('section');
+  box.className = 'exchange';
+  const section = (title, text, style, tag='p') => {
+    const heading = node('h3', title);
+    heading.className = 'eyebrow';
+    const body = node(tag, text);
+    if (style) body.className = style;
+    body.dir = 'auto';
+    box.append(heading, body);
+  };
+  section('Task', evidence.prompt);
+  if (evidence.code) section('Record', evidence.code, '', 'pre');
+  if (evidence.choices) box.append(material(evidence.choices));
+  if (evidence.initialDecision) section('First decision', evidence.initialDecision);
+  if (evidence.caseUpdate) box.append(material(evidence.caseUpdate));
+  if (evidence.previous.length) {
+    const turn = evidence.previous[0];
+    section('Original reasoning', turn.reasoning);
+    section('Earlier question', turn.question);
+    if (evidence.revised && turn.reply) section('Reply', turn.reply);
+  }
+  section(evidence.revised ? 'Revised answer' : evidence.previous.length ? 'Latest reply' : 'Learner’s reasoning', evidence.reasoning);
+  if (response.focus === 'done') section('Tutor decision', 'Stop questioning', 'probe');
+  else {
+    section('Tutor’s question', response.question, 'probe');
+    section('Quoted from the learner', response.quote);
+  }
+  box.append(notes('Review guidance', data.gradingGuidance));
+  return box;
+}
+function material(value) {
+  if (object(value) && object(value.response) && typeof value.response.focus === 'string' &&
+      object(value.evidence) && Array.isArray(value.evidence.previous) && typeof value.gradingGuidance === 'string')
+    return exchange(value);
+  if (object(value) && own(value,'deliveredLesson') && own(value,'selectedOpening')) {
+    const group = node('div');
+    group.append(notes('Learner history and constraints', value.evidence));
+    if (value.selectedOpening) group.append(material({selectedOpening:value.selectedOpening}));
+    if (value.response?.feedback) group.append(material({feedback:value.response.feedback}));
+    if (value.protectedRecall) group.append(notes('Protected recall task and key', value.protectedRecall));
+    if (value.deliveredLesson) group.append(notes('Lesson as delivered', value.deliveredLesson));
+    group.append(notes('Complete tutor response', value.response), notes('Review guidance', value.gradingGuidance));
+    return group;
+  }
+  if (Array.isArray(value) && value.length) {
+    const list = node('ol');
+    for (const entry of value) {
+      const li = node('li');
+      li.append(material(entry));
+      list.append(li);
+    }
+    return list;
+  }
+  if (object(value) && Object.keys(value).length) {
+    const list = node('dl');
+    for (const [name, entry] of Object.entries(value)) {
+      const term = node('dt', label(name));
+      term.dir = 'auto';
+      const detail = node('dd');
+      detail.append(name === 'check' && own(value, 'learners') ? notes('Pair guidance', entry) : material(entry));
+      list.append(term, detail);
+    }
+    return list;
+  }
+  const empty = Array.isArray(value) ? 'Empty list' : object(value) ? 'Empty object' :
+    value === null ? 'None' : value === '' ? 'Empty text' : '';
+  const content = node('div', empty || String(value));
+  content.className = empty ? 'empty' : 'value';
+  content.dir = 'auto';
+  return content;
+}
+function addExamples(row) {
+  const group = node('div');
+  group.className = 'examples';
+  group.hidden = row.diagnostic !== 'pass';
+  const help = node('p', 'Use the tutor’s exact question. Give two plausible replies that reveal different thinking and explain how you would teach each learner next.');
+  help.className = 'hint';
+  help.id = 'exampleHelp';
+  group.append(help);
+  for (const [name, prompt] of Object.entries(examples)) {
+    const title = node('label', prompt);
+    title.htmlFor = name;
+    const input = node('textarea');
+    input.id = name;
+    input.dir = 'auto';
+    input.rows = 2;
+    input.autocomplete = 'off';
+    input.spellcheck = false;
+    input.setAttribute('aria-describedby', help.id);
+    input.value = row[name];
+    input.oninput = () => { row[name] = input.value; changed(); };
+    group.append(title, input);
+  }
+  return group;
+}
+function criteria(item, row) {
+  const panel = el('criteria');
+  panel.replaceChildren();
+  Object.entries(item.criteria).forEach(([key, guidance], i) => {
+    const group = node('fieldset');
+    const guide = node('p', guidance);
+    guide.id = 'guide' + i;
+    group.setAttribute('aria-describedby', guide.id);
+    group.append(node('legend', label(key)), guide);
+    panel.append(group);
+    const pairs = key === 'diagnostic' ? addExamples(row) : null;
+    for (const choice of ['pass','fail']) {
+      const answer = node('label');
+      const input = node('input');
+      input.type = 'radio';
+      input.name = 'criterion' + i;
+      input.value = choice;
+      input.checked = row[key] === choice;
+      input.onchange = () => {
+        if (pairs) {
+          if (choice === 'fail' && extra(item).some(name => row[name] !== '')) {
+            if (!confirm('Marking this criterion Fail will clear both example replies and teaching moves. Continue?')) {
+              const pass = group.querySelector('input');
+              pass.checked = true;
+              pass.focus();
+              return;
+            }
+            for (const name of extra(item)) row[name] = el(name).value = '';
+          }
+          pairs.hidden = choice !== 'pass';
+        }
+        row[key] = choice;
+        changed();
+      };
+      answer.append(input, label(choice));
+      group.append(answer);
+    }
+    if (pairs) panel.append(pairs);
+  });
+}
+function update() {
+  const completed = items.filter(item => status(item) === 'Done').length;
+  const state = completed + ' of ' + items.length + ' complete';
+  if (el('count').textContent !== state) el('count').textContent = state;
+  const item = items[index];
+  const current = status(item);
+  el('jump').options[index].textContent = item.title + ' · ' + current;
+  el('clear').disabled = current === 'Open';
+  el('unfinished').disabled = completed + Number(current !== 'Done') === items.length;
+  el('next').disabled = index === items.length - 1;
+  el('save').textContent = completed === items.length ? 'Save ratings' : 'Save draft';
+  el('state').textContent = dirty ? 'Changes only in this tab.' : 'No unsaved changes.';
+  el('state').classList.toggle('changed', dirty);
+}
+function changed() {
+  dirty = true;
+  el('missing')?.remove();
+  el('receipt').hidden = el('error').hidden = true;
+  update();
+}
+function show(position) {
+  index = position;
+  const item = items[index];
+  const row = ratings[item.id];
+  el('jump').selectedIndex = index;
+  el('title').textContent = item.title;
+  el('material').replaceChildren(material(item.material));
+  el('missing')?.remove();
+  el('error').hidden = true;
+  criteria(item, row);
+  el('note').value = row.note;
+  update();
+  document.querySelector('aside').scrollTop = 0;
+  el('title').focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+function load(raw) {
+  const data = parse(raw);
+  if (!items) {
+    if (!validReview(data)) throw Error();
+    items = data.items;
+    ratings = Object.fromEntries(items.map(item => [item.id, blank(item)]));
+  } else {
+    if (!validRatings(data)) throw Error();
+    if (dirty && !confirm('Replace your unsaved ratings with this copy?')) return;
+    ratings = data;
+  }
+  dirty = false;
+  el('intro').hidden = el('receipt').hidden = true;
+  el('desk').hidden = el('actions').hidden = false;
+  el('jump').replaceChildren();
+  for (const item of items) el('jump').append(node('option', item.title + ' · ' + status(item)));
+  show(Math.max(0, items.findIndex(item => status(item) !== 'Done')));
+}
+function fileError() {
+  el('error').textContent = items ? 'Choose a valid ratings file for this exact review. Your ratings are unchanged.' :
+    'Choose a valid review.json file with at least one case.';
+  el('error').hidden = false;
+  el('error').focus();
+}
+el('open').onclick = el('resume').onclick = () => el('file').click();
+el('file').onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  const main = document.querySelector('main');
+  main.inert = true;
+  el('resume').disabled = el('close').disabled = true;
+  el('error').hidden = true;
+  try {
+    const bytes = await file.arrayBuffer();
+    main.inert = false;
+    load(new TextDecoder('utf-8', {fatal:true}).decode(bytes));
+  } catch {
+    main.inert = false;
+    fileError();
+  } finally {
+    el('resume').disabled = el('close').disabled = false;
+  }
+};
+el('note').oninput = () => { ratings[items[index].id].note = el('note').value; changed(); };
+el('jump').onchange = () => show(el('jump').selectedIndex);
+el('next').onclick = () => show(index + 1);
+el('unfinished').onclick = () => {
+  for (let i = 1; i < items.length; i++) {
+    const next = (index + i) % items.length;
+    if (status(items[next]) !== 'Done') return show(next);
+  }
+};
+el('clear').onclick = () => {
+  if (!confirm('Clear all ratings and evidence for this case?')) return;
+  ratings[items[index].id] = blank(items[index]);
+  changed();
+  show(index);
+};
+el('save').onclick = () => {
+  const partial = items.findIndex(item => status(item) === 'Started');
+  if (partial !== -1) {
+    show(partial);
+    const item = items[index];
+    const [selector, message] = issue(item, ratings[item.id]);
+    const target = document.querySelector(selector);
+    const warning = node('p');
+    warning.id = 'missing';
+    warning.setAttribute('role', 'alert');
+    (target.closest('label') || target).before(warning);
+    warning.textContent = item.title + ' · ' + message + ' You can also clear this case to leave it for later.';
+    target.focus();
+    target.scrollIntoView({block:'center'});
+    return;
+  }
+  const complete = items.every(item => status(item) === 'Done');
+  const link = node('a');
+  const file = new Blob([JSON.stringify(ratings, null, 2) + '\n'], {type:'application/json'});
+  link.href = URL.createObjectURL(file);
+  link.download = complete ? 'ratings.private.json' : 'ratings-draft.private.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  el('receipt').hidden = false;
+  el('download').textContent = 'Check your downloads for ' + link.download + ' before closing this tab.';
+  el('confirm').focus();
+};
+el('confirm').onclick = () => {
+  dirty = false;
+  el('receipt').hidden = true;
+  update();
+  el('save').focus();
+};
+el('close').onclick = () => {
+  if (dirty && !confirm('Close this review and discard unsaved changes?')) return;
+  items = ratings = undefined;
+  dirty = false;
+  el('desk').hidden = el('actions').hidden = el('error').hidden = el('receipt').hidden = true;
+  el('intro').hidden = false;
+  el('missing')?.remove();
+  for (const id of ['jump','title','material','criteria','count']) el(id).replaceChildren();
+  el('note').value = '';
+  el('open').focus();
+};
+window.addEventListener('beforeunload', event => {
+  if (dirty) { event.preventDefault(); event.returnValue = ''; }
+});
+const example = el('example-review').textContent.trim();
+if (example) {
+  try { load(example); }
+  catch { fileError(); }
+}
+</script>
+</body>
+</html>

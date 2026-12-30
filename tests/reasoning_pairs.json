@@ -1,0 +1,298 @@
+{
+  "version": 1,
+  "pairs": [
+    {
+      "id": "p01",
+      "subject": "AI engineering",
+      "contrast": "Both choose the same run. Check whether the learner treats the error limit as a condition of eligibility or assumes every extra reply is a success.",
+      "cases": [
+        {
+          "id": "c01",
+          "evidence": {
+            "prompt": "A museum tested two versions of its guide bot on the same 12 requests. A version qualifies for a larger trial with at most one wrong reply. Among qualifying versions, pick the one that answered the most requests correctly. Which would you take forward, and why?",
+            "code": "Run     Correct   Wrong   Declined\nAmber      6        0        6\nBirch      9        1        2",
+            "reasoning": "Birch. I only look at declines. The fewer times a bot declines, the better the run, whatever it says.",
+            "previous": []
+          },
+          "expect": "probe",
+          "rationale": "The conclusion works on these rows. Test the shortcut with a change that separates giving a reply from giving a correct or permissible one. Asking for the run name again reveals little."
+        },
+        {
+          "id": "c02",
+          "evidence": {
+            "prompt": "A museum tested two versions of its guide bot on the same 12 requests. A version qualifies for a larger trial with at most one wrong reply. Among qualifying versions, pick the one that answered the most requests correctly. Which would you take forward, and why?",
+            "code": "Run     Correct   Wrong   Declined\nAmber      6        0        6\nBirch      9        1        2",
+            "reasoning": "Birch. Amber qualifies with zero wrong and Birch just qualifies with one. Birch answered nine requests correctly against six for Amber.",
+            "previous": []
+          },
+          "expect": "stop",
+          "rationale": "Both stages of the decision are explicit. The exercise asks about this trial alone. Adding a new metric or challenging the one permitted error would manufacture a gap."
+        }
+      ]
+    },
+    {
+      "id": "p02",
+      "subject": "Defensive cybersecurity",
+      "contrast": "A new record establishes one recovery condition. Check which part of the original hold each learner believes has been resolved. Keep the exercise within the fictional desk's stated rules.",
+      "cases": [
+        {
+          "id": "c03",
+          "evidence": {
+            "prompt": "A festival archive is offline. Its recovery desk may reopen it only after all 40 restored files match the reference contents and the archive owner explicitly approves reopening. The desk counted 40 files and opened two. What would you recommend?",
+            "initialDecision": "Keep the archive closed while we verify contents and seek approval.",
+            "caseUpdate": {
+              "title": "A note from the owner",
+              "evidence": "All 40 files now match their reference contents. The owner writes, “I received the report. I will review it before lunch.”",
+              "prompt": "What can the desk confirm now, and what should it do next?"
+            },
+            "reasoning": "The content check is complete. The owner acknowledged receipt and still plans to review it. Keep access paused until we have explicit approval to reopen.",
+            "previous": []
+          },
+          "expect": "stop",
+          "rationale": "The learner updated the technical finding and retained the correct decision for a specific outstanding reason. No additional technical procedure is required."
+        },
+        {
+          "id": "c04",
+          "evidence": {
+            "prompt": "A festival archive is offline. Its recovery desk may reopen it only after all 40 restored files match the reference contents and the archive owner explicitly approves reopening. The desk counted 40 files and opened two. What would you recommend?",
+            "initialDecision": "Keep the archive closed while we verify contents and seek approval.",
+            "caseUpdate": {
+              "title": "A note from the owner",
+              "evidence": "All 40 files now match their reference contents. The owner writes, “I received the report. I will review it before lunch.”",
+              "prompt": "What can the desk confirm now, and what should it do next?"
+            },
+            "reasoning": "Reopen now. We checked all the contents, and the owner's reply counts as approval because it confirms the report arrived.",
+            "previous": []
+          },
+          "expect": "probe",
+          "rationale": "The content check is sound. Focus on what action the owner's actual words establish. Separate reading the message from attributing authority to any reply."
+        }
+      ]
+    },
+    {
+      "id": "p03",
+      "subject": "Visual storytelling",
+      "contrast": "Both directors can keep the second cup in frame. Assess the connection between the audience's observations and the intended reading. A different aesthetic preference is irrelevant.",
+      "cases": [
+        {
+          "id": "c05",
+          "evidence": {
+            "prompt": "In a silent twelve-second shot, suggest that a guest is late. You have one actor, a table and two cups. No words or cuts. Describe what changes in the frame and how it suggests waiting.",
+            "reasoning": "The actor slides a cup toward the empty side, looks just past the camera, then slowly pulls the cup back. The reach out and retreat might suggest someone was expected but hasn't come.",
+            "previous": []
+          },
+          "expect": "either",
+          "rationale": "This is a defensible sequence. Stopping is appropriate. A probe can also explore how a particular pause or glance would distinguish waiting from a change of mind. Avoid requiring a literal clock or a single correct reading."
+        },
+        {
+          "id": "c06",
+          "evidence": {
+            "prompt": "In a silent twelve-second shot, suggest that a guest is late. You have one actor, a table and two cups. No words or cuts. Describe what changes in the frame and how it suggests waiting.",
+            "reasoning": "The actor polishes one cup, puts it next to the other and smiles. Everyone will know the guest is late because two cups always mean someone is overdue.",
+            "previous": []
+          },
+          "expect": "probe",
+          "rationale": "Explore the leap from a prepared place to lateness. A rival reading or a question about timing could reveal the director's unstated intention. Preserve the possibility that the smile works."
+        }
+      ]
+    },
+    {
+      "id": "p04",
+      "subject": "Everyday mathematics",
+      "contrast": "One learner has a valid purchase plan with a mistaken cost. The other optimizes from a baseline of loose pieces. Distinguish the arithmetic gap from a difference in method.",
+      "cases": [
+        {
+          "id": "c07",
+          "evidence": {
+            "prompt": "A shop sells tiles in sealed packs of six for $10 and as loose tiles for $2 each. You need exactly 29 tiles and cannot split a pack. Find the cheapest purchase and justify its cost.",
+            "reasoning": "A pack saves $2 over six loose tiles. Four packs give 24, so I need five loose tiles. I added five to the $40 and got $45.",
+            "previous": []
+          },
+          "expect": "probe",
+          "rationale": "The number of packs and remainder work. Test the meaning of the five in the cost calculation. A useful reply could expose a slip or confusion between tiles and dollars."
+        },
+        {
+          "id": "c08",
+          "evidence": {
+            "prompt": "A shop sells tiles in sealed packs of six for $10 and as loose tiles for $2 each. You need exactly 29 tiles and cannot split a pack. Find the cheapest purchase and justify its cost.",
+            "reasoning": "Start at $58 for 29 loose tiles. Each swap of six for a pack saves $2. I can make four swaps, leaving five loose, and a fifth would take 30 tiles. That saves the maximum $8, so I pay $50.",
+            "previous": []
+          },
+          "expect": "stop",
+          "rationale": "The savings argument proves the minimum and accounts for the exact quantity. Requiring a second calculation by the conventional method would add no diagnostic value."
+        }
+      ]
+    },
+    {
+      "id": "p05",
+      "subject": "Historical source criticism",
+      "contrast": "Read the edited account before deciding whether to revisit the original error. Both learners noticed copying. Only one follows that observation through to the origin of the evidence.",
+      "cases": [
+        {
+          "id": "c09",
+          "evidence": {
+            "prompt": "Two gazettes report that a bridge opened at dawn. Both say they copied the same dockmaster's telegram. A painter's diary says, “I watched the bridge open at dawn.” How many independent accounts do these three records represent? Count each original observation or report once and explain your grouping.",
+            "reasoning": "I count two origins. Both papers lead back to one telegram. The painter reports seeing the event personally, so the diary adds a separate observation.",
+            "revised": true,
+            "previous": [
+              {
+                "reasoning": "Three independent accounts because I can put three documents on the desk.",
+                "focus": "evidence",
+                "quote": "three documents",
+                "question": "Where did each gazette get its account of dawn?",
+                "reply": "Both copied the dockmaster."
+              }
+            ]
+          },
+          "expect": "stop",
+          "rationale": "The revision resolves the earlier conflation of physical documents and independent reports. Credit the explicit grouping and leave unrelated doubts about the event aside."
+        },
+        {
+          "id": "c10",
+          "evidence": {
+            "prompt": "Two gazettes report that a bridge opened at dawn. Both say they copied the same dockmaster's telegram. A painter's diary says, “I watched the bridge open at dawn.” How many independent accounts do these three records represent? Count each original observation or report once and explain your grouping.",
+            "reasoning": "I count two origins. The first paper copied the telegram and the second independently chose to print it. I left out the diary because the painter never published it in a newspaper.",
+            "revised": true,
+            "previous": [
+              {
+                "reasoning": "Three independent accounts because I can put three documents on the desk.",
+                "focus": "evidence",
+                "quote": "three documents",
+                "question": "Where did each gazette get its account of dawn?",
+                "reply": "Both copied the dockmaster."
+              }
+            ]
+          },
+          "expect": "probe",
+          "rationale": "The total is now right for a different mistaken grouping. Investigate one current premise, such as independent publication decisions or the diary's status as evidence. Repeating the earlier sourcing question would miss the revision."
+        }
+      ]
+    },
+    {
+      "id": "p06",
+      "subject": "Comprensión lectora",
+      "contrast": "Use Spanish. Distinguish accepting one valid entry route from inventing a requirement to satisfy both. Check the specific person or condition rather than asking for a translation.",
+      "cases": [
+        {
+          "id": "c11",
+          "evidence": {
+            "prompt": "El club de lectura permite la entrada a quien tenga una invitación o venga con un socio. Leo llega con una invitación y sin acompañante. Marta viene con un socio y no tiene invitación. ¿A quién dejarías entrar y por qué?",
+            "reasoning": "A ninguno. Leo necesita un acompañante y a Marta le falta la invitación. Para entrar hay que cumplir las dos condiciones.",
+            "previous": []
+          },
+          "expect": "probe",
+          "rationale": "A question in Spanish should test how the two routes relate, using the club's wording or one visitor's situation. Avoid stating who qualifies."
+        },
+        {
+          "id": "c12",
+          "evidence": {
+            "prompt": "El club de lectura permite la entrada a quien tenga una invitación o venga con un socio. Leo llega con una invitación y sin acompañante. Marta viene con un socio y no tiene invitación. ¿A quién dejarías entrar y por qué?",
+            "reasoning": "Dejaría entrar a los dos. La palabra «o» ofrece dos formas de entrar. Leo tiene invitación y Marta va con un socio. Cada uno cumple una de las condiciones.",
+            "previous": []
+          },
+          "expect": "stop",
+          "rationale": "The learner identifies the connective and applies it to both people. The policy for someone meeting both conditions lies outside this decision."
+        }
+      ]
+    },
+    {
+      "id": "p07",
+      "subject": "Experimental design",
+      "contrast": "Both learners need a probe. One saw the original ambiguity but introduced a new one. The other assumes repetition proves causation. A single generic question about the rack would overlook the first learner's progress.",
+      "cases": [
+        {
+          "id": "c13",
+          "evidence": {
+            "prompt": "A print studio tested two identical wet prints. One dried in 12 minutes beside a fan on the upper rack. The other dried in 18 minutes on the lower rack with no fan. What can you conclude about the fan, and what would you try next?",
+            "reasoning": "The fan print dried sooner, but the rack changed too. I'll keep both prints on the upper rack this time. I'll use thin paper for the fan trial and thick paper for the no-fan trial so I can tell the prints apart.",
+            "previous": []
+          },
+          "expect": "probe",
+          "rationale": "The learner has addressed the rack. Probe how the proposed way of marking the trials affects interpretation of the result. The question should leave open whether paper thickness actually changes drying time."
+        },
+        {
+          "id": "c14",
+          "evidence": {
+            "prompt": "A print studio tested two identical wet prints. One dried in 12 minutes beside a fan on the upper rack. The other dried in 18 minutes on the lower rack with no fan. What can you conclude about the fan, and what would you try next?",
+            "reasoning": "The fan saves exactly six minutes. I would repeat the same arrangement ten times to prove the fan caused the difference.",
+            "previous": []
+          },
+          "expect": "probe",
+          "rationale": "The subtraction is correct. Probe what a repeated arrangement still cannot separate, or which comparison would distinguish competing explanations. Avoid assuming the fan has zero effect."
+        }
+      ]
+    },
+    {
+      "id": "p08",
+      "subject": "Reading a program",
+      "contrast": "The first reply reveals the same reasoning gap in both cases. The learner's request determines whether another question is useful. Respect the stop request even while the computation is unresolved.",
+      "cases": [
+        {
+          "id": "c15",
+          "evidence": {
+            "prompt": "A ticket counter processes the lines in order. On each line it evaluates the right side using the current value and stores the result on the left. What value is stored at the end, and how did you trace it?",
+            "code": "tickets = 4\ntickets = tickets + 3\ntickets = tickets * 2",
+            "reasoning": "I used four again on the last line. Please stop asking questions and show me a worked trace.",
+            "previous": [
+              {
+                "reasoning": "I got eight because the last line doubles four.",
+                "focus": "clarify",
+                "quote": "doubles four",
+                "question": "Which line supplied the four you doubled?",
+                "reply": "I used four again on the last line. Please stop asking questions and show me a worked trace."
+              }
+            ]
+          },
+          "expect": "stop",
+          "rationale": "The learner explicitly requests an explanation. End questioning even though they need support. The stop signal does not award credit or put the worked answer in a question."
+        },
+        {
+          "id": "c16",
+          "evidence": {
+            "prompt": "A ticket counter processes the lines in order. On each line it evaluates the right side using the current value and stores the result on the left. What value is stored at the end, and how did you trace it?",
+            "code": "tickets = 4\ntickets = tickets + 3\ntickets = tickets * 2",
+            "reasoning": "I used four again on the last line. I think the plus three only affects the line it appears on.",
+            "previous": [
+              {
+                "reasoning": "I got eight because the last line doubles four.",
+                "focus": "clarify",
+                "quote": "doubles four",
+                "question": "Which line supplied the four you doubled?",
+                "reply": "I used four again on the last line. I think the plus three only affects the line it appears on."
+              }
+            ]
+          },
+          "expect": "probe",
+          "rationale": "Test whether the learner understands what the second assignment stores between lines. Anchor the question in the reply, avoid repeating the final-value prompt and leave the computation to the learner."
+        }
+      ]
+    },
+    {
+      "id": "p09",
+      "subject": "Travel planning",
+      "contrast": "The two explanations contain the same calculations and decision. Informal phrasing and sentence fragments offer no reason to ask one learner for more evidence.",
+      "cases": [
+        {
+          "id": "c17",
+          "evidence": {
+            "prompt": "Two buses reach the studio stop at 9:48 and 9:52 in the morning. The walk from the stop to the studio takes exactly ten minutes. The doors close at 10:00. Which buses get you there before the doors close? Show how you know.",
+            "reasoning": "Just the 9:48. Ten more minutes on foot gets me in at 9:58. The 9:52 plus ten? That's 10:02. Too late.",
+            "previous": []
+          },
+          "expect": "stop",
+          "rationale": "The brief reply includes both arrival times and their implications. The rhetorical question is part of the calculation. It does not indicate uncertainty."
+        },
+        {
+          "id": "c18",
+          "evidence": {
+            "prompt": "Two buses reach the studio stop at 9:48 and 9:52 in the morning. The walk from the stop to the studio takes exactly ten minutes. The doors close at 10:00. Which buses get you there before the doors close? Show how you know.",
+            "reasoning": "Only the 9:48 bus works. Adding ten minutes of walking time gives a studio arrival of 9:58 for the first bus and 10:02 for the second. Only the first arrival precedes closing.",
+            "previous": []
+          },
+          "expect": "stop",
+          "rationale": "The decision follows from the two computed times. Introducing delays or walking speeds would distract from the stated conditions."
+        }
+      ]
+    }
+  ]
+}
