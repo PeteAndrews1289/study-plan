@@ -49,6 +49,8 @@ python study.py build course.private.json --output second.private.html
 
 Each build creates an independent workbook and refuses to replace an existing file. Editing the JSON leaves existing workbooks unchanged. To continue the same course in a local session use `python study.py resume course.private.html`. If you already answered questions offline, **save a copy with progress** first and resume the downloaded filename. A browser save alone does not update the original file. For work in progress, [review the existing workbook](assistant-handoff.md) instead of rebuilding it.
 
+[Try a second subject](../examples/press.html). In the fictional print shop, predict the next position of the ink mark. The [source file](../examples/press.json) uses the same picture controls as the theatre. Notice how the new card changes both the direction and the distances.
+
 ## Check the lesson before sharing
 
 The builder checks the structure, time and saved source records. A valid file can still teach the wrong thing. Solve the last task twice, once correctly and once using the learner's likely mistake. If the two answers match, revise the task. Check that feedback and hints leave that question for the learner.

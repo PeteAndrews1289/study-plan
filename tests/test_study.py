@@ -28,7 +28,7 @@ class StudyCommands(unittest.TestCase):
         for source in (ROOT / "examples/visuals").glob("*.json"):
             shutil.copy2(source, self.repo / "examples/visuals")
         for name in ("drawing", "ang-cyber-board", "python-with-ai", "spanish", "market", "storytelling", "pluto", "ratios",
-                     "mock-exam", "mock-interview", "archive"):
+                     "mock-exam", "mock-interview", "archive", "press"):
             shutil.copy2(ROOT / "examples" / (name + ".json"), self.repo / "examples")
 
     def cli(self, *args, ok=True):
@@ -208,7 +208,7 @@ class StudyCommands(unittest.TestCase):
         self.assertNotIn(str(self.work), report)
         listing = self.cli("list")
         for name in ("drawing", "ang-cyber-board", "python-with-ai", "spanish", "market", "storytelling", "pluto", "ratios",
-                     "mock-exam", "mock-interview", "archive"):
+                     "mock-exam", "mock-interview", "archive", "press"):
             self.assertIn(name, listing)
         self.assertFalse((self.home / ".agents").exists())
         self.assertFalse((self.repo / ".private").exists())

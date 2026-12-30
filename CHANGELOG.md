@@ -6,6 +6,7 @@
 
 - Use `python study.py new`, edit `course.private.json` and run `python study.py build`. Try an eight-minute puppet theatre exercise, then change it to a subject of your own. Each build keeps a separate history. An existing file stays intact.
 - [Draw a cover](.agents/skills/study-plan/references/workbook.md#draw-a-cover) with lines, curves and a small palette. Reveal selected parts during a worked example. Keep the text answer available and check a fresh problem independently.
+- Predict the next adjustment in the [five-minute print shop](examples/press.html). The same illustration format now works for a changing cast and a two-color proof.
 - Try the original telescope and film projector covers in the downloaded astronomy and editing workbooks. Public demos follow the regular release.
 - Rehearse an edited first lesson from both archives. Carry forward v0.7.4’s improvements to restoring work, printing exercises and correcting a tutor.
 - Report [immediate check time](docs/learning-study.md#interpret-the-results) only when the clock recorded a check. Preserve unfinished sessions and the full time spent.
