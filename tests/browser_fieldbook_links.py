@@ -1,6 +1,5 @@
 """An experiment should lead to its own workbook path without replacing prior work."""
 import json
-import os
 from pathlib import Path
 import sys
 import tempfile
@@ -8,6 +7,8 @@ import unittest
 from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
+
+from engine_check import launch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -24,7 +25,7 @@ class FieldbookLinks(unittest.TestCase):
         cls.books = site / "examples/visuals"
         api = sync_playwright().start()
         cls.addClassCleanup(api.stop)
-        cls.browser = api.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+        cls.browser = launch(api)
         cls.addClassCleanup(cls.browser.close)
 
     def fresh_page(self):
