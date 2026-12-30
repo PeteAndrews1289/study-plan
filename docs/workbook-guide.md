@@ -2,11 +2,11 @@
 
 [Try a lesson](#try-a-lesson) · [Interactive lessons](#try-a-graph-timeline-or-scenario) · [Maps](#try-an-interactive-map) · [Mock practice](#try-a-mock-exam-or-interview) · [Retention](#see-what-lasted) · [Spaced review](#check-what-you-remember) · [Replanning](#move-lessons-after-a-missed-day) · [Deadlines](#fit-a-shorter-deadline) · [Calendar](#export-a-calendar-file) · [Knowledge map](#find-a-gap-with-the-knowledge-map) · [Teaching approaches](#see-which-explanations-help) · [Profile corrections](#correct-the-tutors-assumptions) · [Course memory](#choose-what-carries-over) · [Sources](#find-current-resources) · [Tutor reviews](#enable-tutor-reviews)
 
-For retention, replanning and calendar export, use [the v0.4.0 examples in this checkout](setup.md#try-v040-locally). The public v0.3.0 ZIP predates these features.
+For retention, replanning and calendar export, use [the v0.4.0 examples in this checkout](setup.md#try-v040-locally). These are included in the v0.5 release.
 
 ## Try a lesson
 
-[Try the examples online](https://peteandrews1289.github.io/study-plan/) or [download the ZIP](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.3.0/study-plan-v0.3.0.zip) and extract the whole folder. Open `examples/spanish.html` in your browser, choose **See my plan**, then **Start lesson 1**. GitHub's file viewer shows the HTML source, so open the downloaded file locally.
+[Try the examples online](https://peteandrews1289.github.io/study-plan/) or [download the ZIP](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.5.0/study-plan-v0.5.0.zip) and extract the whole folder. Open `examples/spanish.html` in your browser, choose **See my plan**, then **Start lesson 1**. GitHub's file viewer shows the HTML source, so open the downloaded file locally.
 
 | Workbook | Study time | What you’ll try |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ For retention, replanning and calendar export, use [the v0.4.0 examples in this 
 | [Reading Python with AI](../examples/python-with-ai.html) | 15 × 30 min | Trace a study planner and catch a plausible bug in an AI edit. |
 | [Air National Guard cyber board](../examples/ang-cyber-board.html) | 6 × 20 min | Rehearse a fictional briefing that combines Guard knowledge and defensive cyber reasoning. This sample uses public sources and carries no official endorsement. |
 
-In the local v0.5 preview, open **Brief** to start or resume your next lesson. Its time is the full session budget, even if you already started. **See my plan** opens the full schedule. Try shortening the first Spanish session to nine minutes in Plan, then return to Brief to see the revised task.
+Open **Brief** to start or resume your next lesson. Its time is the full session budget, even if you already started. **See my plan** opens the full schedule. Try shortening the first Spanish session to nine minutes in Plan, then return to Brief to see the revised task.
 
 Each example works offline. Short answers use prepared checks. For a spoken response or a sketch, you compare your work with visible criteria. The workbook records hints and retries, then chooses a prepared opening for the next session.
 
@@ -94,9 +94,15 @@ New workbooks can use these features for any subject. The market, storytelling a
 
 </details>
 
+## Rehearse aloud
+
+Open [Say it in one take](../examples/visuals/rehearsal.html) and pick a Spanish return or a project briefing. Try the prompt without help. You can speak to yourself, use the written option or choose **Record** to request microphone access. After stopping, play back your take, then discard it and try again. Recordings exist only while this step is visible. Hiding the tab, leaving the exercise or reloading discards your take. The timer continues during a timed mock.
+
+Check only criteria you actually attempted. Neither a typed answer nor a recording proves how you sounded. Your saved progress and tutor request exclude audio. A blocked microphone leaves the other options available. [Author another rehearsal](reusable-exercises.md).
+
 ## Try a mock exam or interview
 
-**v0.5 development preview** · Use the local examples below. The public download predates mock practice.
+Use the examples below from the download or [open the lesson library](https://peteandrews1289.github.io/study-plan/).
 
 | Workbook | Answer time | Debrief | What to try |
 | --- | --- | --- | --- |

@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.5.0 · Practice (in development)
+## 0.5.0 · Practice
+
+[Download the project](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.5.0/study-plan-v0.5.0.zip) · [Standalone skill](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.5.0/study-plan-skill-v0.5.0.zip) · [Upgrade instructions](docs/setup.md#backups-updates-and-removal)
+
+This cumulative release includes the v0.4 work listed below. Back up older workbooks before upgrading. New activities require course content that uses them.
+
+- [Rehearse a return or a project briefing](examples/visuals/rehearsal.html) with optional recording, playback and discard controls. Takes stay in the visible exercise. Speech remains self-assessed. [Write a new exercise](docs/reusable-exercises.md) using the same format.
+- Follow a subject from Brief through Progress with [illustrated covers and print layouts](docs/design-notes.md). Try the [updated lesson library](https://peteandrews1289.github.io/study-plan/) without a sign-in.
+- Add [archive verification, browser checks and upgrade tests](docs/release-testing.md) using a fictional learner’s v0.3 backup. Tests use simulated devices. Real learner and physical device checks are pending.
 
 - [Explore three map puzzles](examples/visuals/maps.html). Compare places, zoom and pan, or use the accessible list. Tutors can [write a map as JSON](.agents/skills/study-plan/references/maps.md) in lessons and reviews. The [pinned Natural Earth atlas](docs/atlas.md) supplies the geographic points and land outlines offline.
 
@@ -16,9 +24,9 @@
 - [Try a mock exam or interview](docs/workbook-guide.md#try-a-mock-exam-or-interview). Choose a timed or untimed attempt. Answers stay editable until submission. The timer survives a reload. Practical responses are self-assessed against visible criteria after submission.
 - Keep upcoming questions and unfinished replies out of tutor reviews. Preserve the original responses and track blanks separately from checked answers.
 
-## 0.4.0 · Remember and replan (unreleased)
+## 0.4.0 · Remember and replan
 
-[Try these changes locally](docs/setup.md#try-v040-locally). The public download remains v0.3.0.
+[Try these changes locally](docs/setup.md#try-v040-locally). Included in the cumulative v0.5.0 release. There was no separate v0.4.0 tag.
 
 - [Check recall after a delay](docs/workbook-guide.md#check-what-you-remember) inside an existing warm-up. Fresh questions return sooner after help and later after independent success. Try the fair or market workbook.
 - [See what lasted](docs/workbook-guide.md#see-what-lasted) across a week or a month. Compare first attempts and the actual gaps between them. A delayed miss can bring back a simpler case. Independent success after a week can unlock a new application. Self-assessments stay separate.

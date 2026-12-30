@@ -44,7 +44,7 @@ git diff --check
 
 For workbook changes, open an example in a fresh browser profile. Try a wrong answer, request a hint, reload, finish and resume. Check keyboard navigation and a phone-sized screen. A live review uses Codex allowance and is optional for routine contributions.
 
-The optional browser suite uses Playwright and Chromium. In a Python environment with the Playwright package installed, run the following. To use an existing Chromium executable, set `CHROMIUM_PATH` to its path and skip the first command.
+See [release testing](docs/release-testing.md) for archive and browser checks in CI. The browser suite uses Playwright and Chromium. In a Python environment with the Playwright package installed, run the following. To use an existing Chromium executable, set `CHROMIUM_PATH` to its path and skip the first command.
 
 ```sh
 python -m playwright install chromium
@@ -66,6 +66,8 @@ For source changes also run `python -B tests/browser_sources.py -v`. Check the d
 For cross-course changes, run `python -B tests/browser_memory.py -v` and `python -B tests/test_course_memory.py -v`. Check both previews, an empty destination, two skills with the same name, removal and a stale review. Keep [the file format](.agents/skills/study-plan/references/workbook.md#format-for-other-assistants), browser and Python validation in sync. Use only invented learner records.
 
 ## Change a course
+
+[Reuse a rehearsal exercise](docs/reusable-exercises.md) with a written alternative. Check the [workbook design notes](docs/design-notes.md) before changing navigation or print layouts.
 
 Edit its JSON source. Keep every exercise and opening inside the session budget. Give learners a way to try a fresh case independently. For open-ended tasks, write criteria that allow more than one good answer.
 
@@ -90,7 +92,7 @@ python -B tools/build_demo.py .private/site-preview
 python -m http.server 8000 --bind 127.0.0.1 --directory .private/site-preview
 ```
 
-Visit `http://127.0.0.1:8000/`. Open a lesson, return with **All lessons** and try a backup offline. Stop the server with Ctrl+C. The [Pages workflow](.github/workflows/pages.yml) publishes just the [gallery](site/index.html), the clean workbooks named in [the example list](study.py) and the rate-change example. It checks the generated pages against the public course sources. Keep personal data out of every example. Run `python -B tests/test_demo.py` to verify the publication rules.
+Visit `http://127.0.0.1:8000/`. Open a lesson, return with **All lessons** and try a backup offline. Stop the server with Ctrl+C. The [Pages workflow](.github/workflows/pages.yml) publishes just the [gallery](site/index.html), the clean workbooks named in [the example list](study.py), the rate-change example and the [allowlisted visual lessons and previews](tools/build_demo.py). It checks the generated pages against the public course sources. Keep personal data out of every example. Run `python -B tests/test_demo.py` to verify the publication rules.
 
 ## Open a pull request
 

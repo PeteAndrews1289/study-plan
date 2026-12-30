@@ -1,6 +1,6 @@
 # Setup and troubleshooting
 
-[Download the public v0.3.0 release](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.3.0/study-plan-v0.3.0.zip) and extract the entire folder, including the hidden `.agents` directory. If you already have [a development checkout](#try-v040-locally), use that folder for the new features. Run the commands below beside [study.py](../study.py). [Back up your work before updating](#backups-updates-and-removal).
+[Download Study Plan v0.5.0](https://github.com/PeteAndrews1289/study-plan/releases/download/v0.5.0/study-plan-v0.5.0.zip) and extract the entire folder, including the hidden `.agents` directory. Run the commands below beside [study.py](../study.py). [Back up your work before updating](#backups-updates-and-removal).
 
 ## Choose a setup
 
@@ -18,17 +18,19 @@ If `python` is unavailable, try `py --version` on Windows or `python3 --version`
 
 ## Try v0.5 practice
 
+[Rehearse a Spanish exchange or a short briefing](https://peteandrews1289.github.io/study-plan/examples/visuals/rehearsal.html). Open `examples/visuals/rehearsal.html` to work offline. Recording is optional. The workbook discards takes when you leave or hide the step. No audio is sent to a tutor or stored in your backup.
+
 Open `examples/visuals/maps.html` to [try three map puzzles](workbook-guide.md#try-an-interactive-map). Choose **Open workbook** for a complete lesson. The atlas comes with the skill. You can work offline without an API key or location access.
 
 Open `examples/visuals/compare.html` to [try adaptive visual teaching](workbook-guide.md#try-adaptive-visual-teaching). Edit a short film in six sessions and see how your first answers change the next recommendation. The example works offline without a model connection.
 
 Open `examples/visuals/explore.html` to [try a graph, timeline or scenario](workbook-guide.md#try-a-graph-timeline-or-scenario). Open `examples/visuals/index.html` for [four interactive diagrams](workbook-guide.md#try-an-interactive-diagram). Both previews let you save the JSON for the current example. Select **Open workbook** for the full lessons. Use the v0.5 builder when revising a workbook with these diagrams.
 
-Open `examples/mock-exam.html` or `examples/mock-interview.html` locally. You can choose a timer or work at your own pace. [Review an attempt](workbook-guide.md#try-a-mock-exam-or-interview) or open [the Python example](../examples/python-with-ai.html) to see how the Brief previews a longer course. The [three earlier layouts](design-preview.html) are design studies. This is a development build. Use this version or later to resume a workbook with mock sessions. Earlier renderers do not know how to withhold feedback for this format.
+Open `examples/mock-exam.html` or `examples/mock-interview.html` locally. You can choose a timer or work at your own pace. [Review an attempt](workbook-guide.md#try-a-mock-exam-or-interview) or open [the Python example](../examples/python-with-ai.html) to see how the Brief previews a longer course. The [three earlier layouts](design-preview.html) are design studies. Use v0.5 or later to resume a workbook with mock sessions. Earlier renderers do not know how to withhold feedback for this format.
 
 ## Try v0.4.0 locally
 
-Use the examples in this checkout. The public v0.3.0 download predates these features. Open a fresh workbook in a browser or run `python study.py start spanish` for local file saving.
+The v0.5 release includes the v0.4 scheduling and retention work. Open a fresh workbook in a browser or run `python study.py start spanish` for local file saving.
 
 - **Try a shorter lesson.** In `examples/spanish.html`, open **Plan → Replan remaining lessons**. Give the first day 9 minutes and the second 12. You can skip the model conversation if you already know how to greet and thank the server. The final exchange still takes 12 minutes. Only courses with prepared alternatives offer shorter lessons.
 - **Try a deadline.** Set a finish date and enter a date for each available window in order, up to and including that day. Missed windows can stay undated. Leave the deadline blank to plan by minutes alone.
@@ -127,7 +129,7 @@ This opens the saved course with the current controls. Add `--codex` or [choose 
 **To update from an earlier version**
 
 1. Save your latest work and stop any active launcher. Keep the old download and backups intact. Use a separate folder for the newer checkout or release.
-2. If you installed the skill separately, move that installation outside the skill discovery folders, then repeat the original install command from the new folder. If you use the checkout directly, open that folder. Run `python study.py --version` to check for `Study Plan 0.5.0-dev` in this checkout or `Study Plan 0.3.0` in the public ZIP.
+2. If you installed the skill separately, move that installation outside the skill discovery folders, then repeat the original install command from the new folder. If you use the checkout directly, open that folder. Run `python study.py --version` to check for `Study Plan 0.5.0` in this release.
 3. Copy your latest private workbook to a private folder and run the command above on the copy. The launcher keeps the course content and progress. Earlier courses need their own prepared recall questions or shorter lessons to use those features. [Try them with a fresh example](#try-v040-locally).
 
 **To uninstall**, move the installed `study-plan` folder out of the user or project skills directory. Keep your backups before removing the checkout. The helper does not install a background service.

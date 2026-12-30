@@ -2,15 +2,13 @@
 
 **Can you do something on your own next week that you needed help with today?** That is the question we want to answer by v1.0.
 
-[Next changes](docs/delivery-plan.md#start-with-one-reusable-exercise) · [Volunteer pilot](docs/learner-pilot.md) · [Release history](CHANGELOG.md) · [Contribute](CONTRIBUTING.md)
+[Next changes](docs/delivery-plan.md#v06--continue-with-another-assistant) · [Volunteer pilot](docs/learner-pilot.md) · [Release history](CHANGELOG.md) · [Contribute](CONTRIBUTING.md)
 
 ## Where we are
 
-- **Published through v0.3.0.** The tutor can diagnose gaps, adapt explanations and remember preferences the learner chooses to share.
-- **Built locally for v0.4.** Spaced recall, retention checks, missed days, shorter plans and calendar export are [available in development](docs/setup.md#try-v040-locally).
-- **In progress for v0.5.** Mock practice, subject-specific layouts and interactive visuals work locally. Three feature areas remain, plus release checks.
+**v0.5.0 includes the v0.4 work.** [Try the lessons](https://peteandrews1289.github.io/study-plan/) or [upgrade a copy of your workbook](docs/setup.md#backups-updates-and-removal). The [changelog](CHANGELOG.md) lists the contents of the cumulative release.
 
-**Proposed release path** — ship the v0.4 work with v0.5 in one cumulative update. Test the upgrade from the last public version. The [changelog](CHANGELOG.md) distinguishes local changes from releases. The sequence below is a proposal without dates. The v0.7–v0.9 milestones split the previous v1.0 checklist into testable steps.
+**Next up** — test the same course across assistants and devices. Later milestones are proposals without dates. The v0.7–v0.9 milestones split the previous v1.0 checklist into testable steps.
 
 | Milestone | Learner outcome | What would demonstrate it |
 | --- | --- | --- |
@@ -21,17 +19,16 @@
 | [v0.9 · Release candidate](docs/delivery-plan.md#v09--rehearse-upgrades-and-recovery) | Trust a saved workbook through upgrades and interruptions | Independent testers can install, restore and finish on the platforms we claim to support. |
 | [v1.0 · Stable release](docs/delivery-plan.md#v10--publish-the-supported-version) | Know what works, what is private and what is still experimental | Published downloads, demonstrations, support table and evidence match the tested build. |
 
-## v0.5 · Finish practice
+## v0.5 · Practice
 
-Start with the exercise format so voice practice can be its first real test. [See the first three pull requests](docs/delivery-plan.md#start-with-one-reusable-exercise). Run the [first-use pilot](docs/learner-pilot.md) alongside development. Use a fresh copy of the same build for each volunteer.
-
-- [ ] **Reusable exercises.** Document one activity from authoring through review, backup and restore. Give a second author the guide and ask them to build a lesson in an unfamiliar subject.
-- [ ] **Voice practice.** Offer private, optional record, replay and discard controls. Keep a text route. Preserve the difference between self-assessment and verified performance.
-- [ ] **Workbook themes and access.** Keep each lesson’s character while making navigation consistent from Brief through Progress. Check keyboard use, small screens and print.
-- [ ] **Release checks.** Test v0.3 upgrades, automate browser and package checks, and choose which local demonstrations to include on the public site.
+- [x] [Reusable exercises](docs/reusable-exercises.md) with a data-only rehearsal, a text route and tests for saved work.
+- [x] [Voice practice](docs/workbook-guide.md#rehearse-aloud) with optional local recording, playback and deletion. No audio enters progress or review requests.
+- [x] [Workbook themes](docs/design-notes.md) across Brief, Plan, Lesson and Progress, with keyboard, narrow-screen and print checks.
+- [x] [Release checks](docs/release-testing.md) for upgrading a v0.3 workbook, browser behavior, clean archives and public demonstrations.
+- [ ] Run the [first-use pilot](docs/learner-pilot.md) with volunteers. Test physical phones, microphones and assistive technology with real users. Automated checks provide separate evidence.
 
 <details>
-<summary>Already working in the local v0.5 build</summary>
+<summary>More v0.5 activities</summary>
 
 - [x] **Mock exams and interviews.** [Try the local preview](docs/workbook-guide.md#try-a-mock-exam-or-interview). Timed or untimed attempts, prepared follow-ups, withheld feedback and a debrief with practice criteria are available for self-contained exercises.
 - [x] **First interactive visuals.** Compare text and numbers in the Python example and change the viewing angle on a mug.
@@ -74,7 +71,7 @@ Start with the exercise format so voice practice can be its first real test. [Se
 ## Earlier milestones
 
 <details>
-<summary>Completed work in v0.1 through v0.4, including the unreleased v0.4 features</summary>
+<summary>Completed work in v0.1 through v0.4, including the v0.4 work shipped with v0.5</summary>
 
 ## v0.1.0 · A working course from start to finish
 
@@ -115,7 +112,7 @@ Give two learners the same final answer. One got there directly. The other neede
 
 ## v0.4.0 · Remember and replan
 
-[Local build · unreleased](CHANGELOG.md#040--remember-and-replan-unreleased) · [Try the new examples](docs/setup.md#try-v040-locally)
+[Included in v0.5.0](CHANGELOG.md#040--remember-and-replan) · [Try the new examples](docs/setup.md#try-v040-locally)
 
 - [x] **Delayed recall and spaced repetition.** [Use fresh checks](docs/workbook-guide.md#check-what-you-remember) inside existing warm-ups. Adjust timing from first attempts, show the reason and preserve evidence across assistants.
 - [x] **Replan after a missed day.** [Preview and move whole lessons](docs/workbook-guide.md#move-lessons-after-a-missed-day) within the remaining budget. Protect started work and the final check. Show a feasible extension when one window can cover the gap.

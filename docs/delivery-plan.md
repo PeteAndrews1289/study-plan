@@ -2,13 +2,13 @@
 
 [Roadmap](../ROADMAP.md) · [Contributing](../CONTRIBUTING.md) · [What has shipped](../CHANGELOG.md)
 
-These are proposed changes and tests. Each section describes a result someone can check. Keep an item open until the result is recorded. In pull requests, include the tested revision, the example, the expected behavior and what happened. Use invented learner data in public examples.
+The v0.5 engineering work is included in the cumulative release. [Release checks](release-testing.md) document automated coverage. First-use sessions, physical device testing and subsequent milestones remain separate. Each section describes a result someone can check. Keep an item open until the result is recorded. In pull requests, include the tested revision, the example, the expected behavior and what happened. Use invented learner data in public examples.
 
 **What can run together.** Start the usability pilot, capture a v0.3 upgrade example and prepare the second-assistant cases now. Once the exercise format works, use it for voice and finish the layouts. Test live handoffs before comparing tutor decisions. Agree on the scoring rules before the learner study. Add failure tests as each feature lands and repeat them together in v0.9.
 
 ## Finish v0.5
 
-Three features remain. Start the first-use pilot and release checks while the exercises are being built. The pilot can inform the design before the layout settles.
+See [exercise authoring](reusable-exercises.md) and [design notes](design-notes.md) for the implementation. Use the following acceptance checks for future changes and [record the volunteer pilot](learner-pilot.md) separately.
 
 ### Start with one reusable exercise
 
@@ -53,11 +53,11 @@ Record how many reach the first exercise by minute seven without directions, how
 
 ### Prepare a cumulative release
 
-The v0.5 branch already includes the v0.4 preparation work. A single release would let public users upgrade directly from v0.3.0. Preserve the [v0.4 change list](../CHANGELOG.md#040--remember-and-replan-unreleased) so readers can see what changed.
+The v0.5 release includes the v0.4 preparation work. Public users can upgrade directly from v0.3.0. Preserve the [v0.4 change list](../CHANGELOG.md#040--remember-and-replan) so readers can see what changed.
 
 - **Upgrade.** Create a fictional, partly finished workbook using the v0.3.0 tag. Test a copy with the new tools and a same-browser update. Compare the path, attempts, hints, profile corrections and next action. Reopen the original unchanged.
 - **Automation.** Add browser checks to the [unit test workflow](../.github/workflows/tests.yml). Cover an independent task, an assisted retry, save and restore, and a rejected tutor reply. Run the full browser suite for release candidates. Extract both archives into a clean folder, install twice and rebuild an example.
-- **Public examples.** The [site builder](../tools/build_demo.py) currently omits the nested visual gallery. Choose examples deliberately. Start with the film comparison and map puzzles. Stage only clean, reproducible files and their required links. Reject saved workbooks, personal data and broken links using [publication tests](../tests/test_demo.py).
+- **Public examples.** The [site builder](../tools/build_demo.py) includes an explicit list of courses and visual previews. Choose examples deliberately. Start with the film comparison and map puzzles. Stage only clean, reproducible files and their required links. Reject saved workbooks, personal data and broken links using [publication tests](../tests/test_demo.py).
 - **Release rehearsal.** Align version strings, gallery counts, downloads, setup and upgrade notes. Verify a fresh checkout, a downloaded ZIP and the staged site. Record pending human checks. Prepare release notes before any public tag or deployment.
 
 ## v0.6 · Continue with another assistant
