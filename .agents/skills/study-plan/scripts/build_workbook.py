@@ -507,6 +507,20 @@ def validate(course, *, visuals=None):
             validate_quick_checks(course)
 
 
+def visual_assets(visuals):
+    """Share the same offline rendering code between lessons and example galleries."""
+    if not visuals.plans:
+        return "", ""
+    assets = Path(__file__).resolve().parents[1] / "assets"
+    stems = ["visual-engine"]
+    if any(spec["version"] == 2 for _, spec, _ in visuals.plans):
+        stems.append("explorers")
+
+    def combine(ext):
+        return "\n".join((assets / (name + ext)).read_text(encoding="utf-8") for name in stems)
+    return combine(".js"), combine(".css")
+
+
 def render(course):
     visuals = VisualBook()
     validate(course, visuals=visuals)
@@ -538,10 +552,8 @@ def render(course):
         page = page.replace(marker, (template.parent / filename).read_text(encoding="utf-8"))
     # Keep plain workbooks small. Insert both data sets in one pass so literal
     # placeholder strings in labels, examples or formulas cannot change markup.
-    for marker, filename in (("/*__VISUAL_ENGINE__*/", "visual-engine.js"),
-                             ("/*__VISUAL_CSS__*/", "visual-engine.css")):
-        source = (template.parent / filename).read_text(encoding="utf-8") if visuals.plans else ""
-        page = page.replace(marker, source)
+    js, css = visual_assets(visuals)
+    page = page.replace("/*__VISUAL_ENGINE__*/", js).replace("/*__VISUAL_CSS__*/", css)
     tables = json.dumps(visuals.plans, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     payloads = {"__COURSE_DATA__": data, "__VISUAL_DATA__": tables}
     return re.sub("__COURSE_DATA__|__VISUAL_DATA__",

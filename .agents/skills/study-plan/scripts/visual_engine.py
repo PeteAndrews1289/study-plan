@@ -1,4 +1,4 @@
-"""Compile a small, data-only interactive diagram to checked offline frames."""
+"""Validate a data-only lesson visual and compile checked offline states."""
 
 import argparse
 import ast
@@ -147,13 +147,145 @@ def check_bounds(shape, coords):
           "Geometry outside the 320 × 180 canvas")
 
 
+def numeric(value, where):
+    """Accept JSON numbers or portable numeric strings, never formulas or markup."""
+    if type(value) is int:
+        return integer(value, -10**6, 10**6)
+    check(type(value) in (float, str) and re.fullmatch(r"-?[0-9]{1,7}(?:\.[0-9]{1,4})?", str(value)),
+          f"{where} needs a decimal number with up to four fractional digits")
+    result = float(value)
+    check(abs(result) <= 10**6, f"{where} is outside ±1000000")
+    return result or 0
+
+
+def distinct(labels, where):
+    check(len({s.strip().casefold() for s in labels}) == len(labels), f"Use distinct {where}")
+
+
+def scale(axis, extra=""):
+    fields(axis, "label unit " + extra)
+    label(axis["label"], 48)
+    label(axis["unit"], 12, True)
+
+
+def graph_frames(spec):
+    """Keep real spacing between observations. No browser-side formula evaluation."""
+    scale(spec["x"], "points")
+    scale(spec["y"], "digits")
+    digits = integer(spec["y"]["digits"], 0, 4)
+    points = [numeric(v, "x.points") for v in items(spec["x"]["points"], 2, 64, "x points")]
+    check(all(a < b for a, b in zip(points, points[1:])), "x points must increase strictly")
+    frames = [[x, []] for x in points]
+    budget = [50000]
+    for j, series in enumerate(items(spec["series"], 1, 3, "series")):
+        key = f"series[{j}]"
+        fields(series, "label", "expr values")
+        label(series["label"], 48)
+        check(("expr" in series) != ("values" in series), f"{key} needs exactly one of expr or values")
+        if "expr" in series:
+            fn = expression(series["expr"], {"x"}, key + ".expr", budget)
+            for x, row in frames:
+                try:
+                    result = fn({"x": x})
+                    check(abs(result) <= 10**6, "Graph result outside ±1000000")
+                    row.append(round(result, digits) or 0)
+                except ValueError as error:
+                    raise ValueError(f"{key} at x={x} — {error}") from error
+        else:
+            samples = items(series["values"], len(points), len(points), f"values for {key}")
+            for (_, row), sample in zip(frames, samples):
+                result = numeric(sample, key + ".values")
+                check(round(result, digits) == result, f"Increase y.digits to preserve {key} values")
+                row.append(result)
+    distinct([s["label"] for s in spec["series"]], "series labels")
+    return frames
+
+
+def timeline_frames(spec):
+    """An ordinal timeline uses an empty unit and reports no invented durations."""
+    label(spec["unit"], 12, True)
+    events = items(spec["events"], 2, 24, "events")
+    frames = []
+    for i, event in enumerate(events):
+        fields(event, "at label title detail")
+        at = integer(event["at"], -10**9, 10**9)
+        label(event["label"], 48)
+        label(event["title"], 96)
+        label(event["detail"], 360)
+        gap = at - events[i-1]["at"] if i else 0
+        check(not i or gap > 0, f"Event {i+1} must come after the previous event")
+        frames.append([gap, at - events[0]["at"]] if spec["unit"] else [])
+    return frames
+
+
+def scenario_frames(spec):
+    """Check every factor combination and compare each outcome to the first options."""
+    label(spec["assumption"], 360)
+    grid = []
+    for factor in items(spec["factors"], 1, 2, "factors"):
+        fields(factor, "label options")
+        label(factor["label"], 48)
+        options = items(factor["options"], 2, 4, "options")
+        for option in options:
+            label(option, 48)
+        distinct(options, "option labels")
+        grid.append(range(len(options)))
+    distinct([f["label"] for f in spec["factors"]], "factor labels")
+    metrics = items(spec["metrics"], 0, 3, "metrics")
+    for metric in metrics:
+        scale(metric)
+    distinct([m["label"] for m in metrics], "metric labels")
+    settings = list(itertools.product(*grid))
+    lookup = {}
+    for i, outcome in enumerate(items(spec["outcomes"], len(settings), len(settings), "outcomes")):
+        fields(outcome, "at mechanism effect values")
+        position = items(outcome["at"], len(grid), len(grid), "option indices per outcome")
+        key = tuple(integer(n, 0, len(axis)-1) for n, axis in zip(position, grid))
+        check(key not in lookup, f"Duplicate outcome for {key}")
+        label(outcome["mechanism"], 360)
+        label(outcome["effect"], 360)
+        values = items(outcome["values"], len(metrics), len(metrics), "metric values per outcome")
+        lookup[key] = (i, [numeric(v, f"outcomes[{i}].values") for v in values])
+    # Unique in-bounds entries and an exact count guarantee complete coverage.
+    for j, factor in enumerate(spec["factors"]):
+        groups = {}
+        for key, (i, values) in lookup.items():
+            fixed = key[:j] + key[j+1:]
+            effect = spec["outcomes"][i]["effect"].strip().casefold()
+            groups.setdefault(fixed, set()).add((effect, *values))
+        check(any(len(group) > 1 for group in groups.values()),
+              f"Factor {factor['label']} never changes the effect or metrics")
+    baseline = lookup[settings[0]][1]
+    frames = []
+    for key in settings:
+        index, values = lookup[key]
+        deltas = [round(value - start, 4) or 0 for value, start in zip(values, baseline)]
+        frames.append([index, values, deltas])
+    return frames
+
+
 def compile_visual(spec, stages):
+    """Validate a visual and return its finite, subject-independent states."""
+    check(isinstance(spec, dict), "Expected a visual object")
+    version = integer(spec.get("version"), 1, 2)
+    integer(stages, 1, 12)
+    label(spec.get("title"), 96)
+    label(spec.get("description"), 360)
+    if version == 1:
+        return diagram_frames(spec, stages)
+    formats = {"graph": ("x y series", graph_frames),
+               "timeline": ("unit events", timeline_frames),
+               "scenario": ("assumption factors metrics outcomes", scenario_frames)}
+    kind = spec.get("type")
+    check(isinstance(kind, str) and kind in formats, "Use graph, timeline or scenario for visual version 2")
+    keys, prepare = formats[kind]
+    fields(spec, "version type title description " + keys)
+    return {"staged": False, "frames": prepare(spec)}
+
+
+def diagram_frames(spec, stages):
     """Return a finite table in stage, then slider order (last varies fastest)."""
     fields(spec, "version title description controls layers readouts", "values")
-    integer(spec["version"], 1, 1)
-    integer(stages, 1, 12)
-    label(spec["title"], 96)
-    label(spec["description"], 360)
     names = {"stage"}
     budget = [4_000_000]
 
@@ -259,10 +391,10 @@ class VisualBook:
         key = json.dumps([stages, spec], ensure_ascii=False, separators=(",", ":"))
         if key in self.known:
             return
-        check(len(self.known) < 64, "Use at most 64 different diagrams per workbook")
+        check(len(self.known) < 64, "Use at most 64 different visuals per workbook")
         plan = [stages, spec, compile_visual(spec, stages)]
         self.size += len(json.dumps(plan, separators=(",", ":")).encode("utf-8"))
-        check(self.size <= 3_000_000, "Reduce diagram detail to keep workbook visuals within 3 MB")
+        check(self.size <= 3_000_000, "Reduce visual detail to keep workbook visuals within 3 MB")
         self.plans.append(plan)
         self.known.add(key)
 

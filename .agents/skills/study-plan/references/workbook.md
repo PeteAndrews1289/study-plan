@@ -76,7 +76,7 @@ Choose a `subject` for the type of practice. The same learner can study a subjec
 | `interview` | The prompt is set as a spoken question. |
 | `story` | A passage built one line at a time, with the latest line in italics. |
 
-For any subject, a trace can include one [interactive diagram](visuals.md) in `visual`. Write the relationship as JSON, check all settings and follow it with independent practice. It uses the same offline renderer in initial and revised lessons. Omit it when the model is uncertain or when text serves the learner better.
+For any subject, a trace can include one [interactive diagram](visuals.md) or [graph, timeline or scenario](explorers.md) in `visual`. Write the relationship as JSON, check all settings and follow it with independent practice. It uses the same offline renderer in initial and revised lessons. Omit it when the model is uncertain or when text serves the learner better.
 
 Older traces can use one optional `figure` instead. Choose it only when the figure directly demonstrates the authored content. Keep the text sufficient on its own and count exploration inside the trace’s minutes.
 
