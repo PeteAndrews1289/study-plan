@@ -1,5 +1,7 @@
 # Evaluate a tutor on fictional learner histories
 
+[Latest trial results and limitations](tutor-trials.md)
+
 Can a tutor turn the evidence into a useful next lesson? Run the same cases through any assistant that accepts a structured prompt. [The evaluation tool](../tools/evaluate_tutor.py) prepares the requests and tests replies in memory. It uses Python’s standard library, requires no credentials and makes no model or network calls.
 
 The [original 15 cases](../tests/learner_cases.py) preserve the histories behind the [v0.2 evaluation](tutor-evaluation.md). The published 13/15 describes those particular first drafts. Replaying them tests compatibility. A new teaching result needs new replies and an independent review.

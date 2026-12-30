@@ -1,5 +1,7 @@
 # Did the tutor choose useful practice?
 
+See [the new 20-case comparison](tutor-trials.md) for the later runs, local adapter failures and targeted retries. This page preserves the original experiment.
+
 **First evaluation on the v0.2 development branch · 15 fictional learners · 5 subjects**
 
 Four learners finished the same pancake problem with **180 g**. Ada was unsure and solved it alone. Ben asked for a hint first. Cleo confidently answered 360 g, then corrected it. Drew gave no prediction.

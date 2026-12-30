@@ -237,7 +237,14 @@ class TeachingReviewTests(unittest.TestCase):
         expected = self.apply(self.reply())
 
         def fake_provider(command, **kwargs):
-            self.assertEqual(json.loads(kwargs["input"])["teachingPlan"], info["teachingPlan"])
+            payload = kwargs["input"].decode("utf-8")
+            if command[-1] == "-":
+                # Longer guides and host paths can move instructions to stdin.
+                guide, payload = payload.split("\n\n<stdin>\n")
+                self.assertIn("teachingPlan", guide)
+                payload, trailing = payload.split("\n</stdin>\n")
+                self.assertFalse(trailing)
+            self.assertEqual(json.loads(payload)["teachingPlan"], info["teachingPlan"])
             output = Path(command[command.index("--output-last-message") + 1])
             output.write_text(json.dumps(self.draft), encoding="utf-8")
             return subprocess.CompletedProcess(command, 0)
