@@ -7,13 +7,14 @@ Start with a single skill the learner needs to use independently. Ask what was h
 | The learner confuses a total with a rate | Compare slopes at the same time on a graph | Explain a new pair of readings |
 | The learner mixes up two stages | Inspect an ordered timeline, even if intervals are unknown | Put a different set of events in order |
 | The learner cannot predict a tradeoff | Change one factor in a scenario and hold the rest fixed | Choose and defend an action in a new situation |
+| The learner mistakes a map edge for a large distance | Compare two places across the edge on a [map](maps.md) | Explain a new pair of longitudes in words |
 | The learner loses track of shared parts | Vary a distance, grouping or overlap in a diagram | Reconstruct or compute a different arrangement |
 
 The examples describe reasoning across subjects. If the obstacle is missing vocabulary, lack of rehearsal, a disputed fact, a prerequisite gap or an inaccessible display, address that need first. Skip a visual that adds decoration, repeats a successful explanation without a useful question, needs an unverified model or crowds out practice. Respect access needs and explicit preferences.
 
 ## Prepare a fair check
 
-Use a `teaching` block on the first independent check of the target skill. The [workbook rules](workbook.md#compare-teaching-approaches) still apply. Prepare a nonvisual option and an interactive `visual` option. In the latter, `purpose` explains the relationship in at most 240 characters without mentioning the transfer answer. `explanation` invites one prediction and one action. `example` gives an equivalent worked account in words. Supply a [diagram](visuals.md) or [graph, timeline or scenario](explorers.md) with just one stage. Verify the inputs, all outputs and the text alternative. Keep every example and answer different from the check. Inspect labels and diagrams for accidental clues.
+Use a `teaching` block on the first independent check of the target skill. The [workbook rules](workbook.md#compare-teaching-approaches) still apply. Prepare a nonvisual option and an interactive `visual` option. In the latter, `purpose` explains the relationship in at most 240 characters without mentioning the transfer answer. `explanation` invites one prediction and one action. `example` gives an equivalent worked account in words. Supply a [diagram](visuals.md), [map](maps.md) or [graph, timeline or scenario](explorers.md) with just one stage. Verify the inputs, all outputs and the text alternative. Keep every example and answer different from the check. Inspect labels and diagrams for accidental clues.
 
 This is a complete four-minute check for a fictional archive lesson. Declare an objective with id `date-window` in the course. The two minutes for teaching are included in the four.
 

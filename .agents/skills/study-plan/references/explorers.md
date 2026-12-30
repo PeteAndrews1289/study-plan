@@ -1,6 +1,6 @@
 # Graphs, timelines and cause-and-effect scenarios
 
-Start with the reasoning the learner needs to practice. Use a graph for a quantitative comparison, a timeline to inspect sequence or intervals, and a scenario to predict what follows a choice. Use a [version 1 diagram](visuals.md) to show geometry or motion. Prefer a plain exercise if the interaction adds little.
+Start with the reasoning the learner needs to practice. Use a graph for a quantitative comparison, a timeline to inspect sequence or intervals, and a scenario to predict what follows a choice. Use a [version 1 diagram](visuals.md) to show geometry or motion. For geographic comparisons, use a [map](maps.md) with place records from the offline atlas. Prefer a plain exercise if the interaction adds little.
 
 ## Deliver a lesson
 

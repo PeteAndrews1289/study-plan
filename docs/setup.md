@@ -18,6 +18,8 @@ If `python` is unavailable, try `py --version` on Windows or `python3 --version`
 
 ## Try v0.5 practice
 
+Open `examples/visuals/maps.html` to [try three map puzzles](workbook-guide.md#try-an-interactive-map). Choose **Open workbook** for a complete lesson. The atlas comes with the skill. You can work offline without an API key or location access.
+
 Open `examples/visuals/compare.html` to [try adaptive visual teaching](workbook-guide.md#try-adaptive-visual-teaching). Edit a short film in six sessions and see how your first answers change the next recommendation. The example works offline without a model connection.
 
 Open `examples/visuals/explore.html` to [try a graph, timeline or scenario](workbook-guide.md#try-a-graph-timeline-or-scenario). Open `examples/visuals/index.html` for [four interactive diagrams](workbook-guide.md#try-an-interactive-diagram). Both previews let you save the JSON for the current example. Select **Open workbook** for the full lessons. Use the v0.5 builder when revising a workbook with these diagrams.

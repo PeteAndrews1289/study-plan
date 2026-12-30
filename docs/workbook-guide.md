@@ -1,6 +1,6 @@
 # Study Plan workbook guide
 
-[Try a lesson](#try-a-lesson) · [Interactive lessons](#try-a-graph-timeline-or-scenario) · [Mock practice](#try-a-mock-exam-or-interview) · [Retention](#see-what-lasted) · [Spaced review](#check-what-you-remember) · [Replanning](#move-lessons-after-a-missed-day) · [Deadlines](#fit-a-shorter-deadline) · [Calendar](#export-a-calendar-file) · [Knowledge map](#find-a-gap-with-the-knowledge-map) · [Teaching approaches](#see-which-explanations-help) · [Profile corrections](#correct-the-tutors-assumptions) · [Course memory](#choose-what-carries-over) · [Sources](#find-current-resources) · [Tutor reviews](#enable-tutor-reviews)
+[Try a lesson](#try-a-lesson) · [Interactive lessons](#try-a-graph-timeline-or-scenario) · [Maps](#try-an-interactive-map) · [Mock practice](#try-a-mock-exam-or-interview) · [Retention](#see-what-lasted) · [Spaced review](#check-what-you-remember) · [Replanning](#move-lessons-after-a-missed-day) · [Deadlines](#fit-a-shorter-deadline) · [Calendar](#export-a-calendar-file) · [Knowledge map](#find-a-gap-with-the-knowledge-map) · [Teaching approaches](#see-which-explanations-help) · [Profile corrections](#correct-the-tutors-assumptions) · [Course memory](#choose-what-carries-over) · [Sources](#find-current-resources) · [Tutor reviews](#enable-tutor-reviews)
 
 For retention, replanning and calendar export, use [the v0.4.0 examples in this checkout](setup.md#try-v040-locally). The public v0.3.0 ZIP predates these features.
 
@@ -34,6 +34,16 @@ Open [the interactive preview](../examples/visuals/explore.html) from the downlo
 | **Cause & effect** | Find room for a dance while keeping at least 50 seats. Fold the front row or side benches and compare the results. Each bar has its own scale and a mark at the starting value. A qualitative scenario can use words alone. |
 
 These controls are for exploration. The workbook saves your place in the lesson. It leaves the selected point, event or choices out of your score and restores the starting settings when you reopen it.
+
+### Try an interactive map
+
+Open the [field atlas](../examples/visuals/maps.html) in your local v0.5 folder. Choose **Pacific atlas**. A printer put Suva and Apia on opposite edges of a sheet. Predict which is closer to Suva, Apia or Auckland, before you check the distances. In **Train game**, change **Distance from** to see how the best depot changes. In **Travel journal**, match an unsigned sketch to its artist using two coordinates.
+
+- Select a place on the map or in the numbered list. Zoom in, drag the map or focus it and use the arrow keys to pan. **Fit** shows every place. **Reset** restores the starting selection too.
+- Open **Map source & text description** for a text version, source IDs and measurement limits. The [offline atlas](atlas.md) uses representative place locations and generalized land outlines. Distances are approximate straight-line comparisons along the globe. The stories are fictional.
+- Select **Open workbook** for an [eight-minute lesson](../examples/visuals/atlas.html). Your independent answer is checked after the map closes. Your progress includes the step you reached. Map clicks, zoom and panning are temporary.
+
+To make a lesson, give your assistant the [map authoring guide](../.agents/skills/study-plan/references/maps.md) and describe the decision you want to practice. For example, “Help me choose a meeting place for three museums in different cities. Let me compare the cities, then try a new case with the map put away.” The compiler looks up each named place. The tutor must check any museum facts separately.
 
 ## Try an interactive diagram
 

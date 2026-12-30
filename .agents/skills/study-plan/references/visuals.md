@@ -1,6 +1,6 @@
 # Author an interactive diagram
 
-For data series, sequences or decisions use the [version 2 graph, timeline or scenario](explorers.md). The version 1 format below gives direct control over geometry. Both use the same [strict review schema](visual.schema.json).
+For data series, sequences or decisions use the [version 2 graph, timeline or scenario](explorers.md). For named geographic locations, use an [atlas map](maps.md). The version 1 format below gives direct control over geometry. Both use the same [strict review schema](visual.schema.json).
 
 Use a `trace` with a `visual` when the learner can **change something, see a consequence and explain why**. Start with the relationship they need to understand. Choose controls they can name, a visible response and a number they can check. Ask for an informal prediction before the learner moves a slider. To record one as evidence, put a separate check or diagnostic probe before the trace. Budget the exploration within this trace. Use an independent question with a new example afterward.
 

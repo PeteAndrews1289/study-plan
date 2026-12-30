@@ -1,5 +1,7 @@
 # Find, verify and refresh learning resources
 
+For [map lessons](maps.md), use the offline atlas to resolve geographic points. Confirm that you selected the intended place. The point record does not verify lesson notes, historical events, political status or current administrative boundaries. Check those claims separately as described below.
+
 Use the current assistant’s search and reading tools during course creation or a requested recheck. A downloaded workbook and its review button use saved evidence only.
 
 ## Decide what the learner needs

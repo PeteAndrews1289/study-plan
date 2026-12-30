@@ -2,6 +2,8 @@
 
 ## 0.5.0 · Practice (in development)
 
+- [Explore three map puzzles](examples/visuals/maps.html). Compare places, zoom and pan, or use the accessible list. Tutors can [write a map as JSON](.agents/skills/study-plan/references/maps.md) in lessons and reviews. The [pinned Natural Earth atlas](docs/atlas.md) supplies the geographic points and land outlines offline.
+
 - [Test whether a diagram helps](examples/visuals/compare.html) in six short film editing lessons. The workbook recommends an explanation based on recent difficulty and comparable first attempts. See later recall separately, switch methods or skip an example. Tutors can [prepare or revise a visual comparison](.agents/skills/study-plan/references/adaptive-visuals.md) within the existing lesson time.
 
 - [Compare runners, date a photograph or arrange a theatre](examples/visuals/explore.html). Graphs, timelines and cause-and-effect scenarios use a [shared JSON format](.agents/skills/study-plan/references/explorers.md) that works offline in new lessons and tutor revisions. Use keyboard controls, inspect table values and compare outcomes with the starting choices.
