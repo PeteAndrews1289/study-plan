@@ -6,6 +6,7 @@
 
 - Browse all 21 lessons and previews from `site/index.html` after extracting the full project. Earlier versions assumed the gallery was on GitHub Pages.
 - Choose [Pottery](https://peteandrews1289.github.io/study-plan/examples/visuals/fieldbook.html#path=4), the [Pacific atlas](https://peteandrews1289.github.io/study-plan/examples/visuals/atlas.html#path=3) or another experiment. **Open workbook** takes you to the exercise you were exploring. Previously seven of the ten choices led to the wrong lesson.
+- Follow one [Python review](docs/setup.md#review-with-another-model) from the first lesson to the next. Keep full backups private and inspect requests before sharing them.
 - Keep a draft when you arrive from a different experiment. You can stay where you are or switch. Private copies ignore path links.
 - Compare the time for each path on the cover. Look for new illustrations of a train and compass, a pot and a photograph, a stopwatch and a microphone. On phones the start control comes before the picture.
 - Read Plan and Progress together. Skills outside the selected plan no longer look like unfinished work. The map still includes relevant prerequisites and keeps past evidence.

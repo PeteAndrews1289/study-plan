@@ -20,7 +20,7 @@ Help me answer the server’s next question without looking down.
 
 The examples use prepared feedback and save progress in your browser. To have an AI tutor review your answers and write the next lesson in the same workbook, [choose a review setup](docs/setup.md#choose-a-setup). You can [change tutors](docs/assistant-handoff.md), [move a copy to another device](docs/device-transfer.md) and decide [what carries between courses](docs/workbook-guide.md#choose-what-carries-over).
 
-[Printmaking](https://peteandrews1289.github.io/study-plan/examples/press.html) · [Python with AI](https://peteandrews1289.github.io/study-plan/examples/python-with-ai.html) · [Private voice rehearsal](https://peteandrews1289.github.io/study-plan/examples/visuals/rehearsal.html) · [Map puzzles](https://peteandrews1289.github.io/study-plan/examples/visuals/maps.html) · [Film editing](https://peteandrews1289.github.io/study-plan/examples/visuals/compare.html)
+[Printmaking](https://peteandrews1289.github.io/study-plan/examples/press.html) · [Python with AI](https://peteandrews1289.github.io/study-plan/examples/python-with-ai.html) ([review walkthrough](docs/setup.md#review-with-another-model)) · [Private voice rehearsal](https://peteandrews1289.github.io/study-plan/examples/visuals/rehearsal.html) · [Map puzzles](https://peteandrews1289.github.io/study-plan/examples/visuals/maps.html) · [Film editing](https://peteandrews1289.github.io/study-plan/examples/visuals/compare.html)
 
 ## How it was built
 

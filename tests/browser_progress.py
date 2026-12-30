@@ -43,6 +43,19 @@ class ProgressBrowserTests(unittest.TestCase):
         self.assertTrue(self.page.locator("#saveAlert").is_hidden())
         self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
 
+    def test_offline_review_help_keeps_drafts_private_and_explains_file_exchange(self):
+        page = self.page
+        page.goto((ROOT / "examples/python-with-ai.html").as_uri())
+        page.locator("#history").click()
+        toggle = page.locator("summary").filter(has_text="How saving and feedback work")
+        toggle.click()
+        text = toggle.locator("..").inner_text()
+        self.assertIn("Keep the backup private", text)
+        self.assertIn("drafts and answers from every path", text)
+        self.assertIn("study.py review", text)
+        self.assertIn("Check the request", text)
+        self.assertNotIn("share that copy", text)
+
     def visible_above_fold(self, selector):
         node = self.page.locator(selector).first
         self.assertTrue(node.is_visible(), selector)

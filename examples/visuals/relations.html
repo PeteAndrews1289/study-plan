@@ -5513,6 +5513,7 @@ function learnerProfile(parent,full=false){
 function learnerWork(parent,entry){
   const block=details(parent,linked?'Add your work or a question for the tutor':'Edit saved notes for a later review');
   block.className='profile';
+  add(block,'p','sub','The workbook cannot see changes you make in other files. Paste only what you want reviewed and remove personal details.');
   userField(block,entry,'work','Work to review','Describe your work or paste a draft. A review also shares saved answers, notes and profile details.',4);
   userField(block,entry,'question','What should the tutor focus on?','Where did the task become confusing? What would you like to try next?');
   const label=add(block,'label','','How was the pace?');
@@ -6964,9 +6965,10 @@ function historyPage(){
   if(course.objectives)add(info,'p','','You can mark a prediction before checking your work. It locks when you see help or feedback. Open an objective to compare predictions with first attempts across lessons. Skipping a prediction is fine.');
   add(info,'p','','Objective checks compare with prepared answers. Hints, retries, shown solutions and any criteria you leave unchecked select a review for the next opening. Your explanations and practical work are self-assessed.');
   if(!canStore)add(info,'p','','Autosave is paused. Save a fresh copy after each change. Check the new file before closing this tab.');
-  else if(linked)add(info,'p','','The local tutor saves to your private workbook file. Request a review after completing a lesson. Use the review button when enabled or ask in your study chat. The tutor receives your saved evidence on request.');
+  else if(linked)add(info,'p','','The launcher saves your work to a private file. After a lesson, use Review my work if a reviewer is connected. Check the sharing notice first. A separate chat cannot see this workbook automatically.');
   else add(info,'p','','This browser saves your place, attempts and notes when storage is available. A private copy includes the whole workbook and your current history. It is a snapshot, so save again after making progress on another device.');
-  if(!linked)add(info,'p','','To request a newly written lesson, share that copy with $study-plan and say what needs to change. No answers are sent automatically.');
+  if(!linked)add(info,'p','','Keep the backup private. It includes drafts and answers from every path. For chat feedback, copy just the part you want to discuss and remove personal details. This page sends no answers automatically.');
+  add(info,'p','','To update the next lesson with a different assistant, use study.py review from the full project. Check the request for private details before sharing. It can include earlier answers, notes and profile corrections. The setup guide explains how to apply the reply.');
   button(add(info,'div','actions'),'Save a copy with progress',backup,'btn alt');
   focusTitle();
 }

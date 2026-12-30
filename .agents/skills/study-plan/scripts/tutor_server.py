@@ -291,7 +291,8 @@ class WorkbookServer(ThreadingHTTPServer):
         self.provider = provider
         self.review_gate = threading.Lock()
         self.review_status = (dict(state="ready", message="Ready for review.") if reviewer else
-                              dict(state="off", message="Use your study chat for a review."))
+                              dict(state="off", message="No reviewer connected. Use study.py review to prepare a private request, "
+                                                        "or share a selected excerpt in chat."))
 
     def start_review(self, request):
         """Reserve one review per workbook, without blocking browser saves during generation."""

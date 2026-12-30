@@ -26,12 +26,13 @@ Use the [full project ZIP](setup.md), extract it, and run these commands beside 
 python study.py new
 ```
 
-This writes `course.private.json`. Edit this copy or ask your assistant to do it. For a shorter prompt, omit `illustration` at the end of the JSON, including the comma before that key. Leave the installed starter alone. The project checks for links and junctions along private paths. If a temporary or linked folder is rejected, work in an ordinary folder and use relative filenames. Keep private work off public sites and out of commits. The filename helps the repository ignore the file. Anyone with the file can read it.
+This writes `course.private.json`. Edit this copy or ask your assistant to do it. For a text-only version, remove `revealParts` from the first trace **and** the final `illustration` object. Remove any trailing commas. Leave the installed starter alone. The project checks for links and junctions along private paths. If a temporary or linked folder is rejected, work in an ordinary folder and use relative filenames. Keep private work off public sites and out of commits. The filename helps the repository ignore the file. Anyone with the file can read it.
 
 | Change | Check |
 | --- | --- |
 | Course ID | Use a new ID for a new topic. Keep the ID for the same course. |
 | Goal, request and facts | What can the learner do without help by the end? |
+| Study limits | Update the course `limit` and each path’s `maxWindowMinutes`. The starter caps each session at four minutes. |
 | Sessions and lessons | Keep one lesson per schedule row in the same order. Each minute counts once. |
 | Optional cover | Replace or remove the final `illustration` object. [Draw a cover](../.agents/skills/study-plan/references/workbook.md#draw-a-cover) or use the default. Remove `revealParts` from the trace when you change the scene. |
 | First demonstration | Show a short case. Give the learner time to predict before showing the explanation. |
@@ -40,6 +41,8 @@ This writes `course.private.json`. Edit this copy or ask your assistant to do it
 | Final task | Change what matters. Verify the key. For a performance, use `practice` with observable criteria instead of one fixed wording. |
 
 The first starter session spends one minute on the example, two on the choice and one on reflection. The second reserves one for the opening, two for the new task and one for reflection. For a one-session course remove the second row and its lesson together. Revise the goal, schedule and limit too.
+
+For example, 30 minutes each weekday for three weeks is one row on the request form. In the course JSON it becomes 15 session rows and 15 lessons. Set `limit` to 450 and, if adapting the starter, `maxWindowMinutes` to 30. Each row begins with the day, the available minutes and the planned minutes. For a full session both numbers are 30. The [Python course](../examples/python-with-ai.json) shows the three weekly groups.
 
 ## Build and try it
 
