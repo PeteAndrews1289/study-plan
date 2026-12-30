@@ -5,6 +5,7 @@
 [Restore a workbook](docs/workbook-recovery.md) · [Large courses](docs/workbook-limits.md) · [Privacy](docs/privacy.md) · [Device checklist](docs/device-transfer.md)
 
 - Replay fictional work saved by eight builds, from the v0.1 drawing exercise to the v0.8 preview. Check the next save against the original course and lesson history.
+- Keep practice notes and feedback questions editable after moving a connected workbook offline. A half-written answer stays separate from the criteria until you open them.
 - Exercise interrupted writes, conflicting tabs and denied storage. Avoid a second server response when someone closes a tab during a download.
 - Time offline lessons, browser saves, exports and reopens on long synthetic courses. Test both sides of review and storage limits.
 - Exercise the Windows download on Linux with three browser engines. Independent installations, screen readers and physical phone transfers remain open.

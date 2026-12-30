@@ -9,6 +9,8 @@ A private copy is a complete HTML workbook frozen at the moment you save it. It 
 3. On the receiving device, open the file in a browser. If the file manager only shows a preview, try **Open with** and select a browser. Some mobile viewers cannot run local HTML or save downloads. Keep your original until you have checked that the lesson opens, your latest answer is there and you can download another copy.
 4. To switch back, repeat these steps from the device you most recently used. Each export gets a distinct filename and its own browser history.
 
+A newer workbook keeps partially written practice answers visible offline. In the reflection, choose **Edit saved notes for a later review** to find work, questions and pace preferences saved in the launcher. If an older offline file hides those fields, [upgrade a duplicate](workbook-recovery.md) before you edit it.
+
 Browser autosave belongs to that browser and copy. It does not update the downloaded file. Sending the same file again, reopening the public demo or signing into another browser will not transfer later answers. There is no automatic sync or merging. If you use the local tutor, let it finish saving before exporting. Opening the download by itself resumes offline practice.
 
 ## When two copies differ
