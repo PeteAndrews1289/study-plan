@@ -66,6 +66,38 @@ Every step has `kind`, `label`, positive integer `minutes`, `title`, `prompt` an
 | `practice` | `criteria` array of visible, self-checkable results and a `hint`. Leave room to perform the task and compare. |
 | `reflect` | `rubric` is a string describing a specific explanation or performance. The learner writes their account, self-assesses it and can log minutes. |
 
+## Reading topics
+
+Organize new material around a question the learner will have to decide. Give them enough connected prose to understand why the method works, a distinction beginners confuse and a worked application. A useful starting point is 150–300 words with two to four short headings for an unfamiliar topic, adjusted for complexity, reading fluency and available minutes. A familiar topic may need only a reminder. Avoid padding. Check whether a novice can explain a new case after the reading alone. If they cannot, add the missing reasoning or reduce the scope.
+
+Place `topic` on an ungraded `trace` in place of `coach` or `documents`. Keep its practice solution closed with `"reveal": "on-request"`. The article and worked example appear before the learner's case. Put related exercises immediately after it. By default the group ends at the next walkthrough, teaching comparison or reflection. If lessons interleave topics, supply `topic.objectives` as a list of existing IDs for later exercises. Assign each ID to at most one topic per route. Check shorter routes still have the reading they need.
+
+```json
+{
+  "topic": {
+    "title": "When can a witness settle a dispute?",
+    "sections": [
+      {
+        "title": "Start with the claim",
+        "text": "Break a disputed account into things a person could see or hear. A witness can place someone at a doorway without knowing why they entered. If the claim includes motive, identify what extra evidence would support that part."
+      },
+      {
+        "title": "Trace the source of each account",
+        "text": "Several accounts can agree because one person supplied the details to everyone else. Trace each detail back to its earliest known observer. Ask who was present, what they could see, and whether another observer recorded anything independently."
+      }
+    ],
+    "example": {
+      "title": "Two reports of an empty station",
+      "text": "A traveler saw an empty platform at six. A paper repeated the traveler's account. Both support the narrow claim about that moment. Neither establishes that the train was canceled. It might have left early. A station departure log could distinguish those explanations. Another paper quoting the same traveler would add no new observation."
+    }
+  }
+}
+```
+
+Use 2–8 distinct sections, each with a title and text. The example has the same shape as one section. Keep titles within 120 characters and text within 2,400 characters per section. Use the parent step's verified claims for the whole reading. The **Reading topics** index links the learner to readings and related exercises they have reached. Opening the index grants no credit.
+
+For adaptive teaching comparisons, write a real explanation for every method. A method can also use `sections` in the same format between its explanation and example. Teach the reasoning, then withhold a different case until the learner commits to trying. If finding a repeated noun would solve the question, introduce a credible alternative or change a constraint and ask what would still work.
+
 ## Teach inside an exercise
 
 Plan the explanation before writing the question. For each unfamiliar idea, give a reading and a worked example here or in a preceding walkthrough. Include the method, why it works, and any needed terms. Build a short path back to practice if the learner already knows it. Cover every route a beginner could reach, including a shorter lesson. Never require hunting through links for the actual instruction.

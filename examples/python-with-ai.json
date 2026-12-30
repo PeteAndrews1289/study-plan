@@ -193,11 +193,25 @@
               "label": "Trace",
               "minutes": 6,
               "title": "How did 30 become 3030?",
-              "coach": {
-                "reading": {
-                  "title": "How to read an assignment",
-                  "text": "Start on the right of the equals sign. Python works out that value, then gives it the name on the left. Quotation marks tell Python to keep the characters as text, even when they look like a number.",
-                  "example": "With room = \"07\", the name room holds two characters. The zero matters on a door sign. With seats = 7, the name seats holds a number you can use to count places."
+              "topic": {
+                "title": "When should digits stay as text?",
+                "sections": [
+                  {
+                    "title": "Read an assignment from the right",
+                    "text": "Take row = \"07\". Python evaluates the right side first. The quotes tell it to keep two characters, a zero and a seven. Python calls that kind of value a string. The equals sign gives the value a name, row, so another line can use it."
+                  },
+                  {
+                    "title": "Follow the value into the next line",
+                    "text": "Now compare seats = 7. The value is an integer, a whole number. The star in seats * 2 calculates twice the number of seats. In row * 2 the same star repeats the string, giving \"0707\". Both lines run successfully. Only the person reading the program knows which result makes sense for the job."
+                  },
+                  {
+                    "title": "Test what the screen hides",
+                    "text": "Printing \"7\" and printing 7 both put a single 7 on screen. When reviewing an AI edit, jot down the value and its type beside each name. Try an input where the difference matters, such as a label with a leading zero or a count you need to double."
+                  }
+                ],
+                "example": {
+                  "title": "Review a ticket order",
+                  "text": "A form sends row \"07\" and quantity \"4\". An AI assistant suggests converting every field to a number. Keep the row as text so it still matches the sign on the door. For the quantity, int(\"4\") produces the integer 4. Two identical orders should print eight tickets, each marked 07. Check both details before accepting the edit."
                 }
               },
               "reveal": "on-request",

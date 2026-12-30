@@ -85,11 +85,25 @@
               "label": "Rehearse",
               "minutes": 3,
               "title": "Build one order",
-              "coach": {
-                "reading": {
-                  "title": "The rhythm of a café order",
-                  "text": "At a counter you can greet the server, name what you want and finish the request politely. Listen for the pause after the greeting. Save your thanks for the handoff.",
-                  "example": "“Hola. Un zumo, por favor.” The greeting gets the server’s attention. Un zumo names the juice, and por favor adds “please.” When the server hands it over, say “Gracias.”"
+              "topic": {
+                "title": "How to change an order as you speak",
+                "sections": [
+                  {
+                    "title": "Find your opening",
+                    "text": "Picture the server turning toward you. A greeting gives you a moment to begin. Buenos días fits a morning visit. Hola works throughout the day. Say the greeting, pause for a beat and picture the cup you want."
+                  },
+                  {
+                    "title": "Build the drink in pieces",
+                    "text": "Learn un café and un té as two small units. Each names one drink. You can add con leche, meaning “with milk,” after either one. Un café con leche and un té con leche differ by just one word. Say both aloud and listen for the word that tells the server which drink to make."
+                  },
+                  {
+                    "title": "Leave room for a reply",
+                    "text": "Finish the request politely, then let the server take a turn. If you say everything in one breath, you may thank the server before you have even asked for the drink. In this rehearsal, receiving the cup is your cue for gracias."
+                  }
+                ],
+                "example": {
+                  "title": "The server checks the milk",
+                  "text": "You want coffee without milk. The server points to the milk and asks “¿Con leche?” You recognize the two words and reply “No, gracias.” Here you’re politely declining an offer. If you wanted milk, “Sí” would confirm it. Play the server and the customer in turn. Check whether your reply would put milk in the right cup."
                 }
               },
               "figure": "coffee",

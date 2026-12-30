@@ -172,6 +172,27 @@
               "label": "Walkthrough",
               "minutes": 6,
               "title": "Two responsibilities, one team",
+              "topic": {
+                "title": "How the Guard’s two roles shape a briefing",
+                "sections": [
+                  {
+                    "title": "Start with the work people need done",
+                    "text": "Under state authority, Air National Guard members can help civil authorities respond to community needs. During emergency relief, a team might help direct supplies to distribution sites. A useful briefing explains who depends on that work and what could go wrong if the information is late."
+                  },
+                  {
+                    "title": "Explain why readiness matters",
+                    "text": "The Guard also prepares trained people to mobilize for federal needs alongside the other Air Force components. Readiness takes work before a call comes. A team rehearsing how to confirm a change of location is practicing a skill it could use in either role."
+                  },
+                  {
+                    "title": "Separate the event from the assignment",
+                    "text": "A storm describes what happened. State and federal assistance can both feature in the response. To explain the role of a particular team, look for who assigned its work, what the assignment covers and when it applies. AFH 1, section 5D, explains the two roles. A local assignment supplies the details for a particular team."
+                  }
+                ],
+                "example": {
+                  "title": "Decide what you can say about a convoy",
+                  "text": "A fictional exercise photo shows Guard members unloading trucks after a storm. A teammate drafts “Our state team delivered supplies.” The photo supports the description of the work. It leaves the team’s authority open. I’d say “Guard members helped unload supplies. I’ll confirm their assignment with the exercise lead before describing their role.” That gives the listener a useful fact and a way to resolve the uncertainty."
+                }
+              },
               "prompt": "Use the three examples below. If the handbook opens, compare them with “One Team” and “Dual Federal and State Mission” in AFH 1, section 5D. After each step, restate the example in your own words.",
               "lines": [
                 [

@@ -72,6 +72,10 @@ Each block sums the activities for one slot in order. Use 0 for an unused slot. 
 
 ## Teach the missing step first
 
+Organize the lesson by **reading topic**. Give each unfamiliar topic one coherent mini-lesson before the related exercises. Start with a real decision. Explain the underlying mechanism in connected paragraphs, show why an attractive alternative fails, work a different case and identify one change that would reverse the decision. In a workbook, use a [topic walkthrough](references/workbook.md#reading-topics) for this material. Reserve short reminders for concepts the learner has already met. If time is tight, teach fewer concepts well.
+
+Check every teaching route, including worked and contrasting examples shown before a question. Try solving by matching a repeated word, copying the example’s final operation or picking the only serious answer. If that works, replace the situation and require a decision that depends on the facts. Do the same in live chat.
+
 For every new skill, identify what the learner must already know and what evidence you have. Treat missing evidence as uncertainty. Give a short, usable reading in the lesson itself, a worked example that shows the reasoning, and a different task. Let experienced learners try first. When the learner needs a term, rule or technique, lend just that prerequisite and return to the task. Rephrase confusing instructions without counting that as help with the answer. Follow [the teaching flow](references/tutoring.md) in chat and [the workbook format](references/workbook.md#teach-inside-an-exercise) for files.
 
 Give specific feedback for both success and difficulty. Choose one useful follow-up or explain directly. Save an unassisted check for a different case. Distinguish supported work, a correct choice, self-assessment and reasoning you actually reviewed. Use observed time to improve estimates, never to award credit.
