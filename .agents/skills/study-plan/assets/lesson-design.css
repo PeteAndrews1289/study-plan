@@ -100,3 +100,157 @@ body[data-study=art] .lesson .panel h1{letter-spacing:-.035em}
 .rim-study input[type=range]{margin:0;padding:0;min-width:0;height:44px;border:0;cursor:pointer;accent-color:#a04427;background:transparent}
 .rim-study label span{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:690px){.rim-study svg{max-width:330px}}
+/* The same ink, scale and navigation follow the learner from the cover to their record. */
+body[data-study]{--quiet:color-mix(in srgb,var(--green) 9%,var(--page));--rule:color-mix(in srgb,var(--green) 43%,var(--page));--display:Georgia,"Times New Roman",serif;--folio:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+body:is([data-study=code],[data-study=interview]){--display:system-ui,sans-serif}
+body[data-study] header{border-bottom:1.5px solid var(--ink);padding:16px 0}
+body[data-study] .brand{font:700 23px/1.2 Georgia,serif;letter-spacing:-.05em;gap:9px}
+body[data-study] .brand svg{width:26px}
+body[data-study] nav{gap:24px}
+body[data-study] nav button{border-radius:0;min-height:44px;padding-inline:0;font-weight:550}
+body[data-study] nav b{display:none}
+body[data-study] nav button[aria-current]{color:var(--ink);text-decoration-color:var(--green);text-underline-offset:9px;font-weight:700}
+body[data-study] button.btn{border-radius:3px;font-weight:620}
+body[data-study] .btn.alt{border-color:var(--rule)}
+body[data-study] .btn:enabled:not(.alt,.review):hover{background:var(--ink);text-decoration:underline;text-underline-offset:4px}
+body[data-study] .plain,body[data-study] summary{font-weight:600}
+body[data-study] summary{padding:3px 0}
+body[data-study] :is(.label,small,.minute){font-weight:600;letter-spacing:.07em}
+body[data-study] h1{font-family:var(--display);letter-spacing:-.043em;overflow-wrap:anywhere}
+body:is([data-study=code],[data-study=interview]) :is(h1,.hero-start h2,.summary h2){font-weight:640;line-height:1.1}
+body[data-study] .bookplate{display:block;width:100%;max-height:175px;color:var(--green);background:var(--quiet);margin:0 0 22px}
+.plate-wash{fill:color-mix(in srgb,var(--green) 22%,var(--page));stroke:none}
+.plate-paper{fill:var(--page)}
+body[data-study] .hero{padding-top:6px;gap:28px clamp(30px,6vw,88px);grid-template-columns:minmax(0,1.16fr) minmax(0,1fr)}
+.hero .cover-copy{align-self:start;min-width:0}
+body[data-study] .hero h1{font-size:clamp(42px,5vw,68px)}
+body[data-study=code] .hero h1,body[data-study=interview] .hero h1{font-size:clamp(39px,4.6vw,62px)}
+body[data-study] .hero .lead{line-height:1.58}
+body[data-study] .hero .stats{margin-top:16px;font:500 14px/1.6 var(--folio);color:var(--green);letter-spacing:-.02em}
+body[data-study] .hero-start{border:none;padding:0}
+body[data-study] .hero-start h2{font-family:var(--display);font-size:clamp(27px,2.8vw,38px);letter-spacing:-.036em}
+.hero-start .row.label{margin-bottom:9px;letter-spacing:.065em}
+.hero-start .actions{margin-top:18px}
+.hero-start ol{margin-top:25px}
+.hero-start li{padding:13px 0}
+body[data-study] .summary h2{font-family:var(--display);font-size:24px;letter-spacing:-.03em}
+body[data-study] .brief-choice .choice{display:grid;grid-template-columns:18px minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border:none;border-bottom:1px solid var(--line);margin:0;background:none;border-radius:0;font-size:16px;font-weight:500}
+body[data-study] .brief-choice .choice::before{content:"";width:15px;height:15px;border:1px solid var(--muted);border-radius:50%}
+body[data-study] .brief-choice .choice.selected{color:var(--green);font-weight:650}
+body[data-study] .brief-choice .choice.selected::before{border-color:var(--green);background:var(--green);box-shadow:inset 0 0 0 3px var(--page)}
+body[data-study] .brief-choice .choice:hover{text-decoration:underline;text-underline-offset:3px}
+body[data-study] .brief-choice h2{margin-bottom:6px}
+/* A timetable with a single time estimate in its margin. */
+body[data-study] .overview{grid-template-columns:minmax(0,1fr) minmax(235px,265px);gap:7%}
+body[data-study] .overview h1{font-size:clamp(34px,4vw,52px)}
+body[data-study] .timebox{background:none;border-top:2px solid var(--green);padding:12px 0;border-radius:0}
+.timebox strong{font:400 40px/1.4 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+body[data-study] .meter{border-radius:0;height:4px;background:var(--line)}
+body[data-study] .strip{gap:10px 18px}
+body[data-study] .strip button{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 0 12px;font-weight:500;overflow-wrap:anywhere}
+body[data-study] .strip button[aria-pressed=true]{background:none;color:var(--green);box-shadow:inset 0 -3px 0 var(--green);border-color:var(--green)}
+body[data-study] .strip button[aria-pressed=true] small{color:var(--green)}
+body[data-study] .strip button:hover{background:var(--quiet)}
+body[data-study] .day{padding-block:17px}
+body[data-study] .day .check,body[data-study] .day .plain{color:var(--green)}
+body[data-study] .printgroup>h3{font-weight:500;font-size:15px;padding:8px 0;color:var(--muted)}
+body[data-study] .calendar-panel{border:none;border-block:1px solid var(--line);background:none;padding:11px 0;border-radius:0;margin-top:20px}
+body[data-study] .schedule-panel>.actions>.alt{padding-inline:0;border:0;text-decoration:underline;text-underline-offset:4px;color:var(--green)}
+/* Keep the step rail and learner record readable without status tiles. */
+.lesson .rail button:not(.plain){border-radius:0;padding-inline:6px;min-height:46px;overflow-wrap:anywhere}
+.lesson .rail button[aria-current]{background:none;box-shadow:inset 3px 0 0 var(--green)}
+.lesson .rail i,.lesson .rail button[aria-current] i{border:0;font-style:normal;color:inherit;background:none;flex:none;font-size:14px}
+.lesson .rail button[aria-current] span:first-of-type{text-decoration:underline;text-underline-offset:4px}
+.lesson .rail button:disabled{color:var(--muted);opacity:1}
+.lesson .rail .plain{padding-left:0}
+body[data-study] :is(.confidence button,.panel .choice,.feedback,.tutorCard,.teach-result,.map-focus,.teach-recommend,.recall-note,.checklist label,.teach-pref,.teach-track,.teach-track span,.status,.output){border-radius:3px}
+body[data-study] .confidence button{min-height:42px;border-color:var(--rule)}
+body[data-study] .mock-session{box-shadow:none;border-radius:0;border:0;background:none}
+body[data-study] .mock-session :is(.mock-summary,.mock-choice,.mock-timing,.mock-clock,.mock-track span){border-radius:3px}
+body[data-study] .mock-session .mock-choice{border-color:var(--rule)}
+body[data-study] input:not([type=range],[type=radio],[type=checkbox]),body[data-study] textarea{border-radius:3px;border-color:var(--rule)}
+body[data-study] .teach-track{background:var(--line)}
+body[data-study] :is(.recall-panel,.teaching-progress,.profile-layout aside,.profile-note,.profile-next){padding:18px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+body[data-study] .retention-stats>div{border-radius:0}
+body[data-study] .totals{gap:0;border-block:1px solid var(--line);margin:24px 0}
+body[data-study] .total{padding:16px 0;min-width:0;background:none;border-radius:0}
+body[data-study] .total strong{font:400 clamp(22px,3.1vw,40px)/1.26 var(--display);letter-spacing:-.045em;overflow-wrap:anywhere}
+body[data-study] .total small{color:var(--muted);overflow-wrap:anywhere}
+body[data-study] .entry .num{width:auto;border-radius:0;background:none;color:var(--muted);font-size:14px}
+body[data-study] .entry .num.now{color:var(--green);box-shadow:inset 0 -2px 0 var(--green)}
+body[data-study] .entry .num.done{color:var(--green)}
+body[data-study] .entry .btn.alt{border:none;color:var(--green);padding-inline:0;text-decoration:underline;text-underline-offset:4px}
+body[data-study] #view[data-page=history]{max-width:950px}
+body[data-study] #view[data-page=history]>h1{font-size:clamp(34px,4.4vw,55px)}
+body[data-study] .next-lesson{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:6px 35px;background:none;border:0;padding:10px 0}
+.next-lesson strong{font:500 clamp(21px,2vw,26px)/1.25 var(--display);letter-spacing:-.025em}
+.next-lesson p{grid-column:1;margin:0}
+.next-lesson .actions{grid-column:2;grid-row:1/span 3;margin:0}
+body[data-study] :is(.profile-brief,.map-flow){border-color:var(--line)}
+body[data-study] :focus-visible:not(h1,h2){outline-color:var(--green);outline-offset:3px}
+body[data-study] .tutorCard :focus-visible{outline-color:var(--sun)}
+@media(max-width:850px){
+  body[data-study] .hero{gap:24px 30px}
+  body[data-study] .overview{gap:22px}
+}
+@media(max-width:690px){
+  body[data-study] .hero,body[data-study] .overview,body[data-study] .next-lesson{grid-template-columns:minmax(0,1fr)}
+  body[data-study] .hero{gap:20px;padding:6px 0}
+  body[data-study] .hero .stats{font-size:13px;margin-top:10px}
+  body[data-study] .hero .cover-copy h1{font-size:clamp(32px,8.9vw,44px)}
+  body[data-study] .cover-copy>.lead{font-size:16px;margin-top:12px}
+  body[data-study] .hero-start .bookplate{max-height:100px;margin-bottom:15px}
+  body[data-study] .hero:has(.brief-choice) .bookplate{display:none}
+  body[data-study] .hero-start h2{margin-bottom:7px}
+  body[data-study] .hero-start .actions{margin-top:15px}
+  body[data-study] .hero-start li{padding:11px 0}
+  body[data-study] .brief-choice{margin-top:15px;padding-top:14px}
+  body[data-study] .brief-choice .choice{padding:11px 0;font-size:15px}
+  body[data-study] .bookplate{margin-bottom:10px}
+  body[data-study] .strip{gap:10px}
+  body[data-study] .strip button{min-width:85px}
+  body[data-study] .timebox{padding-bottom:0}
+  body[data-study] .total{padding:11px 6px 11px 0}
+  body[data-study] .total small{letter-spacing:0;font-size:11px}
+  body[data-study] .next-lesson .actions{grid-column:1;grid-row:auto;margin-top:8px}
+  body[data-study] .lesson .rail h3{font-size:16px}
+  body[data-study] .brand{font-size:19px;gap:7px}
+  body[data-study] nav{gap:16px}
+  body[data-study] nav button{min-height:44px;font-size:14px}
+  body[data-study] header{padding:10px 0 4px;gap:0}
+  body[data-study] .panel h1{font-size:clamp(30px,7vw,40px)}
+  body[data-study] .entry{gap:4px 10px}
+  body[data-study] .entry .btn.alt{padding-block:7px;min-height:42px}
+}
+@media(max-width:470px){
+  body[data-study] header{justify-content:flex-start}
+  body[data-study] nav{gap:5px}
+}
+@media print{
+  @page{margin:15mm}
+  body[data-study]{--page:white;--ink:#171717;--green:#222;--line:#999;--muted:#444;--pale:#eee;background:white;font-size:11pt}
+  body[data-study] main{padding:0;width:100%}
+  body[data-study] :is(header,footer,.rail,.actions,.btn,.plain,button:not(.choice,.atlas-row),#saveAlert,#liveStatus,.profile,.profile-brief,.profile-layout,.memory-page,.tutorCard,.schedule-panel,.calendar-panel,.strip,.bookplate,.schedule-editor,.private,.output,.worked,.teach-preview){display:none}
+  /* A classroom handout should not include saved responses, assessment keys or private reviews. */
+  body[data-study] #view[data-page=history]>*,
+  body[data-study] .lesson :is(.feedback,.confidence,.checklist,.reviewnote),
+  body[data-study] :is(.mock-debrief,.mock-head,.mock-track,.mock-timing,.mock-clock,.profile){display:none}
+  body[data-study] :is(.mock-session:has(.mock-debrief),#view[data-page=history])::before{content:"Study Plan · Private record omitted. Open Plan to print the schedule or a lesson to print the current exercise.";display:block}
+  body[data-study] .atlas button.atlas-row{display:grid}
+  body[data-study] .atlas .atlas-pin{display:grid}
+  body[data-study] .atlas-compare select{display:block}
+  body[data-study] .hero,body[data-study] .overview,body[data-study] .lesson{display:block}
+  body[data-study] .overview .timebox{border-top:0;margin:10px 0}
+  body[data-study] .overview .timebox strong{font-size:20pt}
+  body[data-study] .printgroup{break-inside:auto}
+  body[data-study] .printgroup>h3{break-after:avoid;color:black;font-weight:700}
+  body[data-study] .day{break-inside:avoid;grid-template-columns:16% 1fr 1.6fr;padding:9px 0;gap:12px}
+  body[data-study] .day .check{display:none}
+  body[data-study] .day p{grid-column:auto;font-size:10pt}
+  body[data-study] h1,body[data-study] .hero .cover-copy h1,body[data-study] .overview h1{font-size:28pt}
+  body[data-study] :is(pre,.program,.program .string,.program .number,.choice){background:white;color:black}
+  body[data-study] :is(.lesson .choice,.lesson .choice.selected,.lesson .choice[aria-pressed=true],.mock-input .mock-choice:has(:checked)){background:none;color:black;box-shadow:none;border-color:#888}
+  body[data-study] :is(.program,.phrasebook,.atlas,.explorer,.visual-study){break-inside:avoid}
+  body[data-study] :is(textarea,input:not([type=range])){visibility:hidden}
+  body[data-study] label:has(textarea),body[data-study] label:has(input:not([type])){border-bottom:1px solid #999}
+}

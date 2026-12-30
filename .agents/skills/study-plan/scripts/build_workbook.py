@@ -105,6 +105,19 @@ def validate_teaching_options(step, visuals=None):
         examples.add(content)
 
 
+def validate_rehearsal(step):
+    """Voice is an optional aid to a self-assessment, never another answer type."""
+    spec = step["rehearsal"]
+    require(step["kind"] == "practice" and isinstance(spec, dict)
+            and set(spec) == {"textPrompt", "seconds"},
+            "Only practice steps can offer rehearsal with textPrompt and seconds")
+    strings(spec, "textPrompt")
+    require(len(spec["textPrompt"]) <= 360, "Keep the rehearsal text prompt within 360 characters")
+    available = step["minutes"] - step.get("teaching", {}).get("minutes", 0)
+    require(positive(spec["seconds"]) and 5 <= spec["seconds"] <= min(120, 30 * available),
+            "Use 5–120 seconds per rehearsal and reserve time for playback within the step")
+
+
 def validate_step(step, objectives=frozenset(), visuals=None):
     strings(step, "kind label title prompt", "skill code revisit")
     require(positive(step.get("minutes")), "Step minutes must be a positive integer")
@@ -116,6 +129,8 @@ def validate_step(step, objectives=frozenset(), visuals=None):
         require("objectiveId" not in step, "Only checks with course objectives may use objectiveId")
     if "teaching" in step:
         validate_teaching_options(step, visuals)
+    if "rehearsal" in step:
+        validate_rehearsal(step)
     if "visual" in step:
         require(kind == "trace" and "figure" not in step,
                 "Use visual only on a trace without a legacy figure")
@@ -571,6 +586,14 @@ def render(course):
                              ("/*__MOCK_CODE__*/", "mock-practice.js"),
                              ("/*__MOCK_CSS__*/", "mock-practice.css")):
         page = page.replace(marker, (template.parent / filename).read_text(encoding="utf-8"))
+    # Only workbooks with a rehearsal need recorder code or local media playback.
+    voice = '"rehearsal":' in data
+    page = page.replace("/*__VOICE_CODE__*/", (template.parent / "voice.js").read_text(encoding="utf-8")
+                        if voice else "const voicePractice = null;")
+    page = page.replace("/*__VOICE_CSS__*/", (template.parent / "voice.css").read_text(encoding="utf-8")
+                        if voice else "")
+    if voice:
+        page = page.replace("default-src 'none';", "default-src 'none'; media-src blob:;", 1)
     # Keep plain workbooks small. Insert both data sets in one pass so literal
     # placeholder strings in labels, examples or formulas cannot change markup.
     js, css = visual_assets(visuals)

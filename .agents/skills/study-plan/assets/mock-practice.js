@@ -158,7 +158,8 @@ function mockQuestion(root,entry,unit,questions,heading){
     }),'plain');
   }else{
     const spoken=task.kind==='practice',key=spoken?'response':'input';
-    const label=add(form,'label','',spoken?'Your reply':task.field||'Your answer');
+    if(task.rehearsal)voicePractice?.offer(form,task.rehearsal,deadline);
+    const label=add(form,'label','',task.rehearsal?'Written reply · required to submit this answer':spoken?'Your reply':task.field||'Your answer');
     const input=add(label,spoken?'textarea':'input');
     input.id='mockResponse';
     input.setAttribute('aria-describedby',prompt.id);

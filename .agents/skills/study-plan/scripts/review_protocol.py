@@ -7,7 +7,7 @@ checks lesson semantics and the evidence revision before applying any result.
 import json
 from pathlib import Path
 
-from build_workbook import validate_teaching_options
+from build_workbook import validate_rehearsal, validate_teaching_options
 from visual_engine import VisualBook
 
 
@@ -83,6 +83,8 @@ def schema(adapt, objectives=(), claims=(), adaptation=None, required_mode=None,
         answer = dict(answers=array(string), hint=string, success=string, retry=string)
         variants = [
             step("practice", criteria=array(string), hint=string),
+            step("practice", criteria=array(string), hint=string,
+                 rehearsal=obj(seconds=integer, textPrompt=string)),
             step("choice", **choice),
             step("trace", lines=array(array(string))),
             step("trace", lines=array(array(string)), visual=visual),
@@ -367,6 +369,9 @@ Practice uses observable self-check criteria. Each choice needs >=2 choices, a z
 index and one feedback string per choice. Trace lines are arrays of exactly three strings
 (action, explanation, result). Each answer needs accepted strings for an unambiguous short answer.
 For free responses use practice plus a specific reflection rubric. Avoid placeholders.
+For a spoken task, practice can include rehearsal with a textPrompt (up to 360 characters)
+and 5–120 seconds, at most 30 per practice minute. Recording is optional and never shared.
+Only written work and self-reports are available. Never claim to have heard speech.
 
 Use visual in an ungraded trace of 1-12 lines or a visual teaching option where offered.
 Ask for a prediction, a change and an explanation. Keep a text alternative. Omit visual if words
@@ -476,6 +481,8 @@ def decode_response(info, raw, *, request_id=None):
             visuals = VisualBook()
             trial = False
             for step in draft["next"]["steps"]:
+                if "rehearsal" in step:
+                    validate_rehearsal(step)
                 if "visual" in step:
                     visuals.include(step["visual"], len(step["lines"]))
                 if "teaching" in step:

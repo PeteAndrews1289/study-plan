@@ -8,7 +8,7 @@ import stat
 import sys
 import tempfile
 
-VERSION = "0.5.0-dev"
+VERSION = "0.5.0"
 ROOT = Path(__file__).resolve().parent
 SKILL = Path(".agents/skills/study-plan")
 EXAMPLES = ("python-with-ai", "drawing", "spanish", "ang-cyber-board", "market", "storytelling", "pluto", "ratios",
@@ -38,6 +38,8 @@ FILES = (
     "assets/lesson-design.css",
     "assets/mock-practice.js",
     "assets/mock-practice.css",
+    "assets/voice.js",
+    "assets/voice.css",
     "assets/recall.js",
     "assets/retention.js",
     "references/local-tutor.md",

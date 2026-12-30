@@ -86,6 +86,33 @@ Older traces can use one optional `figure` instead. Choose it only when the figu
 
 To record a prediction, use a separate check or a diagnostic probe before revealing the model. An informal prediction in the trace prompt is fine for ungraded exploration. For legacy figures, supply only the listed names. The workbook saves the revealed step. Slider positions and phrase visibility are temporary and supply no assessment evidence. Existing tutor responses can use plain trace rows without new fields.
 
+## Offer a spoken rehearsal
+
+Use this option when the task involves delivering words aloud. The same structure works for a language exchange, a board briefing or a story. Start with a regular `practice` step. Add `rehearsal` only when playback would help. Leave the learner free to speak without recording or prepare a written reply.
+
+```json
+{
+  "kind": "practice", "label": "Rehearse", "minutes": 2,
+  "objectiveId": "handoff", "title": "The next shift",
+  "prompt": "A museum opens in ten minutes. A sign is missing and Ari has the spare. Ask the next volunteer to help.",
+  "rehearsal": {
+    "seconds": 30,
+    "textPrompt": "You can write the request you would make to the volunteer."
+  },
+  "hint": "Name the missing item, who has it and when you need it.",
+  "criteria": [
+    "I made a specific request and gave a deadline.",
+    "I named who has the spare sign.",
+    "I delivered the request aloud."
+  ]
+}
+```
+
+- Define the corresponding objective or omit `objectiveId` in a course with no objectives. The `rehearsal` object takes exactly two fields. Choose 5–120 whole seconds per take, at most 30 seconds per minute of practice after subtracting any teaching time. Reserve enough time for preparation, playback, the self-check and any permitted retake. Write one short `textPrompt` of up to 360 characters that offers a written route without giving away the answer.
+- Supply observable criteria that distinguish content from delivery. With text alone, assess the content and leave the spoken part untested. No recording, playback or reported check can establish that a listener understood the reply.
+- Only **Record** requests microphone access. Audio stays in memory during the exercise. **Stop recording** releases the microphone and offers playback. **Discard take** deletes it. Leaving or hiding the step or reloading also discards the take. If the browser cannot record, the learner can still speak privately or type. Save only material appropriate for the review.
+- The workbook retains written work and self-ratings through the normal practice record. In a mock, have the learner type the reply to submit. Audio alone leaves the question blank. Rehearsing does not pause the mock timer. Keep the written prompt neutral until debrief.
+
 ## Build a mock session
 
 Use a mock for independent practice after the learner understands the task. Keep any worked example in an earlier lesson. A single-lesson rehearsal can start directly with the brief. Use only self-contained questions with practice criteria in this version.

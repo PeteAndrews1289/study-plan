@@ -2,7 +2,7 @@
 name: study-plan
 license: MIT
 metadata:
-  version: "0.5.0-dev"
+  version: "0.5.0"
 description: "Turn a topic, goal or supplied materials into a personal study plan with timed lessons, interactive diagrams, practice and independent checks. Use for self-study in any field, mixed-subject board or exam prep, finding or refreshing reliable study resources, creating or resuming a workbook, correcting a learner profile, carrying selected preferences between courses and reviewing lesson work. Skip simple fact questions and classroom administration."
 ---
 
@@ -75,6 +75,8 @@ Each block sums the activities for one slot in order. Use 0 for an unused slot. 
 - When the learner asks for live coaching, start with one prompt, wait for an attempt, then give targeted feedback and a new try. Keep future answers hidden. When they ask for a plan only, deliver the plan without requiring a live quiz.
 - Give a next step for both success and difficulty within the same budget. Record the distinction between seen, completed with help and demonstrated independently. Never mark unattempted work complete.
 - For an interactive, visual or ongoing course with progress tracking, use the [workbook guide](references/workbook.md) when local files and Python are available. Keep one workbook per course and include the lessons for every scheduled session. Base the next activity on what the learner did, including help used. For art, languages, writing, sports and other performances, name observable criteria and keep self-assessment separate from objectively checked answers.
+
+For a spoken task, offer [private rehearsal](references/workbook.md#offer-a-spoken-rehearsal) inside an existing practice step. Keep a written option. The workbook can play a take back to the learner, then discards it. The tutor receives no audio and must leave speaking quality unverified.
 
 ## Run a mock exam or interview
 
