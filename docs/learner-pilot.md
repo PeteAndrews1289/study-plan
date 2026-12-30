@@ -6,6 +6,12 @@ Participation in this pilot does not enroll anyone in the [separate equal-time s
 
 Watch each volunteer separately. Can they reach the first exercise without coaching and explain why the workbook chose it? This tests usability. Measuring learning requires a [separate study with fresh tasks](../RESEARCH.md#how-to-test-the-promise).
 
+## Use the facilitator guide
+
+Open [the guide](../tools/first_use.html) from the extracted project on a separate screen. You can also print a blank one-page sheet. The guide never sees the learner’s answers. Mark the first submission or skip, any directions from you and the first exercise when you see it. A correction to the exercise name keeps the time. Select **Still looking** to reset that mark.
+
+**Finish the visit** shows one private observation. Transfer only the agreed notes to your own private record. Record the device and what confused the learner separately. **Clear this visit** resets the page and both permissions. Reloading also clears the observation. If a learner changes their mind about a public summary, update your private record and remove their contribution from any draft. If they withdraw from the session, delete their notes.
+
 ## Invite and ask permission
 
 > Could you try the first few minutes of a shopping lesson and tell me where the workbook gets confusing? I’m testing the workbook. Your math score doesn’t matter. You can skip anything or stop at any time.

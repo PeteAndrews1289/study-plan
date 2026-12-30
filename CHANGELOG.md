@@ -12,6 +12,7 @@
 - Predict the next adjustment in the [five-minute print shop](examples/press.html). The same illustration format now works for a changing cast and a two-color proof.
 - Try the original telescope and film projector covers in the downloaded astronomy and editing workbooks. Public demos follow the regular release.
 - Rehearse an edited first lesson from both archives. Carry forward v0.7.6’s improvements to restoring work, printing exercises and correcting a tutor.
+- Try the [first-use guide](docs/learner-pilot.md#use-the-facilitator-guide) with a consenting volunteer. Time the first exercise, record directions separately from hints and print a blank observation sheet.
 - Keep session times and exclusion reasons private. Withhold uncommon score combinations and small changes in follow-up coverage in public drafts. If you tried a previous preview, keep any old report private and regenerate it before review.
 - Watch for a 15-second reminder before each time limit. Run `python tools/learning_study.py validate ../comparison` to check the records before preparing a scorer sheet.
 - Report [immediate check time](docs/learning-study.md#interpret-the-results) only when the clock recorded a check. Preserve unfinished sessions and the full time spent.

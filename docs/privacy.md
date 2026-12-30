@@ -66,6 +66,8 @@ Review the actual print preview. Older workbooks could show which option you sel
 
 ## If you volunteer for a study
 
-Ordinary workbook use does not enroll anyone. A [facilitated study](learning-study.md) needs separate consent, private files and an agreed deletion date. The timer keeps observations in the tab for manual transfer. The scoring desk reads a selected private sheet and saves edits only when the scorer downloads a copy. A coded answer can still identify its author. Organizers must remove identifying details before sharing with the agreed scorer.
+Ordinary workbook use does not enroll anyone. The [first-use guide](learner-pilot.md) keeps one observation and two permissions in the current tab. Its printout is always blank. Clearing the visit cannot remove a note the facilitator copied by hand.
+
+A [facilitated study](learning-study.md) needs separate consent, private files and an agreed deletion date. The timer keeps observations in the tab for manual transfer. The scoring desk reads a selected private sheet and saves edits only when the scorer downloads a copy. A coded answer can still identify its author. Organizers must remove identifying details before sharing with the agreed scorer.
 
 Permission to publish combined results is a separate choice, off by default. The public report command prints a draft locally. It does not publish it. Ask the organizer how to withdraw using your private number and what happens to copies already shared. The [session script](study-session.md) covers these decisions.

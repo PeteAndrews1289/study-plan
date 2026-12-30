@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>At the market · First use · Study Plan</title>
+<style>
+:root{--leaf:#115940;--ink:#18372f;--line:#b3bead;--rust:#9f361c;--page:#fbf8ed;--muted:#506459}
+*{box-sizing:border-box}
+body{width:min(91%,1000px);margin:auto;color:var(--ink);background:var(--page);font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+[hidden],#paper{display:none!important}
+header,.brand,.bar,footer,.line,dt,dd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:22px 0 18px;border-bottom:2px solid var(--ink)}
+.brand{font:bold 24px Georgia,serif;letter-spacing:-.9px;gap:8px}
+.brand svg{width:28px;color:var(--leaf)}
+p,h1,h2,h3,dl,dd,ol,fieldset{margin:0}
+fieldset{min-width:0;border:none;padding:0}
+h1,h2{font:400 clamp(42px,5.5vw,65px)/1 Georgia,serif;letter-spacing:-.047em;text-wrap:balance;margin-bottom:16px}
+h2{font-size:clamp(31px,3vw,41px);line-height:1.1}
+h3{font-size:17px;margin:14px 0 4px}
+.label,.when,.clock,dd,output{font:500 13px/1.45 ui-monospace,Consolas,monospace;color:var(--rust);font-variant-numeric:tabular-nums}
+.label,.when{text-transform:uppercase;letter-spacing:.08em}
+.when{display:block;margin:0 0 14px}
+.spread{display:grid;grid-template-columns:minmax(0,1.07fr) minmax(0,1fr);gap:8%;padding:40px 0 26px}
+em{color:var(--leaf)}
+aside{border-top:1px solid var(--ink);padding-top:18px}
+.intro{font-size:18px;max-width:42ch}
+.note,footer{font-size:14px;color:var(--muted)}
+.note{margin:12px 0}
+.print{max-width:100%;width:380px;display:block;margin-top:26px}
+blockquote{margin:0 0 20px;border-left:3px solid var(--rust);padding-left:17px;font:21px/1.4 Georgia,serif}
+label{padding:12px 0;border-top:1px solid var(--line);display:block}
+label.check{display:flex;gap:12px;align-items:flex-start}
+input,button,select,summary{cursor:pointer;accent-color:var(--leaf)}
+input{margin:3px 0 0;width:19px;height:19px;flex:none}
+button,select{min-height:45px;font:600 16px/1.35 system-ui,sans-serif;color:var(--leaf);background:none;border:0;padding:8px 0;text-decoration:underline;text-underline-offset:4px;text-align:left}
+button:hover,summary:hover{text-decoration-thickness:2px}
+select{width:100%;color:var(--ink);border:1px solid var(--muted);padding:10px 8px;margin-top:7px;text-decoration:none}
+option{background:var(--page)}
+button.primary{background:var(--leaf);color:white;text-decoration:none;padding:13px 18px;border-radius:2px}
+button.primary:enabled:hover{background:var(--ink)}
+button:disabled{cursor:default;color:var(--page);background:#586c62}
+:focus-visible{outline:3px solid var(--rust);outline-offset:4px}
+:focus:not(:focus-visible),[tabindex="-1"]:focus{outline:none}
+.bar{border-block:1px solid var(--ink);padding:12px 0;margin:0 0 20px;flex-wrap:wrap}
+.clock{color:var(--ink);font-size:38px;line-height:1}
+#cue{font-weight:650;max-width:23ch;color:var(--rust)}
+#observe .when{margin:17px 0 4px}
+ol{padding-left:21px}
+li{margin-bottom:7px}
+li::marker{color:var(--rust)}
+.line{border-top:1px solid var(--line)}
+output{white-space:nowrap}
+.actions{margin-top:8px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;border-bottom:1px solid var(--line)}
+dt,dd{border-top:1px solid var(--line);padding:10px 0}
+dd{color:var(--ink);justify-content:flex-end;font-size:15px}
+footer{border-top:1px solid var(--ink);padding:10px 0 24px;flex-wrap:wrap}
+dialog{background:var(--page);color:var(--ink);border:2px solid var(--ink);width:min(90%,410px);padding:24px}
+dialog::backdrop{background:#1629209c}
+#discard{color:var(--rust)}
+#summary strong{display:block;margin-bottom:12px}
+#summary p{margin-bottom:14px}
+@media(max-width:740px){
+  .spread{grid-template-columns:minmax(0,1fr);gap:24px;padding:22px 0}
+  header{padding:16px 0}
+  .brand{font-size:21px}
+  .label{font-size:12px}
+  .print{width:210px;margin:12px auto 0}
+  #observe aside{grid-row:1;border:0;padding-top:0}
+  #cue{max-width:19ch;font-size:14px}
+  .clock{font-size:31px}
+  .when{margin-bottom:9px}
+  blockquote{font-size:19px}
+  .intro{font-size:16px}
+}
+@media print{
+  @page{margin:17mm}
+  body{color:black;background:white;width:auto;font:11pt/1.4 system-ui,sans-serif}
+  body>*{display:none!important}
+  #paper{display:block!important}
+  h1{font-size:28pt}
+  #paper p{margin:12pt 0;border-bottom:1px solid #999;padding-bottom:8pt}
+  #paper p.space{padding-bottom:38pt}
+}
+</style>
+<body>
+<header>
+  <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" viewBox="0 0 35 31" fill="currentColor"><path fill-rule="evenodd" d="M1 7H9V30H1ZM2.5 10.1H7.5V11.9H2.5ZM11 1H19V30H11ZM12.5 5.1H17.5V6.9H12.5ZM12.5 23.1H17.5V24.9H12.5ZM21 7L28 5 35 28 28 30ZM24 12L28.6 10.7 29.1 12.4 24.5 13.7ZM27.3 23.4L32 22.1 32.5 23.8 27.8 25.1Z"/></svg>Study Plan</div>
+  <span class="label">First use</span>
+</header>
+<main>
+<form autocomplete="off" id="sheet">
+<section id="intro" class="spread">
+  <div>
+    <span class="when">10 minutes · Facilitator guide</span>
+    <h1>A first visit to <em>the market</em></h1>
+    <p class="intro">Watch one person find the first exercise. Can they tell you why the workbook chose it?</p>
+    <svg class="print" aria-hidden="true" viewBox="0 -17 424 179">
+      <defs>
+        <pattern id="mesh" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.6" cy="1.6" r=".88" fill="#17372d" opacity=".46"/></pattern>
+        <g id="fruit" stroke="#6b331c" stroke-width="2">
+          <path fill="#ffae53" d="M0 -26 C-26 -46 -48 2 -21 25 Q-9 34 4 35 C51 23 44 -44 0 -26Z"/>
+          <path fill="#df5e36" stroke="none" d="M3 -25 Q-24 -4 -16 29 C43 52 54 -44 3 -25Z"/>
+          <path fill="url(#mesh)" stroke="none" d="M3 -25 Q-24 -4 -16 29 C43 52 54 -44 3 -25Z"/>
+          <path fill="none" d="M-3 -36 Q-2 -21 13 -7 T6 29"/>
+          <path fill="#115940" stroke="#18372f" d="M-1 -30 Q-33 -56 -48 -26 Q-24 -18 -1 -30Z"/>
+          <path fill="none" stroke="#efdc9f" stroke-width="1" d="M-6 -31 Q-33 -35 -39 -29"/>
+        </g>
+      </defs>
+      <path d="M6 135L60 88 262 82 408 120 365 144 59 156Z" fill="url(#mesh)"/>
+      <use href="#fruit" transform="translate(238 90) rotate(15) scale(1.25)"/>
+      <use href="#fruit" transform="translate(307 54) rotate(52) scale(1.15)"/>
+      <use href="#fruit" transform="translate(337 96) rotate(-34)"/>
+      <use href="#fruit" transform="translate(383 78) rotate(75) scale(.94)"/>
+      <g transform="translate(28 32) rotate(-7 94 44)" stroke="#18372f" stroke-width="2">
+        <path fill="#1b4d38" d="M6 9H212V103H6Z"/>
+        <path fill="#fff5d7" d="M0 0H206V95H0Z"/>
+        <path fill="none" stroke-dasharray="3 4" d="M167 0V95"/>
+        <path fill="#df5e36" d="M177 18h17v17h-17zM177 40h17v17h-17zM177 62h17v17h-17z"/>
+        <text x="82" y="26" stroke="none" fill="#18372f" font-family="monospace" font-size="14" text-anchor="middle" letter-spacing="2">4 PEACHES</text>
+        <text x="82" y="77" stroke="none" fill="#18372f" font-family="Georgia,serif" font-size="50" font-style="italic" text-anchor="middle">$3.20</text>
+      </g>
+    </svg>
+    <p class="note">Keep this guide on your own screen. Give the learner a separate private window with <b>examples/market.html</b>. Close all private windows after each session.</p>
+  </div>
+  <aside>
+    <span class="when">Before taking notes</span>
+    <blockquote>“Would you try a shopping lesson? I’m testing the workbook. You can skip anything or stop at any time.”</blockquote>
+    <p class="note">Explain where you will keep notes and when you will delete them. Ask each question separately. Mark only an explicit yes.</p>
+    <label class="check"><input id="consent" type="checkbox">May I take anonymous notes on timing and how you find the exercise, without recording you or collecting answers?</label>
+    <label class="check"><input id="publish" type="checkbox">May I include your experience in a public group summary? You can still take part if you decline.</label>
+    <p class="note">Start when the workbook appears. Nothing here is sent or saved automatically. Reloading clears the session.</p>
+    <button class="primary" type="button" id="start" disabled>Start the visit →</button>
+  </aside>
+</section>
+<section id="observe" class="spread" hidden>
+  <div>
+    <h2>Give one prompt at a time</h2>
+    <span class="when">First minute</span>
+    <p>“What do you think you can do here?”</p>
+    <span class="when">Up to seven minutes</span>
+    <ol>
+      <li>“You want to compare two bags of fruit. Show me how you’d start.”</li>
+      <li>“Work through the opening questions however you like. Stop when you reach the first exercise.”</li>
+      <li>“What do you think the workbook chose for you? What made you think that?”</li>
+    </ol>
+    <span class="when">Last three minutes</span>
+    <p>“Where, if anywhere, did you hesitate? What would you change first?”</p>
+    <p class="note">Keep the answer and any identifying details out of your notes. If the person withdraws, clear this visit and discard your notes.</p>
+  </div>
+  <aside>
+    <div class="bar">
+      <div id="clock" class="clock" role="timer" aria-label="Time elapsed" tabindex="-1">00:00</div>
+      <p id="cue" role="status"></p>
+    </div>
+    <div class="line"><button type="button" id="first">First answer or skip</button><output id="firstTime"></output></div>
+    <div class="line"><button type="button" id="help">I gave directions</button><output id="helpTime"></output></div>
+    <p class="note">A workbook hint is fine. If they pause, ask what they expected before you offer directions.</p>
+    <label>What help did they use?
+      <select id="aid">
+        <option>Not recorded</option><option>No in-book help</option><option>Hint</option><option>Skip or new learner</option><option>Hint and skip</option>
+      </select>
+    </label>
+    <label>First exercise reached <output id="routeTime"></output>
+      <select id="route">
+        <option value="">Still looking</option>
+        <option value="guided">Guided example</option>
+        <option value="practice">Focused practice</option>
+        <option value="challenge">New challenge</option>
+      </select>
+    </label>
+    <p class="note">Mark the first exercise after the opening questions. To reset its time, choose Still looking.</p>
+    <label class="check"><input id="explain" type="checkbox" disabled>They connected a choice they made to the practice they received.</label>
+    <button type="button" id="finish" class="primary">Finish the visit →</button>
+  </aside>
+</section>
+<section id="summary" hidden class="spread">
+  <div>
+    <span class="when">One visit · Private observation</span>
+    <h2 id="outcome" tabindex="-1"></h2>
+    <p id="reason"></p>
+    <strong id="permission"></strong>
+    <button type="button" id="revoke" hidden>Withdraw permission for the summary</button>
+    <p>Keep anonymous notes in your private study folder. Clear this tab before the next person.</p>
+    <p class="note">Record the device and any part that caused hesitation. Leave out names, quotes, screenshots and answers.</p>
+  </div>
+  <aside><span class="when">Observation sheet</span><dl id="observations"></dl></aside>
+</section>
+</form>
+</main>
+<footer>
+  <span>This tab only · No recording</span>
+  <button type="button" id="print">Print blank guide</button>
+  <button type="button" id="clear" hidden>Clear this visit</button>
+</footer>
+<dialog aria-labelledby="erase">
+  <h2 id="erase">Clear this visit?</h2>
+  <p>All observations and permissions in this tab will be lost.</p>
+  <div class="actions"><button type="button" id="keep" class="primary" autofocus>Keep the visit</button><button type="button" id="discard">Clear everything</button></div>
+</dialog>
+<section id="paper">
+  <h1>A first visit to the market</h1>
+  <b>Study Plan · First use · 10 minutes · Facilitator copy</b>
+  <p>Ask before starting. Explain how you use and delete anonymous notes. Anyone may skip a step or stop. Ask about publication separately.<br>
+  Agreed to notes ___ &nbsp; Agreed to public summary ___ &nbsp; Device type __________</p>
+  <p><b>First minute</b> &nbsp; Open the market lesson in a fresh private window. Start when it appears. “What do you think you can do here?”</p>
+  <p><b>Next six minutes</b> &nbsp; “You want to compare two bags of fruit. Show me how you’d start.” Then “Work through the opening questions however you like. Stop when you reach the first exercise.”</p>
+  <p>First answer or skip _______ &nbsp; Hint or skip _______ &nbsp; Directions at _______</p>
+  <p>First exercise ____________ at _______ &nbsp; Reached by 7 min without directions ___</p>
+  <p>“What do you think the workbook chose for you? What made you think that?”<br>Linked an action to the next exercise ___</p>
+  <p class="space"><b>Last three minutes</b> &nbsp; “Where, if anywhere, did you hesitate? What would you change first?” Record only the step and what made it difficult.</p>
+  <p>Total time ________ &nbsp; Leave unreached steps blank. Include unfinished visits.</p>
+  <b>Keep private. No names, answers or recordings. Close all private windows.</b>
+</section>
+<script>
+'use strict';
+const get=id=>document.getElementById(id);
+const dialog=document.querySelector('dialog');
+const text=(id,value)=>{if(get(id).textContent!==value)get(id).textContent=value};
+const show=id=>{
+  for(const section of ['intro','observe','summary'])get(section).hidden=section!==id;
+  get('clear').hidden=id==='intro';
+};
+function time(ms){
+  if(ms===null)return 'Unmarked';
+  const seconds=Math.ceil(ms/1000);
+  return [Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
+}
+let start,last,timer,badClock,first,help,reached,helpBefore;
+function tick(){
+  if(start===null)return;
+  const now=Date.now();
+  if(now<last)badClock=true;
+  last=Math.max(last,now);
+  const elapsed=last-start;
+  text('clock',time(Math.floor(elapsed/1000)*1000));
+  text('cue',badClock?'Check the clock':elapsed>=600000?'Finish the visit':
+    elapsed>=420000?'Ask about hesitation':elapsed>=60000?'Watch the first task':'First impressions');
+  return elapsed;
+}
+function reset(){
+  clearInterval(timer);
+  if(dialog.open)dialog.close();
+  start=first=help=reached=null;
+  badClock=helpBefore=false;
+  get('sheet').reset();
+  get('start').disabled=get('explain').disabled=true;
+  for(const name of ['cue','firstTime','helpTime','routeTime','outcome','reason','permission'])text(name,'');
+  get('observations').replaceChildren();
+  text('clock','00:00');
+  text('first','First answer or skip');
+  text('help','I gave directions');
+  show('intro');
+}
+get('consent').onchange=()=>{get('start').disabled=!get('consent').checked};
+get('start').onclick=()=>{
+  if(!get('consent').checked||start!==null)return;
+  start=last=Date.now();
+  show('observe');
+  tick();
+  timer=setInterval(tick,250);
+  get('clock').focus();
+  window.scrollTo(0,0);
+};
+get('first').onclick=()=>{
+  first=first===null?tick():null;
+  text('firstTime',first===null?'':time(first));
+  text('first',first===null?'First answer or skip':'Undo first mark');
+};
+get('help').onclick=()=>{
+  help=help===null?tick():null;
+  helpBefore=help!==null&&reached===null;
+  text('helpTime',help===null?'':time(help));
+  text('help',help===null?'I gave directions':'Undo directions');
+};
+get('route').onchange=()=>{
+  // Correcting the label preserves the original time. Clear it to take a new mark.
+  if(!get('route').value){
+    reached=null;
+    helpBefore=help!==null;
+    get('explain').checked=false;
+  }else if(reached===null)reached=tick();
+  get('explain').disabled=reached===null;
+  text('routeTime',reached===null?'':time(reached));
+};
+get('finish').onclick=()=>{
+  const end=tick();
+  clearInterval(timer);
+  start=null;
+  const outcome=badClock?'Verify the times':reached===null?'Did not reach an exercise':
+    reached>420000?'After seven minutes':helpBefore?'Needed directions':'Independent start';
+  text('outcome',outcome);
+  text('reason',badClock?'The clock changed. Check the observation before using it.':
+    outcome==='Independent start'?'The first exercise appeared by seven minutes without directions.':
+    'Keep this visit in the count, including any steps the learner did not reach.');
+  get('revoke').hidden=!get('publish').checked;
+  text('permission',get('publish').checked?'Group summary allowed. Check anonymity and permission again before sharing.':
+    'Keep private. Leave this visit out of any public summary.');
+  const rows=[
+    ['First answer or skip',time(first)],['Workbook help',get('aid').value],
+    ['Directions',help===null?'None':time(help)],
+    ['First exercise',reached===null?'Unreached':get('route').selectedOptions[0].text],
+    ['Reached at',time(reached)],['Explained choice',reached===null?'Unreached':get('explain').checked?'Yes':'Not observed'],
+    ['Elapsed time',time(end)]
+  ];
+  for(const [label,value] of rows){
+    const term=document.createElement('dt'),detail=document.createElement('dd');
+    term.textContent=label;detail.textContent=value;
+    get('observations').append(term,detail);
+  }
+  show('summary');
+  get('outcome').focus();
+  window.scrollTo(0,0);
+};
+get('revoke').onclick=()=>{
+  get('publish').checked=false;
+  get('revoke').hidden=true;
+  text('permission','Keep private. Remove this visit from any draft summary.');
+  get('outcome').focus();
+};
+get('clear').onclick=()=>dialog.showModal();
+get('keep').onclick=()=>dialog.close();
+get('discard').onclick=()=>{reset();get('consent').focus();window.scrollTo(0,0)};
+get('print').onclick=()=>window.print();
+window.addEventListener('focus',tick);
+document.addEventListener('visibilitychange',tick);
+window.addEventListener('pagehide',reset);
+window.addEventListener('pageshow',event=>{if(event.persisted)reset()});
+reset();
+</script>
+</body>
+</html>
