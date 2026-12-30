@@ -84,6 +84,35 @@ class AuthorBrowserTests(unittest.TestCase):
         self.click("Start lesson 2")
         self.assertEqual(page.inner_text(".panel .lead"), lesson["review" if retry else "advance"])
 
+    def test_reveal_only_renders_listed_parts_and_does_not_set_credit(self):
+        page = self.page
+        initial = page.locator(".bookplate [data-part]").evaluate_all("nodes=>nodes.map(e=>e.dataset.part)")
+        self.assertEqual(set(initial), {"fox", "cat"})
+        page.locator(".hero-start .btn").click()
+        for group in ({"fox"}, {"fox", "cat"}, {"cat", "light"}):
+            note = page.locator(".reveal-note")
+            picture = note.locator(".bookplate")
+            self.assertFalse(picture.is_visible())
+            note.locator("summary").press("Enter")
+            self.assertTrue(picture.is_visible())
+            self.assertEqual(picture.get_attribute("aria-hidden"), "true")
+            visible = picture.locator("[data-part]").evaluate_all("nodes=>nodes.map(e=>e.dataset.part)")
+            self.assertEqual(set(visible), group)
+            self.assertTrue(page.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+            page.emulate_media(media="print")
+            self.assertTrue(picture.is_hidden())
+            page.emulate_media(media="screen")
+            if "light" not in group:
+                self.click("Next step")
+        self.click("Continue")
+        self.assertEqual(page.locator(".panel .bookplate").count(), 0)
+        with page.expect_download() as download:
+            page.locator("#backup").click()
+        target = self.book.with_name("before-check.private.html")
+        download.value.save_as(target)
+        _, saved = read_saved(target.read_text(encoding="utf-8"))
+        self.assertFalse(saved["paths"][0]["log"][0]["attempts"][1]["tries"])
+
     def test_first_try_opens_a_new_case_and_a_rebuild_starts_clean(self):
         self.first_lesson(retry=False)
         # The same course ID and browser can hold two distinct private builds.

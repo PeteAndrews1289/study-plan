@@ -30,6 +30,7 @@ class LessonFigures(unittest.TestCase):
         drawing = dict(version=1, layers=layers)
         validate(dict(course, subject="weaving", illustration=drawing))
         for bad in (dict(drawing, version=True), dict(drawing, href="/a"), dict(drawing, layers=[]),
+                    dict(drawing, coverParts=["missing"]), dict(drawing, coverParts=[{}]),
                     dict(drawing, layers=layers*41)):
             with self.assertRaisesRegex(ValueError, "illustration"):
                 validate(dict(course, illustration=bad))
@@ -41,6 +42,25 @@ class LessonFigures(unittest.TestCase):
                       ["ink", path + " onload=anything"], ["ink", "M 5 9" + " L 0 5"*400]):
             with self.subTest(layer=str(layer)[:80]), self.assertRaisesRegex(ValueError, "illustration"):
                 validate(dict(course, illustration=dict(version=1, layers=[layer])))
+
+    def test_illustrated_reveals_need_a_supported_drawing_and_matching_rows(self):
+        course = json.loads((ROOT / ".agents/skills/study-plan/references/starter.json").read_text(encoding="utf-8"))
+        trace, choice = course["paths"][0]["lessons"][0]["steps"][:2]
+        trace["revealParts"] = [["fox"], ["fox", "cat"], ["cat", "light"]]
+        validate(course)
+        # Omit the entire optional drawing in a text-only copy.
+        art = course.pop("illustration")
+        validate(course)
+        course["illustration"] = art
+        for value in ([["fox"]], [["fox"], ["cat"], ["camel"]], [[], [], ["cat", "cat"]],
+                      "cat", [["cat"], [], [["fox"]]]):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "revealParts"):
+                trace["revealParts"] = value
+                validate(course)
+        trace.pop("revealParts")
+        choice["revealParts"] = [["fox"]]
+        with self.assertRaisesRegex(ValueError, "revealParts"):
+            validate(course)
 
     def test_plain_and_illustrated_traces(self):
         validate_step(self.trace)

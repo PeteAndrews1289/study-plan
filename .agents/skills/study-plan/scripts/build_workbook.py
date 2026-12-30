@@ -160,6 +160,15 @@ def validate_step(step, objectives=frozenset(), visuals=None):
         validate_rehearsal(step)
     if "documents" in step:
         validate_documents(step)
+    if "revealParts" in step:
+        frames = step["revealParts"]
+        require(kind == "trace" and step.get("reveal") == "on-request" and "figure" not in step
+                and isinstance(frames, list) and isinstance(step.get("lines"), list)
+                and len(frames) == len(step["lines"]), "Use one revealParts list per line in an on-request trace")
+        for names in frames:
+            require(isinstance(names, list) and len(names) <= 80
+                    and all(text(name) and len(name) <= 32 for name in names)
+                    and len(set(names)) == len(names), "Use distinct short names in each revealParts list")
     if "reveal" in step:
         require(kind == "trace" and step["reveal"] == "on-request"
                 and "visual" not in step and step.get("figure") in (None, "text-times-number"),
@@ -603,7 +612,7 @@ def validate_illustration(art):
         require(art in ("produce", "postcard", "art", "code", "language", "math", "interview", "story", "reading"),
                 "Choose a built-in illustration or draw a cover using layers")
         return
-    require(isinstance(art, dict) and set(art) == {"version", "layers"}
+    require(isinstance(art, dict) and set(art) - {"coverParts"} == {"version", "layers"}
             and type(art["version"]) is int and art["version"] == 1
             and isinstance(art["layers"], list) and 1 <= len(art["layers"]) <= 80,
             "Use illustration version 1 with 1 to 80 layers")
@@ -612,10 +621,13 @@ def validate_illustration(art):
     count = 0
     for index, layer in enumerate(art["layers"], 1):
         where = f"illustration layer {index}"
-        require(isinstance(layer, list) and 2 <= len(layer) <= 4, f"Use [fill, path, stroke, width] for {where}")
+        require(isinstance(layer, list) and 2 <= len(layer) <= 5, f"Use [fill, path, stroke, width, part] for {where}")
+        if len(layer) == 5:
+            require(text(layer[4]) and len(layer[4]) <= 32 and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", layer[4]),
+                    f"Use a short lowercase part name for {where}")
         fill, path = layer[:2]
         stroke = layer[2] if len(layer) >= 3 else "ink"
-        width = layer[3] if len(layer) == 4 else 1.7
+        width = layer[3] if len(layer) >= 4 else 1.7
         require(fill in inks + ("hatch", "dots") and stroke in inks and (fill, stroke) != ("none", "none"),
                 f"Choose visible paper inks for {where}")
         require(type(width) in (int, float) and 0.5 <= width <= 4, f"Use a width from 0.5 to 4 for {where}")
@@ -636,14 +648,20 @@ def validate_illustration(art):
             drawn = drawn or op in ("L", "Q", "C")
             i = end
         require(drawn, f"Draw at least one line or curve in {where}")
+    parts = {layer[4] for layer in art["layers"] if len(layer) == 5}
+    if "coverParts" in art:
+        selected = art["coverParts"]
+        require(isinstance(selected, list) and len(selected) <= len(parts)
+                and all(text(name) and name in parts for name in selected)
+                and len(selected) == len(set(selected)), "Choose distinct illustration part names in coverParts")
+    return parts
 
 
 def validate(course, *, visuals=None):
     if visuals is None:
         visuals = VisualBook()
     strings(course, "title request question rhythm", "subject lessonNote")
-    if "illustration" in course:
-        validate_illustration(course["illustration"])
+    parts = validate_illustration(course["illustration"]) if "illustration" in course else None
     identifier(course.get("id"))
     require(positive(course.get("version", 1)), "Version must be a positive integer")
     require(positive(course.get("limit")), "Specify a positive total minute limit")
@@ -665,6 +683,11 @@ def validate(course, *, visuals=None):
             require(path_id not in ids, f"Duplicate path id {path_id}")
             ids.add(path_id)
             validate_path(path, course["limit"], objectives, visuals)
+            if parts is not None:
+                frames = (frame for unit in path["lessons"] for _, tasks in activity_groups(unit)
+                          for task in tasks for frame in task.get("revealParts", []))
+                require(all(parts.issuperset(frame) for frame in frames),
+                        "Use known illustration part names in revealParts")
         except ValueError as exc:
             raise ValueError(f"Path {index + 1} — {exc}") from exc
     validate_sources(course)

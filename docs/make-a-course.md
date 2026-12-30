@@ -27,7 +27,7 @@ This writes `course.private.json`. Edit this copy or ask your assistant to do it
 | Course ID | Use a new ID for a new topic. Keep the ID for the same course. |
 | Goal, request and facts | What can the learner do without help by the end? |
 | Sessions and lessons | Keep one lesson per schedule row in the same order. Each minute counts once. |
-| Optional cover | Replace or remove the final `illustration` object. [Draw a cover](../.agents/skills/study-plan/references/workbook.md#draw-a-cover) or use the default. |
+| Optional cover | Replace or remove the final `illustration` object. [Draw a cover](../.agents/skills/study-plan/references/workbook.md#draw-a-cover) or use the default. Remove `revealParts` from the trace when you change the scene. |
 | First demonstration | Show a short case. Give the learner time to predict before showing the explanation. |
 | First check | Give each choice a useful reason. The first option is index zero. |
 | Next opening | Offer one smaller case after difficulty and one harder application after success. Both use the same reserved minute. |

@@ -118,6 +118,15 @@ This example draws a folded paper glider. Use the object below as the value of `
 
 Check the finished drawing at phone size and at full width. A learner who cannot see the cover should still be able to complete every task.
 
+### Reveal the result in a picture
+
+Use this when the learner loses track of what changed between steps. In the [paper theatre](starter.json), the learner predicts which puppets are on stage. The first explanation shows one puppet. The second shows both. In the last one, Fox has left and the light falls on Cat.
+
+1. Give the changing layers a fifth value, a part name such as `"fox"`. Use up to 32 lowercase letters, digits and single hyphens. Several layers can use the same name. Leave the background unnamed so it always shows.
+2. Set `"coverParts": ["fox", "cat"]` inside `illustration` to keep the spotlight off on the cover. The default shows all parts. Keep the solution off the cover.
+3. On a plain `trace` set `"reveal": "on-request"` and `"revealParts": [["fox"], ["fox", "cat"], ["cat", "light"]]`. List the visible parts once per line, in order, without duplicates. For an assembly lesson the three lists might instead be `["base"]`, `["base", "wheel"]` and `["base", "wheel", "cap"]`.
+4. Describe the same result in each line of text. If you remove the drawing, the explanations still work. If you replace it, update or remove `revealParts` too. Give the learner a different problem to solve without the picture. Revealing a step earns no credit.
+
 ## Let the learner predict before reading
 
 Use a `trace` for ungraded exploration. If the learner needs to predict an outcome, set `"reveal": "on-request"` on a plain trace. Each new line starts with its explanation and result closed. In a code lesson this keeps the output hidden until the learner has had a chance to trace the expression. Keep the solution out of the action, prompt and any example the learner can already see. Omit this option when an explanation is needed to begin.
