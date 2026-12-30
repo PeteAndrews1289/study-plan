@@ -133,6 +133,9 @@ function renderExplorer(parent,spec,frames,positions,measure){
       add(tr,'th','',String(v)).scope='row';
       row.forEach(n=>add(tr,'td','',n.toFixed(y.digits)));
     });
+    // The native disclosure stays under the reader's control. A paper copy
+    // always includes the measured values, even when that disclosure is shut.
+    add(body,'div','explorer-paper graph-paper').append(table.cloneNode(true));
     select(state[0]);
     return ()=>select(0);
   }
@@ -160,6 +163,16 @@ function renderExplorer(parent,spec,frames,positions,measure){
         select(pct.reduce((best,v,i)=>dist(i)<dist(best)?i:best,0));
       };
     }
+    const records=add(body,'ol','explorer-paper time-records');
+    events.forEach((event,i)=>{
+      const row=add(records,'li');
+      const when=add(row,'div');
+      add(when,'strong','',event.label);
+      if(unit&&i>0)add(when,'small','','+'+measure(frames[i][0],unit));
+      const entry=add(row,'div');
+      add(entry,'strong','',event.title);
+      add(entry,'p','',event.detail);
+    });
     const layout=add(body,'div','time-layout');
     const list=add(layout,'div','time-list');
     list.setAttribute('role','group');
@@ -206,6 +219,15 @@ function renderExplorer(parent,spec,frames,positions,measure){
     const {assumption,factors,outcomes,metrics}=spec;
     const initial=outcomes[frames[0][0]];
     add(body,'p','cause-assumption',assumption);
+    const worksheet=add(body,'div','explorer-paper cause-paper');
+    factors.forEach(factor=>{
+      const row=add(worksheet,'div');
+      add(row,'strong','',factor.label);
+      factor.options.forEach(option=>add(row,'span','',option));
+    });
+    (metrics.length?metrics.map(heading):['Predicted effect']).forEach(label=>{
+      add(worksheet,'p','',label);
+    });
     const choices=add(body,'div','cause-choices');
     const groups=factors.map((factor,i)=>{
       const group=add(choices,'fieldset');

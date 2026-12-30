@@ -98,8 +98,10 @@ footer{padding:13px 0 34px;gap:8px;flex-wrap:wrap}
   a:focus-visible{outline-color:Highlight}
 }
 @media print{
+  @page{margin:10mm}
   body{width:100%;color:black;background:white;font-size:11pt}
   header{padding:0 0 8pt}nav,footer,aside,.plate svg,.kicker,h1 svg{display:none}
+  header::after{content:"peteandrews1289.github.io/study-plan/";font:10pt/1.4 Consolas,monospace}
   .hero{display:flex;flex-direction:row;padding:12pt 0}
   .art{width:24%;margin:auto;print-color-adjust:exact}
   h1{font-size:31pt;margin:0 0 5pt}h1 br{display:none}.hero p,.begin a,.bar span{font-size:10pt}

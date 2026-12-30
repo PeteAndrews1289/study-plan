@@ -107,7 +107,30 @@ noscript p{margin:20px auto}
 }
 @media(max-height:690px){.intro{position:static}}
 @media(forced-colors:active){button.primary{border:1px solid ButtonText}}
-@media print{#draft,#result,.inkwell,header a:last-child,footer{display:none!important}main,.intro{display:block;position:static}body{width:100%}}
+.worksheet{display:none}
+@media print{
+  @page{margin:15mm}
+  #draft,#result,.intro>p,.kicker,header a:last-child,footer,noscript{display:none!important}
+  body{width:100%;font-size:10.5pt;color:#152a25;background:white}
+  main,.intro{display:block;position:static;padding:0}
+  header{padding:0 0 5pt}
+  header::after{content:"Blank worksheet";font:10pt/1.4 Consolas,monospace}
+  .brand{font-size:16pt;min-height:0}
+  .intro{display:flex;align-items:center;justify-content:space-between;gap:10pt;margin:12pt 0 6pt}
+  .inkwell{width:96pt;margin:0;print-color-adjust:exact}
+  h1{font-size:28pt;text-wrap:initial}
+  .worksheet{display:block}
+  .worksheet h2{font-size:15pt;letter-spacing:-.025em;margin:13pt 0 2pt}
+  .worksheet small{display:block;font-size:9.5pt}
+  .worksheet .lines::before,.worksheet .lines::after{content:"";display:block;height:18pt;border-bottom:1px solid #819288}
+  .worksheet table{border-collapse:collapse;width:100%;font-size:10pt}
+  .worksheet :is(td,th){text-align:left;border-bottom:1px solid #819288;padding:2pt 0;height:22pt}
+  .worksheet :is(td,th):first-child{width:42%}
+  .worksheet .route{display:inline-block;margin:5pt 14pt 0 0}
+  .worksheet .route::before{content:"";display:inline-block;width:9pt;height:9pt;border:1px solid;margin-right:6pt}
+  .worksheet .return{margin-top:17pt;padding-top:8pt;border-top:2px solid;font-size:10pt}
+  .worksheet strong{font:600 11pt/1.5 Consolas,monospace}
+}
 </style>
 </head>
 <body>
@@ -179,6 +202,29 @@ noscript p{margin:20px auto}
 </svg>
     <p class="privacy">This page keeps your entries in the tab. Nothing goes to an assistant until you share it. Leave out personal or restricted details.</p>
   </div>
+  <section class="worksheet" aria-label="Blank course worksheet">
+    <h2>What do you want to do on your own?</h2>
+    <small>Describe one task. How will you know you got it right?</small>
+    <div class="lines"></div>
+    <h2>What have you tried?</h2>
+    <small>Write down where you got stuck, or say you’re starting fresh.</small>
+    <div class="lines"></div>
+    <h2>When can you study?</h2>
+    <table>
+      <thead><tr><th>Day or time of day</th><th>Sessions</th><th>Minutes each</th><th>Total</th></tr></thead>
+      <tbody>
+        <tr><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td><td></td></tr>
+      </tbody>
+    </table>
+    <h2>What else should the tutor know?</h2>
+    <small>Include any deadline, materials or access needs. Leave out private details.</small>
+    <div class="lines"></div>
+    <h2>Where will you learn?</h2>
+    <span class="route">In a chat</span><span class="route">In a workbook with the skill, file access and Python</span>
+    <p class="return">Turn your notes into a request for your assistant at<br><strong>peteandrews1289.github.io/study-plan/plan.html</strong></p>
+  </section>
   <form id="draft" autocomplete="off" hidden>
     <label class="line" for="goal"><b>01</b>What do you want to do on your own?</label>
     <textarea required rows="2" maxlength="1200" id="goal" placeholder="For example, spot a mistake in Python code an AI wrote."></textarea>
