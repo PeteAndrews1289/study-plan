@@ -220,6 +220,13 @@ section,p,h3,summary,label,.trace strong,.feedback{overflow-wrap:anywhere}
 .report details{border-top:1px solid var(--line);padding-top:13px}
 .report .feedback>p{margin-top:8px}
 .report summary{overflow-wrap:anywhere}
+.report details.review-miss{margin:0;padding:0;border:0}
+.review-miss summary{padding:9px 0;min-height:44px}
+.review-miss[open]{margin-bottom:8px}
+.review-miss .annotated{border-left:2px solid var(--green);padding:2px 0 4px 16px;max-width:60ch}
+.review-miss .annotated p:first-child{font:400 20px/1.3 var(--display);margin-top:0}
+.review-miss bdi{white-space:pre-wrap}
+.review-miss .reference{font-weight:650}
 .reviewnote{margin:8px 0 14px;font-weight:500;color:var(--muted)}
 .trace strong{font-family:inherit}
 #saveAlert{width:min(1100px,91%);margin:14px auto 0;padding:12px 16px;background:#fff1d8;color:#402c1a;
@@ -1886,7 +1893,7 @@ function verdict(i){
   const slower=course.objectives&&log()[i].pace==='slower';
   const advance=!!ev.length&&!gaps.length&&log()[i].self==='ready'&&!slower;
   let reason,focus;
-  if(!ev.length)reason='The checks need source confirmation. Your work is saved without a current score.';
+  if(!ev.length)reason='The checks need source confirmation before they can be scored.';
   else if(log()[i].self==='ungraded')reason='Your reflection is ungraded pending a source check.';
   else if(gaps.length){
     const gap=gaps.find(g=>g.a.shown)||gaps.find(g=>g.practical)||gaps[gaps.length-1];
@@ -4741,6 +4748,29 @@ function mockQuestion(root,entry,unit,questions,heading){
   controls();
   if(tick()&&m.timed)mockTimer=setInterval(tick,250);
 }
+// Only called for completed, currently gradeable questions in the Results record.
+function mockCorrection(parent,task,a){
+  const review=details(parent,'Review · '+task.title);
+  review.className='review-miss';
+  const note=add(review,'div','annotated');
+  add(note,'p','',task.prompt);
+  if(task.code)add(note,'pre','',task.code);
+  if(task.kind==='practice'){
+    add(note,'p','reference','What to include');
+    const list=add(note,'ul');
+    for(const criterion of task.criteria)add(list,'li','',criterion);
+    return;
+  }
+  const choice=task.kind==='choice',value=mockValue(task,a);
+  const explanation=choice?task.feedback[task.correct]:task.success;
+  if(value!==null){
+    add(add(note,'p','','Your answer · '),'bdi','',choice?task.choices[value]:value);
+    const correction=choice?task.feedback[value]:task.retry;
+    if(correction!==explanation)add(note,'p','sub',correction);
+  }
+  add(add(note,'p','reference','Answer · '),'bdi','',choice?task.choices[task.correct]:task.answers[0]);
+  add(note,'p','',explanation);
+}
 function mockReview(root,entry,unit,questions){
   const m=entry.mock,body=add(root,'div','mock-debrief');
   const expired=m.submittedAt===mockEnd(unit,m);
@@ -5878,11 +5908,15 @@ function showEvidence(panel,i){
     add(note,'p','',warmup.prompt);
     add(note,'p','output',warmup.response);
   }
-  for(const {task,a,label,practical} of data.ev){
+  for(const {task,a,label,practical,unanswered} of data.ev){
     const line=add(panel,'div','worked');
     add(line,'strong','',course.objectives?.find(o=>o.id===task.objectiveId)?.label||task.skill||task.label);
     const text=add(line,'div');
     add(text,'p','',label+(a.hint&&!label.includes('hint')?' · hint used':''));
+    if(state.mock&&(unanswered||!practical&&!a.ok)){
+      mockCorrection(text,task,a);
+      continue;
+    }
     if(a.confidence)add(text,'p','sub','Prediction · '+predictionNote(task,a));
     if(practical){
       if(state.mock&&!a.ok)continue;
@@ -5918,10 +5952,13 @@ function showEvidence(panel,i){
     if(state.pace)add(work,'p','sub','Preferred pace · '+state.pace);
   }
   const recap=details(panel,'Review the completed lesson');
-  stepsFor(i).forEach(step=>{
+  stepsFor(i).forEach((step,j)=>{
     add(recap,'h3','',step.title);
     add(recap,'p','',step.prompt);
-    if(sourceIssue(step)){add(recap,'p','caution','Discussion only · '+sourceIssue(step));return}
+    if(sourceIssue(step)||state.attempts[j].ungraded){
+      add(recap,'p','caution','Discussion only · '+(sourceIssue(step)||'Not scored at the time'));
+      return;
+    }
     if(step.claimIds?.length)evidenceNotes(recap,step.claimIds);
     if(step.code)add(recap,'pre','',step.code);
     if(step.kind==='trace'){
@@ -5945,7 +5982,7 @@ function resultLead(panel,scores,state){
   const single=scores.length===1?scores[0]:null;
   let title;
   if(state.mock)title='Your practice debrief';
-  else if(!scores.length)title='Your notes are saved';
+  else if(!scores.length)title='Your lesson notes';
   else if(!single){
     const graded=scores.filter(x=>!x.practical);
     title=graded.length===scores.length?graded.filter(x=>x.independent).length+' of '+scores.length+' correct without hints or retries':
