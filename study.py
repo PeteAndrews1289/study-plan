@@ -42,6 +42,7 @@ FILES = (
     "references/tutoring.md",
     "references/workbook.md",
     "references/visuals.md",
+    "references/adaptive-visuals.md",
     "references/explorers.md",
     "references/visual.schema.json",
     "scripts/build_workbook.py",

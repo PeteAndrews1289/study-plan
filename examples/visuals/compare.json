@@ -1,0 +1,626 @@
+{
+  "id": "cut-a-day-in-town",
+  "title": "Cut a day in town",
+  "request": "You’re editing a short film about one day in a harbor town. A projectionist needs the running time of each scene. Can you work it out before the film is ready?",
+  "facts": ["Film editing","6 short sessions","35 minutes total"],
+  "limit": 35,
+  "question": "How much time do two shots share during a transition?",
+  "rhythm": "Work through one scene at a time. The first session takes five minutes. Each later session adds one minute to revisit an earlier idea. Leave a day or two between scenes when you can.",
+  "lessonNote": "In this editor, a transition plays the end of one clip and the beginning of the next at the same time. There are no gaps. Try one explanation, then solve a new cut on your own. Enter seconds as a whole number.",
+  "objectives": [
+    {
+      "id": "runtime",
+      "area": "Editing for time",
+      "label": "Find the runtime of overlapping clips",
+      "criterion": "Calculate a new sequence’s playback time in seconds and explain how each join changes the total.",
+      "recallChecks": [
+        {
+          "kind": "answer",
+          "label": "Recall",
+          "minutes": 1,
+          "title": "The opening slate",
+          "reviewFocus": "foundation",
+          "prompt": "Three clips run for 16 seconds each. The two joins share two seconds each. How long is the sequence in seconds?",
+          "field": "Finished runtime in seconds",
+          "answers": ["44","44 s","44 seconds"],
+          "hint": "Start with three times 16. Count two shared seconds at each join.",
+          "retry": "Find the total time that plays in two clips together.",
+          "success": "The clips total 48 seconds. Two joins share four seconds in all, leaving 44 seconds."
+        },
+        {
+          "kind": "answer",
+          "label": "Recall",
+          "minutes": 1,
+          "title": "A postcard from the pier",
+          "prompt": "Four pier shots last 12 seconds each. Each neighboring pair overlaps by two seconds. How many seconds does the finished sequence last?",
+          "field": "Finished runtime in seconds",
+          "answers": ["42","42 s","42 seconds"],
+          "hint": "Mark where the four shots meet.",
+          "retry": "Count the joins again. How many seconds are shared across all of them?",
+          "success": "4 clips contribute 48 seconds before overlaps. The 3 joins share 6 seconds in all. The finished cut runs for 42 seconds."
+        },
+        {
+          "kind": "answer",
+          "label": "Recall",
+          "minutes": 1,
+          "title": "A title sequence",
+          "reviewFocus": "transfer",
+          "prompt": "Five title cards are each visible for 11 seconds. At each join, two cards share the screen for two seconds. How long do the titles run in seconds?",
+          "field": "Finished runtime in seconds",
+          "answers": ["47","47 s","47 seconds"],
+          "hint": "Each transition is already inside the times for both cards.",
+          "retry": "Count the joins again. How many seconds are shared across all of them?",
+          "success": "5 clips contribute 55 seconds before overlaps. The 4 joins share 8 seconds in all. The finished cut runs for 47 seconds."
+        },
+        {
+          "kind": "answer",
+          "label": "Recall",
+          "minutes": 1,
+          "title": "The clock tower",
+          "prompt": "Each of four clock tower shots lasts 12 seconds. With one second shared at each join, how many seconds does the audience see?",
+          "field": "Finished runtime in seconds",
+          "answers": ["45","45 s","45 seconds"],
+          "hint": "Count one move between each pair of adjacent shots.",
+          "retry": "Count the joins again. How many seconds are shared across all of them?",
+          "success": "4 clips contribute 48 seconds before overlaps. The 3 joins share 3 seconds in all. The finished cut runs for 45 seconds."
+        },
+        {
+          "kind": "answer",
+          "label": "Recall",
+          "minutes": 1,
+          "title": "The souvenir reel",
+          "reviewFocus": "transfer",
+          "prompt": "A looping display will show five 13-second clips. Every join inside the reel shares two seconds. The display restarts immediately at the end with no overlap between runs. How long is one run in seconds?",
+          "field": "Finished runtime in seconds",
+          "answers": ["57","57 s","57 seconds"],
+          "hint": "Count only joins within a single run.",
+          "retry": "Count the joins again. How many seconds are shared across all of them?",
+          "success": "5 clips contribute 65 seconds before overlaps. The 4 joins share 8 seconds in all. The finished cut runs for 57 seconds."
+        }
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "name": "From first ferry to last train",
+      "detail": "Follow six scenes from sunrise to closing time. Use a worked example or an interactive editing timeline before each new cut.",
+      "goal": "Give the projectionist the runtime of an unfamiliar sequence and explain how you accounted for every overlap.",
+      "omit": "Within a scene, all clips have the same length and all joins have the same overlap. Leave variable clip lengths and speed changes for another edit.",
+      "groups": [
+        {
+          "label": "Editing room",
+          "title": "Six scenes by the water",
+          "sessions": [
+            ["Scene 1",5,5,"First ferry","Cut from water to deck to skyline.","Account for the shared seconds at each join."],
+            ["Scene 2",6,6,"Opening the market","Fit four stalls into the morning sequence.","Distinguish the clip count from the join count."],
+            ["Scene 3",6,6,"The glass studio","Follow a vase from the furnace to the workbench.","Check the total by tracking how much each shot adds."],
+            ["Scene 4",6,6,"Rain on the roof","Try a slower transition between storm shots.","Explain how changing one setting affects several joins."],
+            ["Scene 5",6,6,"Lantern parade","Cut between lanterns, faces and reflections.","Locate each start and end on a single clock."],
+            ["Scene 6",6,6,"Last train home","Deliver the closing sequence for the screening.","Defend the final runtime with a second calculation."]
+          ]
+        }
+      ],
+      "lessons": [
+        {
+          "steps": [
+            {
+              "kind": "answer",
+              "label": "Edit",
+              "minutes": 4,
+              "title": "Time the crossing",
+              "objectiveId": "runtime",
+              "prompt": "The ferry sequence uses three clips of 13 seconds each. At each join, one second plays on both clips together. How many seconds does the audience see?",
+              "field": "Finished runtime in seconds",
+              "answers": ["37","37 s","37 seconds"],
+              "hint": "Sketch three boxes and mark each place where two meet.",
+              "retry": "Count the joins again. How many seconds are shared across all of them?",
+              "success": "3 clips contribute 39 seconds before overlaps. The 2 joins share 2 seconds in all. The finished cut runs for 37 seconds.",
+              "teaching": {
+                "level": "core",
+                "minutes": 2,
+                "options": [
+                  {
+                    "method": "worked",
+                    "title": "A three-shot sunrise",
+                    "explanation": "Picture the sun, a sail and the wake. Each clip runs for five seconds. Each new clip begins one second before the previous one ends.",
+                    "example": "Add the clips. 5 + 5 + 5 = 15 s.\nThere are two joins. Each counts one second twice.\nSubtract those two seconds. The cut runs for 13 s."
+                  },
+                  {
+                    "method": "visual",
+                    "title": "Slide the shots together",
+                    "explanation": "Start with three clips. Set the overlap to zero, then slide it to one second. How far does the end of the cut move?",
+                    "example": "Three 5 s clips span 15 s end to end. At a 1 s overlap, clip B starts at 4 s and the final clip starts at 8 s. It ends at 13 s.",
+                    "purpose": "See why one second shared at each join can shorten the whole sequence by more than one second.",
+                    "visual": {
+                      "version": 1,
+                      "title": "5 seconds per clip",
+                      "description": "The raw clips sit end to end. Below, the same clips alternate between tracks A and B. Each vertical amber band spans the time two clips share. The bottom line runs from the start of the first clip to the end of the last.",
+                      "controls": [
+                        {"name":"clips","label":"Clips","min":2,"max":5,"value":3},
+                        {"name":"overlap","label":"Overlap at each join","unit":"s","min":0,"max":2,"value":1}
+                      ],
+                      "values": [
+                        {"name":"joins","expr":"clips-1"},
+                        {"name":"shared","expr":"joins*overlap"},
+                        {"name":"runtime","expr":"5*clips-shared"},
+                        {"name":"band","expr":"50*overlap/5"},
+                        {"name":"stride","expr":"50-band"},
+                        {"name":"finish","expr":"102+joins*stride"}
+                      ],
+                      "layers": [
+                        {"shape":"text","text":"Raw","coords":[26,28]},
+                        {"shape":"rect","coords":["52+50*i",12,50,24],"color":"muted","width":1,"fill":"paper","count":"clips"},
+                        {"shape":"line","coords":["59+50*i",24,"95+50*i",24],"color":"muted","width":2,"count":"clips"},
+                        {"shape":"text","text":"A","coords":[26,71],"color":"teal"},
+                        {"shape":"text","text":"B","coords":[26,109],"color":"blue"},
+                        {"shape":"rect","coords":["52+i*stride",54,50,26],"fill":"teal","color":"none","count":"clips","when":"i%2==0"},
+                        {"shape":"rect","coords":["52+i*stride",92,50,26],"fill":"blue","color":"none","count":"clips","when":"i%2==1"},
+                        {"shape":"rect","coords":["52+(i+1)*stride",54,"band",64],"fill":"amber","color":"none","count":"joins","when":"overlap>0"},
+                        {"shape":"line","coords":["52+i*stride",54,"102+i*stride",54],"color":"ink","width":1,"count":"clips","when":"i%2==0"},
+                        {"shape":"line","coords":["52+i*stride",118,"102+i*stride",118],"color":"ink","width":1,"count":"clips","when":"i%2==1"},
+                        {"shape":"text","text":"Cut","coords":[26,151]},
+                        {"shape":"line","coords":[52,147,"finish",147],"color":"ink","width":2},
+                        {"shape":"line","coords":["52+i*stride",141,"52+i*stride",153],"color":"ink","width":1,"count":"clips"},
+                        {"shape":"line","coords":["finish",139,"finish",155],"color":"ink","width":2},
+                        {"shape":"line","coords":["finish","80+38*(joins%2)","finish",138],"color":"muted","width":1},
+                        {"shape":"circle","coords":["finish",147,3],"color":"ink","fill":"ink"}
+                      ],
+                      "readouts": [
+                        {"label":"Joins","expr":"joins"},
+                        {"label":"Shared time","expr":"shared","unit":"s"},
+                        {"label":"Finished cut","expr":"runtime","unit":"s"}
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "reflect",
+              "label": "Explain",
+              "minutes": 1,
+              "title": "Explain the missing time",
+              "prompt": "A friend added the three clip lengths and got 39 seconds. What did they count twice?",
+              "rubric": "Name both joins. Each one shares a second between adjacent clips, so the finished cut lasts 37 seconds."
+            }
+          ]
+        },
+        {
+          "openingMinutes": 1,
+          "review": "Sketch three clips with a small overlap at each join. Point to each shared section once.",
+          "advance": "A new shot overlaps the last one by one second. Describe how much time an eight-second shot adds.",
+          "steps": [
+            {
+              "kind": "answer",
+              "label": "Edit",
+              "minutes": 4,
+              "title": "Tour the stalls",
+              "objectiveId": "runtime",
+              "prompt": "Use four shots of 11 seconds each. Each neighboring pair shares two seconds at its join. How many seconds will the market sequence last?",
+              "field": "Finished runtime in seconds",
+              "answers": ["38","38 s","38 seconds"],
+              "hint": "Count the moves between stalls. Multiply that count by two.",
+              "retry": "Count the joins again. How many seconds are shared across all of them?",
+              "success": "4 clips contribute 44 seconds before overlaps. The 3 joins share 6 seconds in all. The finished cut runs for 38 seconds.",
+              "teaching": {
+                "level": "core",
+                "minutes": 2,
+                "options": [
+                  {
+                    "method": "worked",
+                    "title": "Four shutters rise",
+                    "explanation": "Four six-second shots overlap their neighbors by two seconds at each join. Count the transitions by following a viewer from shot to shot.",
+                    "example": "Shot 1 to 2, 2 to 3 and 3 to 4 make three joins.\nFour shots total 24 s. Three joins share 3 × 2 = 6 s.\nThe cut lasts 24 − 6 = 18 s."
+                  },
+                  {
+                    "method": "visual",
+                    "title": "Find the joins",
+                    "explanation": "With a two-second overlap, change Clips from four to three and back. Count the bands connecting tracks A and B.",
+                    "example": "Four 6 s shots start at 0, 4, 8 and 12 s. The last shot ends at 18 s. One fewer shot removes one band and leaves a 14 s cut.",
+                    "purpose": "Count the bands that join the shots to see why there is one fewer join than clips.",
+                    "visual": {
+                      "version": 1,
+                      "title": "6 seconds per clip",
+                      "description": "The raw clips sit end to end. Below, the same clips alternate between tracks A and B. Each vertical amber band spans the time two clips share. The bottom line runs from the start of the first clip to the end of the last.",
+                      "controls": [
+                        {"name":"clips","label":"Clips","min":2,"max":5,"value":4},
+                        {"name":"overlap","label":"Overlap at each join","unit":"s","min":0,"max":2,"value":2}
+                      ],
+                      "values": [
+                        {"name":"joins","expr":"clips-1"},
+                        {"name":"shared","expr":"joins*overlap"},
+                        {"name":"runtime","expr":"6*clips-shared"},
+                        {"name":"band","expr":"50*overlap/6"},
+                        {"name":"stride","expr":"50-band"},
+                        {"name":"finish","expr":"102+joins*stride"}
+                      ],
+                      "layers": [
+                        {"shape":"text","text":"Raw","coords":[26,28]},
+                        {"shape":"rect","coords":["52+50*i",12,50,24],"color":"muted","width":1,"fill":"paper","count":"clips"},
+                        {"shape":"line","coords":["59+50*i",24,"95+50*i",24],"color":"muted","width":2,"count":"clips"},
+                        {"shape":"text","text":"A","coords":[26,71],"color":"teal"},
+                        {"shape":"text","text":"B","coords":[26,109],"color":"blue"},
+                        {"shape":"rect","coords":["52+i*stride",54,50,26],"fill":"teal","color":"none","count":"clips","when":"i%2==0"},
+                        {"shape":"rect","coords":["52+i*stride",92,50,26],"fill":"blue","color":"none","count":"clips","when":"i%2==1"},
+                        {"shape":"rect","coords":["52+(i+1)*stride",54,"band",64],"fill":"amber","color":"none","count":"joins","when":"overlap>0"},
+                        {"shape":"line","coords":["52+i*stride",54,"102+i*stride",54],"color":"ink","width":1,"count":"clips","when":"i%2==0"},
+                        {"shape":"line","coords":["52+i*stride",118,"102+i*stride",118],"color":"ink","width":1,"count":"clips","when":"i%2==1"},
+                        {"shape":"text","text":"Cut","coords":[26,151]},
+                        {"shape":"line","coords":[52,147,"finish",147],"color":"ink","width":2},
+                        {"shape":"line","coords":["52+i*stride",141,"52+i*stride",153],"color":"ink","width":1,"count":"clips"},
+                        {"shape":"line","coords":["finish",139,"finish",155],"color":"ink","width":2},
+                        {"shape":"line","coords":["finish","80+38*(joins%2)","finish",138],"color":"muted","width":1},
+                        {"shape":"circle","coords":["finish",147,3],"color":"ink","fill":"ink"}
+                      ],
+                      "readouts": [
+                        {"label":"Joins","expr":"joins"},
+                        {"label":"Shared time","expr":"shared","unit":"s"},
+                        {"label":"Finished cut","expr":"runtime","unit":"s"}
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "reflect",
+              "label": "Explain",
+              "minutes": 1,
+              "title": "Where would the fourth join go?",
+              "prompt": "Your assistant subtracted an overlap for every shot. Explain how to fix the edit sheet.",
+              "rubric": "There are three moves between four shots. A fourth overlap would need another shot after the last stall."
+            }
+          ]
+        },
+        {
+          "openingMinutes": 1,
+          "review": "Imagine joining two shots. Say which part of the second shot the viewer sees during the first.",
+          "advance": "If a shot lasts nine seconds and its first three seconds play over another shot, explain how many new seconds it adds.",
+          "steps": [
+            {
+              "kind": "answer",
+              "label": "Edit",
+              "minutes": 4,
+              "title": "Finish the vase",
+              "objectiveId": "runtime",
+              "prompt": "Five ten-second clips show the vase taking shape. Each new clip starts one second before the previous clip ends. How many seconds long is the finished scene?",
+              "field": "Finished runtime in seconds",
+              "answers": ["46","46 s","46 seconds"],
+              "hint": "Keep the first ten seconds in full. How much new time does each later shot add?",
+              "retry": "Count the joins again. How many seconds are shared across all of them?",
+              "success": "5 clips contribute 50 seconds before overlaps. The 4 joins share 4 seconds in all. The finished cut runs for 46 seconds.",
+              "teaching": {
+                "level": "core",
+                "minutes": 2,
+                "options": [
+                  {
+                    "method": "worked",
+                    "title": "The first shot in full",
+                    "explanation": "A glassblower picks up a tool in the first seven-second shot. Two more shots follow, also seven seconds each. Both joins overlap by two seconds.",
+                    "example": "The first shot contributes 7 s.\nEach later shot extends the film by 7 − 2 = 5 s.\nTogether they cover 7 + 5 + 5 = 17 s."
+                  },
+                  {
+                    "method": "visual",
+                    "title": "Track the moving endpoint",
+                    "explanation": "Keep the overlap at two seconds. Start with two clips, then add a third. How far does the end marker move?",
+                    "example": "Two 7 s clips span 12 s with a 2 s overlap. The third starts at 10 s and ends at 17 s. It adds five new seconds to the cut.",
+                    "purpose": "Watch the endpoint to see what a single extra shot contributes.",
+                    "visual": {
+                      "version": 1,
+                      "title": "7 seconds per clip",
+                      "description": "The raw clips sit end to end. Below, the same clips alternate between tracks A and B. Each vertical amber band spans the time two clips share. The bottom line runs from the start of the first clip to the end of the last.",
+                      "controls": [
+                        {"name":"clips","label":"Clips","min":2,"max":5,"value":3},
+                        {"name":"overlap","label":"Overlap at each join","unit":"s","min":0,"max":3,"value":2}
+                      ],
+                      "values": [
+                        {"name":"joins","expr":"clips-1"},
+                        {"name":"shared","expr":"joins*overlap"},
+                        {"name":"runtime","expr":"7*clips-shared"},
+                        {"name":"band","expr":"50*overlap/7"},
+                        {"name":"stride","expr":"50-band"},
+                        {"name":"finish","expr":"102+joins*stride"}
+                      ],
+                      "layers": [
+                        {"shape":"text","text":"Raw","coords":[26,28]},
+                        {"shape":"rect","coords":["52+50*i",12,50,24],"color":"muted","width":1,"fill":"paper","count":"clips"},
+                        {"shape":"line","coords":["59+50*i",24,"95+50*i",24],"color":"muted","width":2,"count":"clips"},
+                        {"shape":"text","text":"A","coords":[26,71],"color":"teal"},
+                        {"shape":"text","text":"B","coords":[26,109],"color":"blue"},
+                        {"shape":"rect","coords":["52+i*stride",54,50,26],"fill":"teal","color":"none","count":"clips","when":"i%2==0"},
+                        {"shape":"rect","coords":["52+i*stride",92,50,26],"fill":"blue","color":"none","count":"clips","when":"i%2==1"},
+                        {"shape":"rect","coords":["52+(i+1)*stride",54,"band",64],"fill":"amber","color":"none","count":"joins","when":"overlap>0"},
+                        {"shape":"line","coords":["52+i*stride",54,"102+i*stride",54],"color":"ink","width":1,"count":"clips","when":"i%2==0"},
+                        {"shape":"line","coords":["52+i*stride",118,"102+i*stride",118],"color":"ink","width":1,"count":"clips","when":"i%2==1"},
+                        {"shape":"text","text":"Cut","coords":[26,151]},
+                        {"shape":"line","coords":[52,147,"finish",147],"color":"ink","width":2},
+                        {"shape":"line","coords":["52+i*stride",141,"52+i*stride",153],"color":"ink","width":1,"count":"clips"},
+                        {"shape":"line","coords":["finish",139,"finish",155],"color":"ink","width":2},
+                        {"shape":"line","coords":["finish","80+38*(joins%2)","finish",138],"color":"muted","width":1},
+                        {"shape":"circle","coords":["finish",147,3],"color":"ink","fill":"ink"}
+                      ],
+                      "readouts": [
+                        {"label":"Joins","expr":"joins"},
+                        {"label":"Shared time","expr":"shared","unit":"s"},
+                        {"label":"Finished cut","expr":"runtime","unit":"s"}
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "reflect",
+              "label": "Explain",
+              "minutes": 1,
+              "title": "Check it another way",
+              "prompt": "Explain the total once by subtracting overlaps and once by adding the new time in each shot.",
+              "rubric": "Five clips give 50 seconds with four shared seconds, leaving 46. The same total comes from 10 + 9 + 9 + 9 + 9."
+            }
+          ]
+        },
+        {
+          "openingMinutes": 1,
+          "review": "Draw the joins between four clips. Explain what happens to the total if you lengthen each overlap by one second.",
+          "advance": "A cut has three joins. How would you shorten it by three seconds using only the overlap setting?",
+          "steps": [
+            {
+              "kind": "answer",
+              "label": "Edit",
+              "minutes": 4,
+              "title": "Time the downpour",
+              "objectiveId": "runtime",
+              "prompt": "Your storm sequence has three clips, each 15 seconds long. The overlap at each join is two seconds. How many seconds does the sequence run?",
+              "field": "Finished runtime in seconds",
+              "answers": ["41","41 s","41 seconds"],
+              "hint": "First total the three clips. Now count the pairs of neighbors.",
+              "retry": "Count the joins again. How many seconds are shared across all of them?",
+              "success": "3 clips contribute 45 seconds before overlaps. The 2 joins share 4 seconds in all. The finished cut runs for 41 seconds.",
+              "teaching": {
+                "level": "core",
+                "minutes": 2,
+                "options": [
+                  {
+                    "method": "worked",
+                    "title": "One change at every join",
+                    "explanation": "Five eight-second shots show rain moving down a window. Try overlaps of two seconds and then three seconds at every join.",
+                    "example": "Five shots give 40 s. Four joins at 2 s leave 40 − 8 = 32 s.\nFour joins at 3 s leave 40 − 12 = 28 s.\nThat extra second at four joins saves four seconds."
+                  },
+                  {
+                    "method": "visual",
+                    "title": "Widen the bands",
+                    "explanation": "Keep all five clips. Set the overlap to two seconds, then move it to three. Predict the difference before you slide.",
+                    "example": "At 2 s the four shared bands take 8 s from the 40 s total. At 3 s they take 12 s. The endpoint moves from 32 s back to 28 s.",
+                    "purpose": "Compare the width of each shared band with the distance the endpoint moves.",
+                    "visual": {
+                      "version": 1,
+                      "title": "8 seconds per clip",
+                      "description": "The raw clips sit end to end. Below, the same clips alternate between tracks A and B. Each vertical amber band spans the time two clips share. The bottom line runs from the start of the first clip to the end of the last.",
+                      "controls": [
+                        {"name":"clips","label":"Clips","min":2,"max":5,"value":5},
+                        {"name":"overlap","label":"Overlap at each join","unit":"s","min":0,"max":3,"value":3}
+                      ],
+                      "values": [
+                        {"name":"joins","expr":"clips-1"},
+                        {"name":"shared","expr":"joins*overlap"},
+                        {"name":"runtime","expr":"8*clips-shared"},
+                        {"name":"band","expr":"50*overlap/8"},
+                        {"name":"stride","expr":"50-band"},
+                        {"name":"finish","expr":"102+joins*stride"}
+                      ],
+                      "layers": [
+                        {"shape":"text","text":"Raw","coords":[26,28]},
+                        {"shape":"rect","coords":["52+50*i",12,50,24],"color":"muted","width":1,"fill":"paper","count":"clips"},
+                        {"shape":"line","coords":["59+50*i",24,"95+50*i",24],"color":"muted","width":2,"count":"clips"},
+                        {"shape":"text","text":"A","coords":[26,71],"color":"teal"},
+                        {"shape":"text","text":"B","coords":[26,109],"color":"blue"},
+                        {"shape":"rect","coords":["52+i*stride",54,50,26],"fill":"teal","color":"none","count":"clips","when":"i%2==0"},
+                        {"shape":"rect","coords":["52+i*stride",92,50,26],"fill":"blue","color":"none","count":"clips","when":"i%2==1"},
+                        {"shape":"rect","coords":["52+(i+1)*stride",54,"band",64],"fill":"amber","color":"none","count":"joins","when":"overlap>0"},
+                        {"shape":"line","coords":["52+i*stride",54,"102+i*stride",54],"color":"ink","width":1,"count":"clips","when":"i%2==0"},
+                        {"shape":"line","coords":["52+i*stride",118,"102+i*stride",118],"color":"ink","width":1,"count":"clips","when":"i%2==1"},
+                        {"shape":"text","text":"Cut","coords":[26,151]},
+                        {"shape":"line","coords":[52,147,"finish",147],"color":"ink","width":2},
+                        {"shape":"line","coords":["52+i*stride",141,"52+i*stride",153],"color":"ink","width":1,"count":"clips"},
+                        {"shape":"line","coords":["finish",139,"finish",155],"color":"ink","width":2},
+                        {"shape":"line","coords":["finish","80+38*(joins%2)","finish",138],"color":"muted","width":1},
+                        {"shape":"circle","coords":["finish",147,3],"color":"ink","fill":"ink"}
+                      ],
+                      "readouts": [
+                        {"label":"Joins","expr":"joins"},
+                        {"label":"Shared time","expr":"shared","unit":"s"},
+                        {"label":"Finished cut","expr":"runtime","unit":"s"}
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "reflect",
+              "label": "Explain",
+              "minutes": 1,
+              "title": "Try a quicker cut",
+              "prompt": "If every overlap in the storm sequence dropped to one second, how would its runtime change?",
+              "rubric": "Each of the two joins would share one second less. The sequence would gain two seconds and run for 43 seconds."
+            }
+          ]
+        },
+        {
+          "openingMinutes": 1,
+          "review": "Count aloud from zero to five. If a second clip starts at four, which second of playback do the two clips share?",
+          "advance": "Explain how to find the starting time of each new clip if you know the previous start, clip length and overlap.",
+          "steps": [
+            {
+              "kind": "answer",
+              "label": "Edit",
+              "minutes": 4,
+              "title": "Follow the procession",
+              "objectiveId": "runtime",
+              "prompt": "Four clips cover the lantern parade. Each lasts 13 seconds, and each following clip starts one second before the previous one ends. What is the final runtime in seconds?",
+              "field": "Finished runtime in seconds",
+              "answers": ["49","49 s","49 seconds"],
+              "hint": "Space the start times one clip length minus one overlap apart.",
+              "retry": "Count the joins again. How many seconds are shared across all of them?",
+              "success": "4 clips contribute 52 seconds before overlaps. The 3 joins share 3 seconds in all. The finished cut runs for 49 seconds.",
+              "teaching": {
+                "level": "core",
+                "minutes": 2,
+                "options": [
+                  {
+                    "method": "worked",
+                    "title": "One clock for both tracks",
+                    "explanation": "Four shots of a lantern last five seconds each. Every join shares one second. Place each start on the same clock.",
+                    "example": "Start the first shot at 0 s. Move ahead 5 − 1 = 4 s for each new start.\nThe starts are 0, 4, 8 and 12 s.\nThe last shot ends at 12 + 5 = 17 s."
+                  },
+                  {
+                    "method": "visual",
+                    "title": "Follow the start marks",
+                    "explanation": "Begin with four clips and a one-second overlap. Follow the ticks on the Cut line, then increase the overlap to two seconds.",
+                    "example": "With 5 s clips and 1 s shared at each join, the starts are 0, 4, 8 and 12 s. The cut ends at 17 s. With 2 s shared, starts move to 0, 3, 6 and 9 s. The cut ends at 14 s.",
+                    "purpose": "Line up each start mark with its clip to see how one clock can cover two tracks.",
+                    "visual": {
+                      "version": 1,
+                      "title": "5 seconds per clip",
+                      "description": "The raw clips sit end to end. Below, the same clips alternate between tracks A and B. Each vertical amber band spans the time two clips share. The bottom line runs from the start of the first clip to the end of the last.",
+                      "controls": [
+                        {"name":"clips","label":"Clips","min":2,"max":5,"value":4},
+                        {"name":"overlap","label":"Overlap at each join","unit":"s","min":0,"max":2,"value":1}
+                      ],
+                      "values": [
+                        {"name":"joins","expr":"clips-1"},
+                        {"name":"shared","expr":"joins*overlap"},
+                        {"name":"runtime","expr":"5*clips-shared"},
+                        {"name":"band","expr":"50*overlap/5"},
+                        {"name":"stride","expr":"50-band"},
+                        {"name":"finish","expr":"102+joins*stride"}
+                      ],
+                      "layers": [
+                        {"shape":"text","text":"Raw","coords":[26,28]},
+                        {"shape":"rect","coords":["52+50*i",12,50,24],"color":"muted","width":1,"fill":"paper","count":"clips"},
+                        {"shape":"line","coords":["59+50*i",24,"95+50*i",24],"color":"muted","width":2,"count":"clips"},
+                        {"shape":"text","text":"A","coords":[26,71],"color":"teal"},
+                        {"shape":"text","text":"B","coords":[26,109],"color":"blue"},
+                        {"shape":"rect","coords":["52+i*stride",54,50,26],"fill":"teal","color":"none","count":"clips","when":"i%2==0"},
+                        {"shape":"rect","coords":["52+i*stride",92,50,26],"fill":"blue","color":"none","count":"clips","when":"i%2==1"},
+                        {"shape":"rect","coords":["52+(i+1)*stride",54,"band",64],"fill":"amber","color":"none","count":"joins","when":"overlap>0"},
+                        {"shape":"line","coords":["52+i*stride",54,"102+i*stride",54],"color":"ink","width":1,"count":"clips","when":"i%2==0"},
+                        {"shape":"line","coords":["52+i*stride",118,"102+i*stride",118],"color":"ink","width":1,"count":"clips","when":"i%2==1"},
+                        {"shape":"text","text":"Cut","coords":[26,151]},
+                        {"shape":"line","coords":[52,147,"finish",147],"color":"ink","width":2},
+                        {"shape":"line","coords":["52+i*stride",141,"52+i*stride",153],"color":"ink","width":1,"count":"clips"},
+                        {"shape":"line","coords":["finish",139,"finish",155],"color":"ink","width":2},
+                        {"shape":"line","coords":["finish","80+38*(joins%2)","finish",138],"color":"muted","width":1},
+                        {"shape":"circle","coords":["finish",147,3],"color":"ink","fill":"ink"}
+                      ],
+                      "readouts": [
+                        {"label":"Joins","expr":"joins"},
+                        {"label":"Shared time","expr":"shared","unit":"s"},
+                        {"label":"Finished cut","expr":"runtime","unit":"s"}
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "reflect",
+              "label": "Explain",
+              "minutes": 1,
+              "title": "Call the last cue",
+              "prompt": "When does the fourth parade clip start, and how does that confirm your answer?",
+              "rubric": "Starts are 0, 12, 24 and 36 seconds. The fourth shot adds its full 13 seconds to that last start, ending at 49 seconds."
+            }
+          ]
+        },
+        {
+          "openingMinutes": 1,
+          "review": "Imagine a train passing through three shots. Explain why each shared section belongs to two clips but uses only one stretch of playback.",
+          "advance": "Think of two ways to verify the runtime of a sequence before sending it to the projectionist.",
+          "steps": [
+            {
+              "kind": "answer",
+              "label": "Edit",
+              "minutes": 4,
+              "title": "Deliver the final cut",
+              "objectiveId": "runtime",
+              "prompt": "The closing scene uses five 12-second shots. Neighboring shots play together for two seconds at each join. How many seconds of screen time should the projectionist reserve?",
+              "field": "Finished runtime in seconds",
+              "answers": ["52","52 s","52 seconds"],
+              "hint": "Draw the five shots in order. Count the joins and find how much time they share in total.",
+              "retry": "Count the joins again. How many seconds are shared across all of them?",
+              "success": "5 clips contribute 60 seconds before overlaps. The 4 joins share 8 seconds in all. The finished cut runs for 52 seconds.",
+              "teaching": {
+                "level": "core",
+                "minutes": 2,
+                "options": [
+                  {
+                    "method": "worked",
+                    "title": "Two checks before delivery",
+                    "explanation": "Five six-second clips of the station share one second at every join. Check the finished runtime using two different calculations.",
+                    "example": "Total all clips, then subtract the shared time. 5 × 6 − 4 × 1 = 26 s.\nKeep the first clip, then add four extensions. 6 + 4 × 5 = 26 s."
+                  },
+                  {
+                    "method": "visual",
+                    "title": "Read the two strips",
+                    "explanation": "Set five clips and one second of overlap. Compare Raw and Cut. Predict what the cut would lose if you removed the last clip, then test it.",
+                    "example": "Five 6 s clips total 30 s. Four shared bands reduce the cut to 26 s. Removing the last clip also removes a shared second. The cut loses five seconds and ends at 21 s.",
+                    "purpose": "Check the total against the visible endpoint when the last clip and its overlap disappear together.",
+                    "visual": {
+                      "version": 1,
+                      "title": "6 seconds per clip",
+                      "description": "The raw clips sit end to end. Below, the same clips alternate between tracks A and B. Each vertical amber band spans the time two clips share. The bottom line runs from the start of the first clip to the end of the last.",
+                      "controls": [
+                        {"name":"clips","label":"Clips","min":2,"max":5,"value":5},
+                        {"name":"overlap","label":"Overlap at each join","unit":"s","min":0,"max":2,"value":1}
+                      ],
+                      "values": [
+                        {"name":"joins","expr":"clips-1"},
+                        {"name":"shared","expr":"joins*overlap"},
+                        {"name":"runtime","expr":"6*clips-shared"},
+                        {"name":"band","expr":"50*overlap/6"},
+                        {"name":"stride","expr":"50-band"},
+                        {"name":"finish","expr":"102+joins*stride"}
+                      ],
+                      "layers": [
+                        {"shape":"text","text":"Raw","coords":[26,28]},
+                        {"shape":"rect","coords":["52+50*i",12,50,24],"color":"muted","width":1,"fill":"paper","count":"clips"},
+                        {"shape":"line","coords":["59+50*i",24,"95+50*i",24],"color":"muted","width":2,"count":"clips"},
+                        {"shape":"text","text":"A","coords":[26,71],"color":"teal"},
+                        {"shape":"text","text":"B","coords":[26,109],"color":"blue"},
+                        {"shape":"rect","coords":["52+i*stride",54,50,26],"fill":"teal","color":"none","count":"clips","when":"i%2==0"},
+                        {"shape":"rect","coords":["52+i*stride",92,50,26],"fill":"blue","color":"none","count":"clips","when":"i%2==1"},
+                        {"shape":"rect","coords":["52+(i+1)*stride",54,"band",64],"fill":"amber","color":"none","count":"joins","when":"overlap>0"},
+                        {"shape":"line","coords":["52+i*stride",54,"102+i*stride",54],"color":"ink","width":1,"count":"clips","when":"i%2==0"},
+                        {"shape":"line","coords":["52+i*stride",118,"102+i*stride",118],"color":"ink","width":1,"count":"clips","when":"i%2==1"},
+                        {"shape":"text","text":"Cut","coords":[26,151]},
+                        {"shape":"line","coords":[52,147,"finish",147],"color":"ink","width":2},
+                        {"shape":"line","coords":["52+i*stride",141,"52+i*stride",153],"color":"ink","width":1,"count":"clips"},
+                        {"shape":"line","coords":["finish",139,"finish",155],"color":"ink","width":2},
+                        {"shape":"line","coords":["finish","80+38*(joins%2)","finish",138],"color":"muted","width":1},
+                        {"shape":"circle","coords":["finish",147,3],"color":"ink","fill":"ink"}
+                      ],
+                      "readouts": [
+                        {"label":"Joins","expr":"joins"},
+                        {"label":"Shared time","expr":"shared","unit":"s"},
+                        {"label":"Finished cut","expr":"runtime","unit":"s"}
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "reflect",
+              "label": "Explain",
+              "minutes": 1,
+              "title": "Send the handoff note",
+              "prompt": "Give the projectionist the final runtime and two ways to check it without opening the editor.",
+              "rubric": "The five shots total 60 seconds with eight seconds shared across four joins. That leaves 52 seconds. Starting with 12 seconds and adding four ten-second extensions gives the same result."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
