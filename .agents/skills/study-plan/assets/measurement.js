@@ -3,13 +3,35 @@ function measurementAction({latest,delayed,openRules}){
   if(['withheld','disputed'].includes(latest?.outcome))return 'review';
   if(openRules||latest?.method==='flawed')return 'repair';
   if(latest?.reviewResult==='invalid')return 'retry';
-  const event=delayed&&(!latest||delayed.lesson>=latest.lesson)?delayed:latest;
+  const retry=e=>['miss','supported','revisit'].includes(e.outcome);
+  let event=latest;
+  if(delayed&&(!latest||delayed.lesson>latest.lesson||delayed.finalReturn))event=delayed;
+  else if(delayed&&delayed.lesson===latest.lesson){
+    // A cold miss and a later setback both matter, regardless of their order.
+    if(retry(delayed)||latest.outcome==='independent')event=delayed;
+  }
   if(!event)return 'wait';
-  if(['miss','supported','revisit'].includes(event.outcome))return 'retry';
+  if(retry(event))return 'retry';
   if(event.outcome==='reported')return 'observe';
   if(event.outcome!=='independent')return 'verify';
   if(['incomplete','unseen'].includes(event.method)||event.reviewFocus==='transfer')return 'explain';
   return event.gapDays||event.method==='sound'?'transfer':'explain';
+}
+// Mirror adaptive_feedback._case when replaying a saved repair link. A new
+// prompt or new evidence can change the case. Formatting alone cannot.
+function measurementCase(task){
+  function plain(text=''){
+    // Fold case expansions (e.g. ß/SS) while keeping dotless i distinct.
+    return text.normalize('NFKC').toLowerCase().replace(/[^\u0131]+/gu,s=>s.toUpperCase())
+      .trim().replace(/\s+/g,' ');
+  }
+  return JSON.stringify([plain(task.prompt).replace(/[.!?。؟ ]+$/u,''),(task.code||'').trimEnd(),
+    plain(task.caseUpdate?.prompt),plain(task.caseUpdate?.evidence)]);
+}
+function reviewedWriting(task,a,event){
+  return ['reported','revisit'].includes(event.outcome)&&['valid','invalid'].includes(event.reviewResult)&&
+    a.compared&&a.beforeCriteria?.trim()&&(!task.caseUpdate||caseAnswered(a))&&
+    !a.hint&&!a.shown&&!a.dialogue&&!['guessing','unsure'].includes(a.confidence);
 }
 function learningMeasurement(){
   const keys=new Set();
@@ -64,26 +86,35 @@ function learningMeasurement(){
           if(review.disputed||review.row.result==='unclear')event.outcome='disputed';
           else event.method=review.row.method;
           // Only the reviewed, specific repair link can close an earlier faulty rule.
-          if(!pending.has(key))pending.set(key,new Set());
+          if(!pending.has(key))pending.set(key,new Map());
           const open=pending.get(key);
-          if(method==='flawed'&&['valid','invalid'].includes(result))open.add(lesson+'/'+check);
-          if(repair&&method==='sound'&&result==='valid'&&!a.hint&&!a.shown&&!a.dialogue&&
-              !a.coach?.probe&&a.tries.length<=1&&(a.beforeCriteria||a.reasoning)?.trim()&&
+          if(!repair&&method==='flawed'&&['valid','invalid'].includes(result)){
+            open.set(lesson+'/'+check,measurementCase(task));
+          }
+          if(repair&&method==='sound'&&result==='valid'&&a.ok&&!a.hint&&!a.shown&&!a.dialogue&&
+              !a.coach?.comparedProbe&&a.tries.length<=1&&
+              (task.kind==='practice'?a.beforeCriteria:a.reasoning)?.trim()&&
               (task.kind==='practice'||event.outcome==='independent')){
-            open.delete(repair.lesson+'/'+repair.check);
+            const ref=repair.lesson+'/'+repair.check;
+            if(open.has(ref)&&open.get(ref)!==measurementCase(task))open.delete(ref);
           }
         }
       }
       if(!item.first)item.first=event;
       item.latest=event;
-      if(task.measure==='before')before.set(key,{event,index:steps.indexOf(task)});
+      if(task.measure==='before')before.set(key,{event,index:steps.indexOf(task),task,a});
       if(task.measure==='after'&&before.has(key)){
-        const {event:initial,index}=before.get(key);
+        const {event:initial,index,task:prior,a:attempt}=before.get(key);
         const pair={lesson,before:initial,after:event,comparable:scored(initial)&&scored(event)};
         if(opening?.objectiveId===key)Object.assign(pair,{comparable:false,context:'warmup'});
         if(course.claims&&steps.slice(index+1,steps.indexOf(task)).some((s,j)=>
           sourceIssue(s)||entry.attempts[index+1+j+(i?1:0)].ungraded))
           Object.assign(pair,{comparable:false,context:'withheld'});
+        if(task.kind==='practice'&&!pair.context&&
+           JSON.stringify(prior.criteria)===JSON.stringify(task.criteria)&&
+           reviewedWriting(prior,attempt,initial)&&reviewedWriting(task,a,event)){
+          Object.assign(pair,{comparable:true,basis:'reviewed-writing'});
+        }
         item.pairs.push(pair);
       }
     }

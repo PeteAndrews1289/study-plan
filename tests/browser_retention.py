@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/study-plan/scripts"))
 from build_workbook import render
 from revise_workbook import read_saved, report
+from test_learning_measurement import reviewed_story
+from tutor_server import _render
 
 
 class RetentionBrowserTest(unittest.TestCase):
@@ -120,6 +122,40 @@ class RetentionBrowserTest(unittest.TestCase):
         self.page.locator("#lesson").click()
         self.assertEqual(self.page.inner_text("h1"), "Buy ribbon for prizes")
         self.assertEqual(self.page.locator(".rail .minute").first.inner_text(), "1m")
+
+    def test_correct_return_cannot_erase_a_missed_application(self):
+        self.start(timedelta(days=3), paired=True)
+        self.answer("14")
+        self.click("Continue")
+        self.click("Skip the explanation")
+        self.answer("41")
+        self.answer("40")
+        self.click("Continue")
+        self.page.fill(".panel textarea", "I need to revisit my calculation.")
+        self.click("Compare my reasoning")
+        self.click("I can explain it")
+        self.saved(reopen=True)
+        item = self.page.evaluate("learningMeasurement().items[0]")
+        self.assertEqual(item["delayed"]["outcome"], "independent")
+        self.assertEqual(item["latest"]["outcome"], "miss")
+        self.assertEqual(item["action"], "retry")
+
+    def test_story_review_compares_writing_without_certifying_the_speaker(self):
+        for hint in (False, True):
+            course, progress = reviewed_story()
+            course["id"] = progress["id"] = "story-help" if hint else "story-alone"
+            if hint:
+                progress["paths"][0]["log"][0]["attempts"][2].update(hint=True, hintAfter=0)
+            content = _render(course, progress)
+            expected = report(*read_saved(content))["learningMeasurement"]
+            copy = self.book.with_name(f"story-{hint}.html")
+            copy.write_text(content, encoding="utf-8")
+            self.page.goto(copy.as_uri())
+            self.page.locator("#history").click()
+            self.assertEqual(self.page.evaluate("learningMeasurement()"), expected)
+            panel = self.page.inner_text("#learning-measurement")
+            self.assertEqual("compared the two written responses" in panel, not hint)
+            self.assertIn("Self-check to revisit" if hint else "Self-reported performance", panel)
 
     def test_workbook_compares_first_attempts_and_a_fresh_later_application(self):
         course = json.loads((ROOT / "examples/learning-check.json").read_text(encoding="utf-8"))

@@ -225,10 +225,12 @@ def read_saved(page):
                                 "Invalid written reasoning for a lesson check")
                     if "revisited" in attempt:
                         uses = steps[j].get("learning", {}).get("uses", [])
+                        paired = steps[j].get("measure") == "after" and any(
+                            s.get("measure") == "before" and s.get("objectiveId") == steps[j].get("objectiveId")
+                            for s in steps[:j])
                         require(attempt["revisited"] is True and attempt.get("hint") is True
                                 and "hintAfter" in attempt
-                                and (steps[j].get("measure") == "after"
-                                     or any(set(uses).intersection(s.get("teaches", [])) for s in steps[:j])),
+                                and (paired or any(set(uses).intersection(s.get("teaches", [])) for s in steps[:j])),
                                 "A revisited example needs a linked earlier step and recorded help")
                     if "activeSeconds" in attempt:
                         require(type(attempt["activeSeconds"]) is int and 3 <= attempt["activeSeconds"] <= 3600

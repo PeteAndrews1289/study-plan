@@ -9,7 +9,7 @@ import unicodedata
 import uuid
 from urllib.parse import urlsplit
 
-from measurement_design import check_previous_lessons, validate_measurements
+from measurement_design import check_lesson_repeats, check_measurement_bank, validate_measurements
 from visual_engine import VisualBook
 
 
@@ -565,7 +565,7 @@ def validate_path(path, limit, objectives=frozenset(), visuals=None):
         except ValueError as exc:
             raise ValueError(f"Lesson {i} — {exc}") from exc
     if any("measure" in task for unit in lessons for _, tasks in activity_groups(unit) for task in tasks):
-        check_previous_lessons(lessons)
+        check_lesson_repeats(lessons)
 
 
 def validate_readings(item, references):
@@ -877,6 +877,7 @@ def validate(course, *, visuals=None):
             validate_quick_checks(course)
     if any("followUp" in path for path in course["paths"]):
         validate_follow_ups(course, objectives)
+    check_measurement_bank(course)
 
 
 def visual_assets(visuals):

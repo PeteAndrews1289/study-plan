@@ -6,9 +6,32 @@ from unittest.mock import patch
 
 import test_recall
 from feedback_cases import reviewed
-from learner_cases import attempt
+from learner_cases import attempt, cases, telling
 from revise_workbook import read_saved, report
 from tutor_review import evidence
+from tutor_server import _render
+
+
+def reviewed_story():
+    """The tutor can compare the written accounts, but has never heard the speaker."""
+    _, course, progress, *_ = next(row for row in cases() if row[0] == "Nia")
+    unit = course["paths"][0]["lessons"][0]
+    task = unit["steps"][0]
+    before = dict(task, minutes=1, measure="before", prompt="Explain how a lost ticket changed a plan.")
+    trace = dict(kind="trace", minutes=1, label="Study", title="A detour", prompt="Look for a cause.",
+                 lines=[["The bridge was closed.", "What had to change?", "We took the ferry instead."]])
+    unit["steps"][:1] = [before, trace, dict(task, minutes=1, measure="after")]
+    entry = progress["paths"][0]["log"][0]
+    entry["attempts"][:0] = [telling("I lost my ticket.", "confident", False), attempt(ok=False)]
+    entry.update(step=3, unlocked=3)
+    unit["tutor"] = dict(
+        mode="review", adapted=False, observed="You named a surprise.", focus="Explain the decision.",
+        plan="Change the setting.", verify="Tell the story aloud.", answerReviews=[
+            dict(check=1, result="invalid", method="incomplete", basis="changed a plan",
+                 explanation="You left out the decision."),
+            dict(check=2, result="valid", method="sound", basis="",
+                 explanation="You linked the missed train to borrowing a bike.")])
+    return course, progress
 
 
 class MeasurementTests(unittest.TestCase):
@@ -72,6 +95,19 @@ class MeasurementTests(unittest.TestCase):
         b.log[2]["attempts"][0].update(hint=True, hintAfter=0)
         self.assertEqual(self.measure()["coverage"]["measured"], 0)
 
+    def test_successful_opening_does_not_hide_a_later_setback(self):
+        entry = self.book.record(1, 6, attempt("20"))
+        main = entry["attempts"][1]
+        original = deepcopy(main)
+        for update, action in [({"tries": ["0"] + original["tries"]}, "retry"),
+                               ({"hint": True, "hintAfter": 0}, "retry"),
+                               ({"confidence": "unsure"}, "verify")]:
+            with self.subTest(update=update):
+                entry["attempts"][1] = dict(original, **update)
+                item = self.measure()["items"][0]
+                self.assertEqual(item["delayed"]["outcome"], "independent")
+                self.assertEqual(item["action"], action)
+
     def test_right_answer_is_distinct_from_method_and_respects_a_reset(self):
         for move, method, action in [("explain", "flawed", "repair"), ("challenge", "sound", "transfer"),
                                      ("question", "incomplete", "explain"), ("move-on", "unseen", "explain")]:
@@ -110,6 +146,51 @@ class MeasurementTests(unittest.TestCase):
         self.assertEqual(measurement["coverage"]["measured"], 0)
         self.assertEqual(measurement["items"][0]["delayed"]["outcome"], "reported")
         self.assertNotIn("Private performance notes", json.dumps(measurement))
+
+    def test_performance_comparison_only_covers_reviewed_precriteria_writing(self):
+        course, progress = reviewed_story()
+        measurement = report(*read_saved(_render(course, progress)))["learningMeasurement"]
+        pair = measurement["items"][0]["pairs"][0]
+        self.assertTrue(pair["comparable"])
+        self.assertEqual(pair["basis"], "reviewed-writing")
+        self.assertEqual([pair[k]["reviewResult"] for k in ("before", "after")], ["invalid", "valid"])
+        self.assertEqual(pair["after"]["outcome"], "reported")
+        self.assertEqual(measurement["items"][0]["action"], "observe")
+        self.assertEqual(measurement["coverage"]["measured"], 0)
+        self.assertNotIn("borrowed a bike", json.dumps(measurement))
+
+    def test_revisited_help_needs_a_pair_or_an_explicit_teaching_link(self):
+        course, progress = reviewed_story()
+        after = progress["paths"][0]["log"][0]["attempts"][2]
+        after.update(hint=True, hintAfter=0, revisited=True)
+        read_saved(_render(course, progress))
+        for step in course["paths"][0]["lessons"][0]["steps"]:
+            step.pop("measure", None)
+        with self.assertRaisesRegex(ValueError, "linked earlier step"):
+            read_saved(_render(course, progress))
+
+    def test_unmatched_or_unsupported_performances_have_no_comparison(self):
+        for change in ("different criteria", "unreviewed", "after reveal", "hint", "unsure", "disputed"):
+            course, progress = reviewed_story()
+            unit = course["paths"][0]["lessons"][0]
+            response = progress["paths"][0]["log"][0]["attempts"][2]
+            if change == "different criteria":
+                unit["steps"][2]["criteria"] = ["I gave details.", "I named a decision."]
+            elif change == "unreviewed":
+                del unit["tutor"]
+            elif change == "after reveal":
+                response["beforeCriteria"] = " "
+            elif change == "hint":
+                response.update(hint=True, hintAfter=0)
+            elif change == "unsure":
+                response["confidence"] = "unsure"
+            else:
+                unit["tutor"]["answerReviews"][0]["result"] = "ambiguous"
+            with self.subTest(change=change):
+                report_data = report(*read_saved(_render(course, progress)))["learningMeasurement"]
+                pair = report_data["items"][0]["pairs"][0]
+                self.assertFalse(pair["comparable"])
+                self.assertNotIn("basis", pair)
 
     def test_missing_clock_does_not_certify_retention(self):
         self.book.record(1, 6)["finished"] = "Monday"

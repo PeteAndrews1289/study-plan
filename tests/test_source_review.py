@@ -149,6 +149,35 @@ class SourceReviewTests(unittest.TestCase):
                              "independent")
             self.assertEqual(progress["paths"], self.progress["paths"])
 
+    def reviewed_delivery(self):
+        self.first["steps"][1]["claimIds"] = []
+        self.first["steps"][2]["claimIds"] = ["order"]
+        self.entry["attempts"][1]["reasoning"] = "I always pick the first one."
+        reply = self.reply()
+        reply["skills"] = [dict(objectiveId="delivery", status="reported",
+                                evidence="I paused.", probe="Again.")]
+        reply["feedback"]["answerReviews"] = [
+            dict(check=2, result="valid", method="flawed", basis="",
+                 explanation="The first one does not always work.", methodQuote="always pick the first one")]
+        return read_saved(revised_page(self.page(), reply))
+
+    def test_expired_skill_retires_method_evidence_from_the_same_review(self):
+        course, progress = self.reviewed_delivery()
+
+        def clarity(info):
+            return next(item for item in info["learningMeasurement"]["items"]
+                        if item["objectiveId"] == "clarity")
+
+        self.assertEqual(clarity(evidence(course, progress))["action"], "repair")
+        with patch("source_check._as_of", return_value="9999-12-31"):
+            expired = evidence(course, progress)
+            self.assertTrue(expired["history"][0]["review"]["historical"])
+            item = clarity(expired)
+            self.assertEqual(item["latest"]["outcome"], "independent")
+            self.assertNotIn("method", item["latest"])
+            self.assertNotIn("openRules", item)
+            self.assertEqual(item["action"], "explain")
+
     def test_revisions_cannot_reassign_remove_or_change_bound_work(self):
         for edit in (dict(answers=["3"]), dict(claimIds=[]), dict(claimIds=["order"]),
                      dict(objectiveId="clarity"), dict(prompt="This is a new rule."),

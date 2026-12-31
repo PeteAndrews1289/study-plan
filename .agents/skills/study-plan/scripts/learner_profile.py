@@ -154,6 +154,22 @@ def inactive_corrections(state, history, lessons):
             if (unit.get("tutor") or {}).get("correction") != active.get(number)}
 
 
+def latest_checks(record):
+    """Follow the order of actual work, including any opening before ordinary checks."""
+    checks = list(record.get("diagnostic", {}).get("probes", []))
+    checks.extend(record[key] for key in ("mapCheck", "recallCheck") if key in record)
+    return {check["objectiveId"]: check for check in checks + record["checks"] if "objectiveId" in check}
+
+
+def review_needs_source_check(record, review):
+    """Retire the whole interpretation if a finding or a rated skill loses its source."""
+    if any(record["checks"][r["check"] - 1].get("ungraded") for r in review.get("answerReviews", ())):
+        return True
+    latest = latest_checks(record)
+    return any(skill["status"] != "unknown" and latest.get(skill.get("objectiveId"), {}).get("ungraded")
+               for skill in review.get("skills", ()))
+
+
 def withdrawn_reviews(state):
     """A general tutor narrative can refer to several checks in its lesson."""
     prefs = state.get("personalization", {})

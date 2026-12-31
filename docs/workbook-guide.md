@@ -160,6 +160,10 @@ Open [The listening room](../examples/learning-check.html) offline or run `pytho
 
 In **Progress → Learning checks**, choose a skill. The workbook keeps the first submitted answer, even if you corrected it. On a prepared comparison you can see how you did before and after the walkthrough. Try explaining the deciding fact before checking each answer. A reviewer can assess that explanation separately. A correct answer on its own leaves reasoning unverified.
 
+For a performance such as telling a story, write each attempt before opening the criteria. When a tutor reviews both attempts against the same checklist, you can compare the writing. To check your delivery, ask someone to listen.
+
+If your next lesson includes a comparison, open **Less time for the next lesson?** and choose **Replan remaining lessons**. You can move the lesson or defer optional practice when a shorter version is available. The two checks and their worked example stay together.
+
 Come back after three full days for a different case. Start the second lesson before rereading your notes. Check the recorded gap and whether the next problem required the same decision. The scheduler can prioritize a correction or a prerequisite, so some reviews may wait. The displayed delay starts at the last recorded practice. Work done elsewhere is invisible.
 
 **Review prepared** counts skills with a bank or a final return. **Scored after a delay** counts skills with a scored first answer after at least one full day, including misses. Neither count is a pass rate. Timing compares only finished lessons where you entered actual minutes. A shorter session alone cannot establish that the lesson was more effective.

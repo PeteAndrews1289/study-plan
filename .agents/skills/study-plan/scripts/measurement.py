@@ -1,12 +1,13 @@
 """Replay the active path's learning checks. No new save state or model calls."""
 from adaptive_feedback import _track
 from build_workbook import CHECKS, activity_groups
-from diagnostics import matches_answer, resolved_steps
-from learner_profile import inactive_corrections, withdrawn_reviews
+from diagnostics import matches_answer, practice_answered, resolved_steps
+from learner_profile import inactive_corrections, review_needs_source_check, withdrawn_reviews
 from retention import retention_outcome
 
 
 SCORED = {"independent", "miss"}
+RETRY = {"miss", "supported", "revisit"}
 
 
 def _event(task, attempt, lesson, check, *, probe=False, withheld=False, blank=False, review=None):
@@ -31,6 +32,14 @@ def _event(task, attempt, lesson, check, *, probe=False, withheld=False, blank=F
     return event
 
 
+def _reviewed_writing(task, attempt, event):
+    """Written evidence can be compared without claiming to have witnessed a performance."""
+    return (event["outcome"] in ("reported", "revisit") and event.get("reviewResult") in ("valid", "invalid")
+            and attempt.get("compared") and practice_answered(task, attempt)
+            and not any(attempt.get(key) for key in ("hint", "shown", "dialogue"))
+            and attempt.get("confidence") not in ("guessing", "unsure"))
+
+
 def _action(item):
     """Suggest one next move. Later practice in a lesson cannot erase a cold miss."""
     latest, delayed = item["latest"], item["delayed"]
@@ -41,11 +50,16 @@ def _action(item):
     if latest and latest.get("reviewResult") == "invalid":
         return "retry"
     event = latest
-    if delayed and (not latest or delayed["lesson"] >= latest["lesson"]):
+    if delayed and (not latest or delayed["lesson"] > latest["lesson"] or delayed.get("finalReturn")):
         event = delayed
+    elif delayed and delayed["lesson"] == latest["lesson"]:
+        # A miss on either task matters. Otherwise keep the cold result unless
+        # the learner still needed support or verification during practice.
+        if delayed["outcome"] in RETRY or latest["outcome"] == "independent":
+            event = delayed
     if not event:
         return "wait"
-    if event["outcome"] in ("miss", "supported", "revisit"):
+    if event["outcome"] in RETRY:
         return "retry"
     if event["outcome"] == "reported":
         return "observe"
@@ -116,7 +130,7 @@ def learning_measurement(goals, path, state, history):
             observe(key, _event(goals[key]["quickCheck"], entry["attempts"][0], n, 0))
         tutor = unit.get("tutor", {})
         reviews = {r["check"]: r for r in tutor.get("answerReviews", [])}
-        if n in hidden or any(row["checks"][j-1].get("ungraded") for j in reviews):
+        if n in hidden or review_needs_source_check(row, tutor):
             reviews.clear()
         if reviews:
             _track(pending, row, tutor)
@@ -136,15 +150,20 @@ def learning_measurement(goals, path, state, history):
                            blank=record.get("unanswered"), review=reviews.get(check))
             observe(key, event)
             if task.get("measure") == "before":
-                before[key] = (j, event)
+                before[key] = (j, event, task, attempt)
             if task.get("measure") == "after" and key in before:
-                start, initial = before[key]
+                start, initial, prior_task, prior_attempt = before[key]
                 pair = dict(lesson=n, before=initial, after=event,
                             comparable=all(e["outcome"] in SCORED for e in (initial, event)))
                 if opening.get("objectiveId") == key:
                     pair.update(comparable=False, context="warmup")
                 if any(s.get("ungraded") for s in sources[start+1:j]):
                     pair.update(comparable=False, context="withheld")
+                if (task["kind"] == "practice" and "context" not in pair
+                        and prior_task["criteria"] == task["criteria"]
+                        and _reviewed_writing(prior_task, prior_attempt, initial)
+                        and _reviewed_writing(task, attempt, event)):
+                    pair.update(comparable=True, basis="reviewed-writing")
                 items[key]["pairs"].append(pair)
     measured = _delays(history, items, timing)
     for item in items.values():

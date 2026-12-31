@@ -25,7 +25,8 @@ class MeasurementDesignTests(unittest.TestCase):
         self.before = dict(original, minutes=1, measure="before")
         self.trace = dict(kind="trace", label="Study", title="A smaller batch", minutes=1,
                           prompt="Read each quantity.", lines=[["12 g for 4", "Divide by 4.", "3 g each"]])
-        self.after = dict(original, minutes=1, measure="after", prompt="Three rolls need 6 grams. How much for six?")
+        self.after = dict(original, minutes=1, measure="after", prompt="Three rolls need 6 grams. How much for nine?",
+                          answers=["18"], hint="Find the amount for one roll.", success="Nine rolls need 9 × 2 g.")
         self.unit["steps"] = [self.before, self.trace, self.after, reflection]
         self.reflection = reflection
 
@@ -46,8 +47,33 @@ class MeasurementDesignTests(unittest.TestCase):
                 steps[index] = dict(kind=kind, label="Try", minutes=1, title=original["title"],
                                     prompt=original["prompt"], objectiveId="target",
                                     measure=original["measure"], **fields)
+            if kind == "choice":
+                steps[2]["choices"] = ["18 g", "6 g"]
             with self.subTest(kind=kind):
                 validate(self.course)
+                if kind == "choice":
+                    steps[2].update(choices=["6 g", "12 g"], correct=1)
+                    with self.assertRaisesRegex(ValueError, "different correct"):
+                        validate(self.course)
+
+    def test_a_correct_answer_cannot_be_copied_even_after_changing_the_stimulus(self):
+        self.after.update(prompt=self.before["prompt"], code="A different table.")
+        for first, second, mode in ((["twelve", "12"], "12", {}),
+                                    (["6/2"], "3", dict(match="number")),
+                                    (["A, B"], "B,A", dict(match="unordered")),
+                                    (["Large   box"], "large box", dict(match="words")),
+                                    (["a + b"], "a+b", dict(spacing="expression"))):
+            self.unit["steps"][0] = dict(self.before, answers=first, **mode)
+            self.unit["steps"][2] = dict(self.after, answers=[second], **mode)
+            with self.subTest(first=first, second=second), self.assertRaisesRegex(ValueError, "different correct"):
+                validate(self.course)
+
+    def test_distinct_keys_with_different_match_rules_can_still_accept_the_same_response(self):
+        # Both would accept "a,B", even though neither canonical answer matches the other.
+        self.before.update(answers=["B,a"], match="unordered")
+        self.after.update(answers=["A,b"], match="words")
+        with self.assertRaisesRegex(ValueError, "same matching"):
+            validate(self.course)
 
     def test_before_and_after_are_distinct_checks_of_one_kind_and_objective(self):
         self.course["objectives"].append(dict(self.course["objectives"][0], id="unrelated"))
@@ -70,9 +96,37 @@ class MeasurementDesignTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "earlier lesson"):
             validate(self.course)
 
+    def test_measured_prompt_cannot_return_later_in_the_route_or_a_later_lesson(self):
+        repeated = dict(self.after)
+        del repeated["measure"]
+        self.unit["steps"].insert(3, repeated)
+        with self.assertRaisesRegex(ValueError, "fresh prompt"):
+            validate_lesson(self.unit, 2, 6, {"target"})
+        self.unit["steps"].pop(3)
+        path = self.course["paths"][0]
+        path["groups"][0]["sessions"].append(["Later", 3, 3, "Recall", "Try again", "Explain"])
+        self.course["limit"] += 3
+        path["lessons"].append(dict(self.unit, steps=[repeated, self.reflection]))
+        with self.assertRaisesRegex(ValueError, "measured check"):
+            validate(self.course)
+
+    def test_hidden_banks_cannot_recycle_measured_prompts_under_cosmetic_edits(self):
+        goal = self.course["objectives"][0]
+        repeated = dict(self.after, prompt="  " + self.after["prompt"].upper().rstrip("?") + "! ")
+        del repeated["measure"], repeated["objectiveId"]
+        for field, value in [("quickCheck", repeated), ("recallChecks", [repeated])]:
+            goal[field] = value
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "fresh"):
+                validate(self.course)
+            del goal[field]
+        self.course["limit"] += 1
+        self.course["paths"][0]["followUp"] = dict(afterDays=3, task=dict(repeated, objectiveId="target"))
+        with self.assertRaisesRegex(ValueError, "fresh"):
+            validate(self.course)
+
     def test_code_can_change_the_decision_through_indentation_alone(self):
-        self.before.update(prompt="How many lines are printed?", code="if False:\n    print(1)\nprint(2)")
-        self.after.update(prompt=self.before["prompt"], code="if False:\n    print(1)\n    print(2)")
+        self.before.update(prompt="How many lines are printed?", code="if False:\n    print(1)\nprint(2)", answers=["1"])
+        self.after.update(prompt=self.before["prompt"], code="if False:\n    print(1)\n    print(2)", answers=["0"])
         validate(self.course)
         self.after["code"] = self.before["code"] + "\n"
         with self.assertRaisesRegex(ValueError, "fresh prompt"):
@@ -93,13 +147,25 @@ class MeasurementDesignTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "before check"):
             validate_lesson(self.unit, 2, 6, {"target"})
 
-    def test_an_extra_walkthrough_cannot_hide_teaching_before_the_baseline(self):
-        earlier = dict(self.trace, prompt="The key rule", teaches=["rule"])
+    def test_an_unscoped_walkthrough_can_teach_the_rule_before_the_baseline(self):
+        earlier = dict(self.trace, prompt="The key rule")
+        self.unit["steps"].insert(0, earlier)
+        with self.assertRaisesRegex(ValueError, "before check"):
+            validate_lesson(self.unit, 2, 6, {"target"})
+
+    def test_scoped_unrelated_reading_can_precede_a_baseline_but_cannot_teach_the_after_check(self):
+        topic = dict(objectives=["other"], title="Other skill",
+                     sections=[dict(title="Part A", text="Background"), dict(title="Part B", text="Procedure")],
+                     example=dict(title="Example", text="The example"))
+        earlier = dict(self.trace, prompt="The key rule", topic=topic, teaches=["rule"])
+        other = dict(self.before, prompt="A different task", objectiveId="other")
+        del other["measure"]
+        self.unit["steps"][:0] = [earlier, other]
+        validate_lesson(self.unit, 2, 7, {"target", "other"})
         self.trace["teaches"] = ["example"]
         self.after["learning"] = dict(purpose="apply", uses=["rule", "example"])
-        self.unit["steps"].insert(0, earlier)
         with self.assertRaisesRegex(ValueError, "between the before and after"):
-            validate_lesson(self.unit, 2, 6, {"target"})
+            validate_lesson(self.unit, 2, 7, {"target", "other"})
 
     def test_each_diagnostic_route_and_probe_is_checked(self):
         steps = self.unit["steps"]

@@ -1864,6 +1864,20 @@ function showAnswerReviews(box,reviews,focus){
 }
 function tutorPanel(parent,i){
   const review=path.lessons[i].tutor;
+  const next=path.lessons[i+1];
+  const measured=i+1===nextIndex()&&!log()[i+1]&&possibleTasks(next).some(t=>t.measure);
+  if(measured){
+    // Local scheduling can defer optional practice without sharing or rewriting a pair.
+    const schedule=details(parent,'Less time for the next lesson?');
+    const minutes=allMinutes(i+1);
+    add(schedule,'p','sub',next.flex?
+      'Keep both checks and the worked example in '+(minutes-scopeSaving(next))+' min by deferring optional practice.':
+      'Keep both checks and the worked example together. Choose a study window with at least '+minutes+' min.');
+    button(schedule,'Replan remaining lessons',()=>{
+      plan();
+      editSchedule(view.querySelector('.schedule-panel'));
+    },'btn alt');
+  }
   if(!review&&!linked)return null;
   let box=add(parent,'section','tutorCard');
   if(!review){
@@ -1871,7 +1885,6 @@ function tutorPanel(parent,i){
       add(box,'p','','Open the latest completed lesson to request your next review.');
       return;
     }
-    const measured=path.lessons[i+1]?.steps.some(t=>t.measure)&&!log()[i+1];
     const adapting=nextIndex()>=0&&!log()[i+1]&&!measured;
     if(measured)add(box,'p','sub','Your next lesson includes a prepared comparison. Your tutor can give feedback while keeping both checks intact.');
     if(adapting&&allMinutes(i+1)>3){

@@ -15,7 +15,7 @@ from answer_review import review_targets, uncertain_objectives, validate_finding
 from build_workbook import CHECKS, activity_groups, require, required_checks, strings, render, teaching_strings
 from confidence import recommend
 from diagnostics import resolved_steps, validate_lesson_answers
-from learner_profile import inactive_corrections, withdrawn_reviews
+from learner_profile import inactive_corrections, latest_checks, review_needs_source_check, withdrawn_reviews
 from revise_workbook import (guard_replacement, independent_checks, read_saved, read_json_element,
                              reject_source_edits, replace_unit, report, source_evidence, task_for_review)
 from scheduling import effective_path, scheduled_rows, study_budget
@@ -39,12 +39,6 @@ def minimum_minutes(unit):
     extra += sum(1 for step in unit["steps"] if step["claimIds"] and "caseUpdate" in step)
     checks = independent_checks(unit["steps"])
     return 1 + locked + len(checks) + int(not unit["steps"][-1]["claimIds"]) + extra
-
-
-def latest_checks(record):
-    checks = list(record.get("diagnostic", {}).get("probes", []))
-    checks.extend(record[key] for key in ("mapCheck", "recallCheck") if key in record)
-    return {check["objectiveId"]: check for check in checks + record["checks"] if "objectiveId" in check}
 
 
 def plan_prerequisite(history, course, spare):
@@ -174,18 +168,15 @@ def evidence(course, progress):
         if unit.get("tutor") and number not in hidden:
             review = record["review"] = deepcopy(unit["tutor"])
             # The key may have been withdrawn since the finding was written.
-            if "answerReviews" in review:
-                eligible = [row for row in review["answerReviews"]
-                            if not record["checks"][row["check"] - 1].get("ungraded")]
-                if len(eligible) != len(review["answerReviews"]):
-                    review["historical"] = True
-                    review["answerReviews"] = eligible
+            if review_needs_source_check(record, review):
+                review["historical"] = True
+                if "answerReviews" in review:
+                    review["answerReviews"] = [row for row in review["answerReviews"]
+                                               if not record["checks"][row["check"] - 1].get("ungraded")]
             previous = latest_checks(record)
             for item in review.get("skills", []):
                 key = item["objectiveId"] if "objectives" in course else item["skill"].casefold()
                 if previous.get(key, {}).get("ungraded"):
-                    if item["status"] != "unknown":
-                        review["historical"] = True
                     item.update(status="unknown", ungraded=True, claimIssues=previous[key]["claimIssues"])
                 skills[key] = dict(item, lesson=number)
             if review.get("historical"):

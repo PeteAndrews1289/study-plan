@@ -66,9 +66,12 @@ function measurementPanel(parent){
   function showPair(box,pair){
     eventRow(box,'Before',pair.before);
     eventRow(box,'After',pair.after);
+    if(pair.basis==='reviewed-writing')
+      add(box,'p','sub','Your tutor compared the two written responses using the same criteria. The performance itself still needs an observer.');
     if(!pair.comparable)add(box,'p','sub',pair.context==='warmup'?
       'You practiced this skill in the warm-up. The first check came after that practice.':
       pair.context==='withheld'?'Part of the lesson needs a source check. Compare again after verification.':
+      pair.before.kind==='practice'?'To compare written work, record both attempts without help before opening the same criteria. Ask your tutor to review both.':
       'These two attempts cannot show a change in independent performance.');
   }
   const name=item=>mapGoals.get(item.objectiveId).label;
