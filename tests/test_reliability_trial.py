@@ -46,6 +46,12 @@ class ReliabilityTrialTests(unittest.TestCase):
             result = trial.replay(name, self.rows, draft("question"))
             self.assertEqual(result["action"], goal)
             self.assertEqual(result["restored"], pref != "auto")
+            record = trial.review_record(name, self.rows, result)
+            self.assertEqual(record["outcome"]["opening"], result["opening"])
+            self.assertNotIn("review", record["outcome"]["lesson"])
+            self.assertNotIn("advance", record["outcome"]["lesson"])
+            self.assertIn("review", result["lesson"])
+            self.assertEqual(record["criterion"], self.rows[name][-1])
             results[name] = result["opening"]
         self.assertNotEqual(results["Vale"], results["Reed"])
         self.assertEqual(results["Reed"], results["Fenn"])

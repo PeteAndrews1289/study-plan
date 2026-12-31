@@ -106,11 +106,25 @@ def unique(pairs):
     return data
 
 
+def review_record(name, rows, decision):
+    """Include the evidence for the reader, hiding both unused opening alternatives."""
+    course, progress, _, criterion = rows[name]
+    _, _, packet = ev.prepare(course, progress)
+    outcome = dict(decision)
+    if "lesson" in outcome:
+        outcome["lesson"] = {k: v for k, v in outcome["lesson"].items() if k not in ("review", "advance")}
+    return dict(criterion=criterion, evidence=packet["evidence"], outcome=outcome)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("batch", type=int, choices=range(1, len(BATCHES) + 1))
     parser.add_argument("--reply", type=Path)
+    parser.add_argument("--details", action="store_true",
+                        help="Show the evidence, grading criterion and delivered work in JSON for local review.")
     args = parser.parse_args()
+    if args.details and not args.reply:
+        parser.error("--details requires --reply. Never send the grading guide to the tutor.")
     rows = histories()
     group = BATCHES[args.batch - 1]
     if not args.reply:
@@ -119,16 +133,30 @@ def main():
     replies = json.loads(args.reply.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
     if not isinstance(replies, dict) or set(replies) - set(group):
         parser.error("Unexpected batch IDs")
+    results = {}
+    failed = False
     for name in group:
         if name not in replies:
-            print(name, "missing")
+            failed = True
+            results[name] = {"error": "missing"}
             continue
         try:
             decision = replay(name, rows, replies[name])
         except (TypeError, KeyError, ValueError, IndexError) as error:
-            print(name, "invalid", str(error))
+            failed = True
+            results[name] = {"error": "invalid " + str(error)}
             continue
-        print(name, decision["action"], decision["reason"], decision.get("opening", "feedback only"))
+        results[name] = review_record(name, rows, decision) if args.details else decision
+    if args.details:
+        print(json.dumps(results, ensure_ascii=False, allow_nan=False, indent=2))
+    else:
+        for name, result in results.items():
+            if "error" in result:
+                print(name, result["error"])
+            else:
+                print(name, result["action"], result["reason"], result.get("opening", "feedback only"))
+    if failed:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
