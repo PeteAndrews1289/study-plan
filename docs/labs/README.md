@@ -4,14 +4,14 @@ Open a downloaded HTML file in a browser. Both exercises use fictional records, 
 
 | Lab | First session | What you leave behind |
 | --- | --- | --- |
-| [Before the doors open](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.5/defensive-cyber.html) | 25 minutes | A defensive incident handoff under a deadline. Read a partial log, test two ways to stop a mistaken delivery and revise your brief when a new record arrives. |
-| [Can we trust the tool desk?](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.5/ai-engineering.html) | 30 minutes | A test report for a document assistant. Trace an answer back to the text the system received, compare rates and decide which change deserves another trial. |
+| [Before the doors open](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.6/defensive-cyber.html) | 25 minutes | A defensive incident handoff under a deadline. Read a partial log, test two ways to stop a mistaken delivery and revise your brief when a new record arrives. |
+| [Can we trust the tool desk?](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.6/ai-engineering.html) | 30 minutes | A test report for a document assistant. Trace an answer back to the text the system received, compare rates and decide which change deserves another trial. |
 
 The workbook checks selections and short answers. For a written brief or report, compare your work with the criteria. A checked box records your judgment. To get a second opinion, use a [tutor review](../setup.md#choose-a-setup) and ask the reviewer to quote one supported conclusion and challenge one assumption.
 
 ## Work from the project
 
-The alpha.5 downloads and the HTML files here include a second record during practice. Commit to an initial decision, then explain what the new evidence changes. From an extracted project, open [the incident desk](defensive-cyber.html) or [the tool desk](ai-engineering.html).
+The alpha.6 downloads and the HTML files here include a second record during practice. Commit to an initial decision, then explain what the new evidence changes. From an extracted project, open [the incident desk](defensive-cyber.html) or [the tool desk](ai-engineering.html).
 
 Write your first recommendation using only the records you have. Revealing the update fixes that answer in place. You can also pass on the first decision. Read the new record and explain what you would keep or change. When you compare, judge your first decision on the evidence available at the time. A tutor can help by asking which specific detail in the new record affected your reasoning.
 

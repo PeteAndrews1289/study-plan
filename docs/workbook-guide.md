@@ -8,7 +8,7 @@ To move your progress, [export a private copy](device-transfer.md). The [assista
 
 ## Try a lesson
 
-[Try the examples online](https://peteandrews1289.github.io/study-plan/) or [download the ZIP](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.5/study-plan-v1.0.0-alpha.5.zip) and extract the whole folder. Open `examples/spanish.html` in your browser, choose **See my plan**, then **Start lesson 1**. GitHub's file viewer shows the HTML source, so open the downloaded file locally.
+[Try the examples online](https://peteandrews1289.github.io/study-plan/) or [download the ZIP](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.6/study-plan-v1.0.0-alpha.6.zip) and extract the whole folder. Open `examples/spanish.html` in your browser, choose **See my plan**, then **Start lesson 1**. GitHub's file viewer shows the HTML source, so open the downloaded file locally.
 
 In **Plan**, a bookmark marks your next lesson. When it sits below earlier lessons in the same group, **Find lesson** moves to it without starting the clock or opening a new exercise. **Progress** shows why a warm-up was selected and when spaced review becomes available.
 

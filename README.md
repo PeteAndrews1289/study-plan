@@ -1,12 +1,14 @@
 # Study Plan
 
-**v1.0.0-alpha.5 preview** · [What changed](CHANGELOG.md) · [Recovery tools](docs/workbook-recovery.md) · [Pending field tests](docs/release-readiness.md) · [Stable downloads](https://github.com/PeteAndrews1289/study-plan/releases/latest)
+**v1.0.0-alpha.6 preview** · [What changed](CHANGELOG.md) · [Recovery tools](docs/workbook-recovery.md) · [Pending field tests](docs/release-readiness.md) · [Stable downloads](https://github.com/PeteAndrews1289/study-plan/releases/latest)
 
-**[Try the museum lesson](https://peteandrews1289.github.io/study-plan/examples/archive.html)** · [Make a course](https://peteandrews1289.github.io/study-plan/plan.html) · [All lessons](https://peteandrews1289.github.io/study-plan/) · [Compare four learners](https://peteandrews1289.github.io/study-plan/#tutor) · [Download v1.0.0-alpha.5](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.5/study-plan-v1.0.0-alpha.5.zip) · [Setup](docs/setup.md)
+**[Try the museum lesson](https://peteandrews1289.github.io/study-plan/examples/archive.html)** · [Make a course](https://peteandrews1289.github.io/study-plan/plan.html) · [All lessons](https://peteandrews1289.github.io/study-plan/) · [Compare four learners](https://peteandrews1289.github.io/study-plan/#tutor) · [Download v1.0.0-alpha.6](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.6/study-plan-v1.0.0-alpha.6.zip) · [Setup](docs/setup.md)
 
 Build a workbook around your goal and schedule. **Offline**, extract the project and open `site/index.html`. In the nine-minute museum lesson, examine an envelope and a notebook. Which date can you defend on a museum label?
 
-**New offline labs** · [Brief a defensive incident in 25 minutes](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.5/defensive-cyber.html) · [Audit an AI assistant in 30 minutes](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.5/ai-engineering.html). Open the downloaded HTML and return four days later for a fresh case. [Adapt either lesson](docs/labs/README.md).
+**What do you remember a few days later?** Try [The listening room](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.6/learning-check.html) offline. Open **Progress → Learning checks** to compare your first attempts before teaching, after practice and on a different case when you return. [Try a week with your own workbook](docs/personal-review.md).
+
+**Offline labs** · [Brief a defensive incident in 25 minutes](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.6/defensive-cyber.html) · [Audit an AI assistant in 30 minutes](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.6/ai-engineering.html). Open the downloaded HTML and return four days later for a fresh case. [Adapt either lesson](docs/labs/README.md).
 
 **What if you get the right answer for the wrong reason?** Ask the tutor to [test your reasoning](docs/workbook-guide.md#test-my-reasoning) or request a direct explanation. The workbook keeps your original score. A later exercise checks whether the same shortcut would still work.
 
@@ -32,6 +34,6 @@ The examples use prepared feedback and save progress in your browser. To have an
 
 ## How it was built
 
-I chose to support multiple assistants and keep each course in one portable file. Codex helped design and implement the skill, write tests and run checks. Claude provided feedback. [See how hint timing affects a lesson and how the Windows server fix was tested](docs/build-notes.md).
+I chose to support multiple assistants and keep each course in one portable file. Codex helped design and implement the skill, write tests and run checks. Claude and Gemini Neon provided feedback. [See how two tutors handled repeated questions and answer cues](docs/question-quality-trial.md). [See how hint timing affects a lesson and how the Windows server fix was tested](docs/build-notes.md).
 
 [Workbook guide](docs/workbook-guide.md) · [Privacy](docs/privacy.md) · [Learner pilot](docs/learner-pilot.md) · [Roadmap](ROADMAP.md) · [Research](RESEARCH.md) · [Contribute](CONTRIBUTING.md) · [MIT license](LICENSE)

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased · Learning measurement
+## 1.0.0-alpha.6 · What you remember after a break
 
 - Check new assessments against earlier solutions and flag possible giveaways in previews and hints. Optional warm-ups are marked ungraded. Numeric checks accept a mathematical minus on new attempts. Read the [question review with Codex and Gemini Neon](docs/question-quality-trial.md) or try a [personal pilot](docs/personal-review.md).
 
