@@ -141,6 +141,16 @@ class FollowUpTests(unittest.TestCase):
                 self.assertEqual(study_budget(self.path, self.state, 9),
                                  dict(used=9, needed=0, reserved=0, shortfall=0, remaining=0))
 
+    def test_learning_checks_use_the_actual_final_return_interval(self):
+        self.spec["afterDays"] = 3
+        for day, action in [(4, "verify"), (8, "transfer")]:
+            with self.subTest(day=day):
+                when = f"2026-01-{day:02d}T09:04:00.000Z"
+                self.state["followUp"] = submitted(openedAt=when, submittedAt=when)
+                summary = report(*read_saved(self.page()), now=when)
+                self.assertEqual(summary["followUp"]["action"], action)
+                self.assertEqual(summary["learningMeasurement"]["items"][0]["action"], action)
+
     def test_performance_is_never_graded_and_choice_is_scored_locally(self):
         for kind in ("practice", "choice"):
             course, progress = follow_up_example(kind)

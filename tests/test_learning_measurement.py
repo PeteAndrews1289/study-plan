@@ -121,6 +121,68 @@ class MeasurementTests(unittest.TestCase):
                 self.assertEqual(item["delayed"]["outcome"], "independent")
                 self.assertEqual(item["action"], action)
 
+    def test_independent_opening_uses_retention_advice_for_the_evidence_available(self):
+        book = self.book
+        original = deepcopy(book.bank)
+        for focus, days, recall_only, action in [
+                (None, 2, False, "verify"), (None, 7, False, "transfer"),
+                ("foundation", 6, False, "verify"), ("foundation", 7, False, "transfer"),
+                ("recall", 8, True, "verify"), ("recall", 2, False, "transfer"),
+                ("transfer", 2, False, "verify"), ("transfer", 3, False, "explain")]:
+            with self.subTest(focus=focus, days=days, recall_only=recall_only):
+                book.bank[:] = deepcopy(original[:1] if recall_only else original)
+                if focus:
+                    book.bank[0]["reviewFocus"] = focus
+                book.record(1, 1 + days, attempt("20"))
+                summary = book.info()
+                self.assertEqual(summary["retention"]["items"][0]["action"], action)
+                self.assertEqual(summary["learningMeasurement"]["items"][0]["action"], action)
+
+    def test_undated_practice_blocks_reusing_an_earlier_transfer_recommendation(self):
+        self.book.record(1, 8, attempt("20"))
+        self.book.record(2, 10)["finished"] = "Monday"
+        self.book.record(3, 13, attempt("18"), check=2)
+        summary = self.book.info()
+        self.assertEqual(summary["retention"]["items"][0]["action"], "transfer")
+        item = summary["learningMeasurement"]["items"][0]
+        self.assertIsNone(item["delayed"]["gapDays"])
+        self.assertEqual(item["action"], "verify")
+
+    def test_newer_lesson_takes_precedence_over_old_return_advice(self):
+        self.book.record(1, 8, attempt("20"))
+        entry = self.book.record(2, 10)
+        entry["attempts"][1]["hint"] = True
+        summary = self.book.info()
+        self.assertEqual(summary["retention"]["items"][0]["action"], "transfer")
+        self.assertEqual(summary["learningMeasurement"]["items"][0]["action"], "retry")
+
+    def test_same_day_check_after_a_warmup_does_not_resolve_a_previous_miss(self):
+        book = self.book
+        book.record(1, 8, attempt("0", "20"))
+        book.course["objectives"].append(dict(id="other", area="Music", label="Set tempo",
+                                              criterion="Match a given beat."))
+        book.path["lessons"][2]["steps"][0]["objectiveId"] = "other"
+        book.record(2, 16)["attempts"][0]["warmup"] = dict(objectiveId="scale", prompt="Recall a ratio.", response="")
+        book.record(3, 16, attempt("18"), check=2)
+        item = book.info(19)["learningMeasurement"]["items"][0]
+        self.assertEqual((item["delayed"]["gapDays"], item["action"]), (0, "retry"))
+        book.record(3, 19, attempt("18"), check=2)
+        self.assertEqual(book.info(19)["learningMeasurement"]["items"][0]["action"], "verify")
+
+    def test_early_success_preserves_reasoning_and_review_priorities(self):
+        sound = report(*reviewed_recall("sound"))["learningMeasurement"]["items"][0]
+        self.assertEqual(sound["action"], "verify")
+        course, progress = reviewed_recall("flawed")
+        self.assertEqual(report(course, progress)["learningMeasurement"]["items"][0]["action"], "repair")
+        review = course["paths"][0]["lessons"][1]["tutor"]["answerReviews"][0]
+        review["result"] = "ambiguous"
+        self.assertEqual(report(course, progress)["learningMeasurement"]["items"][0]["action"], "review")
+        review["result"] = "valid"
+        progress["paths"][0]["log"][1]["attempts"][1]["ungraded"] = True
+        item = report(course, progress)["learningMeasurement"]["items"][0]
+        self.assertEqual((item["latest"]["outcome"], item["action"]), ("withheld", "review"))
+        self.assertNotIn("openRules", item)
+
     def test_a_cold_success_does_not_supply_missing_reasoning_for_the_next_answer(self):
         for method in ("incomplete", "unseen"):
             for missed in (True, False):
@@ -219,6 +281,7 @@ class MeasurementTests(unittest.TestCase):
         self.book.record(1, 6)["finished"] = "Monday"
         self.book.record(2, 10, attempt("20"))
         self.assertIsNone(self.measure()["items"][0]["delayed"]["gapDays"])
+        self.assertEqual(self.measure()["items"][0]["action"], "verify")
         self.assertEqual(self.measure()["coverage"]["measured"], 0)
 
     def test_warmup_on_the_same_skill_precedes_a_marked_comparison(self):

@@ -9,8 +9,10 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/study-plan/scripts"))
-from learner_cases import cases
+from feedback_cases import draft
+from learner_cases import attempt, cases
 from revise_workbook import report
+from test_adaptive_feedback import cold_return, review
 from tutor_review import evidence, read_saved, revised_page
 from tutor_server import _render
 
@@ -47,6 +49,32 @@ class ConfidenceBrowserTest(unittest.TestCase):
         with self.page.expect_download() as download:
             self.page.locator("#backup").click()
         return download.value.path().read_text(encoding="utf-8")
+
+    def test_cold_setback_changes_the_actual_opening_with_and_without_a_tutor(self):
+        for case in ("confidence", "no-rating", "reviewed", "short-delay", "transfer"):
+            with self.subTest(case=case):
+                opening = attempt("west") if case in ("short-delay", "transfer") else attempt("east", "west")
+                course, progress = cold_return(opening, day=4 if case == "short-delay" else 10, focus=None)
+                course["id"] = progress["id"] = "cold-" + case
+                expected = course["paths"][0]["lessons"][2]["review"]
+                if case == "no-rating":
+                    del progress["paths"][0]["log"][1]["attempts"][1]["confidence"]
+                elif case == "reviewed":
+                    body = draft("challenge")
+                    del body["adaptation"]
+                    course, progress = review(course, progress, body)
+                    expected = body["next"]["review"]
+                book = self.file.with_name(case + ".html")
+                book.write_text(_render(course, progress), encoding="utf-8")
+                self.page.goto(book.as_uri())
+                self.assertEqual("Change one condition" in self.page.inner_text(".result-next"), case == "transfer")
+                self.click("Start lesson 3")
+                self.page.reload()
+                if case == "transfer":
+                    self.assertEqual(self.page.inner_text("h1"), "Change one condition")
+                else:
+                    self.assertEqual(self.page.inner_text(".panel .lead"), expected)
+                    self.assertNotIn("You got this independently in two lessons", self.page.inner_text(".panel"))
 
     def test_rating_before_first_attempt_survives_correction_hint_and_backup(self):
         p = self.page

@@ -160,6 +160,8 @@ Open [The listening room](../examples/learning-check.html) offline or run `pytho
 
 In **Progress → Learning checks**, choose a skill. The workbook keeps the first submitted answer, even if you corrected it. On a prepared comparison you can see how you did before and after the walkthrough. Try explaining the deciding fact before checking each answer. A reviewer can assess that explanation separately. A correct answer on its own leaves reasoning unverified.
 
+Suppose you needed a hint to remember how to scale a recipe after a week, then solved the next problem on your own. Both results count. The workbook asks you to try a fresh problem without help before it suggests a harder one. Skipping the next return leaves the earlier difficulty open. A later independent demonstration can move you forward.
+
 For a performance such as telling a story, write each attempt before opening the criteria. When a tutor reviews both attempts against the same checklist, you can compare the writing. To check your delivery, ask someone to listen.
 
 If your next lesson includes a comparison, open **Less time for the next lesson?** and choose **Replan remaining lessons**. You can move the lesson or defer optional practice when a shorter version is available. The two checks and their worked example stay together.

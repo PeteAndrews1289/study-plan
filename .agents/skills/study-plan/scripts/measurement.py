@@ -40,7 +40,7 @@ def _reviewed_writing(task, attempt, event):
             and attempt.get("confidence") not in ("guessing", "unsure"))
 
 
-def _action(item):
+def _action(item, delayed_action):
     """Suggest one next move. Later practice in a lesson cannot erase a cold miss."""
     latest, delayed = item["latest"], item["delayed"]
     if latest and latest["outcome"] in ("withheld", "disputed"):
@@ -62,34 +62,42 @@ def _action(item):
         return "wait"
     if event["outcome"] in RETRY:
         return "retry"
+    # A skipped or unmeasured return cannot clear an outstanding delayed setback.
+    if "gapDays" in event and delayed_action == "rebuild" and event["outcome"] in ("skipped", "independent"):
+        return "retry"
     if event["outcome"] == "reported":
         return "observe"
     if event["outcome"] != "independent":
         return "verify"
-    if event.get("method") in ("incomplete", "unseen") or event.get("reviewFocus") == "transfer":
+    if event.get("method") in ("incomplete", "unseen"):
         return "explain"
-    return "transfer" if event.get("gapDays") or event.get("method") == "sound" else "explain"
+    if "gapDays" in event:
+        # An unmeasured success cannot inherit an earlier recommendation to advance.
+        return delayed_action if event["gapDays"] else "verify"
+    return "transfer" if event.get("method") == "sound" else "explain"
 
 
 def _delays(history, items, timing):
-    scored = set()
+    scored, advice = set(), {}
     for skill in history.get("retention", {}).get("items", []):
         key = skill["objectiveId"]
         if key not in items:
             continue
+        advice[key] = skill["action"]
         for event in skill["checks"]:
             items[key]["delayed"] = {k: event[k] for k in ("lesson", "kind", "gapDays", "outcome",
                                                           "reviewFocus") if k in event}
             if event["gapDays"] and event["outcome"] in SCORED:
                 scored.add(key)
     final = history.get("followUp", {})
-    if final.get("status") == "complete":
+    if final.get("status") == "complete" and final["objectiveId"] in items:
         key = final["objectiveId"]
+        advice[key] = final["action"]
         items[key]["delayed"] = dict(lesson=timing["lessons"], kind=final["kind"], finalReturn=True,
                                      gapDays=final["gapDays"], outcome=final["outcome"])
         if final["gapDays"] and final["outcome"] in SCORED:
             scored.add(key)
-    return len(scored)
+    return len(scored), advice
 
 
 def learning_measurement(goals, path, state, history):
@@ -166,11 +174,11 @@ def learning_measurement(goals, path, state, history):
                         and _reviewed_writing(task, attempt, event)):
                     pair.update(comparable=True, basis="reviewed-writing")
                 items[key]["pairs"].append(pair)
-    measured = _delays(history, items, timing)
+    measured, advice = _delays(history, items, timing)
     for item in items.values():
         if item["objectiveId"] in pending:
             item["openRules"] = len(pending[item["objectiveId"]])
-        item["action"] = _action(item)
+        item["action"] = _action(item, advice.get(item["objectiveId"]))
     coverage = dict(objectives=len(items), prepared=sum(i["prepared"] for i in items.values()),
                     paired=sum(bool(i["pairs"]) for i in items.values()), measured=measured)
     return dict(coverage=coverage, timing=timing, items=list(items.values()))

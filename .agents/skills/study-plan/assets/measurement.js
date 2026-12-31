@@ -1,5 +1,5 @@
 // Read-only projection of completed work. Keep in sync with scripts/measurement.py.
-function measurementAction({latest,delayed,openRules}){
+function measurementAction({latest,delayed,openRules},delayedAction){
   if(['withheld','disputed'].includes(latest?.outcome))return 'review';
   if(openRules||latest?.method==='flawed')return 'repair';
   if(latest?.reviewResult==='invalid')return 'retry';
@@ -12,10 +12,14 @@ function measurementAction({latest,delayed,openRules}){
   }
   if(!event)return 'wait';
   if(retry(event))return 'retry';
+  // A skipped or unmeasured return cannot clear an outstanding delayed setback.
+  if('gapDays' in event&&delayedAction==='rebuild'&&['skipped','independent'].includes(event.outcome))return 'retry';
   if(event.outcome==='reported')return 'observe';
   if(event.outcome!=='independent')return 'verify';
-  if(['incomplete','unseen'].includes(event.method)||event.reviewFocus==='transfer')return 'explain';
-  return event.gapDays||event.method==='sound'?'transfer':'explain';
+  if(['incomplete','unseen'].includes(event.method))return 'explain';
+  // An unmeasured success cannot inherit an earlier recommendation to advance.
+  if('gapDays' in event)return event.gapDays?delayedAction:'verify';
+  return event.method==='sound'?'transfer':'explain';
 }
 // Mirror adaptive_feedback._case when replaying a saved repair link. A new
 // prompt or new evidence can change the case. Formatting alone cannot.
@@ -48,11 +52,12 @@ function learningMeasurement(){
   }
   const timing={lessons:0,logged:0,actual:0,planned:0},rows=sessions(path);
   const scored=e=>['independent','miss'].includes(e.outcome);
-  const measured=new Set(),pending=new Map();
-  function delayed(key,event){
+  const measured=new Set(),pending=new Map(),advice=new Map();
+  function delayed(key,event,action){
     const item=byGoal.get(key);
     if(!item)return;
     item.delayed=event;
+    advice.set(key,action);
     if(event.gapDays&&scored(event))measured.add(key);
   }
   for(const [i,entry] of log().entries()){
@@ -133,20 +138,20 @@ function learningMeasurement(){
       for(const {lesson,kind,outcome,gapDays,reviewFocus} of skill.checks){
         const event={lesson,kind,outcome,gapDays};
         if(reviewFocus)event.reviewFocus=reviewFocus;
-        delayed(skill.objectiveId,event);
+        delayed(skill.objectiveId,event,skill.action);
       }
     }
   }
   if(path.followUp){
     const final=followUpReport();
     if(final.status==='complete')delayed(final.objectiveId,{lesson:timing.lessons,kind:final.kind,
-      finalReturn:true,gapDays:final.gapDays,outcome:final.outcome});
+      finalReturn:true,gapDays:final.gapDays,outcome:final.outcome},final.action);
   }
   const items=[...byGoal.values()];
   for(const item of items){
     const count=pending.get(item.objectiveId)?.size;
     if(count)item.openRules=count;
-    item.action=measurementAction(item);
+    item.action=measurementAction(item,advice.get(item.objectiveId));
   }
   const coverage={objectives:items.length,prepared:items.filter(x=>x.prepared).length,
     paired:items.filter(x=>x.pairs.length).length,measured:measured.size};

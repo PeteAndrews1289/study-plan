@@ -194,7 +194,9 @@ class RetentionBrowserTest(unittest.TestCase):
         page.locator("#lesson").click()
         self.answer("Q")
         self.click("Continue")
-        self.answer("15")
+        self.answer("15")  # Copying Willow's clearance date misses the decision.
+        self.assertIn("day after", page.inner_text(".panel"))
+        self.answer("17")
         self.click("Continue")
         page.fill(".panel textarea", "Oak")
         self.click("Compare my reasoning")
@@ -239,6 +241,7 @@ class RetentionBrowserTest(unittest.TestCase):
         self.assertEqual(item["afterThreeDays"]["transfer"], dict(independent=1, attempted=1))
         self.assertEqual(item["afterThreeDays"]["recall"]["attempted"], 0)
         self.assertEqual(item["action"], "explain")
+        self.assertEqual(self.page.evaluate("learningMeasurement().items[0].action"), "explain")
         self.page.locator("#retention .retention-skill summary").click()
         text = self.page.inner_text("#retention")
         self.assertIn("Changed case", text)
@@ -268,6 +271,7 @@ class RetentionBrowserTest(unittest.TestCase):
         self.click("Continue")
         self.finish("40")
         self.assertEqual(self.progress()["action"], "verify")
+        self.assertIn("Try a fresh check", self.page.locator("#learning-measurement .measure-next").first.inner_text())
         self.page.locator("#retention .retention-skill summary").click()
         text = self.page.inner_text("#retention")
         self.assertIn("from memory", text)
@@ -303,9 +307,18 @@ class RetentionBrowserTest(unittest.TestCase):
         self.assertEqual(item["afterWeek"], dict(independent=0, attempted=1))
         self.assertIsNone(item["longestDays"])
         self.assertEqual(item["action"], "rebuild")
+        self.assertIn("after missing the first try", self.page.inner_text("#learning-measurement .measure-next"))
         self.page.clock.set_fixed_time(self.first + timedelta(days=31))
         self.page.locator("#lesson").click()
         self.assertEqual(self.page.inner_text("h1"), "Shorten the stage rehearsal")
+        self.click("Skip this check")
+        self.finish("27")
+        self.assertEqual(self.progress()["action"], "rebuild")
+        measured = self.page.evaluate("learningMeasurement()")
+        self.assertEqual(measured["coverage"]["measured"], 1)
+        self.assertEqual(measured["items"][0]["delayed"]["outcome"], "skipped")
+        self.assertEqual(measured["items"][0]["action"], "retry")
+        self.assertIn("skipped check", self.page.inner_text("#learning-measurement .measure-next"))
 
     def test_hint_before_first_try_is_neither_a_failure_nor_an_independent_success(self):
         self.start(timedelta(days=30))
@@ -317,6 +330,7 @@ class RetentionBrowserTest(unittest.TestCase):
         self.assertEqual(item["checks"][0]["outcome"], "supported")
         self.assertEqual(item["afterMonth"], dict(independent=0, attempted=0))
         self.assertEqual(item["action"], "rebuild")
+        self.assertIn("before using any help", self.page.inner_text("#learning-measurement .measure-next"))
 
     def test_resuming_a_copy_after_the_threshold_cannot_inflate_the_original_gap(self):
         self.start(timedelta(days=7, minutes=-1))
@@ -332,6 +346,7 @@ class RetentionBrowserTest(unittest.TestCase):
         self.assertEqual(item["checks"][0]["gapDays"], 6)
         self.assertEqual(item["afterWeek"], dict(independent=0, attempted=0))
         self.assertEqual(item["action"], "verify")
+        self.assertEqual(self.page.evaluate("learningMeasurement().items[0].action"), "verify")
         self.assertEqual(self.saved(reopen=True), item)
         self.assertTrue(self.page.locator("#retention").is_visible())
 

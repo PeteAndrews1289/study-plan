@@ -1,5 +1,6 @@
 {
   "id": "listening-room",
+  "version": 2,
   "subject": "history",
   "title": "The listening room",
   "request": "Help me choose a recording for a museum’s listening room and defend the selection when the exhibition dates change.",
@@ -135,14 +136,14 @@
               "label": "Plan",
               "minutes": 3,
               "title": "A date for the orchard exhibit",
-              "prompt": "The orchard exhibit may open on any whole day from day 10 through day 25. It will play the newest recording cleared by opening day, including that day. On what earliest day would the museum choose Willow? Enter the day number.",
-              "code": "Tape     Recorded   Cleared\n Ash         3         20\n Willow      9         15\n Oak        13         18",
+              "prompt": "The orchard exhibit can open on any whole day from day 10 through day 25. It will play the newest recording cleared on or before opening day. What is the last possible opening day for Willow to win? Enter the day number.",
+              "code": "Tape     Recorded   Cleared\n Ash         3         20\n Willow      9         15\n Elm         6         16\n Oak        13         18",
               "field": "Day number",
-              "answers": ["15"],
+              "answers": ["17"],
               "match": "number",
-              "hint": "What has to be true on the first day Willow can play?",
-              "retry": "Test your day against the catalog. Would an earlier opening still allow Willow to win?",
-              "success": "Willow first qualifies on day 15. Oak is newer but will not qualify until day 18. The older Ash recording has no effect on Willow’s first day."
+              "hint": "Which recording could beat Willow once it has clearance?",
+              "retry": "Test both your date and the day after it. Which eligible recording is newest on each day?",
+              "success": "Willow qualifies on day 15. Elm clears on day 16 but was recorded earlier. Oak is newer and clears on day 18, so Willow wins through day 17."
             },
             {
               "kind": "reflect",
@@ -150,7 +151,7 @@
               "minutes": 1,
               "title": "The curator calls back",
               "prompt": "The orchard opening moves from day 17 to day 20. Make a recommendation and explain why someone reading only the clearance dates might choose differently.",
-              "code": "Tape     Recorded   Cleared\n Ash         3         20\n Willow      9         15\n Oak        13         18",
+              "code": "Tape     Recorded   Cleared\n Ash         3         20\n Willow      9         15\n Elm         6         16\n Oak        13         18",
               "rubric": "I would replace Willow with Oak. Ash is cleared on day 20 but its performance is oldest. Oak qualifies by day 20 and has the most recent performance."
             }
           ]

@@ -10,7 +10,8 @@ import json
 from pathlib import Path
 
 from adaptive_feedback import (check_preference, check_question, choose_feedback, feedback_guide,
-                               pending_objectives, respect_opening_preference, respect_probe_preference)
+                               pending_objectives, recall_retries, respect_opening_preference,
+                               respect_probe_preference)
 from answer_review import review_targets, uncertain_objectives, validate_findings
 from build_workbook import CHECKS, activity_groups, require, required_checks, strings, render, teaching_strings
 from confidence import recommend
@@ -73,6 +74,7 @@ def opening_adaptation(history, number):
     events = [event for event in history["confidenceHistory"]
               if event["lesson"] != number or event["objectiveId"] not in blocked]
     ready = (record["self_rating"] == "ready" and record["learner"].get("pace") != "slower"
+             and not recall_retries(history)
              and all(check["status"] == "independent" for check in record["checks"])
              and not any(step.get("ungraded") for step in record.get("stepSources", [])))
     return recommend(events, number, ready)
@@ -443,6 +445,7 @@ def revised_page(page, response, *, expected=None):
                 skill["status"] = "unknown"
     change = response.get("next")
     adaptation = info.get("adaptation")
+    retry = move and move.get("check") in info["feedbackGuide"].get("recallRetry", ())
     if "nextLesson" in info:
         require(isinstance(change, dict), "Provide the full next lesson and a summary")
         if "claims" in course:
@@ -470,7 +473,11 @@ def revised_page(page, response, *, expected=None):
             restored = respect_opening_preference(info, feedback, replacement, mode)
             if restored:
                 adaptation = None
-            if restored or action in ("question", "challenge") or mode != response["mode"]:
+            # A host may already have selected review while leaving a stretch
+            # probe on the skill. Keep any reserved opening and its target.
+            retry = (retry and not adaptation and not any(key in info for key in (
+                "openingGap", "openingCorrection", "openingRecall", "teachingPlan")))
+            if restored or retry or action in ("question", "challenge") or mode != response["mode"]:
                 opening = replacement[mode]
                 if not restored:
                     require_fresh_opening(info, replacement, opening)
@@ -516,6 +523,8 @@ def revised_page(page, response, *, expected=None):
         replace_unit(path, state, number, replacement)
     else:
         require(change is None, "No unstarted immediate next lesson. Return feedback only")
+        if retry:
+            mode = "review"
     check_preference(info, feedback, skills, summary if change else ())
     if move:
         respect_probe_preference(info, feedback, move, skills, replacement[mode] if change else None)

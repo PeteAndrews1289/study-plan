@@ -2147,7 +2147,13 @@ function verdict(i){
   const ev=outcomes(i);
   const gaps=ev.filter(x=>!x.independent);
   const slower=course.objectives&&log()[i].pace==='slower';
-  const advance=!!ev.length&&!gaps.length&&log()[i].self==='ready'&&!slower;
+  // Match recall_retries in adaptive_feedback.py. A correct practice answer
+  // later in the session cannot replace the first attempt after the gap.
+  const key=log()[i].recallOpening?.objectiveId;
+  const retry=key&&i===countDone()-1&&ev.some(x=>x.task.objectiveId===key)&&
+    learningMeasurement().items.find(item=>item.objectiveId===key&&item.delayed?.lesson===i+1&&
+      !item.delayed.finalReturn&&item.action!=='transfer');
+  const advance=!!ev.length&&!gaps.length&&log()[i].self==='ready'&&!slower&&!retry;
   let reason,focus;
   if(!ev.length)reason='The checks need source confirmation before they can be scored.';
   else if(log()[i].self==='ungraded')reason='Your reflection is ungraded pending a source check.';
@@ -2162,12 +2168,14 @@ function verdict(i){
       missing?'Revisit this self-check from lesson '+(i+1)+' — '+missing:
       (gap.a.shown?'You viewed the solution to “':gap.a.coach?.borrowed||gap.a.coach?.read||gap.a.revisited?'Try a fresh case without help for “':gap.a.hint?'You used a hint for “':'You retried “')+gap.task.title+'”';
   }else if(slower)reason='You asked for smaller steps. Begin with a short review.';
+  else if(retry)reason=retry.action==='observe'?'Repeat the task and record one detail someone could check.':
+    'Try a fresh example without hints to check what you remember.';
   else if(!advance)reason='You asked for another try with your explanation.';
   else reason=ev.some(x=>x.practical)?'You reported meeting the assessed criteria without hints and checked your explanation.':
     'You answered each graded check on the first try and checked your explanation.';
   const held=resolvedSteps(i).some((task,j)=>sourceIssue(task)||log()[i].attempts[j+(i?1:0)].ungraded);
   if(held&&ev.length)reason+=' Steps waiting for source confirmation did not count.';
-  return {advance,reason,ev,focus};
+  return {advance,reason,ev,focus,retry};
 }
 function resolvedSteps(i){
   const unit=path.lessons[i],route=log()[i]?.diagnostic?.route;
@@ -2187,7 +2195,7 @@ function predictionNote(task,a){
   const result={reported:'self-check only',supported:'help first',miss:'first try missed',independent:'first try correct'};
   return [a.confidence,result[firstOutcome(task,a)]].filter(Boolean).join(' → ');
 }
-function recommendation(i){
+function recommendation(i,result){
   if(!course.objectives||!log()[i]?.finished)return null;
   const latest=new Map(),previous=new Map(),baseline=new Map();
   let gap=false;
@@ -2217,8 +2225,8 @@ function recommendation(i){
   }
   const priorities=['contrast','revisit','fade','observe','confirm','stretch'];
   const state=log()[i];
-  const ready=state.self==='ready'&&state.pace!=='slower'&&
-    outcomes(i).every(x=>x.independent&&!x.practical&&x.a.confidence!=='guessing')&&
+  result??=verdict(i);
+  const ready=result.advance&&result.ev.every(x=>!x.practical&&x.a.confidence!=='guessing')&&
     resolvedSteps(i).every((task,j)=>!sourceIssue(task)&&!state.attempts[j+(i?1:0)].ungraded);
   let best=null;
   for(const [key,{confidence,outcome,task}] of latest){
@@ -4540,7 +4548,7 @@ function retentionResult(parent,i,key){
 }
 
 // Read-only projection of completed work. Keep in sync with scripts/measurement.py.
-function measurementAction({latest,delayed,openRules}){
+function measurementAction({latest,delayed,openRules},delayedAction){
   if(['withheld','disputed'].includes(latest?.outcome))return 'review';
   if(openRules||latest?.method==='flawed')return 'repair';
   if(latest?.reviewResult==='invalid')return 'retry';
@@ -4553,10 +4561,14 @@ function measurementAction({latest,delayed,openRules}){
   }
   if(!event)return 'wait';
   if(retry(event))return 'retry';
+  // A skipped or unmeasured return cannot clear an outstanding delayed setback.
+  if('gapDays' in event&&delayedAction==='rebuild'&&['skipped','independent'].includes(event.outcome))return 'retry';
   if(event.outcome==='reported')return 'observe';
   if(event.outcome!=='independent')return 'verify';
-  if(['incomplete','unseen'].includes(event.method)||event.reviewFocus==='transfer')return 'explain';
-  return event.gapDays||event.method==='sound'?'transfer':'explain';
+  if(['incomplete','unseen'].includes(event.method))return 'explain';
+  // An unmeasured success cannot inherit an earlier recommendation to advance.
+  if('gapDays' in event)return event.gapDays?delayedAction:'verify';
+  return event.method==='sound'?'transfer':'explain';
 }
 // Mirror adaptive_feedback._case when replaying a saved repair link. A new
 // prompt or new evidence can change the case. Formatting alone cannot.
@@ -4589,11 +4601,12 @@ function learningMeasurement(){
   }
   const timing={lessons:0,logged:0,actual:0,planned:0},rows=sessions(path);
   const scored=e=>['independent','miss'].includes(e.outcome);
-  const measured=new Set(),pending=new Map();
-  function delayed(key,event){
+  const measured=new Set(),pending=new Map(),advice=new Map();
+  function delayed(key,event,action){
     const item=byGoal.get(key);
     if(!item)return;
     item.delayed=event;
+    advice.set(key,action);
     if(event.gapDays&&scored(event))measured.add(key);
   }
   for(const [i,entry] of log().entries()){
@@ -4674,20 +4687,20 @@ function learningMeasurement(){
       for(const {lesson,kind,outcome,gapDays,reviewFocus} of skill.checks){
         const event={lesson,kind,outcome,gapDays};
         if(reviewFocus)event.reviewFocus=reviewFocus;
-        delayed(skill.objectiveId,event);
+        delayed(skill.objectiveId,event,skill.action);
       }
     }
   }
   if(path.followUp){
     const final=followUpReport();
     if(final.status==='complete')delayed(final.objectiveId,{lesson:timing.lessons,kind:final.kind,
-      finalReturn:true,gapDays:final.gapDays,outcome:final.outcome});
+      finalReturn:true,gapDays:final.gapDays,outcome:final.outcome},final.action);
   }
   const items=[...byGoal.values()];
   for(const item of items){
     const count=pending.get(item.objectiveId)?.size;
     if(count)item.openRules=count;
-    item.action=measurementAction(item);
+    item.action=measurementAction(item,advice.get(item.objectiveId));
   }
   const coverage={objectives:items.length,prepared:items.filter(x=>x.prepared).length,
     paired:items.filter(x=>x.pairs.length).length,measured:measured.size};
@@ -4816,7 +4829,19 @@ function measurementPanel(parent){
       item.openRules+' earlier reasoning errors still need fresh checks.');
     const action=add(display,'p','measure-next');
     add(action,'strong','','Next step');
-    add(action,'span','',next[item.action]);
+    const {delayed}=item;
+    let guidance=next[item.action];
+    if(delayed&&!delayed.finalReturn&&delayed.lesson===item.latest?.lesson&&item.latest.outcome==='independent'){
+      if(item.action==='retry'&&delayed.outcome==='miss')
+        guidance='You got the practice right after missing the first try. Try a new example from memory next time.';
+      else if(item.action==='retry'&&delayed.outcome==='supported')
+        guidance='You did the later practice on your own. Try a new example before using any help next time.';
+      else if(item.action==='verify'&&delayed.outcome==='uncertain')
+        guidance='Your answer was right and you felt unsure. Try a fresh check on your own to confirm it.';
+      else if(item.action==='retry'&&delayed.outcome==='skipped')
+        guidance='The skipped check leaves an earlier difficulty open. Try a fresh example from memory.';
+    }
+    add(action,'span','',guidance);
   }
   show(initial);
   const guide=details(panel,'How to read these checks');
@@ -6616,7 +6641,7 @@ function stepsFor(i){
       title:'Start with a fresh check',reason:'Previous feedback stays in your history.',
       prompt:'Recall the last task. Give a new example and explain your first decision without looking at your notes.'},...unit.steps];
   }
-  const plan=coach?.adapted?coach.adaptation:recommendation(i-1);
+  const plan=coach?.adapted?coach.adaptation:recommendation(i-1,last);
   if(plan&&!coach?.adapted){
     const opening=personalizedOpening(plan,unit.openingMinutes);
     if(unit.revised){
@@ -6635,7 +6660,8 @@ function stepsFor(i){
         prompt:review?unit.review:unit.advance},...unit.steps];
     }
     const question=move?.action==='question'&&review,challenge=move?.action==='challenge'&&coach.mode==='advance';
-    const target=plan?.objectiveId||correctionTarget(coach)||((question||challenge)?move.objectiveId:undefined);
+    const retry=move?.reason==='recall'&&coach.skills?.some(s=>s.objectiveId===move.objectiveId&&s.probe===unit.review);
+    const target=plan?.objectiveId||correctionTarget(coach)||((question||challenge||retry)?move.objectiveId:undefined);
     if(question||challenge){
       return [{kind:'opening',target,feedbackAction:move.action,minutes:unit.openingMinutes,
         label:question?'Think it through':'Challenge',
@@ -6649,7 +6675,13 @@ function stepsFor(i){
       reason:plan?plan.reason+' '+coach.plan:coach.plan,planNote:coach.plan,
       prompt:review?unit.review:unit.advance},...unit.steps];
   }
-  return [{kind:'opening',label:last.advance?'Apply':'Revisit',minutes:unit.openingMinutes,
+  const retry=last.retry&&!last.ev.some(x=>!x.independent)&&last.retry.objectiveId;
+  if(retry&&!unit.steps.some(task=>task.objectiveId===retry)){
+    return [{kind:'opening',target:retry,label:'Revisit',minutes:unit.openingMinutes,
+      title:mapGoals.get(retry).label,reason:last.reason,
+      prompt:'Give a new example from memory and explain the first step. Check it against your earlier work.'},...unit.steps];
+  }
+  return [{kind:'opening',target:retry||undefined,label:last.advance?'Apply':'Revisit',minutes:unit.openingMinutes,
            title:last.advance?'Try a new case':'Start with a review',reason:last.reason,
            prompt:last.advance?unit.advance:unit.revised?unit.review:(last.focus||unit.review)},...unit.steps];
 }
@@ -8074,7 +8106,7 @@ function finish(i){
   const adjusted=last?null:adjustedOpening(next);
   const gap=last?null:plannedGap(next);
   const recall=last?null:plannedRecall(next);
-  const plan=last?null:adjusted||(gap||recall||neutralOpening(next)?stepsFor(next)[0]:coach?.adapted?coach.adaptation:recommendation(i));
+  const plan=last?null:adjusted||(gap||recall||neutralOpening(next)?stepsFor(next)[0]:coach?.adapted?coach.adaptation:recommendation(i,result));
   // Count the delayed check in the summary. Keep its evidence separate when
   // deciding what to teach next and when to return to the earlier skill.
   const scores=result.ev.filter(x=>!x.unanswered);

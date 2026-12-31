@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT / ".agents/skills/study-plan/scripts"))
 
 from adaptive_feedback import choose_feedback, feedback_guide, pending_objectives
 from feedback_cases import EXAMPLES, draft, reviewed, sample
-from learner_cases import cases
+from learner_cases import attempt, cases, telling
 from review_protocol import decode_response, request
 from revise_workbook import read_saved
 from tutor_review import evidence, revised_page
@@ -35,7 +35,142 @@ def decision(info, body):
     return choose_feedback(info, body["feedback"])
 
 
+def cold_return(opening, action="challenge", *, day=10, focus="recall"):
+    """Independent work after a cold opening tests the same objective twice."""
+    course, progress = sample(action)
+    task = dict(course["paths"][0]["lessons"][0]["steps"][0], title="Market", minutes=1,
+                prompt="Walk east to a market. Which way takes you back? Use a lowercase word.",
+                answers=["west"], hint="Reverse the direction.", success="West reverses east.")
+    del task["objectiveId"]
+    if focus:
+        task["reviewFocus"] = focus
+    course["objectives"][0]["recallChecks"] = [task]
+    entry = progress["paths"][0]["log"][1]
+    entry.update(started=f"2026-01-{day:02d}T09:00:00Z", finished=f"2026-01-{day:02d}T09:05:00Z",
+                 recallOpening=dict(objectiveId="target", check=1))
+    entry["attempts"][0] = opening
+    return course, progress
+
+
 class AdaptiveFeedbackTests(unittest.TestCase):
+    def test_practice_success_does_not_erase_a_cold_setback_or_unverified_return(self):
+        for opening, day, focus, outcome in (
+                (attempt("east", "west"), 10, "recall", "miss"),
+                (attempt("west", hint_after=0), 10, "recall", "supported"),
+                (attempt("west", rating="unsure"), 10, "recall", "uncertain"),
+                (attempt(ok=False, skipped=True), 10, "recall", "skipped"),
+                (attempt("west"), 10, "recall", "independent"),
+                (attempt("west"), 4, None, "independent")):
+            with self.subTest(outcome=outcome, day=day):
+                course, progress = cold_return(opening, day=day, focus=focus)
+                info = evidence(*read_saved(_render(course, progress)))
+                item = info["learningMeasurement"]["items"][0]
+                self.assertEqual(item["delayed"]["outcome"], outcome)
+                self.assertEqual(item["latest"]["outcome"], "independent")
+                self.assertNotIn("adaptation", info)
+                self.assertEqual(info["feedbackGuide"]["recallRetry"], [1])
+                self.assertFalse(info["feedbackGuide"]["challenge"])
+                body = draft("challenge")
+                del body["adaptation"]
+                saved, state = review(course, progress, body)
+                self.assertEqual(state["paths"][0]["log"], progress["paths"][0]["log"])
+                _, lesson, following = saved["paths"][0]["lessons"]
+                tutor = lesson["tutor"]
+                self.assertEqual(tutor["mode"], "review")
+                self.assertNotIn("adaptation", tutor)
+                self.assertEqual(tutor["feedbackMove"], dict(action="explain", reason="recall",
+                                 verified=False, check=1, objectiveId="target"))
+                self.assertEqual(tutor["skills"][0]["probe"], following["review"])
+                self.assertEqual(tutor["answerReviews"][0]["method"], "sound")
+
+    def test_a_self_reported_performance_needs_observation_even_after_a_sound_answer(self):
+        course, progress = cold_return(telling("I turned west to retrace the walk.", "confident", True))
+        course["objectives"][0]["recallChecks"][0] = dict(
+            kind="practice", label="Walk", title="Market", minutes=1, prompt="Show the return from an eastward walk.",
+            hint="Reverse your outward walk.", criteria=["I faced west.", "I explained why west reverses east."])
+        info = evidence(*read_saved(_render(course, progress)))
+        self.assertEqual(info["learningMeasurement"]["items"][0]["action"], "observe")
+        self.assertEqual(decision(info, draft("challenge"))["reason"], "recall")
+
+    def test_legacy_reply_uses_a_fresh_recall_review_even_without_confidence_or_findings(self):
+        course, progress = cold_return(attempt("east", "west"), "move-on")
+        del course["paths"][0]["lessons"][0]["tutor"]
+        del progress["paths"][0]["log"][1]["attempts"][1]["confidence"]
+        body = draft("move-on")
+        del body["feedback"]["answerReviews"], body["adaptation"]
+        for mode in ("review", "advance"):
+            body["mode"] = mode
+            saved, _ = review(course, progress, body)
+            _, lesson, following = saved["paths"][0]["lessons"]
+            self.assertEqual(lesson["tutor"]["mode"], "review")
+            self.assertEqual(lesson["tutor"]["feedbackMove"]["reason"], "recall")
+            self.assertEqual(lesson["tutor"]["skills"][0]["probe"], following["review"])
+        body["next"]["review"] = course["objectives"][0]["recallChecks"][0]["prompt"]
+        with self.assertRaisesRegex(ValueError, "fresh opening"):
+            review(course, progress, body)
+
+    def test_a_clean_delayed_return_with_sound_practice_can_still_earn_transfer(self):
+        course, progress = cold_return(attempt("west"), focus=None)
+        saved, _ = review(course, progress, draft("challenge"))
+        tutor = saved["paths"][0]["lessons"][1]["tutor"]
+        self.assertEqual(tutor["mode"], "advance")
+        self.assertEqual(tutor["feedbackMove"]["action"], "challenge")
+        self.assertTrue(tutor["feedbackMove"]["verified"])
+
+    def test_later_independent_work_can_recover_without_erasing_the_original_miss(self):
+        course, progress = cold_return(attempt("east", "west"))
+        body = draft("challenge")
+        del body["adaptation"]
+        course, progress = review(course, progress, body)
+        log = progress["paths"][0]["log"]
+        log[2] = dict(log[1], started="2026-01-14T09:00:00Z", finished="2026-01-14T09:05:00Z",
+                      notes="I chose north.", beforeRubric="I chose north.", attempts=[
+                          attempt(ok=False), attempt("north", rating="confident", reasoning="North reverses south."),
+                          attempt(ok=False, shown=True)])
+        del log[2]["recallOpening"]
+        progress["current"] = 2
+        del body["next"]
+        body["feedback"]["answerReviews"][0]["explanation"] = "North reverses south."
+        course, progress = review(course, progress, body)
+        item = evidence(course, progress)["learningMeasurement"]["items"][0]
+        self.assertEqual(item["delayed"]["outcome"], "miss")
+        self.assertEqual(item["action"], "transfer")
+        self.assertTrue(course["paths"][0]["lessons"][2]["tutor"]["feedbackMove"]["verified"])
+
+    def test_a_missed_opening_does_not_block_a_different_skill(self):
+        course, progress = cold_return(attempt("east", "west"))
+        bank = course["objectives"][0].pop("recallChecks")
+        course["objectives"].append(dict(id="other", area="Navigation", label="Face the opposite way",
+                                         criterion="Identify the opposite heading.", recallChecks=bank))
+        steps = course["paths"][0]["lessons"][0]["steps"]
+        steps[0]["minutes"] -= 1
+        steps.insert(1, dict(steps[0], minutes=1, objectiveId="other", title="About face",
+                             prompt="Face south. Turn halfway around. Which way are you facing?", answers=["north"]))
+        log = progress["paths"][0]["log"]
+        log[0]["attempts"].insert(1, attempt("north"))
+        log[0].update(step=2, unlocked=2)
+        log[1]["recallOpening"]["objectiveId"] = "other"
+        course, progress = review(course, progress, draft("challenge"))
+        move = course["paths"][0]["lessons"][1]["tutor"]["feedbackMove"]
+        self.assertEqual((move["action"], move["objectiveId"]), ("challenge", "target"))
+        self.assertEqual(evidence(course, progress)["learningMeasurement"]["items"][1]["action"], "retry")
+
+    def test_cold_review_keeps_the_requested_style_and_prioritizes_a_flawed_method(self):
+        for pref, action, reason in (("direct", "challenge", "requested"), ("brief", "challenge", "recall"),
+                                     ("brief", "explain", "reasoning")):
+            with self.subTest(pref=pref, action=action):
+                course, progress = cold_return(attempt("east", "west"), action)
+                progress["paths"][0]["log"][1]["feedbackPreference"] = pref
+                body = draft(action)
+                del body["adaptation"]
+                body["mode"] = "review"
+                saved, _ = review(course, progress, body)
+                _, lesson, following = saved["paths"][0]["lessons"]
+                tutor = lesson["tutor"]
+                self.assertEqual(tutor["feedbackMove"]["reason"], reason)
+                self.assertEqual(tutor["skills"][0]["probe"], following["review"])
+                self.assertFalse(tutor["feedbackMove"]["verified"])
+
     def test_same_confident_answer_changes_the_actual_opening_without_changing_work_or_time(self):
         for action in EXAMPLES:
             with self.subTest(action=action):

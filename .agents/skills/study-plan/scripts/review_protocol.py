@@ -283,6 +283,17 @@ and matching advance probe. Unless challenge qualifies, the workbook selects nex
 instead. Write that as a fresh ordinary continuation, explanation practice or the one
 question above. Keep the rest of the lesson suitable even if the challenge is skipped.
 """
+        if info["feedbackGuide"].get("recallRetry"):
+            prompt += """
+For checks in feedbackGuide.recallRetry, credit sound practice and say what happened
+on the earlier return separately. Match learningMeasurement.items by objectiveId.
+A hint, uncertainty or short delay is not an error. Never invent a reason for a miss.
+Use review mode for a free opening. Put a fresh, self-contained check of the same
+decision in next.review without hints, a difficulty increase or the answer. For
+observe, request observable evidence. Keep required openings and stronger repairs.
+Use the same review prompt as the corresponding skill probe when that opening is free.
+Explain in plan why another independent try would help. Keep it within the lesson.
+"""
         if info["feedbackGuide"].get("contrast"):
             prompt += """
 Only checks in feedbackGuide.contrast can carry an optional repair in answerReviews.
@@ -418,7 +429,9 @@ unseen tasks private and do not rehearse a solution in the feedback.
 Use learningMeasurement for the active path. first and latest are observed work,
 not an assumed pretest. Only pairs compare checks on either side of instruction.
 comparable covers answer outcomes alone. Keep the reviewed method separate.
-Never claim teaching caused a change. A cold miss still matters after practice.
+Never claim teaching caused a change. If a delayed check and practice cover the
+same skill, distinguish the return from later work in feedback.observed. A cold
+miss still matters after practice. A correct return alone cannot establish a method.
 Use action to guide the next eligible exercise within the existing budget. Verify
 disputes before grading, repair faulty reasoning with a contrasting example and
 ask for evidence on self-checks. Respect feedback preferences and reserved openings.

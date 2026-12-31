@@ -114,6 +114,20 @@ def _prior(history, check, task):
     return None
 
 
+def recall_retries(info):
+    """A successful repeat in the same session cannot certify delayed recall.
+
+    Only hold the objective practised after that opening. A later lesson gets
+    its own assessment, and a different objective can still progress.
+    """
+    record = info["history"][-1]
+    practised = {check.get("objectiveId") for check in record["checks"]}
+    return {item["objectiveId"] for item in info.get("learningMeasurement", {}).get("items", ())
+            if item["objectiveId"] in practised and item["delayed"]
+            and item["delayed"]["lesson"] == record["number"]
+            and not item["delayed"].get("finalReturn") and item["action"] != "transfer"}
+
+
 def feedback_guide(info):
     """Give the host eligibility, never an inferred method or unattempted key."""
     record = info["history"][-1]
@@ -135,6 +149,9 @@ def feedback_guide(info):
                  complete=eligible == latest)
     if not current:
         return guide
+    retry = recall_retries(info)
+    if retry:
+        guide["recallRetry"] = [n for n in current if checks[n-1].get("objectiveId") in retry]
     if guide["recheck"]:
         guide["openRules"] = [dict(objectiveId=key, lesson=j, check=k)
                               for key, refs in pending.items() if key in eligible for j, k in refs]
@@ -163,7 +180,7 @@ def feedback_guide(info):
         and learner.get("pace") != "slower")
     plan = info.get("adaptation", {})
     challenge = (free and plan.get("action") in (None, "stretch")
-                 and guide["complete"] and not guide["recheck"]
+                 and guide["complete"] and not guide["recheck"] and not retry
                  and not any(source.get("ungraded") for source in record.get("stepSources", ()))
                  and all(_independent(item) for item in checks))
     for n in current:
@@ -172,7 +189,8 @@ def feedback_guide(info):
         assisted = _assisted(item)
         if assisted:
             guide["support"].append(n)
-        if (not free or assisted or not goal or latest[goal] != n or not targets[n]["methodAvailable"]
+        if (not free or assisted or not goal or goal in retry or latest[goal] != n
+                or not targets[n]["methodAvailable"]
                 or item.get("learning", {}).get("purpose") == "recall"
                 or item.get("confidence") == "guessing" or "rehearsal" in task
                 or plan.get("objectiveId", goal) != goal):
@@ -205,11 +223,14 @@ def choose_feedback(info, feedback):
         return result
 
     requested = guide["preference"] == "direct"
+    retry = guide.get("recallRetry")
     if not rows:
         if requested:
-            return move("explain", "requested")
+            return move("explain", "requested", retry[-1] if retry else None)
         if guide["recheck"]:
             return move("explain", "recheck")
+        if retry:
+            return move("explain", "recall", retry[-1])
         previously_reviewed = any(r.get("review", {}).get("answerReviews") for r in info["history"][:-1])
         if guide["preference"] == "auto" and not previously_reviewed:
             return None  # Preserve plain v1 reviews without a new instruction or a prior flaw.
@@ -243,10 +264,12 @@ def choose_feedback(info, feedback):
         elif checks[n-1].get("objectiveId") in pending:
             decisions.append((2, n, "explain", "recheck"))
     if requested:
-        return move("explain", "requested", max(decisions)[1] if decisions else current[-1])
+        return move("explain", "requested", max(decisions)[1] if decisions else (retry or current)[-1])
     if decisions:
         _, n, action, reason = max(decisions)
         return move(action, reason, n)
+    if retry:
+        return move("explain", "recall", retry[-1])
     verified = guide["complete"] and all(
         n in rows and rows[n]["result"] == "valid" and rows[n]["method"] == "sound"
         and _independent(checks[n - 1]) for n in current)
@@ -352,7 +375,7 @@ def respect_probe_preference(info, feedback, move, skills, opening):
 def validate_saved_move(tasks, tutor):
     move = tutor["feedbackMove"]
     reasons = dict(explain=("item", "reasoning", "slip", "result", "missing-link", "recheck",
-                            "requested", "unclear"),
+                            "requested", "unclear", "recall"),
                    question=("missing-link",), challenge=("transfer",))
     reasons["move-on"] = ("no-evidence", "unverified", "demonstrated")
     require(isinstance(move, dict) and isinstance(move.get("action"), str)
@@ -366,8 +389,11 @@ def validate_saved_move(tasks, tutor):
             or (type(n) is int and 1 <= n <= len(tasks)
                 and move.get("objectiveId") == tasks[n-1].get("objectiveId")
                 and (move["reason"] == "requested" or
+                     (move["reason"] == "recall" and "answerReviews" not in tutor) or
                      any(r["check"] == n for r in tutor.get("answerReviews", ())))),
             "Invalid feedback check")
+    if move["reason"] == "recall":
+        require(move.get("objectiveId") and tutor.get("mode") == "review", "Expected a recall review")
     if move["action"] in ("question", "challenge"):
         require(move.get("objectiveId") and tutor.get("adapted") is True
                 and tutor.get("mode") == ("review" if move["action"] == "question" else "advance"),

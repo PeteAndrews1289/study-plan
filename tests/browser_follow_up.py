@@ -100,6 +100,16 @@ class ReturnBrowserTests(unittest.TestCase):
         self.assertFalse(self.panel.is_visible())
         self.page.emulate_media(media="screen")
 
+    def test_short_final_return_asks_for_verification_in_learning_checks(self):
+        course, progress = follow_up_example()
+        course["paths"][0]["followUp"]["afterDays"] = 3
+        self.start("2026-01-04T09:04:00.000Z", scenario=(course, progress))
+        self.click("Open return check")
+        self.panel.locator("input").fill("144")
+        self.click("Submit without help")
+        self.assertEqual(self.saved("completed")["action"], "verify")
+        self.assertEqual(self.page.evaluate("learningMeasurement().items[0].action"), "verify")
+
     def test_return_route_rechecks_dates_without_opening_or_losing_an_answer(self):
         self.start("2026-01-08T09:03:59.999Z")
         page = self.page

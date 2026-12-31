@@ -120,7 +120,19 @@ function measurementPanel(parent){
       item.openRules+' earlier reasoning errors still need fresh checks.');
     const action=add(display,'p','measure-next');
     add(action,'strong','','Next step');
-    add(action,'span','',next[item.action]);
+    const {delayed}=item;
+    let guidance=next[item.action];
+    if(delayed&&!delayed.finalReturn&&delayed.lesson===item.latest?.lesson&&item.latest.outcome==='independent'){
+      if(item.action==='retry'&&delayed.outcome==='miss')
+        guidance='You got the practice right after missing the first try. Try a new example from memory next time.';
+      else if(item.action==='retry'&&delayed.outcome==='supported')
+        guidance='You did the later practice on your own. Try a new example before using any help next time.';
+      else if(item.action==='verify'&&delayed.outcome==='uncertain')
+        guidance='Your answer was right and you felt unsure. Try a fresh check on your own to confirm it.';
+      else if(item.action==='retry'&&delayed.outcome==='skipped')
+        guidance='The skipped check leaves an earlier difficulty open. Try a fresh example from memory.';
+    }
+    add(action,'span','',guidance);
   }
   show(initial);
   const guide=details(panel,'How to read these checks');
