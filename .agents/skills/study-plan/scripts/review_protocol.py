@@ -429,9 +429,12 @@ unseen tasks private and do not rehearse a solution in the feedback.
 Use learningMeasurement for the active path. first and latest are observed work,
 not an assumed pretest. Only pairs compare checks on either side of instruction.
 comparable covers answer outcomes alone. Keep the reviewed method separate.
-Never claim teaching caused a change. If a delayed check and practice cover the
-same skill, distinguish the return from later work in feedback.observed. A cold
-miss still matters after practice. A correct return alone cannot establish a method.
+Never claim teaching caused a change. When a return and practice cover the same
+skill, use two short sentences in feedback.observed. First describe the return
+and say explicitly whether it was unaided, helped, uncertain, missed or unscored.
+A correct first answer can follow a hint. Use the recorded outcome. Then credit
+later work separately. A later success cannot erase a cold miss. An answer alone
+cannot establish a method.
 Use action to guide the next eligible exercise within the existing budget. Verify
 disputes before grading, repair faulty reasoning with a contrasting example and
 ask for evidence on self-checks. Respect feedback preferences and reserved openings.
@@ -626,10 +629,12 @@ Check the lesson privately in delivery order before returning it.
   every earlier success message. The learner can see the title, activity, labels
   and plan before answering. Describe the task there without naming the decisive
   property or result. Hide the evidence mentally. If wording, a repeated input
-  or an option label still gives away the answer, rewrite it. Require a decision
-  or justification that cannot be copied.
+  or an option label still gives away the answer, rewrite it. Ask which facts
+  matter before telling the learner which to use. Changing names alone repeats
+  the problem. Require a decision or justification that cannot be copied.
 - Read the plan back against the solved tasks. Check quantities, units and claims
-  about what changes. Explain the purpose in everyday language, without internal
+  about what changes. Do not silently add a condition to the supplied rule.
+  Explain the purpose in everyday language, without internal
   mode names. Keep the next unaided retry within the learner's demonstrated skills.
 - The learner sees success or option feedback BEFORE reflection. Keep the explanation.
   Instead of asking for it back, change one condition in the reflection or ask for

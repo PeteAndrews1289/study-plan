@@ -25,6 +25,7 @@ class RetentionTrialTests(unittest.TestCase):
                 self.assertEqual(prompt, rt.trial.export(group, self.rows))
                 self.assertIn("feedbackGuide.recallRetry", prompt)
                 self.assertIn("The learner can see the title, activity", prompt)
+                self.assertIn("say explicitly whether it was unaided", prompt)
                 for _, _, _, criterion in self.rows.values():
                     self.assertNotIn(criterion, prompt)
 
