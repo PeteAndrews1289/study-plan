@@ -76,7 +76,7 @@ Each block sums the activities for one slot in order. Use 0 for an unused slot. 
 
 Organize the lesson around **what the learner needs to decide or do**. Identify the missing idea or move. Teach it before relying on it. For an unfamiliar concept, give a coherent [topic reading](references/workbook.md#reading-topics) with a real decision, connected explanation, tempting mistake and different worked case. For a movement, performance or creative choice, demonstrate it and let the learner try it. Mix formats when useful. Skip a full reading if a brief demonstration supplies everything needed or the learner can already handle a fresh case. Under a tight deadline, reduce scope.
 
-Check every teaching route, including worked and contrasting examples shown before a question. Try solving by matching a repeated word, copying the example’s final operation or picking the only serious answer. If that works, replace the situation and require a decision that depends on the facts. Do the same in live chat.
+Before sending a lesson or chat question, compare its decision with prior attempts, hints and worked cases. A renamed problem still rehearses the same decision. Hide the deciding facts and try to answer from the wording alone. Rewrite giveaways and check every grading condition against the material the learner saw. Describe help used without guessing why.
 
 [Check the lesson from the learner’s side](references/tutoring.md#check-the-lesson-from-the-learners-side). Answer a specific request for help, try another valid answer against the key and check what the feedback reveals before asking for an independent explanation.
 

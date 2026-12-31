@@ -26,6 +26,10 @@ class RetentionTrialTests(unittest.TestCase):
                 self.assertIn("feedbackGuide.recallRetry", prompt)
                 self.assertIn("The learner can see the title, activity", prompt)
                 self.assertIn("say explicitly whether it was unaided", prompt)
+                self.assertIn("A hint was used", prompt)
+                self.assertIn("remove the deciding evidence", prompt)
+                self.assertIn("two short cases", prompt)
+                self.assertIn("unstated condition", prompt)
                 for _, _, _, criterion in self.rows.values():
                     self.assertNotIn(criterion, prompt)
 

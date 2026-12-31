@@ -4,6 +4,12 @@ Apply [the tutor’s question review](tutoring.md#review-each-question) in the l
 
 ## First read
 
+Compare the task to the last solved example after removing names and decoration. Test the whole sequence, including the first attempt on return. A deliberate retrieval drill can reuse a fact. For independent application, make a different fact matter. If only two outcomes are possible, ask the learner to correct a proposed decision and explain the change. Avoid pasting two solved cases together.
+
+Read the activity description, tutor feedback and opening before solving. If those words settle an upcoming decision, move the cue behind an optional hint or change the checking task. Solution feedback still belongs after the attempt. Try grading an alternative answer under the exact supplied rule. If the rubric requires an extra condition, state it as a hypothetical or fix the rubric. Distinguish observed hint use from a judgment about what the learner needed.
+
+The `answer-copy` advisory points to a substantial answer phrase repeated in a heading, activity, linked teaching passage or hint. The message omits the key. Check the context, especially when the task is to retrieve a term or extract a phrase. Short labels, numbers, paraphrases and code need direct review. The local review step can also reject exact copies of previously solved checks in a newly proposed lesson. It preserves planned work and explicit recall. A clean check cannot establish that a new example tests a different decision.
+
 Review the topic reading (`view.topic`) and each alternative explanation (`view.teaching.options`) alongside the exercise. Read one route at a time, including the worked case, alternative examples and the written version of any visual. Inspect the actual visual separately in the workbook. A learner may see only one route. Check whether each one teaches the missing reasoning and whether someone could copy a sentence or count repeated words to pick an answer. Record the issue and your correction in the item's reason.
 
 The `option-repeat` advisory flags a choice that recurs in a question or example. `option-copy` looks for a single substantial choice in a heading or teaching passage. `case-copy` flags an application prompt reproduced there. `transfer-template` asks whether a delayed check differs from a familiar prompt only in its numbers. A price crossing a threshold may genuinely change the decision. Decide by trying the task. Keep the same surface clues while changing the fact that decides the answer.

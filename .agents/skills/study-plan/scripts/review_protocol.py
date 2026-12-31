@@ -625,17 +625,20 @@ Check the lesson privately in delivery order before returning it.
 - Test the opening the learner will actually see, including review after a skipped
   stretch. When checking performance, ask for a complete attempt under the objective's
   constraints before giving any part of it. Make errors in order or omission detectable.
-- Compare each assessed decision with prior attempts, the opening, worked examples and
-  every earlier success message. The learner can see the title, activity, labels
-  and plan before answering. Describe the task there without naming the decisive
-  property or result. Hide the evidence mentally. If wording, a repeated input
-  or an option label still gives away the answer, rewrite it. Ask which facts
-  matter before telling the learner which to use. Changing names alone repeats
-  the problem. Require a decision or justification that cannot be copied.
-- Read the plan back against the solved tasks. Check quantities, units and claims
-  about what changes. Do not silently add a condition to the supplied rule.
-  Explain the purpose in everyday language, without internal
-  mode names. Keep the next unaided retry within the learner's demonstrated skills.
+- Compare the main check with every solved case, including the return and the
+  opening. Ignore the story. What must the learner figure out that no prior answer
+  gives them? If the same inputs still lead straight to the same answer, replace
+  the task. For a small answer space, try two short cases or have them correct a
+  plausible mistake. Keep a retry at the same level. Use the existing time.
+- The learner can see the title, activity, labels and plan before answering.
+  Now remove the deciding evidence. If they could still choose correctly from
+  those words, the options or the question itself, revise it. Ask "What would
+  you decide, and which facts matter?" Avoid "Why is X right?" and "Why ignore Y?"
+  when deciding whether X or Y matters is the test. Check hints and probes too.
+- Check every required condition in the key AND reflection against the supplied
+  rule. Accept valid alternatives. If a detail is missing, leave it open or state
+  it as part of a new fictional case. Never infer a personal need from a click.
+  Recheck quantities, units and every claim in plan and verify. Use everyday words.
 - The learner sees success or option feedback BEFORE reflection. Keep the explanation.
   Instead of asking for it back, change one condition in the reflection or ask for
   evidence only the learner can supply. For kept steps assume the solution is visible.
