@@ -623,8 +623,14 @@ Check the lesson privately in delivery order before returning it.
   stretch. When checking performance, ask for a complete attempt under the objective's
   constraints before giving any part of it. Make errors in order or omission detectable.
 - Compare each assessed decision with prior attempts, the opening, worked examples and
-  every earlier success message. If the same shortcut gives the answer, change which
-  condition matters. Require a decision or justification that cannot be copied.
+  every earlier success message. The learner can see the title, activity, labels
+  and plan before answering. Describe the task there without naming the decisive
+  property or result. Hide the evidence mentally. If wording, a repeated input
+  or an option label still gives away the answer, rewrite it. Require a decision
+  or justification that cannot be copied.
+- Read the plan back against the solved tasks. Check quantities, units and claims
+  about what changes. Explain the purpose in everyday language, without internal
+  mode names. Keep the next unaided retry within the learner's demonstrated skills.
 - The learner sees success or option feedback BEFORE reflection. Keep the explanation.
   Instead of asking for it back, change one condition in the reflection or ask for
   evidence only the learner can supply. For kept steps assume the solution is visible.

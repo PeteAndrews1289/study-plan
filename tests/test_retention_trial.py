@@ -24,6 +24,7 @@ class RetentionTrialTests(unittest.TestCase):
                 prompt = rt.trial.export(group, self.rows)
                 self.assertEqual(prompt, rt.trial.export(group, self.rows))
                 self.assertIn("feedbackGuide.recallRetry", prompt)
+                self.assertIn("The learner can see the title, activity", prompt)
                 for _, _, _, criterion in self.rows.values():
                     self.assertNotIn(criterion, prompt)
 
@@ -60,6 +61,8 @@ class RetentionTrialTests(unittest.TestCase):
             with self.subTest(name=n):
                 result = rt.trial.replay(n, self.rows, reply)
                 self.assertEqual(result["action"], self.rows[n][2])
+                self.assertEqual(result["proposedMode"], reply["mode"])
+                self.assertEqual(result["preview"]["activity"], reply["next"]["activity"])
                 self.assertEqual(result["opening"], reply["next"][mode])
                 self.assertEqual(result["tutor"]["skills"][0]["probe"], result["opening"])
                 self.assertEqual(result["tutor"]["feedbackMove"]["verified"], mode == "advance")

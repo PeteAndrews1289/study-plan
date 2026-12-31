@@ -94,7 +94,12 @@ def replay(name, rows, reply):
     decision = dict(action=move.get("action"), reason=move.get("reason"), tutor=tutor)
     if "nextLesson" in info:
         opening, lesson, _ = ev.inspect(page, info, progress, raw, details=True)
-        decision.update(opening=opening, lesson=lesson,
+        # Learners see the title and activity before starting. A correct opening
+        # alone cannot tell a reviewer whether that preview spoiled the exercise.
+        groups = result["paths"][saved["active"]]["groups"]
+        row = [entry for group in groups for entry in group["sessions"]][n]
+        decision.update(proposedMode=response["mode"], opening=opening, lesson=lesson,
+                        preview=dict(title=row[3], activity=row[4], check=row[5]),
                         restored=opening != response["next"]["lesson"][tutor["mode"]])
     return decision
 
