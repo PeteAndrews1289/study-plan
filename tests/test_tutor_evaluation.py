@@ -73,14 +73,18 @@ class EvaluationKit(unittest.TestCase):
             "Cleo": "Only the learner can tell you which method",
             "June": "Use the most recent relevant attempt",
             "Tali": "including skills.evidence",
-            "Pavi": "Do not reuse a previous sequence",
+            "Pavi": "Make errors in order or omission detectable",
             "Mo": "place a short cue in the opening",
             "Remy": "Ask a direct question about which optional work to defer",
         }
         for name, course, progress, _, _ in kit.scenarios(ROOT, "all"):
             if name in expected:
                 _, _, packet = kit.prepare(course, progress)
-                self.assertIn(expected.pop(name), " ".join(packet["instructions"].split()), name)
+                guidance = " ".join(packet["instructions"].split())
+                self.assertIn(expected.pop(name), guidance, name)
+                if name == "Pavi":
+                    self.assertIn("Compare the main check with every solved case", guidance)
+                    self.assertIn("Reversing a solved example or concatenating two solved answers", guidance)
         self.assertFalse(expected)
 
     def test_real_contract_without_prepared_solutions_or_evaluator_notes(self):
