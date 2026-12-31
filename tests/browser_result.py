@@ -129,6 +129,26 @@ class ResultBrowserTests(unittest.TestCase):
     def test_optional_challenge_runs_only_in_the_scheduled_warmup(self):
         self.check_optional_warmup("challenge", "advance")
 
+    def test_correct_result_keeps_its_score_while_the_review_questions_the_reasoning(self):
+        html = feedback_review("explain")
+        course, progress = read_saved(html)
+        tutor = course["paths"][0]["lessons"][1]["tutor"]
+        self.book.write_text(html, encoding="utf-8")
+        p = self.page
+        p.goto(self.book.as_uri())
+        sheet = p.locator('.tutor-sheet[data-feedback-action="explain"]')
+        self.assertIn("Correct answer. Recheck the reasoning.", sheet.inner_text())
+        self.assertIn(tutor["focus"], sheet.inner_text())
+        self.assertEqual(p.inner_text(".tutorCard").count(tutor["focus"]), 1)
+        self.assertIn("1 / 1", p.inner_text(".report .totals"))
+        self.layout(self.action("Start lesson 3"))
+        p.reload()
+        self.assertIn("Correct answer. Recheck the reasoning.", sheet.inner_text())
+        self.assertEqual(self.saved_log()[1]["attempts"], progress["paths"][0]["log"][1]["attempts"])
+        p.locator("#history").click()
+        self.assertIn("correct first try without help", p.inner_text(".objectives"))
+        self.assertEqual(p.inner_text('[data-objective="target"] .status'), "On your own")
+
     def test_declined_question_stays_out_of_the_next_lesson_after_reload(self):
         page = self.page
         for preference in ("brief", "direct"):
@@ -172,6 +192,7 @@ class ResultBrowserTests(unittest.TestCase):
         self.assertIn("Question unclear", rows.nth(5).inner_text())
         self.assertIn("The key is wrong.", rows.nth(7).inner_text())
         self.assertIn("original workbook checks", p.inner_text(".result-lead"))
+        self.assertNotIn("Correct answer. Recheck the reasoning.", p.inner_text(".tutor-sheet"))
         for width in (320, 390, 1280):
             p.set_viewport_size({"width": width, "height": 844})
             self.assertTrue(p.evaluate("document.documentElement.scrollWidth <= innerWidth"))

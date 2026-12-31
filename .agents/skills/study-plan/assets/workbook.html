@@ -1843,8 +1843,7 @@ function firstSubmissionReviews(i){
     return [{task,row,disputed}];
   });
 }
-function showAnswerReviews(box,i){
-  const reviews=firstSubmissionReviews(i);
+function showAnswerReviews(box,reviews,focus){
   if(!reviews.length)return;
   const results={valid:'Valid answer',invalid:'Needs a correction',ambiguous:'Question unclear',unclear:'More evidence needed'};
   const methods={sound:'Sound reasoning',flawed:'Reasoning needs work',incomplete:'One step is missing',unseen:'Method not shown'};
@@ -1855,7 +1854,7 @@ function showAnswerReviews(box,i){
     add(line,'strong','',task.title);
     const text=add(line,'div');
     add(text,'strong','',results[row.result]+' · '+methods[row.method]);
-    add(text,'p','',row.explanation);
+    if(row.explanation!==focus)add(text,'p','',row.explanation);
     if(row.basis)add(text,'p','sub','From the question · “'+row.basis+'”');
     if(disputed)add(text,'p','sub','This question needs a second look. Your original record stays unchanged.');
   }
@@ -1910,8 +1909,12 @@ function tutorPanel(parent,i){
     }
     const sheet=add(box,'div','tutor-sheet');
     const move=active?.feedbackMove;
+    const reviews=active?firstSubmissionReviews(i):[];
+    const selected=reviews.find(item=>item.row.check===move?.check);
+    const revisitRule=selected&&!selected.disputed&&selected.row.result==='valid'&&selected.row.method==='flawed';
     if(move)sheet.dataset.feedbackAction=move.action;
-    const heading={explain:'How it works',question:'Think it through',challenge:'A new challenge',
+    const heading={explain:revisitRule?'Correct answer. Recheck the reasoning.':'How it works',
+      question:'Think it through',challenge:'A new challenge',
       'move-on':move?.verified?'Ready to move on':'Move on for now'}[move?.action];
     const left=add(sheet,'div');
     add(left,'div','label','Tutor feedback   /   Lesson '+pad(i+1));
@@ -1940,7 +1943,7 @@ function tutorPanel(parent,i){
     add(right,'p','',review.plan);
     add(right,'strong','',move?.action==='move-on'?'What to look for':'Your next check');
     add(right,'p','',review.verify);
-    if(active)showAnswerReviews(box,i);
+    showAnswerReviews(box,reviews,review.focus);
   }
 }
 function drawCover(svg,art,parts){
@@ -3088,7 +3091,7 @@ function objectiveRecord(parent){
   });
   const box=add(parent,'section','objectives');
   add(box,'h2','','Knowledge map');
-  add(box,'p','sub','Open a skill to see your attempts and which skills depend on it. Completed lessons guide the next opening.');
+  add(box,'p','sub','“On your own” means a correct first try without help from a hint or solution. Open a skill for your attempts. Choose “View results” on a reviewed lesson for feedback on your reasoning.');
   const done=countDone(),rows=new Map();
   const {needed}=objectiveScope();
   const nodes=new Map(knowledgeMap().nodes.map(n=>[n.objectiveId,n]));
