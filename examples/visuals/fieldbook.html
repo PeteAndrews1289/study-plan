@@ -4443,7 +4443,7 @@ function measurementAction({latest,delayed,openRules}){
   if(delayed&&(!latest||delayed.lesson>latest.lesson||delayed.finalReturn))event=delayed;
   else if(delayed&&delayed.lesson===latest.lesson){
     // A cold miss and a later setback both matter, regardless of their order.
-    if(retry(delayed)||latest.outcome==='independent')event=delayed;
+    if(retry(delayed)||latest.outcome==='independent')event={...delayed,method:latest.method};
   }
   if(!event)return 'wait';
   if(retry(event))return 'retry';

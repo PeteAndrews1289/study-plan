@@ -56,7 +56,8 @@ def _action(item):
         # A miss on either task matters. Otherwise keep the cold result unless
         # the learner still needed support or verification during practice.
         if delayed["outcome"] in RETRY or latest["outcome"] == "independent":
-            event = delayed
+            # Use the later method for advice only. Never attach it to the saved opening.
+            event = dict(delayed, method=latest.get("method"))
     if not event:
         return "wait"
     if event["outcome"] in RETRY:

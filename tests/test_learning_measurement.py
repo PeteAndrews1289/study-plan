@@ -12,6 +12,19 @@ from tutor_review import evidence
 from tutor_server import _render
 
 
+def reviewed_recall(method, missed=False):
+    book = test_recall.RecallTests()
+    book.setUp()
+    entry = book.record(1, 6, attempt("0", "20") if missed else attempt("20"))
+    if method != "unseen":
+        entry["attempts"][1]["reasoning"] = "I multiplied the numbers."
+    book.path["lessons"][1]["tutor"] = dict(
+        mode="review", adapted=False, observed="You got the total.", focus="Find the rate.",
+        plan="Explain the units.", verify="Which quantities belong together?", answerReviews=[
+            dict(check=1, result="valid", method=method, basis="", explanation="Explain your calculation.")])
+    return book.saved()
+
+
 def reviewed_story():
     """The tutor can compare the written accounts, but has never heard the speaker."""
     _, course, progress, *_ = next(row for row in cases() if row[0] == "Nia")
@@ -107,6 +120,16 @@ class MeasurementTests(unittest.TestCase):
                 item = self.measure()["items"][0]
                 self.assertEqual(item["delayed"]["outcome"], "independent")
                 self.assertEqual(item["action"], action)
+
+    def test_a_cold_success_does_not_supply_missing_reasoning_for_the_next_answer(self):
+        for method in ("incomplete", "unseen"):
+            for missed in (True, False):
+                with self.subTest(method=method, missed=missed):
+                    result = report(*reviewed_recall(method, missed))["learningMeasurement"]["items"][0]
+                    self.assertEqual(result["latest"]["outcome"], "independent")
+                    self.assertEqual(result["latest"]["method"], method)
+                    self.assertNotIn("method", result["delayed"])
+                    self.assertEqual(result["action"], "retry" if missed else "explain")
 
     def test_right_answer_is_distinct_from_method_and_respects_a_reset(self):
         for move, method, action in [("explain", "flawed", "repair"), ("challenge", "sound", "transfer"),

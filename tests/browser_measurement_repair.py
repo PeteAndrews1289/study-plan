@@ -15,6 +15,7 @@ import test_confidence
 import test_source_review
 from review_protocol import decode_response
 from revise_workbook import read_saved, report
+from test_learning_measurement import reviewed_recall
 from test_rule_repair import example
 from tutor_review import evidence, revised_page
 from tutor_server import _render
@@ -49,6 +50,13 @@ class MeasurementRepairTests(unittest.TestCase):
         self.assertEqual(held["delivery"]["latest"]["outcome"], "withheld")
         self.assertEqual(held["clarity"]["action"], "explain")
         self.assertNotIn("openRules", held["clarity"])
+
+    def test_correct_opening_does_not_establish_reasoning_on_later_practice(self):
+        for method in ("incomplete", "unseen"):
+            item = self.replay(*reviewed_recall(method))["scale"]
+            self.assertEqual(item["delayed"]["outcome"], "independent")
+            self.assertEqual(item["latest"]["method"], method)
+            self.assertEqual(item["action"], "explain")
 
     def test_disputed_key_takes_priority_over_an_open_rule(self):
         fixture = test_answer_review.AnswerReviewTests()
