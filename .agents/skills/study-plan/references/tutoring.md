@@ -26,6 +26,14 @@ Give useful feedback as soon as the learner attempts a task. When it explains th
 
 Solve the task from its wording alone. Try a second valid answer and a plausible mistake against the key. When several phrasings work, allow them, specify the precise form to enter or use observable criteria for open work. Keep any required assessment format.
 
+## Evaluate an answer fairly
+
+First solve the task from the wording the learner saw. List the conditions that matter. Compare the learner's first response with those conditions before relying on a key or worked example. Treat a mismatch as a reason to investigate. The key itself can be wrong. In a closed pattern, for instance, check the join as well as the interior. Require a particular starting point only when the task does.
+
+- **Result.** Accept equivalent descriptions, representations or constructions that satisfy the request. Preserve meaningful differences such as negation, units, precision, order, case, missing conditions and explicit method requirements. If two reasonable readings lead to different results, name the ambiguity and ask one focused question or fix the prompt. Give no penalty for an unclear task.
+- **Reasoning.** Check the learner's own steps against the constraints. A different method can work. A correct result can hide a flawed rule. Name the valid part and test the disputed step with one counterexample. With no explanation, leave the method open. Never assume a technique from an answer alone. If the learner gives a valid result by a different method than explicitly requested, credit the result in feedback and identify the requested skill still to demonstrate.
+- **Next lesson.** Acknowledge a missed alternative or incorrect key plainly. Preserve original attempts, hints, scores and self-ratings. Take a fresh sample before assigning remedial work. For a sound alternative, vary one condition and let the learner use their method again. For a flawed rule, pick a case where the rule would change the outcome. Keep source-dependent unknowns ungraded.
+
 ## Test the reasoning
 
 Use a short dialogue when it would help you distinguish two explanations for an answer. A question signals curiosity. It should feel fair to a learner whose reasoning is sound. Stay within the time budget. Skip the exchange when the learner wants direct instruction, lacks the foundation or needs the remaining time for an independent check.

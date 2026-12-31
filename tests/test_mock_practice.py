@@ -117,8 +117,15 @@ class MockPracticeTests(unittest.TestCase):
         self.assertEqual(info["nextLesson"], path["lessons"][1])
         self.assertIn("next", request(info)["responseSchema"]["properties"])
         reply = dict(number=1, basis=info["basis"], mode="review",
-                     feedback=dict(observed="First case", focus="Units", plan="Keep units", verify="Estimate"),
-                     skills=[dict(objectiveId="target", status="reported", evidence="Explained", probe="Why?")],
+                     feedback=dict(observed="First case", focus="Units", plan="Keep units", verify="Estimate",
+                                   answerReviews=[
+                                       dict(check=1, result="valid", method="unseen", basis="",
+                                            explanation="The new total is 12 grams."),
+                                       dict(check=2, result="ambiguous", method="unseen", basis="",
+                                            explanation="The question omitted the size of a group."),
+                                       dict(check=3, result="unclear", method="incomplete", basis="",
+                                            explanation="What would be left out without the extra group?")]),
+                     skills=[dict(objectiveId="target", status="unknown", evidence="Needed a reason", probe="Why?")],
                      next=dict(lesson=deepcopy(unit), summary=["New mock", "Change", "Defend"]))
         with self.assertRaisesRegex(ValueError, "mock"):
             revised_page(self.page(), reply)
@@ -160,6 +167,8 @@ class MockPracticeTests(unittest.TestCase):
         self.assertEqual([i["status"] for i in latest["checks"]], ["independent", "unknown", "reported"])
         self.assertEqual(latest["checks"][2]["self_assessed"], [["I described the shortfall.", False]])
         self.assertEqual(latest["checks"][1]["attempts"], ["Three"])
+        self.assertEqual([t["source"] for t in info["answerReviewTargets"]],
+                         ["attempts[0]", "attempts[0]", "response"])
         self.assertIn("elapsedSeconds", instructions(info))
         entry["mock"].update(timed=False, submittedAt=501000)
         self.assertEqual(evidence(*read_saved(self.page()))["history"][-1]["mock"]["elapsedSeconds"], 500)
@@ -171,6 +180,7 @@ class MockPracticeTests(unittest.TestCase):
         info = evidence(*read_saved(self.page()))
         row = info["history"][-1]
         self.assertEqual(row["mock"]["unanswered"], 3)
+        self.assertNotIn("answerReviewTargets", info)
         self.assertEqual(row["mock"]["graded"], 0)
         self.assertEqual(row["mock"]["selfAssessed"], 0)
         for item in row["checks"]:

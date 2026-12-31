@@ -7,6 +7,7 @@ import json
 import uuid
 from pathlib import Path
 
+from answer_review import validate_rows
 from build_workbook import CHECKS, array, render, require, required_checks, validate
 from confidence import add_event
 from course_memory import validate_memory
@@ -161,6 +162,9 @@ def read_saved(page):
             unit = path["lessons"][i]
             validate_diagnostic(unit, entry)
             steps = resolved_steps(unit, entry)
+            if "answerReviews" in unit.get("tutor", {}):
+                require(entry.get("finished"), "Only a completed lesson can have answer reviews")
+                validate_rows([task for task in steps if task["kind"] in CHECKS], unit["tutor"]["answerReviews"])
             expected = len(steps) + int(i != 0)
             require(len(entry["attempts"]) == expected and
                     0 <= entry["step"] <= entry["unlocked"] < expected,
@@ -627,7 +631,7 @@ def _new_trial(step, original, objectives, history):
             "Use a keep reference for existing teaching. Add a comparison only to a scheduled independent check")
     allowed = {"kind", "label", "title", "minutes", "prompt", "skill", "code", "objectiveId",
                "revisit", "teaching", "teaches", "learning"}
-    allowed.update(("answers", "hint", "success", "retry", "field", "errors", "spacing")
+    allowed.update(("answers", "hint", "success", "retry", "field", "errors", "spacing", "match")
                    if step["kind"] == "answer" else ("choices", "correct", "feedback"))
     require(step.keys() <= allowed, "Supply only the teaching comparison and its fresh check")
     teaching = step["teaching"]

@@ -254,6 +254,7 @@ def validate_step(step, objectives=frozenset(), visuals=None):
     strings(step, "kind label title prompt", "skill code revisit")
     require(positive(step.get("minutes")), "Step minutes must be a positive integer")
     kind = step["kind"]
+    require("match" not in step or kind == "answer", "Only an answer step can specify match")
     if objectives and kind in CHECKS:
         key = step.get("objectiveId")
         require(text(key) and key in objectives, "Each check needs a known objectiveId")
@@ -308,6 +309,9 @@ def validate_step(step, objectives=frozenset(), visuals=None):
         array(step, "answers", of_text=True)
         if "errors" in step:
             text_rows(step, "errors", 2)
+        if "match" in step:
+            from diagnostics import validate_match
+            validate_match(step)
     elif kind == "practice":
         strings(step, "hint")
         array(step, "criteria", of_text=True)

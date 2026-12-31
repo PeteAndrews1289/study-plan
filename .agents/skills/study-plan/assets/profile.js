@@ -121,7 +121,12 @@ function neutralOpening(i){
 // Match tutor_review.latest_checks: later work on a skill supersedes the probe.
 function reviewNeedsSourceCheck(i){
   const coach=path.lessons[i]?.tutor,entry=log()[i];
-  if(!course.claims||!coach?.skills||!entry?.finished)return false;
+  if(!course.claims||!coach||!entry?.finished)return false;
+  if(Array.isArray(coach.answerReviews)&&coach.answerReviews.length){
+    const checks=lessonChecks(i);
+    if(coach.answerReviews.some(row=>!checks[row?.check-1]?.eligible))return true;
+  }
+  if(!coach.skills)return false;
   const blocked=new Map();
   entry.diagnostic?.attempts.forEach((a,j)=>{
     const task=path.lessons[i].diagnostic.probes[j];

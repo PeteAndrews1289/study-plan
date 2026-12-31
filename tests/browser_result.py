@@ -12,6 +12,9 @@ import test_teaching_review as fixture
 from test_teaching_review import ROOT
 from build_workbook import render
 from learner_cases import cases
+from answer_cases import sample
+from test_answer_review import draft as answer_draft
+from tutor_review import evidence, revised_page
 from review_protocol import decode_response
 from revise_workbook import read_saved
 from tutor_server import WorkbookServer, _render
@@ -68,6 +71,29 @@ class ResultBrowserTests(unittest.TestCase):
         page.fill(".panel textarea", "I compared the cost of one wristband.")
         self.action("Compare my reasoning").click()
         self.action("I can explain it").click()
+
+    def test_tutor_result_distinguishes_a_disputed_key_from_unsound_reasoning(self):
+        original = _render(*sample())
+        info = evidence(*read_saved(original))
+        reviewed = revised_page(original, decode_response(info, json.dumps(answer_draft())))
+        self.book.write_text(reviewed, encoding="utf-8")
+        p = self.page
+        p.goto(self.book.as_uri())
+        rows = p.locator(".answer-reviews .worked")
+        rows.first.wait_for()
+        self.assertEqual(rows.count(), 8)
+        self.assertIn("Valid answer · Method not shown", rows.nth(0).inner_text())
+        self.assertIn("original record stays unchanged", rows.nth(0).inner_text())
+        self.assertIn("Valid answer · Reasoning needs work", rows.nth(3).inner_text())
+        self.assertIn("Question unclear", rows.nth(5).inner_text())
+        self.assertIn("The key is wrong.", rows.nth(7).inner_text())
+        self.assertIn("original workbook checks", p.inner_text(".result-lead"))
+        for width in (320, 390, 1280):
+            p.set_viewport_size({"width": width, "height": 844})
+            self.assertTrue(p.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+        p.reload()
+        rows.first.wait_for()
+        self.assertEqual(rows.count(), 8)
 
     def test_retry_keeps_attempts_and_action_ahead_of_the_optional_survey(self):
         self.retry()

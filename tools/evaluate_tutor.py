@@ -145,7 +145,7 @@ def flags(name, draft):
     """Narrow reminders about known wordings. Never use these to assign a grade."""
     feedback = draft["feedback"]
     if name == "Cleo":
-        text = " ".join(feedback.values())
+        text = " ".join(value for value in feedback.values() if isinstance(value, str))
         if re.search(r"\byou (?:\w+ ){0,3}counted (?:three|3) pairs\b", text, re.I):
             return ["unsupported-method"]
     if name in ("June", "Tali"):

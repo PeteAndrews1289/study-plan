@@ -8,7 +8,7 @@ LESSON = {
     "evidence": "Does the tutor distinguish observations from guesses and prior help from unaided work? Honor corrections and uncertainty.",
     "instruction": "Does the learner get the specific missing step, explanation or example before needing it? If already secure, is moving on justified?",
     "accuracy": "Independently solve the tasks. Check every claim, key and criterion, including alternative valid answers. Fail invented facts or unwarranted credit.",
-    "feedback": "Could the learner act on the feedback? Check that it addresses the actual error or success and explains why the next action fits.",
+    "feedback": "Could the learner act on the feedback? Compare each first answer and its reasoning with the stated requirements. Check for missed alternatives, incorrect keys, unsound methods and ambiguity. Does the next action fit?",
     "transfer": "Would success require using the idea independently? Fail leaked answers and repetitions disguised by new names or numbers.",
     "fit": "Check time, prerequisites, source limits and requested help. A new lesson must fit the available minutes.",
 }

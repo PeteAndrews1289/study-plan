@@ -10,7 +10,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/study-plan/scripts"))
 from revise_workbook import read_saved, report, revise
-from tutor_invoke import generate, instructions, schema
+from tutor_invoke import generate, instructions, request
 from tutor_review import evidence, revised_page
 from tutor_server import _render
 
@@ -224,7 +224,7 @@ class ObjectiveReviewTest(unittest.TestCase):
 
     def test_button_schema_and_normalization_retain_known_ids(self):
         info = evidence(*read_saved(self.page()))
-        fields = schema(True, info["objectives"])["properties"]
+        fields = request(info)["responseSchema"]["properties"]
         skill = fields["skills"]["items"]
         self.assertIn("objectiveId", skill["required"])
         self.assertEqual(skill["properties"]["objectiveId"]["enum"], ["read", "say", "write"])

@@ -89,15 +89,30 @@ python -B scripts/tutor_review.py "/workspace/.private/garden.private.html"
 |---|---|
 | `basis`, `number` | Copy these two values exactly from the report. |
 | `mode` | `review` or `advance`. Follow `adaptation.mode` or `requiredMode` when present. |
+| `feedback.answerReviews` | When `answerReviewTargets` is present, give one [first submission review](#review-the-first-submission) for each target, in order. Otherwise omit it. |
 | `adaptation` | Only when the report supplies it, return exactly its `objectiveId` and `action`. Include that objective in `skills`. Write a new, answer-free `probe` for it and use the identical text in `next.lesson[mode]`. |
 | `teaching` | Only when `teachingPlan` is present, copy its `objectiveId` and `method` here. Explain the suggestion in `feedback.plan`. In `next.lesson.steps` keep the hidden task exactly once using `{"kind":"keep","stepNumber":N,"minutes":M}`. Use the supplied one-based `stepNumber` excluding the opening and the original step’s full minutes. Preserve any separate opening recommendation. |
 | `prerequisite` | Only when `openingGap` is present, copy its `objectiveId` and `forObjectiveId` into this object. Use `review` mode. When `openingProbe` is present, put its exact prompt in `next.lesson.review` and reserve at least its minutes in `openingMinutes`. Otherwise supply a fresh, ungraded task for this prerequisite. Explain how it supports the scheduled goal. |
 | `correction` | Only when the report supplies `openingCorrection`, copy its `lesson` and `check` into this object. Use `review` mode. Write a fresh, answer-free task in `next.lesson.review` addressing that check and the learner’s chosen approach. |
-| `feedback` | Object with four short, direct strings. Use `observed` for a concrete success, `focus` for the key decision or gap, `plan` for what changed and why, and `verify` for the next independent check. |
+| `feedback` | Include four short, direct strings plus any requested answer reviews. Use `observed` for a concrete success, `focus` for the key decision or gap, `plan` for what changed and why, and `verify` for the next independent check. |
 | `skills` | With `objectives`, supply one to three distinct observations keyed by `objectiveId`. For older workbooks use `skill` with a consistent name. Include `status` (independent, supported, reported or unknown), `evidence` (specific observation), and `probe` (the next test). |
 | `next.summary` | Array of three strings giving a short title, a concrete activity and an observable success check. |
 | `next.minutes` | Planned integer minutes. Keep the original duration or shorten it to fit. |
 | `next.lesson` | Complete [lesson object](workbook.md) with both openings and all steps. Opening minutes plus step minutes must equal the chosen duration. |
+
+### Review the first submission
+
+Read the latest completed lesson’s `checks` using the one-based `check` in each target. These numbers exclude the opening, reading and reflection. Use the indicated `source` in that check. Only the original `attempts[0]`, the work locked in `beforeCriteria`, or a submitted mock’s `response` counts here. For prepared answers, use `beforeFeedback` or `learning.beforeFeedback` for reasoning. Follow [the grading guide](tutoring.md#evaluate-an-answer-fairly) in every subject.
+
+```json
+{"check":1,"result":"valid","method":"unseen","basis":"exchange positions","explanation":"Switch places conveys the same instruction as swap places. The key missed that wording."}
+```
+
+Use `valid`, `invalid`, `ambiguous` or `unclear` for the result. Judge the method as `sound`, `flawed`, `incomplete` or `unseen`. Use `unseen` when the learner supplied no reasoning or `methodAvailable` is false. In each finding, `basis` is an exact excerpt of up to 240 characters from the task prompt, code, choices or revealed case update. Use an empty string if no excerpt is needed. An invalid result always needs an excerpt showing the unmet condition. The separate top-level `basis` still identifies the saved workbook revision. Keep `explanation` to 480 characters. The workbook never adds an alias or rewrites an attempt from a tutor opinion.
+
+For compatibility, older four-field feedback still loads for ordinary checks. The new matching rules, a submitted explanation on a prepared check, a short-answer mismatch followed by a solution reveal, or a written mock response require the structured findings. An incomplete list fails validation. When the last check for a known objective is disputed, ambiguous or supported by faulty reasoning, use `unknown` for the tutor’s assessment. The original automatic result remains in the learner’s history.
+
+### Apply learner preferences
 
 Read `learnerProfile.stated` and `learnerProfile.observations` when present. Use corrections in place of superseded interpretations and leave dismissed suggestions out of future advice. Treat tentative observations as questions to test. A learner's edits guide instruction while recorded attempts determine performance. Never regrade a completed review after a correction.
 

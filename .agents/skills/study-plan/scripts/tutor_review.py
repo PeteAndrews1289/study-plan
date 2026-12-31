@@ -9,6 +9,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from answer_review import review_targets, uncertain_objectives, validate_findings
 from build_workbook import activity_groups, require, required_checks, strings, render, teaching_strings
 from confidence import recommend
 from diagnostics import resolved_steps, validate_lesson_answers
@@ -169,6 +170,13 @@ def evidence(course, progress):
             record["firstExplanation"] = entry["beforeRubric"]
         if unit.get("tutor") and number not in hidden:
             review = record["review"] = deepcopy(unit["tutor"])
+            # The key may have been withdrawn since the finding was written.
+            if "answerReviews" in review:
+                eligible = [row for row in review["answerReviews"]
+                            if not record["checks"][row["check"] - 1].get("ungraded")]
+                if len(eligible) != len(review["answerReviews"]):
+                    review["historical"] = True
+                    review["answerReviews"] = eligible
             previous = latest_checks(record)
             for item in review.get("skills", []):
                 key = item["objectiveId"] if "objectives" in course else item["skill"].casefold()
@@ -214,6 +222,10 @@ def evidence(course, progress):
                 submitted["tutor"] = record["review"]
         cleared = latest <= state.get("personalization", {}).get("clearedThrough", 0)
         history["submittedLesson"] = teaching_context(submitted, entry, cleared)
+        if not reviewed:
+            targets = review_targets(history["submittedLesson"], history["history"][latest-1]["checks"])
+            if targets:
+                history["answerReviewTargets"] = targets
         if (latest < len(rows) and state["log"][latest] is None
                 and not (reviewed and latest in hidden)):
             tail = sum(r[2] for r in rows[latest+1:])
@@ -413,12 +425,18 @@ def revised_page(page, response, *, expected=None):
         require("teaching" not in response, "No teaching method was requested")
     feedback = response["feedback"]
     strings(feedback, "observed focus plan verify")
-    require(set(feedback) == {"observed", "focus", "plan", "verify"}, "Unexpected feedback key")
+    require(set(feedback) <= {"observed", "focus", "plan", "verify", "answerReviews"},
+            "Unexpected feedback key")
+    validate_findings(info, feedback)
     path = course["paths"][progress["active"]]
     require(not path["lessons"][number-1].get("tutor"), "This lesson was already reviewed")
     skills = None
     if "skills" in response or "objectives" in info:
         skills = observations(info, response.get("skills"))
+        uncertain = uncertain_objectives(info, feedback)
+        for skill in skills:
+            if skill.get("objectiveId") in uncertain:
+                skill["status"] = "unknown"
     change = response.get("next")
     if "nextLesson" in info:
         require(isinstance(change, dict), "Provide the full next lesson and a summary")

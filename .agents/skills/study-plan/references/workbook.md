@@ -62,9 +62,21 @@ Every step has `kind`, `label`, positive integer `minutes`, `title`, `prompt` an
 |---|---|
 | `choice` | Arrays `choices` and `feedback`, plus zero-based `correct` index. Give each choice a distinct label. Address each likely misconception. |
 | `trace` | Array `lines` of triples containing a line or action, its explanation and a result. |
-| `answer` | Array `answers` of acceptable single-line strings, plus `hint`, `success`, `retry`. Optional `field` and `errors` pairs of wrong input and specific feedback. Matching trims edges and respects case. Optional `"spacing":"expression"` ignores spaces around parentheses and plus signs for simple expressions without quoted strings. |
+| `answer` | Array `answers` of acceptable single-line strings, plus `hint`, `success`, `retry`. Optional `field` and `errors` pairs of wrong input and specific feedback. By default, matching trims edges and respects case. Choose a [matching rule](#choose-an-answer-check) or use `"spacing":"expression"` for spaces around parentheses and plus signs in simple expressions without quoted strings. |
 | `practice` | `criteria` array of visible, self-checkable results and a `hint`. Leave room to perform the task and compare. |
 | `reflect` | `rubric` is a string describing a specific explanation or performance. The learner writes their account, self-assesses it and can log minutes. |
+
+## Choose an answer check
+
+Derive the rule from the objective. Say what the learner must enter without giving away the answer. Omit `match` to keep exact spelling, symbols, units, order and case after trimming the ends. Keep exact keys for code, required vocabulary and precision tasks. A new rule applies only to its own `answer` step. Use either `match` or `spacing` on a step.
+
+| Example fields on an answer step | What the workbook accepts |
+| --- | --- |
+| `"answers":["swap places","switch places"],"match":"words"` | Either phrase with extra whitespace or ASCII letter case changes. NFC joins equivalent Unicode representations. Accents, punctuation and word order still matter. List synonyms explicitly. |
+| `"answers":["1/2"],"match":"number"` | Equal signed integers, decimal numbers such as `.50`, or integer fractions such as `3 / 6`. No rounding, units, percentages, exponents, expressions or zero denominator. Use ASCII digits, at most 128 characters after trimming. |
+| `"answers":["red,blue,blue"],"match":"unordered"` | Those three comma-separated entries in any order. Repetitions count. Entries are trimmed and NFC-normalized. Case and internal spaces matter. No empty entries or embedded commas. |
+
+Use the same rule for `errors` and keep all error examples outside the accepted answers. Try [an alternative and a near miss](question-review.md#try-another-answer) before delivery. The workbook does no fuzzy matching or translation. For many possible answers, reasoning, unit conversions and designs, use `practice` with observable criteria. Ask for an explanation before feedback when the method matters. A tutor can [review the original work](local-tutor.md#review-the-first-submission) even if the key missed it. That judgment stays separate from the recorded score.
 
 ## Reading topics
 

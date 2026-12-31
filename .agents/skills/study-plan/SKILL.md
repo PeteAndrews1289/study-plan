@@ -92,6 +92,10 @@ Before [asking a follow-up](references/tutoring.md#test-the-reasoning), identify
 
 In workbooks, [Test my reasoning](references/local-tutor.md#ask-one-question-before-feedback) works with a connected reviewer or a portable request. For a `study-plan.socratic.v1` request, read only the supplied evidence and return just the question object or the stop response. Keep feedback and grading out of this turn.
 
+## Evaluate the learner’s answer
+
+Use [the answer review](references/tutoring.md#evaluate-an-answer-fairly) in chat and workbooks. Solve from the visible requirements, accept equivalent answers and check the learner’s actual reasoning separately. Identify a disputed key or ambiguity before inferring a gap. Use [explicit matching rules](references/workbook.md#choose-an-answer-check) for short answers and observable criteria for open work.
+
 ## Review each question before delivery
 
 Apply [the same question review](references/tutoring.md#review-each-question) in every subject, language and host. Cover all routes, including Explore, recall and new tutor prompts. Try each task from the learner’s position. Fix ambiguity, unsupported keys, giveaways and implausible alternatives before showing it. A learner asking what a question means deserves a clearer prompt without a penalty.

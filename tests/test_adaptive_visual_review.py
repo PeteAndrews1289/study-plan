@@ -97,7 +97,8 @@ class VisualComparisonReview(unittest.TestCase):
     def test_no_comparison_on_an_ineligible_step_or_without_a_fresh_question(self):
         for edit in (dict(claims=[dict(id="rule")]), dict(objectives=[])):
             packet = request(dict(self.info(), **edit))
-            self.assertNotIn("$defs", packet["responseSchema"])
+            self.assertTrue(set(packet["responseSchema"].get("$defs", {})) <=
+                            {"caseCoach", "practiceCoach", "choiceCoach", "answerCoach"})
         change = self.reply()["next"]
         for invalid in [dict(kind="practice"), dict(prompt=self.first["steps"][0]["prompt"].upper()),
                         dict(teaching=dict(trial(), options=[option("First"), option("Second")])),

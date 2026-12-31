@@ -1,10 +1,11 @@
 """Resolve authored lesson routes and verify the saved opening evidence."""
 
+from fractions import Fraction
 import re
 import unicodedata
 
 from build_workbook import require
-from question_review import check_display, findings, items, lesson_items, show_advisories
+from question_review import check_display, findings, items, lesson_items, show_advisories, visible
 
 
 def diagnostic_route(lesson, attempts):
@@ -35,6 +36,8 @@ def resolved_steps(lesson, entry):
 # Use the same spaces as JavaScript trim() and \s in the offline workbook.
 SPACE = ("\t\n\v\f\r \xa0\u1680\u2028\u2029\u202f\u205f\u3000\ufeff"
          + "".join(chr(code) for code in range(0x2000, 0x200B)))
+SPACES = re.compile(f"[{SPACE}]+")
+ASCII_LOWER = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
 
 
 def practice_answered(task, attempt):
@@ -49,6 +52,30 @@ def _normalize(text, task):
     return text.strip(SPACE)
 
 
+def _answer_key(value, task):
+    """Mirror normalizeAnswer in workbook.html. None means outside the selected grammar."""
+    text = _normalize(value, task)
+    mode = task.get("match")
+    if mode == "words":
+        return SPACES.sub(" ", unicodedata.normalize("NFC", text)).translate(ASCII_LOWER)
+    if mode == "unordered":
+        items = [unicodedata.normalize("NFC", part.strip(SPACE)) for part in text.split(",")]
+        return sorted(items) if all(items) else None
+    if mode == "number":
+        # Restrict syntax and cost before parsing. No floating point or expression evaluation.
+        if len(text) > 128:
+            return None
+        if re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)", text):
+            return Fraction(text)
+        parts = [part.strip(SPACE) for part in text.split("/")]
+        if len(parts) == 2 and all(re.fullmatch(r"[+-]?[0-9]+", part) for part in parts):
+            top, bottom = map(int, parts)
+            if bottom:
+                return Fraction(top, bottom)
+        return None
+    return text
+
+
 def matches_answer(task, value):
     """Match a prepared answer or a choice's zero-based index as text."""
     if not isinstance(value, str):
@@ -57,8 +84,26 @@ def matches_answer(task, value):
         return value == str(task["correct"])
     if task["kind"] != "answer":
         return False
-    answer = _normalize(value, task)
-    return any(_normalize(key, task) == answer for key in task["answers"])
+    answer = _answer_key(value, task)
+    return answer is not None and any(_answer_key(key, task) == answer for key in task["answers"])
+
+
+def validate_match(task):
+    """Reject malformed opt-in keys even on routes the learner may never see."""
+    require(task["match"] in ("words", "number", "unordered"),
+            "Use words, number or unordered for answer match")
+    require("spacing" not in task, "Use match or spacing on an answer, not both")
+    for key in task["answers"]:
+        parsed = _answer_key(key, task)
+        require(visible(key) and "\n" not in key and "\r" not in key and parsed is not None and
+                (task["match"] != "unordered" or all(visible(part) for part in parsed)),
+                f"Give a valid single-line answer for match {task['match']}")
+    _check_error_keys(task)
+
+
+def _check_error_keys(task):
+    for wrong, _ in task.get("errors", []):
+        require(not matches_answer(task, wrong), "An error example matches an accepted answer")
 
 
 def _check_answer_field(task, location):
@@ -77,6 +122,9 @@ def _check_answer_field(task, location):
             value = _normalize(key, task)
             require(value and "\n" not in value and "\r" not in value,
                     f"{location} needs a single line per answer. Use practice for multiline work.")
+        if "match" not in task:
+            # For legacy keys only check new or revised tasks, so saved attempts still open.
+            _check_error_keys(task)
 
 
 def validate_lesson_answers(lesson, number, previous=None):

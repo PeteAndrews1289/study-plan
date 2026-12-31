@@ -7,6 +7,7 @@ checks lesson semantics and the evidence revision before applying any result.
 import json
 from pathlib import Path
 
+from answer_review import METHODS, RESULTS, needs_findings, validate_findings
 from build_workbook import (DOCUMENTS, validate_case_update, validate_coach, validate_documents, validate_rehearsal,
                             validate_teaching_options)
 from visual_engine import VisualBook
@@ -126,8 +127,12 @@ def schema(adapt, objectives=(), claims=(), adaptation=None, required_mode=None,
             fields_for_step = variant["properties"]
             kind = fields_for_step["kind"]["enum"][0]
             if kind in ("choice", "answer", "practice"):
-                coach = _coach_schema(kind, case_update="caseUpdate" in fields_for_step)
-                variants.append(obj(**fields_for_step, coach=coach))
+                # Linked checks and match modes share the same large aid object.
+                # Keep portable requests within smaller hosts' input limits.
+                updated = "caseUpdate" in fields_for_step
+                name = "caseCoach" if updated else kind + "Coach"
+                definitions[name] = _coach_schema(kind, case_update=updated)
+                variants.append(obj(**fields_for_step, coach={"$ref": "#/$defs/" + name}))
         if "visual" in definitions:
             worked = obj(method=enum("worked"), title=string, explanation=string, example=string)
             detailed = obj(**worked["properties"], sections=array(section))
@@ -141,6 +146,12 @@ def schema(adapt, objectives=(), claims=(), adaptation=None, required_mode=None,
             definitions["trial"] = trial
             for kind, fields_for_check in (("choice", choice), ("answer", answer)):
                 variants.append(step(kind, teaching={"$ref": "#/$defs/trial"}, **fields_for_check))
+        # The default stays exact. Any answer, including a coached or protected
+        # teaching variant, can explicitly opt into one other matching rule.
+        for variant in list(variants):
+            props = variant["properties"]
+            if props["kind"]["enum"] == ["answer"]:
+                variants.append(obj(**props, match=enum("words", "number", "unordered")))
         # Keep older replies valid. Linked variants give any structured host the same
         # teaching and application flow as the workbook authoring format.
         for variant in list(variants):
@@ -213,6 +224,26 @@ used. If the method matters, ask. Describe what happened on this task. One succe
 cannot establish mastery. Honor a request to leave an old mistake behind in every
 learner-facing field, including skills.evidence. Use the most recent relevant attempt.
 Keep verification criteria free of solutions, including the answers to warm-ups.
+"""
+    if info.get("answerReviewTargets"):
+        prompt += """
+Include feedback.answerReviews, one row per answerReviewTargets entry in the same order.
+Return one valid JSON object. Avoid double quotes inside prose and escape any required ones.
+Use its check number (1-based in the submitted lesson's history.checks). Inspect the indicated
+first submission only. For an updated case judge beforeCriteria in light of initialDecision.
+For a completed mock, response is the locked written submission. Assess only the text.
+Use beforeFeedback or learning.beforeFeedback for a prepared item's reasoning.
+firstMatched records only the key comparison. Never treat checked, a retry, the displayed
+solution, later edits or a checklist as evidence of the original reasoning.
+result = valid, invalid, ambiguous (prompt permits conflicting readings) or unclear (insufficient
+work). method = sound, flawed, incomplete or unseen. Use unseen when methodAvailable is false
+or the work shows no method. Give one decisive explanation (at most 480 characters).
+For invalid, basis must quote an exact continuous phrase (at most 240 characters) from
+the prompt, code, choices or caseUpdate prompt/evidence that rules out the answer. Otherwise use
+a relevant quote or "". Never quote a key as a requirement. If no rule excludes a valid
+alternative, accept it. Resolve real ambiguity with one question. Use these findings to
+choose a fresh check. If the latest check for an objective is ambiguous, contradicts the
+key or shows flawed or incomplete reasoning, set its skill status to unknown. Do not change scores.
 """
     if info.get("replan"):
         prompt += """
@@ -481,6 +512,12 @@ Each new step needs a meaningful short skill and label. Include any short code d
 Practice uses observable self-check criteria. Each choice needs >=2 choices, a zero-based correct
 index and one feedback string per choice. Trace lines are arrays of exactly three strings
 (action, explanation, result). Each answer needs accepted strings for an unambiguous short answer.
+List legitimate aliases explicitly. By default only surrounding whitespace is ignored.
+Optional match: words normalizes Unicode NFC, spaces and ASCII letter case only. number accepts
+equivalent bare integers, dot decimals and integer fractions exactly (128 characters max).
+unordered compares comma-separated items retaining duplicates, case and internal spaces.
+Use these only when the corresponding difference cannot matter. Specify the input convention.
+Keep significant units, precision, sequence, spelling and code exact when required.
 For free responses use practice plus a specific reflection rubric. Avoid placeholders.
 
 Check the lesson privately in delivery order before returning it.
@@ -592,9 +629,19 @@ def normalize(info, data):
 
 
 def _response_schema(info):
-    return schema("nextLesson" in info, info.get("objectives", ()), info.get("claims", ()),
-                  info.get("adaptation"), info.get("requiredMode"), info.get("openingCorrection"),
-                  info.get("openingGap"), info.get("teachingPlan"))
+    shape = schema("nextLesson" in info, info.get("objectives", ()), info.get("claims", ()),
+                   info.get("adaptation"), info.get("requiredMode"), info.get("openingCorrection"),
+                   info.get("openingGap"), info.get("teachingPlan"))
+    targets = info.get("answerReviewTargets")
+    if targets:
+        fields = shape["properties"]
+        plain = fields["feedback"]
+        text = {"type": "string"}
+        finding = obj(check=dict(type="integer", enum=[t["check"] for t in targets]),
+                      result=enum(*RESULTS), method=enum(*METHODS), basis=text, explanation=text)
+        reviewed = obj(**plain["properties"], answerReviews=array(finding))
+        fields["feedback"] = reviewed if needs_findings(targets) else {"anyOf": [reviewed, plain]}
+    return shape
 
 
 def request(info):
@@ -660,6 +707,7 @@ def decode_response(info, raw, *, request_id=None):
             return draft
         if not _matches(draft, _response_schema(info)):
             raise ValueError("The response does not match the requested review schema")
+        validate_findings(info, draft["feedback"])
         # Only the local compiler can check every reachable visual state.
         if "next" in draft:
             visuals = VisualBook()

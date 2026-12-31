@@ -81,6 +81,7 @@ FILES = (
     "scripts/atlas.py",
     "scripts/check_time.py",
     "scripts/diagnostics.py",
+    "scripts/answer_review.py",
     "scripts/question_review.py",
     "scripts/question_signals.py",
     "scripts/socratic.py",

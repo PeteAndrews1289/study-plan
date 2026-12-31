@@ -246,6 +246,9 @@ section,p,h3,summary,label,.trace strong,.feedback{overflow-wrap:anywhere}
 @media print{#saveAlert:not([hidden]),#copyReceipt{display:none}}
 .worked{display:grid;grid-template-columns:170px 1fr;gap:18px;border-top:1px solid var(--line);padding:12px 0;font-size:15px}
 .worked p{white-space:pre-wrap}
+.answer-reviews{margin-top:22px;overflow-wrap:anywhere}
+.answer-reviews h3{margin-bottom:8px}
+.answer-reviews p{margin:6px 0 0}
 .rail .plain{padding-left:0;color:var(--green);font-size:14px}
 @media(max-width:690px){
  header{flex-wrap:wrap;justify-content:space-between}
@@ -1571,11 +1574,47 @@ function compatibleCheck(unit,entry){
     (!!d.route||(!entry.finished&&!entry.unlocked&&!entry.step));
 }
 function normalizeAnswer(task,value){
-  return task.spacing==='expression'?value.trim().replace(/\s*([()+])\s*/g,'$1'):value.trim();
+  const text=value.trim();
+  if(task.match==='words')return text.normalize('NFC').replace(/\s+/g,' ').replace(/[A-Z]/g,c=>c.toLowerCase());
+  if(task.match==='unordered'){
+    const items=text.split(',').map(part=>part.trim().normalize('NFC'));
+    return items.every(Boolean)?JSON.stringify(items.sort()):null;
+  }
+  if(task.match==='number')return numberKey(text);
+  return task.spacing==='expression'?text.replace(/\s*([()+])\s*/g,'$1'):text;
+}
+function numberKey(text){
+  // Mirror diagnostics.py. Compare reduced fractions without rounding or evaluating expressions.
+  if(text.length>128)return null;
+  if(typeof BigInt!=='function')return text;
+  let top,bottom;
+  if(/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)$/.test(text)){
+    top=BigInt(text.replace('.',''));
+    bottom=BigInt(10)**BigInt((text.split('.')[1]||'').length);
+  }else{
+    const parts=text.split('/').map(part=>part.trim());
+    if(parts.length!==2||!parts.every(part=>/^[+-]?[0-9]+$/.test(part)))return null;
+    [top,bottom]=parts.map(part=>BigInt(part));
+    if(!bottom)return null;
+    if(bottom<0){top=-top;bottom=-bottom}
+  }
+  let a=top<0?-top:top,b=bottom;
+  while(b)[a,b]=[b,a%b];
+  return String(top/a)+'/'+String(bottom/a);
 }
 function matchesAnswer(task,value){
+  if(typeof value!=='string')return false;
   if(task.kind==='choice')return value===String(task.correct);
-  return task.answers.some(x=>normalizeAnswer(task,x)===normalizeAnswer(task,value));
+  if(task.kind!=='answer')return false;
+  const key=normalizeAnswer(task,value);
+  return key!==null&&task.answers.some(x=>normalizeAnswer(task,x)===key);
+}
+function answerError(task,value){
+  const key=normalizeAnswer(task,value);
+  // A malformed answer can still have specific feedback. Match that literal only.
+  const specific=(task.errors||[]).find(([wrong])=>key===null?
+    wrong.trim()===value.trim():normalizeAnswer(task,wrong)===key);
+  return specific?specific[1]:task.retry;
 }
 function checkMinutes(i){
   const config=path.lessons[i].diagnostic;
@@ -2196,7 +2235,12 @@ function neutralOpening(i){
 // Match tutor_review.latest_checks: later work on a skill supersedes the probe.
 function reviewNeedsSourceCheck(i){
   const coach=path.lessons[i]?.tutor,entry=log()[i];
-  if(!course.claims||!coach?.skills||!entry?.finished)return false;
+  if(!course.claims||!coach||!entry?.finished)return false;
+  if(Array.isArray(coach.answerReviews)&&coach.answerReviews.length){
+    const checks=lessonChecks(i);
+    if(coach.answerReviews.some(row=>!checks[row?.check-1]?.eligible))return true;
+  }
+  if(!coach.skills)return false;
   const blocked=new Map();
   entry.diagnostic?.attempts.forEach((a,j)=>{
     const task=path.lessons[i].diagnostic.probes[j];
@@ -6392,6 +6436,37 @@ function showReadings(parent,ids,heading){
     add(row,'p','sub',item.scope);
   }
 }
+function firstSubmissionReviews(i){
+  const rows=currentCoach(i)?.answerReviews;
+  if(!Array.isArray(rows))return [];
+  const checks=lessonChecks(i);
+  return rows.flatMap(row=>{
+    const entry=checks[row?.check-1];
+    if(!entry?.eligible||entry.opening)return [];
+    const {task,a}=entry;
+    const matched=task.kind==='practice'?null:matchesAnswer(task,String(a.tries[0]));
+    const disputed=row.result==='ambiguous'||matched!==null&&
+      (row.result==='valid'&&!matched||row.result==='invalid'&&matched);
+    return [{task,row,disputed}];
+  });
+}
+function showAnswerReviews(box,i){
+  const reviews=firstSubmissionReviews(i);
+  if(!reviews.length)return;
+  const results={valid:'Valid answer',invalid:'Needs a correction',ambiguous:'Question unclear',unclear:'More evidence needed'};
+  const methods={sound:'Sound reasoning',flawed:'Reasoning needs work',incomplete:'One step is missing',unseen:'Method not shown'};
+  const section=add(box,'section','answer-reviews');
+  add(section,'h3','','How your first answers held up');
+  for(const {task,row,disputed} of reviews){
+    const line=add(section,'div','worked');
+    add(line,'strong','',task.title);
+    const text=add(line,'div');
+    add(text,'strong','',results[row.result]+' · '+methods[row.method]);
+    add(text,'p','',row.explanation);
+    if(row.basis)add(text,'p','sub','From the question · “'+row.basis+'”');
+    if(disputed)add(text,'p','sub','This question needs a second look. Your original record stays unchanged.');
+  }
+}
 function tutorPanel(parent,i){
   const review=path.lessons[i].tutor;
   if(!review&&!linked)return null;
@@ -6465,6 +6540,7 @@ function tutorPanel(parent,i){
     add(right,'p','',review.plan);
     add(right,'strong','','Your next check');
     add(right,'p','',review.verify);
+    if(active)showAnswerReviews(box,i);
   }
 }
 function drawCover(svg,art,parts){
@@ -7159,7 +7235,6 @@ function lesson(index=log()[current].step,revealing=false){
     const input=add(label,'input',course.subject==='code'?'codeinput':'');
     input.autocomplete='off';input.spellcheck=false;input.value=result.input;
     input.addEventListener('input',()=>{result.input=input.value;save()});
-    const normalize=text=>normalizeAnswer(task,text);
     function solved(){
       input.disabled=true;
       const cue=!result.shown&&!result.hint&&result.tries.length>1?'Correct after feedback':coach&&!result.shown?'Correct answer':'';
@@ -7178,9 +7253,8 @@ function lesson(index=log()[current].step,revealing=false){
         result.ok=true;
         solved();focusFeedback();
       }else{
-        const specific=(task.errors||[]).find(row=>normalize(row[0])===normalize(value));
-        result.message=specific?specific[1]:task.retry;
-        say(result.message,true);
+        result.message=answerError(task,value);
+        say(result.message,true,'No match in the answer key');
         coach?.miss(follow);
         offerKey();
       }
@@ -7197,7 +7271,7 @@ function lesson(index=log()[current].step,revealing=false){
       button(actions,'Check answer',check);
       button(actions,'Hint',()=>{lockPrediction();coach?.retireProbe();if(!result.hint)result.hintAfter=result.tries.length;result.hint=true;result.message=task.hint;save();say(task.hint,true);offerKey()},'plain');
       input.onkeydown=event=>{if(event.key==='Enter')check()};
-      if(result.message){say(result.message,true);offerKey();coach?.miss(follow)}
+      if(result.message){say(result.message,true,result.tries.length&&result.message!==task.hint?'No match in the answer key':'');offerKey();coach?.miss(follow)}
     }
   }else if(task.kind==='practice'){
     const hint=()=>button(actions,'Hint',()=>{
@@ -7432,11 +7506,12 @@ function showEvidence(panel,i){
   sourceCard(panel,i);
 }
 // Use the recorded attempts, never the answer key, to describe a change.
-function resultLead(panel,scores,state){
+function resultLead(panel,scores,state,recheck){
   const lead=add(panel,'div','result-lead');
   const single=scores.length===1?scores[0]:null;
   let title;
-  if(state.mock)title='Your practice debrief';
+  if(recheck)title='Your answers after review';
+  else if(state.mock)title='Your practice debrief';
   else if(!scores.length)title='Your lesson notes';
   else if(!single){
     const graded=scores.filter(x=>!x.practical);
@@ -7451,6 +7526,7 @@ function resultLead(panel,scores,state){
   else if(single.a.tries.length>2)title='You got it after '+single.a.tries.length+' tries';
   else title='Correct on your first try';
   add(lead,'h1','',title);
+  if(recheck)add(lead,'p','sub','The tutor flagged a question or its answer key. The totals show the original workbook checks.');
   if(!single||single.practical||single.a.shown||state.mock)return;
   const {task,a}=single;
   const attempts=a.tries.map(v=>task.kind==='choice'?task.choices[v]:v);
@@ -7489,7 +7565,7 @@ function finish(i){
   const task=opened&&recallTask(opened);
   const status=task&&recallOutcome(task,a);
   if(status)scores.push({task,a,practical:task.kind==='practice',independent:status==='independent'});
-  resultLead(panel,scores,state);
+  resultLead(panel,scores,state,firstSubmissionReviews(i).some(item=>item.disputed));
   const checked=scores.filter(x=>!x.practical);
   const practical=scores.filter(x=>x.practical);
   const stats=[];
