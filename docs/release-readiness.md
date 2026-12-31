@@ -4,7 +4,8 @@
 
 ## What we have checked
 
-- The [alpha.5 evaluation](teaching-evaluation.md) adds paired reasoning and a detailed lesson review. The [reasoning trial](live-reasoning-trial.md) exposed unnecessary follow-ups. In the [complete lesson trial](live-lesson-trial.md), both tutors sometimes gave away the reasoning they later asked the learner to explain. The revised guidance helped on selected retests. Equivalent answers and alternative methods still need independent checks.
+- The [alpha.5 evaluation](teaching-evaluation.md) adds paired reasoning and a detailed lesson review. The [reasoning trial](live-reasoning-trial.md) exposed unnecessary follow-ups. In the [complete lesson trial](live-lesson-trial.md), both tutors sometimes gave away the reasoning they later asked the learner to explain. The revised guidance helped on selected retests.
+- In a [first-submission check](answer-review-trial.md), Codex and Claude each identified the intended result and reasoning status on eight fictional responses in a single lesson. Independent human review and new cases are still needed.
 
 - [Two assistants continued a course](assistant-handoff.md) in a controlled trial. The [20 fictional cases](tutor-trials.md) show how often a draft still failed the teaching review. A [40-draft local experiment](local-format-trial.md) found no reason to switch formats.
 - An [eight-case transfer trial](transfer-trial.md) found that a two-stage writer still repeated exercises and made mistakes in its keys. Review the teaching independently.

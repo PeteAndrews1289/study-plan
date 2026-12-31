@@ -54,7 +54,8 @@
 - [x] [Compare explanations behind the same decision](docs/teaching-evaluation.md) and review the lesson a tutor would actually deliver. The alpha.5 development tools support custom subjects and separate first attempts from repairs.
 - [x] [Compare live Codex and Claude follow-ups](docs/live-reasoning-trial.md) across subjects and check a change to the tutor’s stopping rule on separate cases.
 - [x] [Evaluate complete lessons from Codex and Claude](docs/live-lesson-trial.md) with the detailed rubric. Report missing work, failures and matched retests. Compare independent ratings on four new subjects.
-- [ ] Check equivalent answers and alternate methods in new lessons. Include a human reviewer and compare results across repeated runs.
+- [x] [Review equivalent answers and alternate methods](docs/answer-review-trial.md). Keep the first response, its reasoning and the local score distinct. Check both missed alternatives and false credit.
+- [ ] Have a human reviewer assess new examples and repeat them with different tutors. Include non-English responses and method-specific requirements.
 
 - [x] [Evaluate fresh replies](docs/tutor-trials.md) on 20 fictional histories. Preserve the failed lessons and score targeted retries separately.
 - [x] [Reserve time for a delayed check](examples/archive.html) and distinguish help, uncertain answers, missing work and sources due for review.

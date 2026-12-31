@@ -6,6 +6,8 @@ The alpha.5 evaluation runs on fictional work in the full project. It supports a
 
 In the [live Codex and Claude trial](live-reasoning-trial.md), both tutors sometimes asked learners to solve a new problem after they had already explained enough. See the first attempts and the separate eight-case check of the revised instructions.
 
+To check how an assistant distinguishes a valid alternative from a mistaken rule, try the [eight fictional submissions](answer-review-trial.md). These exercises keep an incorrect key and a valid unexpected answer in the same lesson.
+
 ## Try the review desk
 
 From the project root, run this once with Python 3.8 or later.

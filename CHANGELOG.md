@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Check answers and reasoning separately](docs/answer-review-trial.md). Short answers can accept equivalent numbers, word variants and unordered lists. Tutors can flag faulty keys, ambiguous prompts and correct results with unsound explanations. Existing attempts and scores stay intact. Regenerate older private question worksheets that contain short answers before verifying a new draft.
+
 - [Review complete lessons across subjects](docs/live-lesson-trial.md). The tutor checks whether feedback gives away a later answer and whether the learner’s mistake would change the result. Evaluation reports now show subject totals, selected retests and source checks withheld from grading.
 
 - Give feedback once a learner has justified the answer. Reserve follow-up questions for a specific unresolved step. See the [live Codex and Claude comparison](docs/live-reasoning-trial.md) and the eight new regression cases.
