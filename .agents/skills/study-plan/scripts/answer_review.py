@@ -58,7 +58,7 @@ def _check_prediction(task, row, reason):
         # A spelling or a unit prefix is not proof of a different numeric result.
         # This deliberately leaves the learner's own matching policy unchanged.
         number = dict(kind="answer", match="number", answers=task["answers"])
-        if task.get("match") == "number" or all(matches_answer(number, v) for v in task["answers"]):
+        if task.get("match") == "number" or any(matches_answer(number, v) for v in task["answers"]):
             require(matches_answer(dict(number, answers=[prediction]), prediction),
                     "Predict just the old rule's numeric result")
             require(not matches_answer(number, prediction), "The old rule gives an equivalent number")

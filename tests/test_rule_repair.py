@@ -202,6 +202,20 @@ class RuleRepairTests(unittest.TestCase):
         repair["prediction"] = "3"
         validate_findings(info, reply["feedback"])
 
+    def test_mixed_numeric_and_unit_aliases_cannot_disguise_the_same_prediction(self):
+        info, reply = build()
+        task = info["submittedLesson"]["steps"][0]
+        task.update(answers=["4 seconds", "4", "4 s"])
+        info["history"][-1]["checks"][0]["attempts"] = ["4 seconds"]
+        repair = reply["feedback"]["answerReviews"][0]["repair"]
+        for value in ("4.0", "8/2", "x = 4"):
+            repair["prediction"] = value
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                validate_findings(info, reply["feedback"])
+        repair["prediction"] = "3"
+        validate_findings(info, reply["feedback"])
+        self.assertEqual(task["answers"], ["4 seconds", "4", "4 s"])
+
     def test_changed_code_or_updated_evidence_can_differentiate_identical_prompts(self):
         info, reply = build()
         original, current = [entry["checks"][0] for entry in info["history"]]
