@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Check the reasoning behind a correct answer](docs/right-answer-wrong-reason.md). Credit the result, teach the faulty step and look for a fresh explanation that rules out that shortcut. Reviewers now need an exact supporting phrase for a valid answer marked flawed. Older workbooks keep their scores and saved reviews.
+
 - Keep a declined reasoning question out of the next warm-up, feedback and skill map. Protect independent practice and required reviews. [Compare teaching across 44 fictional histories](docs/teaching-reliability.md) with Codex and Claude.
 
 - [Adapt feedback to the learner’s reasoning](docs/adaptive-feedback.md). Tutors can explain a gap, ask about a specific step, offer a challenge or move on. Choose direct or brief feedback during reflection. Optional questions and challenges use the scheduled warm-up and leave scores alone.

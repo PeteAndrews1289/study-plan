@@ -10,6 +10,8 @@ To check how an assistant distinguishes a valid alternative from a mistaken rule
 
 To see whether that judgment changes the lesson, [try four versions of one correct answer](adaptive-feedback.md). Compare the feedback and the opening the learner actually sees.
 
+To test a tutor on a wrong rule that happens to yield the right answer, [run the 12-case comparison](right-answer-wrong-reason.md#repeat-the-classification-check). Check that a valid alternative survives the same scrutiny.
+
 ## Try the review desk
 
 From the project root, run this once with Python 3.8 or later.
