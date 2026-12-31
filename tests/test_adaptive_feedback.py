@@ -321,10 +321,16 @@ class AdaptiveFeedbackTests(unittest.TestCase):
     def test_a_bare_success_does_not_clear_a_flaw_but_a_contrasting_sound_repair_does(self):
         for action in ("move-on", "challenge"):
             c, p = sample(action)
+            p["paths"][0]["log"][0]["attempts"][0]["reasoning"] = "I always go south to get home."
             c["paths"][0]["lessons"][0]["tutor"]["answerReviews"][0]["method"] = "flawed"
             i = evidence(c, p)
             self.assertEqual(i["feedbackGuide"]["recheck"], [1])
             body = draft(action)
+            self.assertEqual(pending_objectives(i, body["feedback"]), {"target"})
+            if action == "challenge":
+                body["feedback"]["answerReviews"][0].update(
+                    methodQuote="reverses my westward walk",
+                    repair=dict(lesson=1, check=1, prediction="south"))
             self.assertEqual(pending_objectives(i, body["feedback"]), {"target"} if action == "move-on" else set())
             saved, _ = review(c, p, body)
             tutor = saved["paths"][0]["lessons"][1]["tutor"]
@@ -347,8 +353,14 @@ class AdaptiveFeedbackTests(unittest.TestCase):
         self.assertFalse(i["feedbackGuide"]["challenge"])
         c["paths"][0]["lessons"][0]["tutor"]["answerReviews"][0]["method"] = "flawed"
         i = evidence(*read_saved(_render(c, p)))
-        self.assertEqual(i["feedbackGuide"]["contrast"], [])
+        # A new task is eligible for comparison. A changed spelling is not a repair.
+        self.assertEqual(i["feedbackGuide"]["contrast"], [1])
         self.assertEqual(choose_feedback(i, draft("challenge")["feedback"])["reason"], "recheck")
+        reply = draft("challenge")
+        reply["feedback"]["answerReviews"][0].update(
+            methodQuote="Divide the part", repair=dict(lesson=1, check=1, prediction="0.50"))
+        with self.assertRaisesRegex(ValueError, "accepted answer"):
+            decode_response(i, json.dumps(reply))
 
     def test_prior_help_on_same_goal_today_blocks_challenge_after_a_success(self):
         i = evidence(*sample("challenge"))

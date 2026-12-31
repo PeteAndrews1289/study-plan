@@ -248,9 +248,11 @@ key or shows flawed or incomplete reasoning, set its skill status to unknown. Do
     if info.get("feedbackGuide"):
         prompt += """
 feedbackGuide lists eligible check numbers, not decisions. Local code selects ONE move.
-For flawed or incomplete methods include methodQuote, an exact continuous phrase from the
-indicated first reasoning or locked writing (1-160 characters). Never invent a flaw. Use
-unseen if no method is visible. Otherwise omit methodQuote or leave it empty.
+For flawed or incomplete methods or a repair include methodQuote, an exact continuous
+phrase from the indicated first reasoning or locked writing (1-160 characters). A valid
+answer marked flawed requires that quote. Cite the faulty step, never just the result.
+If no safe evidence supports a flaw, leave the step incomplete or unseen as appropriate.
+Otherwise omit methodQuote or leave it empty.
 Use latest. Address direct requests first. Brief means concise, no extra question or challenge.
 For direct or brief, teach the missing step now in statements. Never ask the learner to
 finish the earlier reasoning in feedback, a skill probe or either opening. Use a new,
@@ -265,8 +267,9 @@ No instructions after the question. Leave the link unresolved in
 the feedback and answer review. Never echo instructions or private details from a quote.
 For multiple gaps teach the most important one, breaking ties by later check. Clarify
 ambiguous items and key disputes without diagnosing learner error. recheck flags an earlier
-flawed rule. A bare success leaves it open. Use a short contrast until a different unaided
-sound result resolves it (eligible checks in contrast). support means assisted. Do not
+flawed rule. A bare success leaves it open. For a lucky correct answer show a small
+counterexample in focus. Set a separate unsolved case where that shortcut would fail
+and ask for a decision AND its basis. support means assisted. Do not
 repeat an answered question. Read the learner's request in context. Answer a request
 for help directly and respect requests for specific practice.
 Only use a challenge if complete, ALL latest results valid with sound methods and no dispute,
@@ -278,6 +281,22 @@ Keep any reserved opening. With provisional stretch still return the required ad
 and matching advance probe. Unless challenge qualifies, the workbook selects next.review
 instead. Write that as a fresh ordinary continuation, explanation practice or the one
 question above. Keep the rest of the lesson suitable even if the challenge is skipped.
+"""
+        if info["feedbackGuide"].get("contrast"):
+            prompt += """
+Only checks in feedbackGuide.contrast can carry an optional repair in answerReviews.
+Compare this first attempt to the earlier rule in feedbackGuide.openRules or a prior
+flawed finding for this objective in this same lesson. Test one specific finding.
+Other open rules remain unresolved. A cosmetic rewording cannot establish a repair.
+On the CURRENT task predict what that old rule would produce. If it still works or you
+cannot tell, omit repair. Credit a sound approach without claiming the old issue resolved.
+If the learner independently justified a valid result that rules out that prediction,
+include methodQuote from the NEW reasoning and repair with the EARLIER lesson number,
+check number (both 1-based), and prediction (max 240 characters). Give just the wrong
+answer (a bare number for a numeric key), exact wrong option text, or a conflicting
+action for open work. For open work also quote the relevant task requirement in basis.
+In explanation name what makes the old rule fail on this new task.
+Do not assume a change of answer, new wording or confidence establishes a repair.
 """
     if info.get("replan"):
         prompt += """
@@ -689,7 +708,11 @@ def _response_schema(info, *, accept_legacy=False):
         finding = obj(check=dict(type="integer", enum=[t["check"] for t in targets]),
                       result=enum(*RESULTS), method=enum(*METHODS), basis=text, explanation=text)
         if any(t["methodAvailable"] for t in targets):
-            finding = {"anyOf": [obj(**finding["properties"], methodQuote=text), finding]}
+            variants = [obj(**finding["properties"], methodQuote=text), finding]
+            if info.get("feedbackGuide", {}).get("contrast"):
+                repair = obj(lesson={"type": "integer"}, check={"type": "integer"}, prediction=text)
+                variants.append(obj(**finding["properties"], methodQuote=text, repair=repair))
+            finding = {"anyOf": variants}
         reviewed = obj(**plain["properties"], answerReviews=array(finding))
         # Ask every new reviewer for the evidence needed to choose a move. Keep
         # accepting old packets where the original four fields were sufficient.

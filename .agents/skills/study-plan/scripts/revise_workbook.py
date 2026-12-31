@@ -171,7 +171,7 @@ def read_saved(page):
                 require(entry.get("finished"), "Only a completed lesson can have answer reviews")
                 tasks = [task for task in steps if task["kind"] in CHECKS]
                 if "answerReviews" in tutor:
-                    validate_rows(tasks, tutor["answerReviews"])
+                    validate_rows(tasks, tutor["answerReviews"], lesson=i + 1)
                 if "feedbackMove" in tutor:
                     validate_saved_move(tasks, tutor)
             expected = len(steps) + int(i != 0)
@@ -423,6 +423,10 @@ def check_evidence(task, attempt, issues):
             item["self_assessed"] = [
                 [name, bool(k < len(flags) and flags[k])] for k, name in enumerate(task["criteria"])
             ]
+    # Two exercises can ask the same question about different programs.
+    if not withheld and "code" in task and (item.get("beforeFeedback") or item.get("beforeCriteria")
+                                             or item.get("learning", {}).get("beforeFeedback")):
+        item["code"] = task["code"]
     return item
 
 

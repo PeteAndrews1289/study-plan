@@ -1,5 +1,5 @@
 """Keep a tutor's judgment of the first submission separate from mechanical scores."""
-from adaptive_feedback import first_reason
+from adaptive_feedback import first_reason, pending_objectives
 from build_workbook import CHECKS, require
 from diagnostics import matches_answer
 from question_review import visible
@@ -48,6 +48,25 @@ def needs_findings(targets):
                for t in targets)
 
 
+def _check_prediction(task, row, reason):
+    prediction = row["repair"]["prediction"]
+    if task["kind"] == "choice":
+        require(prediction in task["choices"] and prediction != task["choices"][task["correct"]],
+                "The old rule must predict a different listed choice")
+    elif task["kind"] == "answer":
+        require(not matches_answer(task, prediction), "The old rule still gives an accepted answer")
+        # A spelling or a unit prefix is not proof of a different numeric result.
+        # This deliberately leaves the learner's own matching policy unchanged.
+        number = dict(kind="answer", match="number", answers=task["answers"])
+        if task.get("match") == "number" or all(matches_answer(number, v) for v in task["answers"]):
+            require(matches_answer(dict(number, answers=[prediction]), prediction),
+                    "Predict just the old rule's numeric result")
+            require(not matches_answer(number, prediction), "The old rule gives an equivalent number")
+    else:
+        require(visible(row["basis"]) and prediction.strip().casefold() != reason.strip().casefold(),
+                "Cite the task requirement and name the conflicting action the old rule predicts")
+
+
 def validate_findings(info, feedback):
     """Validate the reference and its provenance. Meaning still requires judgment."""
     targets = info.get("answerReviewTargets", [])
@@ -57,26 +76,35 @@ def validate_findings(info, feedback):
     require(targets and isinstance(rows, list) and len(rows) == len(targets),
             "Review each eligible answer once")
     tasks = [s for s in info["submittedLesson"]["steps"] if s["kind"] in CHECKS]
+    validate_rows(tasks, rows, incoming=True)
     for row, target in zip(rows, targets):
         require(isinstance(row, dict) and type(row.get("check")) is int and row["check"] == target["check"],
                 "Use each requested answer review check in order")
         require(target["methodAvailable"] or row.get("method") == "unseen",
                 "Do not infer a method from the answer alone")
+        if (row["method"] == "flawed" and row["result"] == "valid") or "repair" in row:
+            require(visible(row.get("methodQuote")),
+                    "Ground the faulty rule or its repair in an exact phrase from the first explanation")
         if row.get("methodQuote"):
             item = info["history"][-1]["checks"][row["check"] - 1]
             reason = item["response"] if target["source"] == "response" else first_reason(item)
             quote = row["methodQuote"]
             require(visible(quote) and len(quote) <= 160 and quote in reason and row.get("method") != "unseen",
                     "Quote a short exact phrase from the learner's first explanation")
-    validate_rows(tasks, rows)
+        if "repair" in row:
+            require(row["check"] in info.get("feedbackGuide", {}).get("contrast", ()),
+                    "Omit repair without an eligible independent contrast")
+            _check_prediction(tasks[row["check"] - 1], row, reason)
+    if any("repair" in row for row in rows):
+        pending_objectives(info, feedback)  # Validate the link in chronological order.
 
 
-def validate_rows(tasks, rows):
+def validate_rows(tasks, rows, *, incoming=False, lesson=None):
     """An old review may refer to a now-withdrawn check. Validate its original reference."""
     require(isinstance(rows, list) and rows, "Expected first submission reviews")
     previous = 0
     for row in rows:
-        require(isinstance(row, dict) and set(row) - {"methodQuote"} ==
+        require(isinstance(row, dict) and set(row) - {"methodQuote", "repair"} ==
                 {"check", "result", "method", "basis", "explanation"}
                 and isinstance(row.get("methodQuote", ""), str)
                 and type(row["check"]) is int and previous < row["check"] <= len(tasks),
@@ -84,6 +112,17 @@ def validate_rows(tasks, rows):
         previous = row["check"]
         require(row["result"] in RESULTS and row["method"] in METHODS,
                 "Check the result and method separately")
+        if "repair" in row:
+            ref = row["repair"]
+            keys = {"lesson", "check", "prediction"} if incoming else {"lesson", "check"}
+            require(isinstance(ref, dict) and set(ref) == keys
+                    and all(type(ref[k]) is int and ref[k] > 0 for k in ("lesson", "check"))
+                    and (lesson is None or (ref["lesson"], ref["check"]) < (lesson, row["check"]))
+                    and row["result"] == "valid" and row["method"] == "sound",
+                    "A repair needs a sound, valid answer and an earlier lesson and check")
+            if incoming:
+                require(visible(ref["prediction"]) and len(ref["prediction"]) <= 240,
+                        "Give the old rule's prediction in at most 240 characters")
         task = tasks[row["check"] - 1]
         source = [task["prompt"], task.get("code", "")]
         if "caseUpdate" in task:

@@ -44,23 +44,51 @@ def _different(a, b, task):
     return all(x and y and x != y for x, y in zip(pair(a), pair(b)))
 
 
-def _open_flaws(history, tasks_for):
-    """Keep a demonstrated flaw open across bare successes until a contrasting repair."""
+def _case(item):
+    """Ignore cosmetic edits. Code indentation and the actual new evidence matter."""
+    update = item.get("caseUpdate", {})
+    return (_plain(item["prompt"]).rstrip(".!?。؟ "), item.get("code", "").rstrip(),
+            _plain(update.get("prompt", "")), _plain(update.get("evidence", "")))
+
+
+def _can_contrast(item, earlier):
+    return (not item.get("ungraded") and _can_show_repair(item) and bool(first_reason(item).strip())
+            and _case(item) != _case(earlier))
+
+
+def _track(pending, lesson, review, *, checking=False):
+    """Use the same chronological rule for a new reply and a reopened workbook.
+
+    Several rules can be open on one objective. A single observation can
+    resolve only the rule it explicitly tested.
+    """
+    for row in review.get("answerReviews", ()):
+        n = row["check"]
+        item = lesson["checks"][n - 1]
+        goal = item.get("objectiveId")
+        if "repair" in row:
+            ref = row["repair"]
+            key = (ref["lesson"], ref["check"])
+            prior = pending.get(goal, {}).get(key)
+            settles = (prior and row["result"] == "valid" and row["method"] == "sound"
+                       and _can_contrast(item, prior))
+            if checking:
+                require(settles, "Link a repair to the open rule on this objective and use fresh unaided work")
+            if settles:
+                del pending[goal][key]
+                if not pending[goal]:
+                    del pending[goal]
+        elif (goal and not item.get("ungraded") and row["result"] in ("valid", "invalid")
+              and row["method"] == "flawed"):
+            pending.setdefault(goal, {})[lesson["number"], n] = item
+
+
+def _open_flaws(history):
     pending = {}
     for lesson in history:
         review = lesson.get("review", {})
-        if review.get("historical"):
-            continue
-        for row in review.get("answerReviews", ()):
-            item = lesson["checks"][row["check"] - 1]
-            goal = item.get("objectiveId")
-            if not goal or item.get("ungraded") or row["result"] in ("ambiguous", "unclear"):
-                continue
-            if row["method"] == "flawed":
-                pending[goal] = item
-            elif (goal in pending and row["result"] == "valid" and row["method"] == "sound"
-                  and _can_show_repair(item) and _different(pending[goal], item, tasks_for(lesson)[row["check"]-1])):
-                del pending[goal]
+        if not review.get("historical"):
+            _track(pending, lesson, review)
     return pending
 
 
@@ -86,27 +114,47 @@ def _prior(history, check, task):
     return None
 
 
-def feedback_guide(info, tasks_for=None):
+def feedback_guide(info):
     """Give the host eligibility, never an inferred method or unattempted key."""
     record = info["history"][-1]
     checks = record["checks"]
     tasks = _checks(info["submittedLesson"])
     targets = {t["check"]: t for t in info.get("answerReviewTargets", ())}
-    latest = {}
+    latest, eligible = {}, {}
     for n, item in enumerate(checks, 1):
-        latest[item.get("objectiveId", n)] = n
-    current = sorted(n for n in latest.values() if n in targets)
+        key = item.get("objectiveId", n)
+        latest[key] = n
+        if n in targets:
+            eligible[key] = n
+    current = sorted(eligible.values())
     learner = record.get("learner", {})
     preference = learner.get("feedbackPreference", "auto")
-    pending = _open_flaws(info["history"][:-1], tasks_for or (lambda r: r["checks"]))
+    pending = _open_flaws(info["history"][:-1])
     guide = dict(latest=current, support=[], question=[], challenge=[], preference=preference,
                  recheck=[n for n in current if checks[n-1].get("objectiveId") in pending],
-                 complete=len(current) == len(latest))
+                 complete=eligible == latest)
     if not current:
         return guide
-    if pending:
-        guide["contrast"] = [n for n in guide["recheck"] if _can_show_repair(checks[n-1]) and
-                             _different(pending[checks[n-1]["objectiveId"]], checks[n-1], tasks[n-1])]
+    if guide["recheck"]:
+        guide["openRules"] = [dict(objectiveId=key, lesson=j, check=k)
+                              for key, refs in pending.items() if key in eligible for j, k in refs]
+    # A second check can also repair an earlier rule within this same lesson.
+    # Eligibility is never proof. The tutor must test the actual old prediction.
+    earlier = {goal: list(refs.values()) for goal, refs in pending.items()}
+    candidates = []
+    for n, target in targets.items():
+        item = checks[n-1]
+        goal = item.get("objectiveId")
+        if not goal:
+            continue
+        if (target.get("firstMatched", True) and "mock" not in record
+                and "rehearsal" not in tasks[n-1]
+                and any(_can_contrast(item, other) for other in earlier.get(goal, ()))):
+            candidates.append(n)
+        if target["methodAvailable"]:
+            earlier.setdefault(goal, []).append(item)
+    if candidates or guide["recheck"]:
+        guide["contrast"] = candidates
     # Only a free, already-budgeted opening may carry an extra intervention.
     free = ("nextLesson" in info and not any(k in info for k in (
         "openingCorrection", "openingGap", "openingRecall", "replan", "nextMock", "teachingPlan"))
@@ -124,7 +172,7 @@ def feedback_guide(info, tasks_for=None):
         assisted = _assisted(item)
         if assisted:
             guide["support"].append(n)
-        if (not free or assisted or not goal or not targets[n]["methodAvailable"]
+        if (not free or assisted or not goal or latest[goal] != n or not targets[n]["methodAvailable"]
                 or item.get("learning", {}).get("purpose") == "recall"
                 or item.get("confidence") == "guessing" or "rehearsal" in task
                 or plan.get("objectiveId", goal) != goal):
@@ -208,15 +256,10 @@ def choose_feedback(info, feedback):
 
 
 def pending_objectives(info, feedback):
-    guide = info.get("feedbackGuide", {})
-    checks = info["history"][-1]["checks"]
-    pending = {checks[n-1]["objectiveId"] for n in guide.get("recheck", ())}
-    for row in feedback.get("answerReviews", ()):
-        if (row["check"] in guide.get("contrast", ()) and row["method"] == "sound"
-                and row["result"] == "valid"):
-            pending.discard(checks[row["check"]-1]["objectiveId"])
-    current = dict(checks=checks, review=feedback)
-    return pending | set(_open_flaws([current], lambda _: _checks(info["submittedLesson"])))
+    history = info["history"]
+    pending = _open_flaws(history[:-1])
+    _track(pending, history[-1], feedback, checking=True)
+    return set(pending)
 
 
 def _checks(lesson):

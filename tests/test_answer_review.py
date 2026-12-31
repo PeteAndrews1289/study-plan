@@ -25,11 +25,12 @@ def draft():
                 "Switch and swap both tell the actors to exchange positions.",
                 "Three pairs use three times the clay. You kept the rate constant.",
                 "The join works both ways. Either color can start.",
-                "Two out of four equals half. A different result set can have another fraction.",
+                "Two of four is half here. With one relevant passage in four, always choosing half misses a quarter.",
                 "The first letter must be uppercase.",
                 "The question leaves the count per tray open.",
                 "Approval alone leaves the badge condition unmet. Refuse and deny both fit.",
                 "The key is wrong. 1980 comes before 1990.")), 1)]
+    rows[3]["methodQuote"] = "always gives half relevant results"
     return dict(mode="review", skills=[dict(objectiveId="target", status="unknown",
                                            evidence="The key needs correction.", probe="Which date is earlier?")],
                 feedback=dict(observed="You counted pairs.", focus="Choose the denominator.",
@@ -58,7 +59,9 @@ class AnswerReviewTests(unittest.TestCase):
         self.assertEqual(saved["paths"], sample()[1]["paths"])
         updated = evidence(course, saved)
         self.assertNotIn("answerReviewTargets", updated)
-        self.assertEqual(updated["history"][0]["review"]["answerReviews"], self.draft["feedback"]["answerReviews"])
+        expected = deepcopy(self.draft["feedback"]["answerReviews"])
+        del expected[3]["methodQuote"]
+        self.assertEqual(updated["history"][0]["review"]["answerReviews"], expected)
         self.assertEqual(updated["history"][0]["review"]["skills"][0]["status"], "unknown")
         self.assertEqual(updated["history"][0]["checks"][0]["attempts"], ["switch places"])
         self.assertEqual(updated["history"][0]["checks"][-1]["status"], "independent")
@@ -112,7 +115,10 @@ class AnswerReviewTests(unittest.TestCase):
             decode_response(info, json.dumps(proposal))
         proposal["feedback"]["answerReviews"] = [
             dict(check=1, result="valid", method="flawed", basis="For six",
-                 explanation="Tripling works for six. Would you still triple for four?")]
+                 explanation="Tripling works for six. Four is two pairs so the recipe needs twice as much.")]
+        with self.assertRaisesRegex(ValueError, "exact phrase"):
+            decode_response(info, json.dumps(proposal))
+        proposal["feedback"]["answerReviews"][0]["methodQuote"] = "I always triple the number"
         received = decode_response(info, json.dumps(proposal))
         updated, saved = read_saved(revised_page(page, received))
         review = updated["paths"][0]["lessons"][0]["tutor"]

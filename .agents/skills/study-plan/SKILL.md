@@ -96,6 +96,8 @@ In workbooks, [Test my reasoning](references/local-tutor.md#ask-one-question-bef
 
 Use [the answer review](references/tutoring.md#evaluate-an-answer-fairly) in chat and workbooks. Solve from the visible requirements, accept equivalent answers and check the learner’s actual reasoning separately. Identify a disputed key or ambiguity before inferring a gap. Use [explicit matching rules](references/workbook.md#choose-an-answer-check) for short answers and observable criteria for open work.
 
+Even when the result is correct, test an explicit rule on a small change where a shortcut and the sound approach disagree. Credit the result and explain the difference. If the learner supplied no method, leave it unknown. Confirm a repair only when a fresh unaided explanation rules out the earlier shortcut.
+
 [Choose one feedback move](references/tutoring.md#choose-the-feedback-move) from the learner’s evidence. Explain a specific gap, ask one useful question, challenge a demonstrated skill or move on. Honor requests for a direct or brief response. Keep any follow-up inside the learner’s time budget.
 
 ## Review each question before delivery

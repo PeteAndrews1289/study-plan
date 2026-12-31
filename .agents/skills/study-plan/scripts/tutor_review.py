@@ -279,11 +279,7 @@ def evidence(course, progress):
             else:
                 history["replan"] = "Too little time remains for all required checks after reserving later sessions."
         if not reviewed:
-            def previous_tasks(record):
-                i = record["number"] - 1
-                steps = resolved_steps(path["lessons"][i], state["log"][i])
-                return [step for step in steps if step["kind"] in CHECKS]
-            history["feedbackGuide"] = feedback_guide(history, previous_tasks)
+            history["feedbackGuide"] = feedback_guide(history)
     # Exclude routine navigation and status updates. Any learner edits invalidate a draft.
     relevant = [course, active, state["log"], state.get("profile", {})]
     # Bind replies to the export locally without disclosing its ID to a tutor.
@@ -532,8 +528,12 @@ def revised_page(page, response, *, expected=None):
         tutor["feedbackMove"] = move
         # Keep the original writing in the attempt. Never persist an extra quote in history.
         if "answerReviews" in feedback:
-            tutor["answerReviews"] = [{k: v for k, v in row.items() if k != "methodQuote"}
-                                      for row in feedback["answerReviews"]]
+            tutor["answerReviews"] = []
+            for row in feedback["answerReviews"]:
+                saved = {k: v for k, v in row.items() if k != "methodQuote"}
+                if "repair" in row:
+                    saved["repair"] = {k: row["repair"][k] for k in ("lesson", "check")}
+                tutor["answerReviews"].append(saved)
     if adaptation:
         tutor["adaptation"] = adaptation
     if gap:

@@ -86,7 +86,16 @@ class WorkbookStressTests(unittest.TestCase):
                                                              plan="Find capacity.", verify="Try again."))
 
         def simulate(cmd, **options):
-            self.assertEqual(len(options["input"]), 320000)
+            # The byte limit applies to evidence before a long trusted guide
+            # is moved from the Windows command line into the same pipe.
+            payload = options["input"]
+            if cmd[-1] == "-":
+                guide, payload = payload.split(b"\n\n<stdin>\n")
+                self.assertTrue(guide)
+                payload, tail = payload.split(b"\n</stdin>\n")
+                self.assertEqual(tail, b"")
+            self.assertEqual(len(payload), 320000)
+            self.assertEqual(json.loads(payload), {"number": 1, "history": info["history"]})
             result = Path(cmd[cmd.index("--output-last-message")+1])
             result.write_bytes(encoded(reply))
             return subprocess.CompletedProcess(cmd, 0)
