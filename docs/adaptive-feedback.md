@@ -15,6 +15,10 @@ During reflection, open **Tutor feedback · optional**. Leave **Let my tutor dec
 
 The result shows the feedback. If the tutor chose a question or challenge, it appears once in the next scheduled warm-up. Respond there or continue. Your response stays in the workbook as ungraded evidence for later review. For a dialogue **before** seeing an answer, use [Test my reasoning](workbook-guide.md#test-my-reasoning).
 
+**Direct** asks for the explanation now. **Brief** keeps the reply short. Either choice skips the extra reasoning question and challenge. You can still get ordinary practice on a new situation, a scheduled recall check or a question about how to fit the remaining work into your schedule.
+
+The workbook checks for a declined question in the feedback, selected opening, plan summary and skill map. When a tutor copies the question into an ordinary warm-up, the workbook can restore the scheduled prompt and use it for the matching skill. When that would displace a required check or change the objective, the reply needs revision. The guard uses question marks and matches against the learner’s own wording. A paraphrase can escape it and a legitimate question using the same phrase can trigger it. See the [matched tutor trial](teaching-reliability.md).
+
 ## Who decides?
 
 The [tutoring guide](../.agents/skills/study-plan/references/tutoring.md#choose-the-feedback-move) works in chat. In a workbook the assistant reads the locked submission, judges result and method separately, and writes feedback and alternative openings. The [local decision rules](../.agents/skills/study-plan/scripts/adaptive_feedback.py) select the move from those findings, the learner’s request, recent work and the available time. The model cannot directly set that decision. Plain replies from older clients can still use the earlier review path. A workbook running on its own provides prepared feedback.
@@ -27,7 +31,9 @@ The [tutoring guide](../.agents/skills/study-plan/references/tutoring.md#choose-
 
 The software can check quotation, structure, time, matching rules and prior evidence. The tutor still has to judge whether a method works, whether a change really tests the learner’s rule and whether the wording gives away the answer. Passing these checks cannot establish mastery or later recall.
 
-## What we tried
+## Early eight-case trial
+
+For the newer two-host comparison and the test of learner preferences, see the [44-case trial](teaching-reliability.md).
 
 We sent eight fictional workbook histories through the connected Codex reviewer. Seven first replies produced usable reviews. One storytelling reply appended a second instruction after its question. Validation rejected the opening. We clarified that a performance question must contain the requested action and end at the question mark. One targeted retry passed.
 

@@ -88,6 +88,8 @@ Save any permitted revisions in `repairs/` without changing the first attempt. R
 
 ## Retest a change to the skill
 
+For a matched run with four histories per request, use the [44-case reliability trial](teaching-reliability.md). It includes a three-way preference check on identical learner work, independent ratings of the delivered lessons and a separate retest. The commands below cover individual requests.
+
 When the tutor’s instructions change, export new requests in a new folder. Use the same fictional histories and verify that only the instructions changed. To save time, choose specific lesson IDs before collecting the new replies.
 
 ```sh

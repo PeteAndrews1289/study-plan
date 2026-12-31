@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep a declined reasoning question out of the next warm-up, feedback and skill map. Protect independent practice and required reviews. [Compare teaching across 44 fictional histories](docs/teaching-reliability.md) with Codex and Claude.
+
 - [Adapt feedback to the learner’s reasoning](docs/adaptive-feedback.md). Tutors can explain a gap, ask about a specific step, offer a challenge or move on. Choose direct or brief feedback during reflection. Optional questions and challenges use the scheduled warm-up and leave scores alone.
 
 - [Check answers and reasoning separately](docs/answer-review-trial.md). Short answers can accept equivalent numbers, word variants and unordered lists. Tutors can flag faulty keys, ambiguous prompts and correct results with unsound explanations. Existing attempts and scores stay intact. Regenerate older private question worksheets that contain short answers before verifying a new draft.
