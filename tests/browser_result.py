@@ -14,6 +14,7 @@ from build_workbook import render
 from learner_cases import cases
 from answer_cases import sample
 from feedback_cases import reviewed as feedback_review
+from test_adaptive_feedback import declined_question
 from test_answer_review import draft as answer_draft
 from tutor_review import evidence, revised_page
 from review_protocol import decode_response
@@ -127,6 +128,33 @@ class ResultBrowserTests(unittest.TestCase):
 
     def test_optional_challenge_runs_only_in_the_scheduled_warmup(self):
         self.check_optional_warmup("challenge", "advance")
+
+    def test_declined_question_stays_out_of_the_next_lesson_after_reload(self):
+        page = self.page
+        for preference in ("brief", "direct"):
+            with self.subTest(preference=preference):
+                course, progress, body = declined_question(preference)
+                progress["copy"] = "declined-" + preference
+                scheduled = course["paths"][0]["lessons"][2]["review"]
+                declined = body["next"]["review"]
+                original = _render(course, progress)
+                reply = decode_response(evidence(*read_saved(original)), json.dumps(body))
+                self.book.write_text(revised_page(original, reply), encoding="utf-8")
+                page.goto(self.book.as_uri())
+                sheet = page.locator(".tutor-sheet")
+                self.assertEqual(sheet.get_attribute("data-feedback-action"), "explain")
+                self.assertNotIn(declined, page.inner_text(".report"))
+                self.action("Start lesson 3").click()
+                self.assertEqual(page.inner_text(".panel .lead"), scheduled)
+                page.reload()
+                self.assertEqual(page.inner_text(".panel .lead"), scheduled)
+                self.assertNotIn(declined, page.inner_text(".panel"))
+                self.assertEqual(self.saved_log()[1]["feedbackPreference"], preference)
+                page.locator("#history").click()
+                goal = page.locator('[data-objective="target"]')
+                goal.locator("summary").first.click()
+                self.assertIn(scheduled, goal.inner_text())
+                self.assertNotIn(declined, goal.inner_text())
 
     def test_tutor_result_distinguishes_a_disputed_key_from_unsound_reasoning(self):
         original = _render(*sample())

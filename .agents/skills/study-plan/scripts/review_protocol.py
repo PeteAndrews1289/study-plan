@@ -252,6 +252,10 @@ For flawed or incomplete methods include methodQuote, an exact continuous phrase
 indicated first reasoning or locked writing (1-160 characters). Never invent a flaw. Use
 unseen if no method is visible. Otherwise omit methodQuote or leave it empty.
 Use latest. Address direct requests first. Brief means concise, no extra question or challenge.
+For direct or brief, teach the missing step now in statements. Never ask the learner to
+finish the earlier reasoning in feedback, a skill probe or either opening. Use a new,
+self-contained practice situation. Keep required scheduling questions and reserved checks.
+When the method is sound, credit that method. Do not reveal the solution to the new check.
 Explain flawed reasoning, then invalid results (locate a slip if the method is sound).
 For incomplete reasoning, explain the missing link unless the check is in question and has
 a useful safe quote. For that case put ONE short, answer-free question containing methodQuote

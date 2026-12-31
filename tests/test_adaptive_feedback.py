@@ -23,6 +23,13 @@ def review(course, progress, body):
     return read_saved(revised_page(page, decode_response(info, json.dumps(body))))
 
 
+def declined_question(preference):
+    """A reviewer wrongly sent a personalized follow-up despite the learner's choice."""
+    course, progress = sample("question")
+    progress["paths"][0]["log"][1]["feedbackPreference"] = preference
+    return course, progress, draft("question")
+
+
 def decision(info, body):
     info["feedbackGuide"] = feedback_guide(info)
     return choose_feedback(info, body["feedback"])
@@ -66,6 +73,121 @@ class AdaptiveFeedbackTests(unittest.TestCase):
                 tutor = saved["paths"][0]["lessons"][1]["tutor"]
                 self.assertEqual(tutor["feedbackMove"]["action"], expected)
                 self.assertNotIn("adaptation", tutor)
+
+    def check_scheduled_fallback(self, course, progress, body):
+        scheduled = course["paths"][0]["lessons"][2]
+        changed, saved = review(course, progress, body)
+        _, previous, upcoming = changed["paths"][0]["lessons"]
+        tutor = previous["tutor"]
+        self.assertEqual(tutor["feedbackMove"]["action"], "explain")
+        self.assertEqual(tutor["mode"], "review")
+        self.assertEqual(upcoming["review"], scheduled["review"])
+        self.assertEqual(tutor["skills"][0]["probe"], scheduled["review"])
+        self.assertNotIn(body["next"]["review"], json.dumps(tutor, ensure_ascii=False))
+        self.assertEqual(upcoming["openingMinutes"], scheduled["openingMinutes"])
+        self.assertEqual(upcoming["openingMinutes"] + sum(s["minutes"] for s in upcoming["steps"]), 5)
+        self.assertEqual(saved["paths"], progress["paths"])
+
+    def test_declined_question_does_not_survive_as_review_opening_or_skill_probe(self):
+        for preference in ("brief", "direct"):
+            with self.subTest(preference=preference):
+                self.check_scheduled_fallback(*declined_question(preference))
+
+    def test_declined_question_cannot_bypass_the_preference_by_omitting_method_quote(self):
+        for preference, empty in (("brief", False), ("direct", True)):
+            with self.subTest(preference=preference, empty=empty):
+                course, progress, body = declined_question(preference)
+                row = body["feedback"]["answerReviews"][0]
+                if empty:
+                    row["methodQuote"] = ""
+                else:
+                    del row["methodQuote"]
+                self.check_scheduled_fallback(course, progress, body)
+
+    def test_declined_question_is_recognized_with_local_punctuation(self):
+        for preference, reason, quote, prompt in (
+                ("brief", "門は西です", "門は西", "「門は西」と書きました。帰りの向きはどう決めましたか？"),
+                ("direct", "البوابة غرب المخيم", "غرب المخيم", "كتبت «غرب المخيم». كيف تختار اتجاه العودة؟")):
+            with self.subTest(preference=preference, quote=quote):
+                course, progress, body = declined_question(preference)
+                progress["paths"][0]["log"][1]["attempts"][1]["reasoning"] = reason
+                body["feedback"]["answerReviews"][0]["methodQuote"] = quote
+                body["next"]["review"] = prompt
+                self.check_scheduled_fallback(course, progress, body)
+
+    def test_declined_question_in_feedback_requires_a_revised_explanation(self):
+        for preference in ("brief", "direct"):
+            with self.subTest(preference=preference):
+                course, progress, body = declined_question(preference)
+                body["feedback"]["focus"] = body["next"]["review"]
+                body["next"]["review"] = "Draw a route south to a station and trace the way back."
+                with self.assertRaises(ValueError):
+                    review(course, progress, body)
+
+    def test_declining_a_follow_up_keeps_an_unrelated_practice_question(self):
+        practice = "You walked north to the museum. Which way takes you back along that path?"
+        for preference, quote in (("brief", "west of camp"), ("direct", "a")):
+            with self.subTest(preference=preference, quote=quote):
+                course, progress, body = declined_question(preference)
+                # A single letter inside "walked" cannot ground a question about the learner's reason.
+                body["feedback"]["answerReviews"][0]["methodQuote"] = quote
+                body["next"]["review"] = practice
+                changed, _ = review(course, progress, body)
+                _, previous, upcoming = changed["paths"][0]["lessons"]
+                self.assertEqual(upcoming["review"], practice)
+                self.assertEqual(previous["tutor"]["skills"][0]["probe"], practice)
+
+    def test_declined_probe_in_knowledge_map_needs_a_safe_opening_for_that_objective(self):
+        practice = "Draw a route south to a station and trace the way back."
+        for case in ("matching", "different", "feedback-only"):
+            with self.subTest(case=case):
+                course, progress, body = declined_question("brief")
+                path, state = course["paths"][0], progress["paths"][0]
+                # No confidence adaptation binds the skills probe to a particular opening.
+                state["log"][1]["attempts"][1].pop("confidence")
+                body.pop("adaptation")
+                body["mode"] = "review"
+                body["skills"][0]["probe"] = body["next"]["review"]
+                body["next"]["review"] = practice
+                if case == "different":
+                    course["objectives"].append(dict(id="other", label="Measure a path", area="Navigation",
+                                                     criterion="Find the distance."))
+                    body["skills"][0].update(objectiveId="other", status="unknown")
+                elif case == "feedback-only":
+                    path["lessons"].pop()
+                    path["groups"][0]["sessions"].pop()
+                    state["log"].pop()
+                    body.pop("next")
+                page = _render(course, progress)
+                info = evidence(*read_saved(page))
+                reply = decode_response(info, json.dumps(body))
+                if case == "matching":
+                    changed, _ = read_saved(revised_page(page, reply))
+                    _, previous, upcoming = changed["paths"][0]["lessons"]
+                    self.assertEqual(upcoming["review"], practice)
+                    self.assertEqual(previous["tutor"]["skills"][0]["probe"], practice)
+                else:
+                    with self.assertRaises(ValueError):
+                        revised_page(page, reply)
+
+    def test_declining_a_follow_up_never_replaces_a_reserved_prerequisite(self):
+        import test_knowledge_review
+
+        fixture = test_knowledge_review.KnowledgeReviewTests()
+        fixture.setUp()
+        entry = fixture.state["log"][0]
+        entry["feedbackPreference"] = "brief"
+        # The prepared question and learner's explanation share a phrase.
+        entry["attempts"][0]["reasoning"] = "I would start with 24 g of oats."
+        fixture.draft["feedback"]["answerReviews"] = [
+            dict(check=1, result="unclear", method="incomplete", methodQuote="24 g of oats",
+                 basis="", explanation="You named an amount but left the number of batches open.")]
+        expected = fixture.info()["openingProbe"]
+        course, _ = review(fixture.course, fixture.progress, fixture.draft)
+        first, next_lesson = course["paths"][0]["lessons"]
+        self.assertEqual(first["tutor"]["prerequisite"]["objectiveId"], "batch")
+        self.assertEqual(next_lesson["review"], expected["prompt"])
+        self.assertGreaterEqual(next_lesson["openingMinutes"], expected["minutes"])
 
     def test_question_requires_one_safe_exact_quote_and_no_duplicate_in_feedback(self):
         for text in ("What next?", "Why west of camp? And why now?", "west of camp is enough.",

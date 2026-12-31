@@ -1,7 +1,10 @@
 """Use the same lesson evidence and first-submission findings for every tutor."""
+import re
+import unicodedata
+
 from build_workbook import CHECKS, require
 from diagnostics import matches_answer
-from socratic import validate_reply
+from socratic import MARKS, validate_reply
 
 
 def first_reason(check):
@@ -218,6 +221,75 @@ def pending_objectives(info, feedback):
 
 def _checks(lesson):
     return [s for s in lesson["steps"] if s["kind"] in CHECKS]
+
+
+def _plain(text):
+    return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
+
+
+def _quotes_reason(info, feedback, text):
+    """Match an anchored probe even if an older host omitted the optional quote."""
+    def contains(phrase):
+        if len(phrase) < 3:
+            return bool(phrase and re.search(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", text))
+        return phrase in text
+
+    checks = info["history"][-1]["checks"]
+    for row in feedback.get("answerReviews", ()):
+        anchor = _plain(row.get("methodQuote", ""))
+        if contains(anchor):
+            return True
+        if row["method"] == "incomplete" and not anchor:
+            # Without an anchor a generated question may be the very probe
+            # the learner declined. Keep the original exercise instead.
+            return True
+        writing = _plain(first_reason(checks[row["check"] - 1])).rstrip(".!?。؟")
+        if contains(writing):
+            return True
+    return False
+
+
+def check_preference(info, feedback):
+    """Keep a follow-up out of the feedback sheet, including feedback-only reviews."""
+    if info.get("feedbackGuide", {}).get("preference") not in ("brief", "direct") or info.get("replan"):
+        return
+    for field in ([feedback[k] for k in ("observed", "focus", "plan", "verify")]
+                  + [r["explanation"] for r in feedback.get("answerReviews", ())]):
+        text = _plain(field)
+        if any(mark in text for mark in MARKS):
+            require(not text.endswith(tuple(MARKS)) and not _quotes_reason(info, feedback, text),
+                    "Respect the learner's preference. Explain in statements without a follow-up question")
+
+
+def respect_opening_preference(info, feedback, lesson, mode):
+    """Retain scheduled practice if a declined probe came back as ordinary practice."""
+    if info["feedbackGuide"]["preference"] not in ("brief", "direct"):
+        return False
+    if "openingProbe" in info or "openingRecall" in info:
+        return False  # A locally prepared check takes priority and is validated separately.
+    proposed = _plain(lesson[mode])
+    if not any(mark in proposed for mark in MARKS) or not _quotes_reason(info, feedback, proposed):
+        return False
+    require(not ("openingGap" in info or "openingCorrection" in info),
+            "Keep the required practice without a follow-up about the learner's explanation")
+    lesson[mode] = info["nextLesson"][mode]
+    return True
+
+
+def respect_probe_preference(info, feedback, move, skills, opening):
+    """A separately authored knowledge-map probe can also repeat a declined question."""
+    if info["feedbackGuide"]["preference"] not in ("brief", "direct"):
+        return
+    for skill in skills or ():
+        probe = _plain(skill["probe"])
+        if skill["probe"] == opening or not any(mark in probe for mark in MARKS):
+            continue
+        if _quotes_reason(info, feedback, probe):
+            require(opening and move.get("objectiveId") and skill.get("objectiveId") == move["objectiveId"]
+                    and not any(key in info for key in ("openingProbe", "openingRecall", "openingGap",
+                                                         "openingCorrection")),
+                    "Write a fresh skill probe without a follow-up about the learner's explanation")
+            skill["probe"] = opening
 
 
 def validate_saved_move(tasks, tutor):

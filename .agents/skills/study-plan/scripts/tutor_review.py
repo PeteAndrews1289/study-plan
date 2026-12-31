@@ -9,7 +9,8 @@ import hashlib
 import json
 from pathlib import Path
 
-from adaptive_feedback import check_question, choose_feedback, feedback_guide, pending_objectives
+from adaptive_feedback import (check_preference, check_question, choose_feedback, feedback_guide,
+                               pending_objectives, respect_opening_preference, respect_probe_preference)
 from answer_review import review_targets, uncertain_objectives, validate_findings
 from build_workbook import CHECKS, activity_groups, require, required_checks, strings, render, teaching_strings
 from confidence import recommend
@@ -438,6 +439,7 @@ def revised_page(page, response, *, expected=None):
     require(set(feedback) <= {"observed", "focus", "plan", "verify", "answerReviews"},
             "Unexpected feedback key")
     validate_findings(info, feedback)
+    check_preference(info, feedback)
     move = choose_feedback(info, feedback)
     path = course["paths"][progress["active"]]
     require(not path["lessons"][number-1].get("tutor"), "This lesson was already reviewed")
@@ -473,10 +475,14 @@ def revised_page(page, response, *, expected=None):
                 mode = "advance"
             elif action in ("question", "explain"):
                 mode = "review"
-            if action in ("question", "challenge") or (mode != response["mode"]):
-                strings(replacement, mode)
+            strings(replacement, mode)
+            restored = respect_opening_preference(info, feedback, replacement, mode)
+            if restored:
+                adaptation = None
+            if restored or action in ("question", "challenge") or mode != response["mode"]:
                 opening = replacement[mode]
-                require_fresh_opening(info, replacement, opening)
+                if not restored:
+                    require_fresh_opening(info, replacement, opening)
                 if action == "question":
                     check_question(info, feedback, move, opening)
                 key = move.get("objectiveId") or info.get("adaptation", {}).get("objectiveId")
@@ -519,6 +525,8 @@ def revised_page(page, response, *, expected=None):
         replace_unit(path, state, number, replacement)
     else:
         require(change is None, "No unstarted immediate next lesson. Return feedback only")
+    if move:
+        respect_probe_preference(info, feedback, move, skills, replacement[mode] if change else None)
     tutor = path["lessons"][number-1]["tutor"] = dict(feedback, mode=mode, adapted=bool(change))
     if move:
         tutor["feedbackMove"] = move

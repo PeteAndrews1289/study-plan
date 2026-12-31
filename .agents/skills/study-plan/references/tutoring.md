@@ -45,6 +45,8 @@ Decide what would help **now**. Use the latest relevant work on each objective. 
 
 Choose one priority across the lesson. A clear gap takes precedence over an optional challenge. In chat pause for the learner when asking. In a workbook put any optional question or challenge in the next available opening, once. Earlier dialogue and assisted revisions can show improvement without changing the first submission.
 
+For direct or brief feedback, finish the explanation yourself. Read the feedback, skill probes and both proposed openings as the learner would see them. Remove any request to complete their earlier explanation. A separate practice question about a fresh situation can still help. Preserve any scheduled recall, correction or prerequisite.
+
 ## Test the reasoning
 
 Use a short dialogue when it would help you distinguish two explanations for an answer. A question signals curiosity. It should feel fair to a learner whose reasoning is sound. Stay within the time budget. Skip the exchange when the learner wants direct instruction, lacks the foundation or needs the remaining time for an independent check.
