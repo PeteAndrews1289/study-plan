@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- [Adapt feedback to the learner’s reasoning](docs/adaptive-feedback.md). Tutors can explain a gap, ask about a specific step, offer a challenge or move on. Choose direct or brief feedback during reflection. Optional questions and challenges use the scheduled warm-up and leave scores alone.
+
 - [Check answers and reasoning separately](docs/answer-review-trial.md). Short answers can accept equivalent numbers, word variants and unordered lists. Tutors can flag faulty keys, ambiguous prompts and correct results with unsound explanations. Existing attempts and scores stay intact. Regenerate older private question worksheets that contain short answers before verifying a new draft.
 
 - [Review complete lessons across subjects](docs/live-lesson-trial.md). The tutor checks whether feedback gives away a later answer and whether the learner’s mistake would change the result. Evaluation reports now show subject totals, selected retests and source checks withheld from grading.

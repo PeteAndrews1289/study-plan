@@ -55,6 +55,7 @@
 - [x] [Compare live Codex and Claude follow-ups](docs/live-reasoning-trial.md) across subjects and check a change to the tutor’s stopping rule on separate cases.
 - [x] [Evaluate complete lessons from Codex and Claude](docs/live-lesson-trial.md) with the detailed rubric. Report missing work, failures and matched retests. Compare independent ratings on four new subjects.
 - [x] [Review equivalent answers and alternate methods](docs/answer-review-trial.md). Keep the first response, its reasoning and the local score distinct. Check both missed alternatives and false credit.
+- [x] [Choose when to explain, ask, challenge or move on](docs/adaptive-feedback.md). Use the learner’s reasoning, requests and previous work. Protect the time for scheduled checks.
 - [ ] Have a human reviewer assess new examples and repeat them with different tutors. Include non-English responses and method-specific requirements.
 
 - [x] [Evaluate fresh replies](docs/tutor-trials.md) on 20 fictional histories. Preserve the failed lessons and score targeted retries separately.

@@ -8,6 +8,8 @@ In the [live Codex and Claude trial](live-reasoning-trial.md), both tutors somet
 
 To check how an assistant distinguishes a valid alternative from a mistaken rule, try the [eight fictional submissions](answer-review-trial.md). These exercises keep an incorrect key and a valid unexpected answer in the same lesson.
 
+To see whether that judgment changes the lesson, [try four versions of one correct answer](adaptive-feedback.md). Compare the feedback and the opening the learner actually sees.
+
 ## Try the review desk
 
 From the project root, run this once with Python 3.8 or later.

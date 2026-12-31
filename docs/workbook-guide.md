@@ -328,6 +328,8 @@ An assistant that can read files can follow [SKILL.md](../.agents/skills/study-p
 
 ## Enable tutor reviews
 
+During reflection, open **Tutor feedback · optional** to request a direct explanation or a brief response without a follow-up. The default lets the tutor decide. [See how the same correct answer can lead to four different responses](adaptive-feedback.md). If the next warm-up offers a question or challenge, you can answer or skip it without affecting your score.
+
 You can [connect a trusted Python adapter](setup.md#connect-a-reviewer) to **Review my work**. You supply the adapter and its provider setup. The built-in integration below uses Codex.
 
 For a new course, ask `$study-plan` for a connected workbook with **Review my work** enabled. For a bundled example, run these commands in the extracted folder with a recent [Codex CLI](https://learn.chatgpt.com/docs/non-interactive-mode).
