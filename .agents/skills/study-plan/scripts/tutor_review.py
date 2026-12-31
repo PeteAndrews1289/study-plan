@@ -439,7 +439,6 @@ def revised_page(page, response, *, expected=None):
     require(set(feedback) <= {"observed", "focus", "plan", "verify", "answerReviews"},
             "Unexpected feedback key")
     validate_findings(info, feedback)
-    check_preference(info, feedback)
     move = choose_feedback(info, feedback)
     path = course["paths"][progress["active"]]
     require(not path["lessons"][number-1].get("tutor"), "This lesson was already reviewed")
@@ -525,6 +524,7 @@ def revised_page(page, response, *, expected=None):
         replace_unit(path, state, number, replacement)
     else:
         require(change is None, "No unstarted immediate next lesson. Return feedback only")
+    check_preference(info, feedback, skills, summary if change else ())
     if move:
         respect_probe_preference(info, feedback, move, skills, replacement[mode] if change else None)
     tutor = path["lessons"][number-1]["tutor"] = dict(feedback, mode=mode, adapted=bool(change))

@@ -125,17 +125,61 @@ class AdaptiveFeedbackTests(unittest.TestCase):
                     review(course, progress, body)
 
     def test_declining_a_follow_up_keeps_an_unrelated_practice_question(self):
-        practice = "You walked north to the museum. Which way takes you back along that path?"
-        for preference, quote in (("brief", "west of camp"), ("direct", "a")):
+        practice = "Pat navigates north to the museum. Which way takes them back along that path?"
+        for preference, quote in (("brief", "west of camp"), ("direct", "a"), ("brief", "gate")):
             with self.subTest(preference=preference, quote=quote):
                 course, progress, body = declined_question(preference)
-                # A single letter inside "walked" cannot ground a question about the learner's reason.
+                # "a" and "gate" inside "navigates" do not quote the learner's reason.
                 body["feedback"]["answerReviews"][0]["methodQuote"] = quote
                 body["next"]["review"] = practice
                 changed, _ = review(course, progress, body)
                 _, previous, upcoming = changed["paths"][0]["lessons"]
                 self.assertEqual(upcoming["review"], practice)
                 self.assertEqual(previous["tutor"]["skills"][0]["probe"], practice)
+
+    def test_replan_allows_a_time_question_but_no_declined_reasoning_probe(self):
+        course, progress, body = declined_question("direct")
+        progress["paths"][0]["log"][1]["actual"] = course["limit"]
+        declined = body.pop("next")["review"]
+        body.pop("adaptation")
+        body["mode"] = "review"
+        scheduling = "When can you set aside five minutes for the last exercise?"
+        body["feedback"]["plan"] = scheduling
+        self.assertIn("replan", evidence(course, progress))
+        changed, _ = review(course, progress, body)
+        self.assertEqual(changed["paths"][0]["lessons"][1]["tutor"]["plan"], scheduling)
+        for field in ("focus", "plan"):
+            with self.subTest(field=field):
+                leaked = deepcopy(body)
+                leaked["feedback"][field] = declined
+                with self.assertRaises(ValueError):
+                    review(course, progress, leaked)
+
+    def test_declined_question_cannot_move_to_skill_evidence_or_plan_summary(self):
+        for field in ("evidence", "title", "activity", "check"):
+            with self.subTest(field=field):
+                course, progress, body = declined_question("brief")
+                declined = body["next"]["review"]
+                body["next"]["review"] = "Draw a route south to a station and trace the way back."
+                target = body["skills"][0] if field == "evidence" else body["next"]
+                target[field] = declined
+                with self.assertRaises(ValueError):
+                    review(course, progress, body)
+
+    def test_missing_quote_keeps_an_unrelated_requested_correction(self):
+        course, progress, body = declined_question("direct")
+        progress["paths"][0]["personalization"] = dict(version=1, clearedThrough=0, decisions=[
+            dict(lesson=2, check=1, status="corrected", text="Give a fresh route.", targetLesson=3)])
+        body.pop("adaptation")
+        body.update(mode="review", correction=dict(lesson=2, check=1))
+        del body["feedback"]["answerReviews"][0]["methodQuote"]
+        practice = "You walked north to the museum. Which way takes you back?"
+        body["next"]["review"] = practice
+        self.assertIn("openingCorrection", evidence(course, progress))
+        changed, _ = review(course, progress, body)
+        _, previous, upcoming = changed["paths"][0]["lessons"]
+        self.assertEqual(previous["tutor"]["correction"], body["correction"])
+        self.assertEqual(upcoming["review"], practice)
 
     def test_declined_probe_in_knowledge_map_needs_a_safe_opening_for_that_objective(self):
         practice = "Draw a route south to a station and trace the way back."

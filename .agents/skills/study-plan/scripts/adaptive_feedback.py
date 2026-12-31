@@ -230,35 +230,49 @@ def _plain(text):
 def _quotes_reason(info, feedback, text):
     """Match an anchored probe even if an older host omitted the optional quote."""
     def contains(phrase):
-        if len(phrase) < 3:
-            return bool(phrase and re.search(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", text))
-        return phrase in text
+        if not phrase or phrase not in text:
+            return False
+        # Use whole words for Latin text. Some scripts have no spaces between words.
+        if any("LATIN" in unicodedata.name(c, "") for c in phrase) or phrase.isdecimal():
+            return bool(re.search(r"(?<!\w)" + re.escape(phrase) + r"(?!\w)", text))
+        return True
+
+    def triples(value):
+        words = re.findall(r"\w+", value)
+        return set(zip(words, words[1:], words[2:]))
 
     checks = info["history"][-1]["checks"]
     for row in feedback.get("answerReviews", ()):
         anchor = _plain(row.get("methodQuote", ""))
         if contains(anchor):
             return True
-        if row["method"] == "incomplete" and not anchor:
-            # Without an anchor a generated question may be the very probe
-            # the learner declined. Keep the original exercise instead.
-            return True
         writing = _plain(first_reason(checks[row["check"] - 1])).rstrip(".!?。؟")
         if contains(writing):
+            return True
+        if not anchor and row["method"] in ("incomplete", "flawed") and triples(writing) & triples(text):
             return True
     return False
 
 
-def check_preference(info, feedback):
-    """Keep a follow-up out of the feedback sheet, including feedback-only reviews."""
-    if info.get("feedbackGuide", {}).get("preference") not in ("brief", "direct") or info.get("replan"):
+def check_preference(info, feedback, skills, summary):
+    """Protect feedback, including feedback-only reviews, and visible plan and map text."""
+    if info.get("feedbackGuide", {}).get("preference") not in ("brief", "direct"):
         return
-    for field in ([feedback[k] for k in ("observed", "focus", "plan", "verify")]
-                  + [r["explanation"] for r in feedback.get("answerReviews", ())]):
+    statements = [feedback[k] for k in ("observed", "focus", "plan", "verify")]
+    statements.extend(r["explanation"] for r in feedback.get("answerReviews", ()))
+    for field in statements:
         text = _plain(field)
         if any(mark in text for mark in MARKS):
-            require(not text.endswith(tuple(MARKS)) and not _quotes_reason(info, feedback, text),
+            require(("replan" in info or not text.endswith(tuple(MARKS)))
+                    and not _quotes_reason(info, feedback, text),
                     "Respect the learner's preference. Explain in statements without a follow-up question")
+    # An independent exercise may legitimately be phrased as a question.
+    for field in [s["evidence"] for s in skills or ()] + list(summary):
+        require(isinstance(field, str), "Use text for the plan and skill evidence")
+        text = _plain(field)
+        if any(mark in text for mark in MARKS):
+            require(not _quotes_reason(info, feedback, text),
+                    "Remove the declined follow-up from the plan and skill evidence")
 
 
 def respect_opening_preference(info, feedback, lesson, mode):
