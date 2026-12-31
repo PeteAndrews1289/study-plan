@@ -53,6 +53,7 @@ function submitMock(unit,entry,now){
   if(m.submittedAt!==null)return;
   m.submittedAt=Math.max(m.startedAt,Math.min(now,mockEnd(unit,m)));
   for(const {task,a} of mockQuestions(unit,entry)){
+    if(task.kind==='answer')a.input=submittedAnswer(task,a.input);
     const value=mockValue(task,a);
     if(value===null)continue;
     if(task.kind==='practice')a.criteria=task.criteria.map(()=>false);

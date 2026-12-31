@@ -4,6 +4,8 @@ Apply [the tutor’s question review](tutoring.md#review-each-question) in the l
 
 ## First read
 
+After a miss, read the retry message and then request the hint. A `hint-repeat` advisory means the two say the same thing. Use the retry to point out what to recheck. Save a useful first step for the hint. A reflection with a determinate outcome needs the result and reasoning in the comparison so the learner can verify the attempt.
+
 Compare the task to the last solved example after removing names and decoration. Test the whole sequence, including the first attempt on return. A deliberate retrieval drill can reuse a fact. For independent application, make a different fact matter. If only two outcomes are possible, ask the learner to correct a proposed decision and explain the change. Avoid pasting two solved cases together.
 
 Read the activity description, tutor feedback and opening before solving. If those words settle an upcoming decision, move the cue behind an optional hint or change the checking task. Solution feedback still belongs after the attempt. Try grading an alternative answer under the exact supplied rule. If the rubric requires an extra condition, state it as a hypothetical or fix the rubric. Distinguish observed hint use from a judgment about what the learner needed.

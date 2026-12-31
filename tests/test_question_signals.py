@@ -41,6 +41,14 @@ class QuestionSignals(unittest.TestCase):
         self.assertEqual([code for code, _ in notes], ["option-copy"])
         self.assertEqual(notes, signals(dict(item, correct=2), preview=preview))
 
+    def test_requested_hint_should_add_something_to_automatic_retry(self):
+        task = dict(kind="answer", prompt="How many remain?", answers=["3"],
+                    retry="Count the unopened boxes.", success="Three are still sealed.",
+                    hint="Count the unopened boxes.")
+        self.assertEqual(codes(task), ["hint-repeat"])
+        task["hint"] = "Compare the original list with the boxes already open."
+        self.assertEqual(codes(task), [])
+
     def test_highly_detailed_outlier_independent_of_key(self):
         item = choice(["A transfer", "A receipt", "A balance that includes the deposit and pending charges."])
         original = deepcopy(item)

@@ -617,7 +617,9 @@ def revised_page(page, response, *, expected=None):
     updated = render(course).replace(marker + "null</script>", marker + data + "</script>", 1)
     read_saved(updated)
     if change:
-        validate_lesson_answers(replacement, number + 1, previous=upcoming, preview=summary[:2])
+        # These learner-facing fields are visible before the next independent response.
+        preview = [*summary[:2], *(feedback[k] for k in ("observed", "focus", "plan", "verify"))]
+        validate_lesson_answers(replacement, number + 1, previous=upcoming, preview=preview)
         require_fresh_checks(info, scheduled, state, replacement, mode)
     return updated
 

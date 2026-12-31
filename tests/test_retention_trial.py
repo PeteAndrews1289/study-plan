@@ -30,6 +30,10 @@ class RetentionTrialTests(unittest.TestCase):
                 self.assertIn("remove the deciding evidence", prompt)
                 self.assertIn("two short cases", prompt)
                 self.assertIn("unstated condition", prompt)
+                self.assertIn("Never promise it confirms recall", prompt)
+                self.assertIn("actual conclusion or value", prompt)
+                self.assertIn("retry appears automatically", prompt)
+                self.assertIn("ordinary comma spacing", prompt)
                 for _, _, _, criterion in self.rows.values():
                     self.assertNotIn(criterion, prompt)
 

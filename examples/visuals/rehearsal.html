@@ -1647,6 +1647,14 @@ function numberKey(text){
   while(b)[a,b]=[b,a%b];
   return String(top/a)+'/'+String(bottom/a);
 }
+// Normalize a mathematical minus at submission only. Reopening older work
+// must never reinterpret an earlier grade, key, or explicit error example.
+function submittedAnswer(task,value){
+  if(task.match!=='number'||!value.includes('\u2212')||typeof BigInt!=='function')return value;
+  if(task.errors?.some(([wrong])=>wrong.trim()===value.trim()))return value;
+  const signed=value.replace(/\u2212/g,'-');
+  return numberKey(signed.trim())===null?value:signed;
+}
 function matchesAnswer(task,value){
   if(typeof value!=='string')return false;
   if(task.kind==='choice')return value===String(task.correct);
@@ -6028,6 +6036,7 @@ function submitMock(unit,entry,now){
   if(m.submittedAt!==null)return;
   m.submittedAt=Math.max(m.startedAt,Math.min(now,mockEnd(unit,m)));
   for(const {task,a} of mockQuestions(unit,entry)){
+    if(task.kind==='answer')a.input=submittedAnswer(task,a.input);
     const value=mockValue(task,a);
     if(value===null)continue;
     if(task.kind==='practice')a.criteria=task.criteria.map(()=>false);
@@ -6480,18 +6489,18 @@ function stepsFor(i){
           'Try this variation if you like. This warm-up is ungraded.',
         planNote:coach.plan,prompt:review?unit.review:unit.advance},...unit.steps];
     }
-    return [{kind:'opening',target,label:review?'Revisit':'Apply',minutes:unit.openingMinutes,
+    return [{kind:'opening',target,recallPractice:!!retry,label:review?'Revisit':'Apply',minutes:unit.openingMinutes,
       title:mapGoals.get(target)?.label||(review?'Try another example':move?.action==='move-on'?'Try a new case':'Try a new challenge'),
       reason:plan?plan.reason+' '+coach.plan:coach.plan,planNote:coach.plan,
       prompt:review?unit.review:unit.advance},...unit.steps];
   }
   const retry=last.retry&&!last.ev.some(x=>!x.independent)&&last.retry.objectiveId;
   if(retry&&!unit.steps.some(task=>task.objectiveId===retry)){
-    return [{kind:'opening',target:retry,label:'Revisit',minutes:unit.openingMinutes,
+    return [{kind:'opening',target:retry,recallPractice:true,label:'Revisit',minutes:unit.openingMinutes,
       title:mapGoals.get(retry).label,reason:last.reason,
       prompt:'Give a new example from memory and explain the first step. Check it against your earlier work.'},...unit.steps];
   }
-  return [{kind:'opening',target:retry||undefined,label:last.advance?'Apply':'Revisit',minutes:unit.openingMinutes,
+  return [{kind:'opening',target:retry||undefined,recallPractice:!!retry,label:last.advance?'Apply':'Revisit',minutes:unit.openingMinutes,
            title:last.advance?'Try a new case':'Start with a review',reason:last.reason,
            prompt:last.advance?unit.advance:unit.revised?unit.review:(last.focus||unit.review)},...unit.steps];
 }
@@ -7322,7 +7331,10 @@ function startingCheck(state){
   }
   const actions=add(panel,'div','actions');
   submit=button(actions,practical?(comparing?'Record my self-check':'Compare with criteria'):'Check my answer',()=>{
-    if(!practical)return record(matchesAnswer(task,a.input)?'correct':'incorrect');
+    if(!practical){
+      a.input=submittedAnswer(task,a.input);
+      return record(matchesAnswer(task,a.input)?'correct':'incorrect');
+    }
     if(comparing)return record(a.criteria.every(Boolean)?'met':'retry');
     a.criteria=task.criteria.map(()=>false);
     startingCheck(state);
@@ -7377,7 +7389,9 @@ function lesson(index=log()[current].step,revealing=false){
     if(index===(current?1:0))sourceCard(panel,current);
   }
   if(task.objectiveId&&(!task.learning||task.learning.purpose==='practice'))add(panel,'p','sub hintline','Objective · '+course.objectives.find(o=>o.id===task.objectiveId).label);
-  if(task.reason)add(panel,'div','reviewnote',task.reason);
+  if(task.kind==='opening'&&task.recallPractice)
+    add(panel,'div','reviewnote','This is optional, ungraded practice. Try it from memory or continue. Recall after a break is checked separately.');
+  else if(task.reason)add(panel,'div','reviewnote',task.reason);
   if(task.teaching&&result.teaching?.done){
     const left=task.minutes-(result.teaching.seen.length?task.teaching.minutes:0);
     add(panel,'p','sub','Fresh task · up to '+left+' min. Try it on your own first.');
@@ -7600,7 +7614,7 @@ function lesson(index=log()[current].step,revealing=false){
     }
     function check(){
       if(result.ok)return;
-      const value=input.value.trim();
+      const value=submittedAnswer(task,input.value.trim());
       if(!value){say('Give it a try or use the hint.',true);return}
       lockPrediction();
       result.tries.push(value);

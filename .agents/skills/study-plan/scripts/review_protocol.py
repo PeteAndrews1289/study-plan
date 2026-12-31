@@ -292,7 +292,10 @@ Use review mode for a free opening. Put a fresh, self-contained check of the sam
 decision in next.review without hints, a difficulty increase or the answer. For
 observe, request observable evidence. Keep required openings and stronger repairs.
 Use the same review prompt as the corresponding skill probe when that opening is free.
-Explain in plan why another independent try would help. Keep it within the lesson.
+Explain in plan why another independent try would help. An ordinary opening is
+optional, ungraded practice. Never promise it confirms recall. Keep the actual
+independent check in steps even when the learner skips the opening. If feedback
+just taught a step, test a different decision that still uses that step.
 """
         if info["feedbackGuide"].get("contrast"):
             prompt += """
@@ -434,7 +437,8 @@ skill, use two short sentences in feedback.observed. First describe the return
 and say explicitly whether it was unaided, helped, uncertain, missed or unscored.
 A correct first answer can follow a hint. Use the recorded outcome. Then credit
 later work separately. A later success cannot erase a cold miss. An answer alone
-cannot establish a method.
+cannot establish a method. Apply this to EVERY field. Credit reasoning only for
+the specific task where it was recorded. Skip empty counts and internal mode names.
 Use action to guide the next eligible exercise within the existing budget. Verify
 disputes before grading, repair faulty reasoning with a contrasting example and
 ask for evidence on self-checks. Respect feedback preferences and reserved openings.
@@ -597,10 +601,11 @@ Produce a full replacement for nextLesson. Keep its objective, prerequisites, so
 and future course sequence coherent while adapting examples, support, application and final check.
 Give title, activity and check for the plan, and alternative review and advance opening prompts.
 If mode is open, select review for a supported retry or advance for a new application.
-Only one opening runs. Use a different situation, inputs and decision for the main
-task. Do not reuse a previous sequence, reverse a solved example or give its solution
-in feedback. State enough context for each task to stand on its own. A rubric should
-accept any valid reasoning unless the objective specifically requires a method.
+Only one opening runs. Ordinary warm-ups are optional and ungraded. Put the promised
+check or changed decision in the assessed work too. Keep the rules fixed and vary
+the evidence, order or constraint within those rules. Use a different situation,
+inputs and decision for the main task. Reversing a solved example or concatenating
+two solved answers is still repetition. Make each task self-contained.
 Include one or more assessed practice, choice or answer steps. End with exactly one reflect step.
 Each new step needs a meaningful short skill and label. Include any short code directly in the prompt.
 Practice uses observable self-check criteria. Each choice needs >=2 choices, a zero-based correct
@@ -610,11 +615,15 @@ List legitimate aliases explicitly. By default only surrounding whitespace is ig
 Optional match: words normalizes Unicode NFC, spaces and ASCII letter case only. number accepts
 equivalent bare integers, dot decimals and integer fractions exactly (128 characters max).
 unordered compares comma-separated items retaining duplicates, case and internal spaces.
-Use these only when the corresponding difference cannot matter. Specify the input convention.
+Prefer number for bare amounts and words for short phrases when these differences
+cannot matter. For ordered lists allow ordinary comma spacing with explicit aliases.
+Specify the input convention. For fractions ask for a single fraction or decimal.
 Keep significant units, precision, sequence, spelling and code exact when required.
 For free responses use practice plus a specific reflection rubric. Avoid placeholders.
-Every new answer or practice step needs a nonempty hint, even on an unaided
-check. It stays hidden until requested. Give one small cue without the answer.
+Every new answer or practice step needs a nonempty hint, even on an unaided check.
+On a miss, retry appears automatically. Point to a feature worth checking without
+assuming the learner's mistake. The optional hint must add one useful starting step.
+Neither should dictate the operations or resolve the decision.
 
 Check the lesson privately in delivery order before returning it.
 - Address the learner's explicit question. Teach the distinction they need before testing it.
@@ -631,6 +640,8 @@ Check the lesson privately in delivery order before returning it.
   the task. For a small answer space, try two short cases or have them correct a
   plausible mistake. Keep a retry at the same level. Use the existing time.
 - The learner can see the title, activity, labels and plan before answering.
+  Also read focus, verify and explanations of earlier work before testing for leaks.
+  State the goal there without the procedure, deciding condition or expected change.
   Now remove the deciding evidence. If they could still choose correctly from
   those words, the options or the question itself, revise it. Ask "What would
   you decide, and which facts matter?" Avoid "Why is X right?" and "Why ignore Y?"
@@ -639,9 +650,11 @@ Check the lesson privately in delivery order before returning it.
   rule. Accept valid alternatives. If a detail is missing, leave it open or state
   it as part of a new fictional case. Never infer a personal need from a click.
   Recheck quantities, units and every claim in plan and verify. Use everyday words.
-- The learner sees success or option feedback BEFORE reflection. Keep the explanation.
-  Instead of asking for it back, change one condition in the reflection or ask for
-  evidence only the learner can supply. For kept steps assume the solution is visible.
+- The learner sees success or option feedback BEFORE reflection. Explain the solved
+  problem there. Save the changed condition and its consequence for reflection.
+  In the hidden reflection rubric give the actual conclusion or value AND the reason
+  so a learner can check their work. For open tasks give observable criteria and a
+  possible example. Accept other valid reasoning. Never supply a model before the attempt.
 - Solve every new task. Reject plausible errors and accept valid equivalent answers.
   Test each accepted spelling against the stated format. Omit unneeded factual claims.
   For exact matching, state the required spelling, format or vocabulary in the prompt

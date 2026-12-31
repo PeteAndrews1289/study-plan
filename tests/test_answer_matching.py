@@ -33,6 +33,12 @@ def examples():
          ["gold, blue,blue", "navy, gold,navy"],
          ["gold,blue", "gold,gold,blue", "blue, Blue, gold", "blue,,blue,gold", "blue,blue,gold,"]),
         (answer(["étoile, lune"], match="unordered"), ["lune, e\u0301toile"], ["lune, etoile"]),
+        # Historical attempts and keys keep the grammar in use when they were saved.
+        (answer(["-2"], match="number"), ["-2", "-4 / 2", "4/-2"], ["−2", "−2%", "−2e0", "–2"]),
+        (answer(["-2"]), ["-2"], ["−2"]),
+        (answer(["-2"], match="words"), ["-2"], ["−2"]),
+        (answer(["-2, x"], match="unordered"), ["x, -2"], ["x, −2"]),
+        (answer(["(-2)"], spacing="expression"), ["( -2 )"], ["( −2 )"]),
         (answer(["1/2", "-2"], match="number"),
          [".5", "+0.500", "2\u00a0/\t4", "-2/-4", "4/-2", "-2.0", "-00002"],
          ["1/0", "0/0", "2//4", "1/2 + 0", "0.5g", "50%", "5e-1", "0,5", "1 / 2.0",
@@ -58,12 +64,14 @@ class AnswerMatchingTests(unittest.TestCase):
     def test_embedded_matcher_and_retry_feedback(self):
         html = render(catalog_course())
         source = html[html.index("function normalizeAnswer("):html.index("function checkMinutes(")]
-        task = answer(["1/2"], match="number", errors=[["1/4", "Quarter."], ["1/0", "Zero divisor."]])
-        values = ["0.25", "1/0", "0/0", "1 / 3"]
+        task = answer(["1/2"], match="number", errors=[["1/4", "Quarter."], ["1/0", "Zero divisor."],
+                                                      ["-1/2", "Check the sign."]])
+        values = ["0.25", "1/0", "0/0", "1 / 3", "−0.5"]
         tests = list(examples())
         script = source + """
 const [cases,task,values]=JSON.parse(require("fs").readFileSync(0,"utf8"));
-console.log(JSON.stringify([cases.map(([t,v])=>matchesAnswer(t,v)),values.map(v=>answerError(task,v))]));
+console.log(JSON.stringify([cases.map(([t,v])=>matchesAnswer(t,v)),
+  values.map(v=>answerError(task,submittedAnswer(task,v)))]));
 """
         run = subprocess.run([shutil.which("node"), "-e", script],
                              input=json.dumps([tests, task, values]), text=True, capture_output=True, timeout=15)
@@ -73,7 +81,29 @@ console.log(JSON.stringify([cases.map(([t,v])=>matchesAnswer(t,v)),values.map(v=
         for (task, value, expected), result in zip(tests, results):
             with self.subTest(task=task, value=value):
                 self.assertIs(result, expected)
-        self.assertEqual(feedback, ["Quarter.", "Zero divisor.", "Try again.", "Try again."])
+        self.assertEqual(feedback, ["Quarter.", "Zero divisor.", "Try again.", "Try again.", "Check the sign."])
+
+    @unittest.skipUnless(shutil.which("node"), "Node runs the embedded workbook matcher")
+    def test_only_new_well_formed_numeric_submissions_convert_math_minus(self):
+        html = render(catalog_course())
+        source = html[html.index("function normalizeAnswer("):html.index("function checkMinutes(")]
+        numeric = answer(["-1/2"], match="number")
+        unchanged = ["−1/−0", "− 0.5", "−−.5", "+−.5", "0−.5", "–.5", "−.5 g", "−" + "0" * 126 + ".5"]
+        cases = [(numeric, v, v.replace("−", "-")) for v in ("−.5", "−2 / 4", "1 / −2", "−1/−2", "−2")]
+        cases.extend((numeric, v, v) for v in unchanged)
+        cases.extend((t, v, v) for t, v, _ in examples() if t.get("match") != "number")
+        cases.append((dict(numeric, errors=[["−.5", "Use ASCII."]]), "−.5", "−.5"))
+        script = source + """
+const cases=JSON.parse(require("fs").readFileSync(0,"utf8"));
+console.log(JSON.stringify(cases.map(([t,v])=>{
+  const submitted=submittedAnswer(t,v);
+  return [submitted,matchesAnswer(t,submitted)];
+})));
+"""
+        run = subprocess.run([shutil.which("node"), "-e", script], input=json.dumps(cases), encoding="utf-8",
+                             capture_output=True, timeout=15)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(run.stdout), [[s, matches_answer(t, s)] for t, _, s in cases])
 
     def test_invalid_modes_keys_and_conflicting_feedback(self):
         cases = [
@@ -84,6 +114,7 @@ console.log(JSON.stringify([cases.map(([t,v])=>matchesAnswer(t,v)),values.map(v=
             answer(["a,b"], match="unordered", errors=[["b, a", "Wrong."]]),
             answer(["a b"], match="words", errors=[["A   B", "Wrong."]]),
             answer(["0.5"], match="number", errors=[["2/4", "Wrong."]]),
+            answer(["−1/2"], match="number"),
             dict(kind="practice", label="Try", title="Read", prompt="Read.", hint="Read again.",
                  criteria=["Read."], minutes=1, match="words"),
         ]
@@ -96,7 +127,7 @@ console.log(JSON.stringify([cases.map(([t,v])=>matchesAnswer(t,v)),values.map(v=
         lesson = course["paths"][0]["lessons"][0]
         opening = lesson["diagnostic"]["probes"][0]
         for mode, key, value in [("words", "north", "NORTH"), ("unordered", "C,D", "D, C"),
-                                 ("number", "0", "-0/5")]:
+                                 ("number", "0", "-0/5"), ("number", "-0.5", "-1/2")]:
             opening.update(match=mode, answers=[key])
             render(course)
             validate_answer_fields(course)
@@ -105,6 +136,7 @@ console.log(JSON.stringify([cases.map(([t,v])=>matchesAnswer(t,v)),values.map(v=
             self.assertEqual(entry["diagnostic"]["attempts"][0]["input"], value)
             with self.assertRaisesRegex(ValueError, "Inconsistent diagnostic"):
                 validate_diagnostic(lesson, record("guided", probe(value, "incorrect")))
+        validate_diagnostic(lesson, record("guided", probe("−1/2", "incorrect")))
 
     def test_new_strict_keys_reject_conflicting_feedback_without_blocking_saved_books(self):
         course = catalog_course()

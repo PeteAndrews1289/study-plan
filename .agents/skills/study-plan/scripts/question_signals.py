@@ -200,6 +200,9 @@ def signals(task, *, earlier_example=None, sources=(), preview=()):
     if hint and hint in copied:
         notes.append(("hint-echo", "The hint repeats a question or response. "
                       "Give a useful cue without supplying an answer."))
+    elif hint and task["kind"] == "answer" and hint == _display(task.get("retry")).casefold():
+        notes.append(("hint-repeat", "The requested hint repeats the automatic retry. "
+                      "Add a starting step while leaving the decision open."))
     if (task["kind"] == "answer" and isinstance(answers, list) and not task.get("code")
             and _answer_in_preview(answers, (*previews, hint if hint not in copied else None))):
         notes.append(("answer-copy", "A response appears in a preview, explanation or hint. "

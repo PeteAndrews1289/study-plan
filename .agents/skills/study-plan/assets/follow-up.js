@@ -218,6 +218,7 @@ function followUpPanel(parent){
       const end=new Date();
       if(followUpReport(end.getTime()).status!=='open')return show(true);
       if(!r.response.trim()){errors.textContent='Enter an answer first.';return}
+      r.response=submittedAnswer(task,r.response);
       r.assistance=assistance;
       r.submittedAt=end.toISOString();
       viewReturn();

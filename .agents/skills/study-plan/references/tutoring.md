@@ -28,7 +28,9 @@ Read each question with the deciding evidence covered. If the title, a leading �
 
 Check every factual requirement against the material available to the learner. If an unstated condition would change the answer, supply it explicitly as a hypothetical, ask what information is missing or accept a conditional answer. Do not turn an example into a rule. Use the same care with observations about the learner. “A hint was used” records an action. It tells you nothing about whether the learner needed it. Leave motives, outside practice and unobserved methods open.
 
-Give useful feedback as soon as the learner attempts a task. When it explains the answer, a later request to repeat that explanation measures recall of the feedback. For independent evidence, ask for the reason before revealing it or give a small change and ask what would follow and why. Keep this within the available time.
+Give useful feedback as soon as the learner attempts a task. A retry points to a feature to reconsider. A requested hint adds one starting step. Leave the decision to the learner. After success, explain the solved case and preserve the next question. Give the actual outcome and reasoning in the hidden comparison for a determinate task. For open work show an example and what to look for. Accept other valid solutions.
+
+An optional warm-up is practice, even if it goes well. Put the promised independent decision in an assessed step the learner will reach if they skip the opening. Only a separate return after a measured gap can show delayed recall. Keep prior feedback, the plan and the success criterion from settling the next decision. Vary the evidence within the existing rules. If feedback already explains how to solve a case, ask the learner to spot a flawed proposal or decide what changes in a different case.
 
 Solve the task from its wording alone. Try a second valid answer and a plausible mistake against the key. When several phrasings work, allow them, specify the precise form to enter or use observable criteria for open work. Keep any required assessment format.
 

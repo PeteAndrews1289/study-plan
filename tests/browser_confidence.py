@@ -70,6 +70,9 @@ class ConfidenceBrowserTest(unittest.TestCase):
                 self.assertEqual("Change one condition" in self.page.inner_text(".result-next"), case == "transfer")
                 self.click("Start lesson 3")
                 self.page.reload()
+                if case != "transfer":
+                    self.assertIn("ungraded practice", self.page.inner_text(".panel"))
+                    self.assertIn("checked separately", self.page.inner_text(".panel"))
                 if case == "transfer":
                     self.assertEqual(self.page.inner_text("h1"), "Change one condition")
                 else:

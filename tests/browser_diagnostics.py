@@ -124,6 +124,28 @@ class OpeningTest(unittest.TestCase):
         final = self.save_copy()["history"][1]["checks"][-1]
         self.assertIn("45 cents", final["beforeCriteria"])
 
+    def test_numeric_minus_is_normalized_on_submission_and_survives_export(self):
+        course = catalog_course()
+        diagnostic = course["paths"][0]["lessons"][0]["diagnostic"]
+        diagnostic["probes"][0].update(match="number", answers=["-1/2"])
+        diagnostic["challenge"]["steps"][0].update(match="number", answers=["-2"])
+        self.copy.write_text(render(course), encoding="utf-8")
+        p = self.page
+        p.goto(self.copy.as_uri())
+        p.locator("#lesson").click()
+        p.fill(".probe input", "−.5")
+        self.click("Check my answer")
+        p.locator(".probe .choice").nth(1).click()
+        self.click("Check my answer")
+        p.fill(".panel input", "4/−2")
+        self.click("Check answer")
+        row = self.save_copy()["history"][0]
+        self.assertEqual(row["diagnostic"]["probes"][0]["response"], "-.5")
+        self.assertEqual(row["checks"][0]["attempts"], ["4/-2"])
+        self.assertEqual(row["checks"][0]["status"], "independent")
+        p.reload()
+        self.assertTrue(p.get_by_role("button", name="Continue").first.is_visible())
+
     def test_unfamiliar_course_without_subject_and_repeated_labels(self):
         self.copy.write_text(render(catalog_course()), encoding="utf-8")
         p = self.page
