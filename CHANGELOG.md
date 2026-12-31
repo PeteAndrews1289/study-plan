@@ -4,6 +4,7 @@
 
 - [Compare first responses in the workbook](docs/workbook-guide.md#measure-learning-in-the-workbook). See before and after checks, delayed recall, changed cases, tutor-reviewed reasoning and logged versus planned time in Progress. Older exercises keep their original meaning.
 - Try [The listening room](examples/learning-check.html), an offline two-visit lesson. The local and portable tutor reports use the same evidence as the learner's view.
+- Use the first attempt after a break to guide the next lesson, even when later practice goes well. The workbook and tutor now agree about short gaps, familiar checks and final returns. [Compare Codex and Gemini Neon across six subjects](docs/retention-trial.md).
 
 ## 1.0.0-alpha.5 · Check the reasoning behind the answer
 

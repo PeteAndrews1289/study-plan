@@ -58,6 +58,7 @@
 - [x] [Choose when to explain, ask, challenge or move on](docs/adaptive-feedback.md). Use the learner’s reasoning, requests and previous work. Protect the time for scheduled checks.
 - [x] [Compare both tutors on the same 44 histories](docs/teaching-reliability.md), including direct and brief preferences. Score the lesson the learner receives and keep targeted retests separate.
 - [x] [Test identical correct answers with different reasoning](docs/right-answer-wrong-reason.md). Keep each faulty rule open until a learner independently demonstrates the distinction.
+- [x] [Compare Codex and Gemini Neon on matched returns](docs/retention-trial.md). Check whether a change in delayed evidence changes the delivered lesson when later work is identical.
 - [ ] Have a human reviewer assess new examples and repeat them with different tutors. Include non-English responses and method-specific requirements.
 
 - [x] [Evaluate fresh replies](docs/tutor-trials.md) on 20 fictional histories. Preserve the failed lessons and score targeted retries separately.

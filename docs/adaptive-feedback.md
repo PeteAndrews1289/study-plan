@@ -21,6 +21,8 @@ The workbook checks for a declined question in the feedback, selected opening, p
 
 ## Who decides?
 
+**What came back after a break?** If you missed a return check, used a hint or felt unsure, a correct practice answer later that day still earns credit. The tutor can ask for a fresh independent attempt on that skill before raising the difficulty. The offline workbook follows the same rule. A successful short-gap check can call for confirmation, and a bank devoted to familiar questions stays focused on recall. See the [matched Codex and Gemini Neon lessons](retention-trial.md).
+
 See [when the answer is right and the rule is wrong](right-answer-wrong-reason.md) for a worked example and how the tutor checks for a repair. A confident correct answer can still leave a specific rule unverified.
 
 The [tutoring guide](../.agents/skills/study-plan/references/tutoring.md#choose-the-feedback-move) works in chat. In a workbook the assistant reads the locked submission, judges result and method separately, and writes feedback and alternative openings. The [local decision rules](../.agents/skills/study-plan/scripts/adaptive_feedback.py) select the move from those findings, the learner’s request, recent work and the available time. The model cannot directly set that decision. Plain replies from older clients can still use the earlier review path. A workbook running on its own provides prepared feedback.
