@@ -93,7 +93,7 @@ def reviewed_lesson(unit, issues, mappings=None):
 
 
 def has_hidden_material(unit):
-    return any("teaching" in step or "caseUpdate" in step
+    return any("teaching" in step or "caseUpdate" in step or "measure" in step
                for _, group in activity_groups(unit) for step in group)
 
 
@@ -253,6 +253,11 @@ def evidence(course, progress):
                 history["nextMock"] = upcoming["mock"]["kind"]
                 if room < rows[latest][2]:
                     history["replan"] = "The complete mock needs its full session. Replan before starting."
+            elif any("measure" in task for task in upcoming["steps"]):
+                # Keep both fresh items and the intervening teaching local and intact.
+                history["nextMeasurement"] = True
+                if room < rows[latest][2]:
+                    history["replan"] = "The paired checks need the planned session. Replan before starting."
             elif room > reserved:
                 # Redact the whole outline before an expired source can remove
                 # the marker for a hidden case but leave a revealing reflection.

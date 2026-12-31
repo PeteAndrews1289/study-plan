@@ -13,7 +13,7 @@ VERSION = "1.0.0-alpha.5"
 ROOT = Path(__file__).resolve().parent
 SKILL = Path(".agents/skills/study-plan")
 EXAMPLES = ("python-with-ai", "drawing", "spanish", "ang-cyber-board", "market", "storytelling", "pluto", "ratios",
-            "mock-exam", "mock-interview", "archive", "press")
+            "mock-exam", "mock-interview", "archive", "press", "learning-check")
 
 VISUAL_COURSES = ("atlas", "compare", "relations", "fieldbook", "rehearsal")
 LABS = ("ai-engineering", "defensive-cyber")
@@ -62,6 +62,9 @@ FILES = (
     "assets/voice.css",
     "assets/recall.js",
     "assets/retention.js",
+    "assets/measurement.js",
+    "assets/measurement-panel.js",
+    "assets/measurement.css",
     "assets/follow-up.js",
     "references/starter.json",
     "references/local-tutor.md",
@@ -77,6 +80,8 @@ FILES = (
     "references/maps.md",
     "references/visual.schema.json",
     "scripts/build_workbook.py",
+    "scripts/measurement.py",
+    "scripts/measurement_design.py",
     "scripts/visual_engine.py",
     "scripts/atlas.py",
     "scripts/check_time.py",

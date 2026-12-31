@@ -1,0 +1,161 @@
+{
+  "id": "listening-room",
+  "subject": "history",
+  "title": "The listening room",
+  "request": "Help me choose a recording for a museum’s listening room and defend the selection when the exhibition dates change.",
+  "facts": ["Fictional archive", "Two visits", "14 minutes total"],
+  "limit": 14,
+  "question": "The curator has room for one recording. Which one should visitors hear?",
+  "rhythm": "Use eight minutes now. Save six minutes for a second visit after at least three full days. Start that visit before looking back at your notes.",
+  "lessonNote": "All dates fall in the same month. Enter just the requested letter or number. Give your first reason in your own words before checking. Record actual minutes at the end of each visit.",
+  "objectives": [
+    {
+      "id": "select-tape",
+      "area": "Exhibition decisions",
+      "label": "Choose a recording for a given opening date",
+      "criterion": "Choose the newest recording cleared by the opening day. Explain which date controls permission and which decides between eligible tapes.",
+      "recallChecks": [
+        {
+          "kind": "answer",
+          "reviewFocus": "recall",
+          "label": "Recall",
+          "minutes": 2,
+          "title": "Songs from the ferry",
+          "prompt": "The ferry exhibit opens on day 17. Pick the most recently recorded tape with clearance on or before opening day. Enter its letter.",
+          "code": "Tape   Recorded   Cleared\n F        13         16\n G         9         17\n H        15         18",
+          "field": "Tape letter",
+          "match": "words",
+          "answers": ["F"],
+          "hint": "Which two tapes could play on day 17?",
+          "retry": "Check when each performance took place, then make sure the recording can play on day 17.",
+          "success": "F and G are both cleared. F was recorded four days later than G. H will have to wait until day 18."
+        },
+        {
+          "kind": "answer",
+          "reviewFocus": "transfer",
+          "label": "Reconsider",
+          "minutes": 2,
+          "title": "An earlier launch",
+          "prompt": "The harbor exhibit will open on day 16 instead of day 20. For either date the museum plays the newest recording cleared by that day, including the day itself. Staff had chosen R for day 20. Which tape belongs in the revised program? Enter its letter.",
+          "code": "Tape   Recorded   Cleared\n P         8         16\n Q        12         14\n R        13         19\n S        15         21",
+          "field": "Tape letter",
+          "match": "words",
+          "answers": ["Q"],
+          "hint": "Which parts of the old decision depend on the opening date?",
+          "retry": "Compare the recordings you could actually play when the doors open earlier.",
+          "success": "R loses its place because clearance arrives on day 19. P and Q are available on day 16. Q was recorded later even though P was cleared later."
+        }
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "name": "Two visits to the sound archive",
+      "detail": "Choose from short catalog records, study a curator’s decision and handle a schedule change.",
+      "goal": "Use the dates in a new catalog to choose one tape and explain why its closest rival loses.",
+      "omit": "This museum uses a fictional selection policy. All clearances last through the end of the month. No outside rules are needed.",
+      "groups": [
+        {
+          "label": "Listening room",
+          "title": "Prepare the program",
+          "sessions": [
+            ["Today", 8, 8, "Choose the opening track", "Try a first selection, walk through another and choose again.", "Can you explain the choice using the catalog?"],
+            ["After 3 or more days", 6, 6, "Review the program", "Make a fresh decision before reading your notes.", "When should a change in the opening date change the program?"]
+          ]
+        }
+      ],
+      "lessons": [
+        {
+          "steps": [
+            {
+              "kind": "answer",
+              "objectiveId": "select-tape",
+              "measure": "before",
+              "label": "Decide",
+              "minutes": 2,
+              "title": "Market voices",
+              "prompt": "Our exhibit opens on day 18. Choose the most recently recorded tape with clearance on or before opening day. Enter its letter.",
+              "code": "Tape   Recorded   Cleared\n A         8         18\n B        13         15\n C        16         19\n D         9         11",
+              "field": "Tape letter",
+              "match": "words",
+              "answers": ["B"],
+              "hint": "Could every tape on this list play when the doors open?",
+              "retry": "Check both dates on the tape you picked. Could a different tape meet both parts of the request?",
+              "success": "B can play on day 18. Its performance took place after A’s and D’s. C’s clearance arrives a day too late."
+            },
+            {
+              "kind": "trace",
+              "label": "Walk through",
+              "minutes": 3,
+              "title": "Why two curators picked different tapes",
+              "teaches": ["filter-then-rank"],
+              "prompt": "A concert exhibit opens on day 12 and requests the newest recording cleared by then. Lina picked the newest performance. Jo picked the last tape to receive clearance before opening. Check each approach against the catalog.",
+              "code": "Tape   Recorded   Cleared\n Drum     10         14\n Reed      4         11\n Bell      8          9",
+              "lines": [
+                ["Lina chose Drum.", "Drum has the newest performance, on day 10. Its clearance arrives on day 14. Cross it out before comparing performance dates. Otherwise you could promise visitors a recording you cannot play.", "Drum misses opening by two days."],
+                ["Jo chose Reed.", "Reed and Bell both have permission by day 12. Reed received clearance more recently, but that date only tells us when the tape became available. The exhibit asks when the sound was recorded.", "Two recordings are eligible."],
+                ["Which recording survives both tests?", "Bell wins. Among the two eligible recordings, day 8 is later than day 4. If opening moved to day 14, Drum would become eligible and would win. A new date can change the set you compare.", "Opening day 12    Bell\nOpening day 14    Drum"]
+              ]
+            },
+            {
+              "kind": "answer",
+              "objectiveId": "select-tape",
+              "measure": "after",
+              "label": "Apply",
+              "minutes": 2,
+              "title": "Sounds of the station",
+              "learning": {"purpose": "apply", "uses": ["filter-then-rank"]},
+              "prompt": "The railway exhibit opens on day 23. Its curator wants the newest performance recorded on a tape cleared on or before opening day. Which tape should play? Enter its letter.",
+              "code": "Tape   Recorded   Cleared\n J        21         24\n K        10         23\n L        17         20\n M        18         25",
+              "field": "Tape letter",
+              "match": "words",
+              "answers": ["L"],
+              "hint": "Try explaining why the most recent performance might have to wait.",
+              "retry": "Check when the performance happened and whether the museum can play it on day 23.",
+              "success": "L was recorded on day 17 and cleared on day 20. K was cleared later but recorded earlier. J and M miss the opening by one and two days respectively."
+            },
+            {
+              "kind": "reflect",
+              "label": "Explain",
+              "minutes": 1,
+              "title": "A correction from the station",
+              "prompt": "The station corrects J’s clearance to day 23, the opening day. J was recorded on day 21 and L on day 17. Everything else is unchanged. What would you do with the railway program, and why?",
+              "rubric": "J now qualifies on opening day itself. Its performance on day 21 is newer than L’s on day 17, so I would switch to J."
+            }
+          ]
+        },
+        {
+          "openingMinutes": 2,
+          "review": "Reconstruct the museum’s selection rule from memory. What two questions would you ask when looking at a new tape?",
+          "advance": "Invent two tape records for which the first tape cleared contains the newer performance. Explain which tape you would play once both have clearance.",
+          "steps": [
+            {
+              "kind": "answer",
+              "objectiveId": "select-tape",
+              "label": "Plan",
+              "minutes": 3,
+              "title": "A date for the orchard exhibit",
+              "prompt": "The orchard exhibit may open on any whole day from day 10 through day 25. It will play the newest recording cleared by opening day, including that day. On what earliest day would the museum choose Willow? Enter the day number.",
+              "code": "Tape     Recorded   Cleared\n Ash         3         20\n Willow      9         15\n Oak        13         18",
+              "field": "Day number",
+              "answers": ["15"],
+              "match": "number",
+              "hint": "What has to be true on the first day Willow can play?",
+              "retry": "Test your day against the catalog. Would an earlier opening still allow Willow to win?",
+              "success": "Willow first qualifies on day 15. Oak is newer but will not qualify until day 18. The older Ash recording has no effect on Willow’s first day."
+            },
+            {
+              "kind": "reflect",
+              "label": "Brief",
+              "minutes": 1,
+              "title": "The curator calls back",
+              "prompt": "The orchard opening moves from day 17 to day 20. Make a recommendation and explain why someone reading only the clearance dates might choose differently.",
+              "code": "Tape     Recorded   Cleared\n Ash         3         20\n Willow      9         15\n Oak        13         18",
+              "rubric": "I would replace Willow with Oak. Ash is cleared on day 20 but its performance is oldest. Oak qualifies by day 20 and has the most recent performance."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

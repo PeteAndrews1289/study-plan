@@ -557,6 +557,7 @@ pre.teach-example{background:var(--ink);border:0;white-space:pre;overflow:auto;f
 }
 /*__MOCK_CSS__*/
 /*__VOICE_CSS__*/
+/*__MEASURE_CSS__*/
 /*__LESSON_CSS__*//*__COACH_CSS__*//*__VISUAL_CSS__*/
 </style>
 </head>
@@ -1457,6 +1458,8 @@ function personalizedOpening(plan,minutes){
 /*__RESTRUCTURING_CODE__*/
 /*__RECALL_CODE__*/
 /*__RETENTION_CODE__*/
+/*__MEASUREMENT__*/
+/*__MEASURE_PANEL__*/
 /*__FOLLOW_UP_CODE__*/
 /*__CALENDAR_CODE__*/
 /*__LESSON_DESIGN__*//*__VISUAL_ENGINE__*/
@@ -1868,7 +1871,9 @@ function tutorPanel(parent,i){
       add(box,'p','','Open the latest completed lesson to request your next review.');
       return;
     }
-    const adapting=nextIndex()>=0&&!log()[i+1];
+    const measured=path.lessons[i+1]?.steps.some(t=>t.measure)&&!log()[i+1];
+    const adapting=nextIndex()>=0&&!log()[i+1]&&!measured;
+    if(measured)add(box,'p','sub','Your next lesson includes a prepared comparison. Your tutor can give feedback while keeping both checks intact.');
     if(adapting&&allMinutes(i+1)>3){
       const minutes=allMinutes(i+1);
       const schedule=details(box,'Less time for the next lesson?');
@@ -2417,6 +2422,7 @@ function lesson(index=log()[current].step,revealing=false){
   }
   const h=add(panel,'h1','',task.title);
   h.style.fontSize='clamp(30px,3.4vw,46px)';
+  if(task.measure&&!result.ungraded&&!sourceIssue(task))measurementLabel(panel,task);
   if(!index)routeSummary(panel,current);
   if(state.shortened){
     if(!index)add(panel,'p','reviewnote','Shorter lesson · '+sessions(path)[current][4]);
@@ -2437,7 +2443,7 @@ function lesson(index=log()[current].step,revealing=false){
   if(task.code)lessonCode(panel,task.code);
   coach?.clarify();
   const predicting=task.coach?.commitFirst&&!result.coach?.options&&!result.ok&&!result.tries.length&&result.selection<0;
-  const lockReason=task.learning&&!predicting&&!result.ungraded&&!sourceIssue(task)?
+  const lockReason=(task.learning||task.measure)&&!predicting&&!result.ungraded&&!sourceIssue(task)?
     learningPrompt(panel,task,result,steps,index):null;
   if(!sourceIssue(task)&&!result.ungraded){
     watchEvidence(panel,task);
@@ -3265,6 +3271,7 @@ function historyPage(){
     tutorPanel(work,latest);
   }
   if(follow&&next!==-1)followUpPanel(work);
+  if(mapGoals.size)measurementPanel(work);
   const notes=add(spread,'div','record-notes');
   skillRecord(notes);
   reviewPanel(notes);

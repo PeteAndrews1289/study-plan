@@ -9,6 +9,7 @@ import unicodedata
 import uuid
 from urllib.parse import urlsplit
 
+from measurement_design import check_previous_lessons, validate_measurements
 from visual_engine import VisualBook
 
 
@@ -250,8 +251,9 @@ def validate_coach(step):
                 "Use different wording for the coach rephrase")
 
 
-def validate_step(step, objectives=frozenset(), visuals=None):
+def validate_step(step, objectives=frozenset(), visuals=None, *, ordinary=False):
     strings(step, "kind label title prompt", "skill code revisit")
+    require(ordinary or "measure" not in step, "Use measure only on ordinary lesson checks")
     require(positive(step.get("minutes")), "Step minutes must be a positive integer")
     kind = step["kind"]
     require("match" not in step or kind == "answer", "Only an answer step can specify match")
@@ -372,16 +374,17 @@ def validate_learning(steps, omitted=()):
                     "Keep teaching for a source-protected check protected by its relevant claims")
 
 
-def validate_steps(container, opening, planned, objectives, visuals=None):
+def validate_steps(container, opening, planned, objectives, visuals=None, *, probes=()):
     steps = array(container, "steps")
     for i, step in enumerate(steps, 1):
         try:
-            validate_step(step, objectives, visuals)
+            validate_step(step, objectives, visuals, ordinary="mock" not in container)
             require(step["kind"] != "reflect" or i == len(steps),
                     "Only the final step may be a reflection")
         except ValueError as exc:
             raise ValueError(f"Step {i} — {exc}") from exc
     validate_learning(steps)
+    validate_measurements(steps, probes)
     taught = [s for s in steps if "teaching" in s]
     assigned = set()
     for i, task in enumerate(steps):
@@ -480,14 +483,14 @@ def validate_lesson(lesson, number, planned, objectives=frozenset(), visuals=Non
 
     # Reserve both checks even when an early decision lets the learner finish sooner.
     budget = sum(probe["minutes"] for probe in probes)
-    coverage = validate_steps(lesson, budget, planned, objectives, visuals)
+    coverage = validate_steps(lesson, budget, planned, objectives, visuals, probes=probes)
     for route in ("practice", "challenge"):
         if route == "challenge" and probes[0]["kind"] == "practice" and route not in diagnostic:
             continue
         try:
             variant = diagnostic.get(route)
             strings(variant, "reason")
-            tested = validate_steps(variant, budget, planned, objectives, visuals)
+            tested = validate_steps(variant, budget, planned, objectives, visuals, probes=probes)
             require(len(variant["steps"]) == len(lesson["steps"]), "Keep the same step count")
             require(tested == coverage, "Keep the same assessed objectives and evidence types")
         except ValueError as exc:
@@ -507,11 +510,13 @@ def validate_flex(unit, final):
     omitted = set(positions)
     for n in omitted:
         step = steps[n - 1]
+        require("measure" not in step, "Keep both measured checks in the shorter lesson")
         require(not step.get("claimIds") and "teaching" not in step
                 and (step["kind"] == "trace" or step.get("objectiveId")),
                 "Keep reflection, assigned claims, teaching and unlabelled checks")
     remaining = [s for n, s in enumerate(steps, 1) if n not in omitted]
     validate_learning(steps, omitted)
+    validate_measurements(remaining)
 
     def order(items):
         return list(dict.fromkeys(s["objectiveId"] for s in items if "objectiveId" in s))
@@ -559,6 +564,8 @@ def validate_path(path, limit, objectives=frozenset(), visuals=None):
                         "Invalid prior deferral")
         except ValueError as exc:
             raise ValueError(f"Lesson {i} — {exc}") from exc
+    if any("measure" in task for unit in lessons for _, tasks in activity_groups(unit) for task in tasks):
+        check_previous_lessons(lessons)
 
 
 def validate_readings(item, references):
@@ -912,6 +919,10 @@ def render(course):
     page = page.replace("/*__RECALL_CODE__*/", recall)
     retention = (template.parent / "retention.js").read_text(encoding="utf-8")
     page = page.replace("/*__RETENTION_CODE__*/", retention)
+    for marker, filename in (("/*__MEASUREMENT__*/", "measurement.js"),
+                             ("/*__MEASURE_PANEL__*/", "measurement-panel.js"),
+                             ("/*__MEASURE_CSS__*/", "measurement.css")):
+        page = page.replace(marker, (template.parent / filename).read_text(encoding="utf-8"))
     if any("followUp" in path for path in course["paths"]):
         follow_up = (template.parent / "follow-up.js").read_text(encoding="utf-8")
     else:

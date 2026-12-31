@@ -202,6 +202,16 @@ Use **Progress → Learner profile**. Open **See your work** together if a concl
 
 In chat without a shared workbook, summarize the agreed goal, dated evidence, unresolved questions and corrections for the learner to keep. Explain that another session needs access to this record to continue.
 
+## Interpret learning checks
+
+Use the same rules for a workbook, a private exchange or a chat. From `learningMeasurement.items`, look up the active objective. Work from the actual first answers and any reviewed method. A learner who used help may have learned something valuable. Ask for a fresh unaided demonstration before awarding independent credit.
+
+- `first` is the earliest observed check and `latest` the most recent regular check. Only `pairs` tie two first responses to an intervening explanation in one lesson. `comparable` permits comparing checked results. A prior warm-up on this skill, unavailable teaching, a guess, assistance or self-assessment can prevent comparison. Treat a disputed key as a question to resolve. Report the method separately from correctness.
+- `delayed` records the latest prepared opening or final return. Check earlier attempts in retention history. Record outside practice if the learner mentions it. If a later case fails after immediate success, use a contrasting case where the weak rule breaks down. If recall holds, ask for a changed application. If both attempts were already strong, increase the challenge. A single pair cannot establish causation or permanent mastery.
+- Use `timing` only for completed lessons with actual minutes entered. Check the impact of waiting, setup or extra practice before cutting minutes. Keep mandatory practice and cold checks. A missing delayed result, unobserved performance or missing time stays unknown.
+
+When teaching in chat, keep a short record per skill with the first response before teaching, the response to a different case afterward, any help, the actual time used and the next cold task date. Keep answer keys private. If a stage was skipped, preserve the gap.
+
 ## Check recall after a delay
 
 In any assistant, use actual elapsed time since practice. In chat, keep the objective ID, dated result, interval, next eligible time and tasks already seen in the learner’s resume note. If timing is unknown, ask when they last practiced or offer ordinary practice. Calendar labels alone cannot establish a delay.

@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 from build_workbook import require
 from diagnostics import SPACE, matches_answer, resolved_steps
-from retention import _first, _instant, _iso
+from retention import retention_outcome, _instant, _iso
 from scheduling import study_budget
 
 
@@ -114,7 +114,7 @@ def follow_up_report(path, state, limit, issues, now=None):
     steps = resolved_steps(path["lessons"][-1], entry)
     j = max(i for i, step in enumerate(steps) if step.get("objectiveId") == key)
     previous = entry["attempts"][j + int(len(state["log"]) > 1)]
-    baseline = _first(steps[j], previous)
+    baseline = retention_outcome(steps[j], previous)
     if not baseline or baseline == "skipped":
         return dict(view, status="unavailable", reason="baseline")
     view["baseline"] = baseline

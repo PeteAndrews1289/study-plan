@@ -15,7 +15,9 @@ from course_memory import validate_memory
 from diagnostics import (SPACE, matches_answer, practice_answered, resolved_steps,
                          validate_diagnostic, validate_lesson_answers)
 from knowledge_map import knowledge_map, validate_map_opening
+from measurement import learning_measurement
 from learner_profile import opening_correction, profile_view, validate_profile
+from measurement_design import preserve_measurements
 from mock_practice import mark_unanswered, mock_summary, validate_mock_record
 from follow_up import follow_up_report, validate_follow_up_record
 from recall import spaced_review, timeline
@@ -225,7 +227,8 @@ def read_saved(page):
                         uses = steps[j].get("learning", {}).get("uses", [])
                         require(attempt["revisited"] is True and attempt.get("hint") is True
                                 and "hintAfter" in attempt
-                                and any(set(uses).intersection(s.get("teaches", [])) for s in steps[:j]),
+                                and (steps[j].get("measure") == "after"
+                                     or any(set(uses).intersection(s.get("teaches", [])) for s in steps[:j])),
                                 "A revisited example needs a linked earlier step and recorded help")
                     if "activeSeconds" in attempt:
                         require(type(attempt["activeSeconds"]) is int and 3 <= attempt["activeSeconds"] <= 3600
@@ -580,6 +583,8 @@ def report(course, progress, now=None):
         result["spacedReview"] = spaced_review(banks, path, state, result, now)
     if "followUp" in path:
         result["followUp"] = follow_up_report(path, state, course["limit"], issues, now)
+    if goals:
+        result["learningMeasurement"] = learning_measurement(goals, path, state, result)
     return result
 
 
@@ -734,6 +739,7 @@ def guard_replacement(original, replacement, objectives, *, context=None):
                 "Keep the assigned sources for the next lesson")
         require(required <= required_checks(replacement),
                 "Keep every required objectiveId and evidence type in the replacement lesson")
+        preserve_measurements(original, replacement)
     elif original.get("readings"):
         require(set(original["readings"]) <= set(replacement["readings"]),
                 "Keep assigned sources for the next lesson")

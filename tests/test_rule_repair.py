@@ -67,6 +67,8 @@ class RuleRepairTests(unittest.TestCase):
         updated, saved = read_saved(revised_page(page, decode_response(info, json.dumps(reply))))
         tutor = updated["paths"][0]["lessons"][1]["tutor"]
         self.assertEqual(tutor["feedbackMove"]["reason"], "recheck")
+        skill = evidence(updated, saved)["learningMeasurement"]["items"][0]
+        self.assertEqual((skill["action"], skill["openRules"]), ("repair", 1))
         self.assertFalse(tutor["feedbackMove"]["verified"])
         self.assertEqual(tutor["skills"][0]["status"], "unknown")
         self.assertEqual(saved["paths"], state["paths"])
@@ -87,6 +89,7 @@ class RuleRepairTests(unittest.TestCase):
         updated, saved = read_saved(revised_page(page, response))
         tutor = updated["paths"][0]["lessons"][1]["tutor"]
         self.assertEqual(tutor["feedbackMove"]["reason"], "demonstrated")
+        self.assertNotIn("openRules", evidence(updated, saved)["learningMeasurement"]["items"][0])
         finding = tutor["answerReviews"][0]
         self.assertNotIn("methodQuote", finding)
         self.assertEqual(finding["repair"], dict(lesson=1, check=1))

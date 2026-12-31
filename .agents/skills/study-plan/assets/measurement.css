@@ -1,0 +1,24 @@
+.measure-cue{display:flex;flex-wrap:wrap;gap:2px 12px;margin:10px 0;font-size:15px;color:var(--muted)}
+.measure-cue strong{color:var(--green)}
+#learning-measurement{padding:22px 0 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+#learning-measurement .measure-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0 10px}
+#learning-measurement .measure-totals>div{display:flex;flex-direction:column-reverse;justify-content:flex-end;border-top:2px solid var(--green);padding-top:7px}
+#learning-measurement dt{font:500 14px/1.3 system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink)}
+#learning-measurement dd{margin:0 0 3px;color:var(--muted);font-size:14px}
+#learning-measurement dd strong{font:500 25px/1.2 var(--display,Georgia);color:var(--ink)}
+#learning-measurement .measure-time{margin:16px 0;display:grid;gap:2px}
+#learning-measurement .measure-time strong{color:var(--ink);font-weight:600}
+#learning-measurement .measure-choose{display:block;font-size:15px;font-weight:600}
+#measurement-skill{display:block;margin:5px 0 10px;min-height:44px;width:100%;padding:6px 10px;font:inherit;font-size:16px;color:var(--ink);background:var(--white);border:1px solid var(--muted);border-radius:3px;text-overflow:ellipsis}
+#learning-measurement .measure-detail p{margin-top:8px}
+#learning-measurement .measure-event{display:grid;grid-template-columns:minmax(0,25%) minmax(0,1fr);gap:8px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+#learning-measurement .measure-event strong{font-weight:600}
+#learning-measurement .measure-event div.sub{font-size:14px}
+#learning-measurement .measure-detail .measure-next{margin-top:14px;padding-left:13px;border-left:3px solid var(--green)}
+#learning-measurement .measure-next strong{display:block;color:var(--green);font-size:15px}
+#learning-measurement details{margin-top:8px}
+#learning-measurement summary{min-height:42px;padding:10px 0}
+@media(max-width:390px){
+ #learning-measurement .measure-totals{gap:8px}
+ #learning-measurement .measure-event{grid-template-columns:minmax(0,1fr);gap:2px}
+}

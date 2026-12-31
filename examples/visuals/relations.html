@@ -606,6 +606,31 @@ pre.teach-example{background:var(--ink);border:0;white-space:pre;overflow:auto;f
 @media print{.mock-actions,.mock-clock,.mock-input button{display:none}.mock-item{break-inside:avoid}}
 
 
+.measure-cue{display:flex;flex-wrap:wrap;gap:2px 12px;margin:10px 0;font-size:15px;color:var(--muted)}
+.measure-cue strong{color:var(--green)}
+#learning-measurement{padding:22px 0 12px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+#learning-measurement .measure-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0 10px}
+#learning-measurement .measure-totals>div{display:flex;flex-direction:column-reverse;justify-content:flex-end;border-top:2px solid var(--green);padding-top:7px}
+#learning-measurement dt{font:500 14px/1.3 system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink)}
+#learning-measurement dd{margin:0 0 3px;color:var(--muted);font-size:14px}
+#learning-measurement dd strong{font:500 25px/1.2 var(--display,Georgia);color:var(--ink)}
+#learning-measurement .measure-time{margin:16px 0;display:grid;gap:2px}
+#learning-measurement .measure-time strong{color:var(--ink);font-weight:600}
+#learning-measurement .measure-choose{display:block;font-size:15px;font-weight:600}
+#measurement-skill{display:block;margin:5px 0 10px;min-height:44px;width:100%;padding:6px 10px;font:inherit;font-size:16px;color:var(--ink);background:var(--white);border:1px solid var(--muted);border-radius:3px;text-overflow:ellipsis}
+#learning-measurement .measure-detail p{margin-top:8px}
+#learning-measurement .measure-event{display:grid;grid-template-columns:minmax(0,25%) minmax(0,1fr);gap:8px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+#learning-measurement .measure-event strong{font-weight:600}
+#learning-measurement .measure-event div.sub{font-size:14px}
+#learning-measurement .measure-detail .measure-next{margin-top:14px;padding-left:13px;border-left:3px solid var(--green)}
+#learning-measurement .measure-next strong{display:block;color:var(--green);font-size:15px}
+#learning-measurement details{margin-top:8px}
+#learning-measurement summary{min-height:42px;padding:10px 0}
+@media(max-width:390px){
+ #learning-measurement .measure-totals{gap:8px}
+ #learning-measurement .measure-event{grid-template-columns:minmax(0,1fr);gap:2px}
+}
+
 /* A subject changes the working page. Navigation, planning and reporting keep their structure. */
 body[data-study=code]{--page:#f6f8fb;--ink:#192942;--green:#244bc0;--pale:#e6ecfc;--line:#ccd5e2;--muted:#536278;--mark:#3357c8}
 body[data-study=language]{--page:#faf7ee;--ink:#33221b;--green:#842e32;--pale:#f6e8df;--line:#dbcebc;--muted:#765440;--mark:#a54e33}
@@ -4536,6 +4561,257 @@ function retentionResult(parent,i,key){
   },'plain');
 }
 
+// Read-only projection of completed work. Keep in sync with scripts/measurement.py.
+function measurementAction({latest,delayed,openRules}){
+  if(['withheld','disputed'].includes(latest?.outcome))return 'review';
+  if(openRules||latest?.method==='flawed')return 'repair';
+  if(latest?.reviewResult==='invalid')return 'retry';
+  const event=delayed&&(!latest||delayed.lesson>=latest.lesson)?delayed:latest;
+  if(!event)return 'wait';
+  if(['miss','supported','revisit'].includes(event.outcome))return 'retry';
+  if(event.outcome==='reported')return 'observe';
+  if(event.outcome!=='independent')return 'verify';
+  if(['incomplete','unseen'].includes(event.method)||event.reviewFocus==='transfer')return 'explain';
+  return event.gapDays||event.method==='sound'?'transfer':'explain';
+}
+function learningMeasurement(){
+  const keys=new Set();
+  for(const unit of path.lessons){
+    for(const task of possibleTasks(unit)){
+      if(['choice','answer','practice'].includes(task.kind))keys.add(task.objectiveId);
+    }
+  }
+  const byGoal=new Map();
+  for(const [objectiveId,goal] of mapGoals){
+    if(!keys.has(objectiveId))continue;
+    const prepared=!!goal.recallChecks||objectiveId===path.followUp?.task.objectiveId;
+    byGoal.set(objectiveId,{objectiveId,prepared,first:null,latest:null,pairs:[],delayed:null});
+  }
+  const timing={lessons:0,logged:0,actual:0,planned:0},rows=sessions(path);
+  const scored=e=>['independent','miss'].includes(e.outcome);
+  const measured=new Set(),pending=new Map();
+  function delayed(key,event){
+    const item=byGoal.get(key);
+    if(!item)return;
+    item.delayed=event;
+    if(event.gapDays&&scored(event))measured.add(key);
+  }
+  for(const [i,entry] of log().entries()){
+    if(!entry?.finished)break;
+    const lesson=i+1,unit=path.lessons[i];
+    timing.lessons++;
+    if(entry.actual!=null){
+      timing.logged++;
+      timing.actual+=entry.actual;
+      timing.planned+=rows[i][2];
+    }
+    const before=new Map(),reviews=new Map();
+    const opening=entry.recallOpening||entry.mapOpening||entry.attempts[0].warmup;
+    const steps=resolvedSteps(i);
+    if(!retiredReview(lesson)){
+      for(const r of firstSubmissionReviews(i))reviews.set(r.row.check,r);
+    }
+    function observe(task,a,check,probe=false){
+      const key=task.objectiveId,item=byGoal.get(key);
+      if(!item)return;
+      const event={lesson,check,kind:task.kind};
+      if(probe)event.diagnostic=true;
+      const review=probe?null:reviews.get(check);
+      if(a.ungraded||sourceIssue(task))event.outcome='withheld';
+      else if(entry.mock&&!a.tries.length&&!a.response?.trim())event.outcome='unanswered';
+      else{
+        event.outcome=retentionOutcome(task,a,probe)||'unanswered';
+        if(review){
+          const {result,method,repair}=review.row;
+          event.reviewResult=result;
+          if(review.disputed||review.row.result==='unclear')event.outcome='disputed';
+          else event.method=review.row.method;
+          // Only the reviewed, specific repair link can close an earlier faulty rule.
+          if(!pending.has(key))pending.set(key,new Set());
+          const open=pending.get(key);
+          if(method==='flawed'&&['valid','invalid'].includes(result))open.add(lesson+'/'+check);
+          if(repair&&method==='sound'&&result==='valid'&&!a.hint&&!a.shown&&!a.dialogue&&
+              !a.coach?.probe&&a.tries.length<=1&&(a.beforeCriteria||a.reasoning)?.trim()&&
+              (task.kind==='practice'||event.outcome==='independent')){
+            open.delete(repair.lesson+'/'+repair.check);
+          }
+        }
+      }
+      if(!item.first)item.first=event;
+      item.latest=event;
+      if(task.measure==='before')before.set(key,{event,index:steps.indexOf(task)});
+      if(task.measure==='after'&&before.has(key)){
+        const {event:initial,index}=before.get(key);
+        const pair={lesson,before:initial,after:event,comparable:scored(initial)&&scored(event)};
+        if(opening?.objectiveId===key)Object.assign(pair,{comparable:false,context:'warmup'});
+        if(course.claims&&steps.slice(index+1,steps.indexOf(task)).some((s,j)=>
+          sourceIssue(s)||entry.attempts[index+1+j+(i?1:0)].ungraded))
+          Object.assign(pair,{comparable:false,context:'withheld'});
+        item.pairs.push(pair);
+      }
+    }
+    entry.diagnostic?.attempts.forEach((a,j)=>{
+      if(a.result&&!['new','skip'].includes(a.result))observe(unit.diagnostic.probes[j],a,j+1,true);
+    });
+    const checks=lessonChecks(i);
+    if(entry.mapOpening?.quickCheck&&!entry.attempts[0].skipped){
+      const quick=checks.find(x=>x.opening);
+      if(quick)observe(quick.task,quick.a,0);
+    }
+    for(const row of checks)if(!row.opening)observe(row.task,row.a,row.check);
+  }
+  if(recallGoals.size){
+    for(const skill of retentionReport().items){
+      for(const {lesson,kind,outcome,gapDays,reviewFocus} of skill.checks){
+        const event={lesson,kind,outcome,gapDays};
+        if(reviewFocus)event.reviewFocus=reviewFocus;
+        delayed(skill.objectiveId,event);
+      }
+    }
+  }
+  if(path.followUp){
+    const final=followUpReport();
+    if(final.status==='complete')delayed(final.objectiveId,{lesson:timing.lessons,kind:final.kind,
+      finalReturn:true,gapDays:final.gapDays,outcome:final.outcome});
+  }
+  const items=[...byGoal.values()];
+  for(const item of items){
+    const count=pending.get(item.objectiveId)?.size;
+    if(count)item.openRules=count;
+    item.action=measurementAction(item);
+  }
+  const coverage={objectives:items.length,prepared:items.filter(x=>x.prepared).length,
+    paired:items.filter(x=>x.pairs.length).length,measured:measured.size};
+  return {coverage,timing,items};
+}
+
+// The view reads the same first attempts as the portable tutor report.
+function measurementLabel(parent,task){
+  if(!task.measure)return;
+  const note=add(parent,'p','measure-cue');
+  add(note,'strong','',task.measure==='before'?'Before practice':'After practice');
+  add(note,'span','','Try on your own first. You can still ask for help.');
+}
+
+function measurementPanel(parent){
+  const report=learningMeasurement();
+  if(!report)return;
+  const {items,coverage,timing}=report;
+  if(!items.length&&!timing.lessons)return;
+  const panel=add(parent,'section');
+  panel.id='learning-measurement';
+  add(panel,'h2','','Learning checks');
+  if(items.length){
+    const totals=add(panel,'dl','measure-totals');
+    for(const [label,count] of [['Before and after',coverage.paired],
+      ['Review prepared',coverage.prepared],['Scored after a delay',coverage.measured]]){
+      const slot=add(totals,'div');
+      add(slot,'dt','',label);
+      const value=add(slot,'dd');
+      add(value,'strong','',count);
+      add(value,'span','',' of '+coverage.objectives);
+    }
+  }
+  const time=add(panel,'p','sub measure-time');
+  if(timing.logged){
+    add(time,'strong','',duration(timing.actual)+' logged · '+duration(timing.planned)+' planned');
+    add(time,'span','','You logged time for '+timing.logged+' of '+timing.lessons+' completed '+
+      (timing.lessons===1?'lesson.':'lessons.'));
+  }else time.textContent='Enter your minutes at the end of a lesson to compare them with the plan.';
+  if(!items.length)return;
+
+  const outcomes={independent:'Correct on your own',miss:'First answer missed',supported:'Help used',
+    uncertain:'Uncertain answer',reported:'Self-reported performance',revisit:'Self-check to revisit',
+    skipped:'Skipped',withheld:'Score withheld',unanswered:'No answer',disputed:'Answer under review'};
+  const methods={sound:'Sound reasoning',flawed:'Reasoning needs work',incomplete:'Reasoning incomplete',
+    unseen:'Reasoning not shown'};
+  const next={repair:'Try a case where your earlier rule breaks down. Explain which step needs to change.',
+    explain:'Explain why your answer works and what could change it.',
+    retry:'Revisit the difficult step. Then try a fresh example without help.',
+    transfer:'Apply the same idea in a different situation.',
+    observe:'Show your work or ask someone to observe you doing the task.',
+    verify:'Try a fresh check on your own before looking at the explanation.',
+    review:'Check the question and its evidence with your tutor before relying on this result.',
+    wait:'Finish a lesson that uses this skill to see your first responses.'};
+  function eventRow(box,title,event){
+    const row=add(box,'div','measure-event');
+    add(row,'span','sub',title);
+    const body=add(row,'div');
+    add(body,'strong','',outcomes[event.outcome]);
+    if(event.reviewResult&&event.outcome!=='disputed'&&event.kind==='practice')
+      add(body,'div','',event.reviewResult==='valid'?'Tutor accepted the written response':'Tutor flagged the written response for correction');
+    if(event.method)add(body,'div','','Tutor · '+methods[event.method]);
+    else if(event.outcome==='independent')add(body,'div','sub','Reasoning unverified');
+    const format={choice:'Choice',answer:'Short answer',practice:'Performance'}[event.kind];
+    const focus={transfer:'Changed case',recall:'Familiar task',foundation:'Foundation'}[event.reviewFocus];
+    const where=event.finalReturn?'Final return':'Lesson '+event.lesson;
+    const source=event.diagnostic?'Starting check':event.check===0?'Warm-up':'';
+    const gap=event.gapDays===undefined?'':event.gapDays===null?'Gap unknown':
+      event.gapDays?'After '+retentionDays(event.gapDays):'Under a day';
+    add(body,'div','sub',[gap,where,source,format,focus].filter(Boolean).join(' · '));
+  }
+  function showPair(box,pair){
+    eventRow(box,'Before',pair.before);
+    eventRow(box,'After',pair.after);
+    if(!pair.comparable)add(box,'p','sub',pair.context==='warmup'?
+      'You practiced this skill in the warm-up. The first check came after that practice.':
+      pair.context==='withheld'?'Part of the lesson needs a source check. Compare again after verification.':
+      'These two attempts cannot show a change in independent performance.');
+  }
+  const name=item=>mapGoals.get(item.objectiveId).label;
+  const more=items.length>1;
+  // Default to the most recent comparison. A long course still shows one skill at a time.
+  const recent=item=>Math.max(item.pairs.at(-1)?.lesson||0,item.delayed?.lesson||0);
+  const initial=items.reduce((best,item)=>{
+    if(recent(item)!==recent(best))return recent(item)>recent(best)?item:best;
+    return (item.latest?.lesson||0)>(best.latest?.lesson||0)?item:best;
+  });
+  if(more){
+    const label=add(panel,'label','measure-choose','View a skill');
+    const select=add(label,'select');
+    select.id='measurement-skill';
+    for(const item of items)add(select,'option','',name(item)).value=item.objectiveId;
+    select.value=initial.objectiveId;
+    select.onchange=()=>show(items[select.selectedIndex]);
+  }
+  const display=add(panel,'div','measure-detail');
+  display.setAttribute('aria-live','polite');
+  function show(item){
+    display.replaceChildren();
+    display.dataset.measureId=item.objectiveId;
+    if(!more||name(item).length>32)add(display,'h3','',name(item));
+    const pair=item.pairs.at(-1);
+    if(pair)showPair(display,pair);
+    else if(item.first){
+      eventRow(display,'First record',item.first);
+      add(display,'p','sub','No paired checks yet. The first record may come after teaching.');
+    }else add(display,'p','sub','No completed checks for this skill yet.');
+    const prior=pair?.after||item.first;
+    const latest=item.latest&&(!prior||prior.lesson!==item.latest.lesson||prior.check!==item.latest.check||
+        !!prior.diagnostic!==!!item.latest.diagnostic);
+    // An opening happens before the practice in the same lesson. Keep that order visible.
+    const openingFirst=item.delayed&&!item.delayed.finalReturn&&item.delayed.lesson<=item.latest?.lesson;
+    if(openingFirst)eventRow(display,'Delayed check',item.delayed);
+    if(latest)eventRow(display,'Latest practice',item.latest);
+    if(item.delayed&&!openingFirst)eventRow(display,'Delayed check',item.delayed);
+    if(!item.delayed)add(display,'p','sub',item.prepared?'Waiting for a later check.':'No delayed check prepared for this skill.');
+    if(item.pairs.length>1){
+      const older=details(display,'Earlier comparisons · '+(item.pairs.length-1));
+      for(const previous of item.pairs.slice(0,-1))showPair(older,previous);
+    }
+    if(item.openRules)add(display,'p','sub',item.openRules===1?
+      'One earlier reasoning error still needs a fresh check.':
+      item.openRules+' earlier reasoning errors still need fresh checks.');
+    const action=add(display,'p','measure-next');
+    add(action,'strong','','Next step');
+    add(action,'span','',next[item.action]);
+  }
+  show(initial);
+  const guide=details(panel,'How to read these checks');
+  add(guide,'p','sub','Counts are skills in this path. A pair means you finished both checks. Prepared reviews still need time in your schedule. One scored attempt after a full day counts for that skill, even if you answered incorrectly or skipped a later check.');
+  add(guide,'p','sub','Each check uses your first response. A correct answer alone cannot confirm the reasoning. Gaps use recorded practice in this workbook. Practice elsewhere can change what you remember.');
+}
+
 function validFollowUp(p,state){return !Object.hasOwn(state,'followUp')}
 function followUpMinutes(){return 0}
 // Keep calendar choices out of saved progress. Each original session is a
@@ -5500,13 +5776,24 @@ function usesTeaching(check,source){
 function revisitTeaching(steps,state,index){
   // All navigation paths, including Previous and the lesson rail, pass through lesson().
   const at=state.unlocked,check=steps[at],attempt=state.attempts[at],source=steps[index];
-  if(index>=at||state.mock||attempt.ok||attempt.ungraded||state.attempts[index].ungraded||
-     !usesTeaching(check,source)||sourceIssue(source)||sourceIssue(check))return;
+  if(index>=at||state.mock||!check||!source||attempt.ok||attempt.ungraded||state.attempts[index].ungraded||
+     sourceIssue(source)||sourceIssue(check))return;
+  // A measured pair can use a plain walkthrough without teaching IDs.
+  const paired=check.measure==='after'&&steps.slice(0,index+1).some(
+    s=>s.measure==='before'&&s.objectiveId===check.objectiveId);
+  if(!usesTeaching(check,source)&&!paired)return;
   if(!attempt.hint)attempt.hintAfter=attempt.tries.length;
   attempt.hint=true;
   attempt.revisited=true;
 }
 function learningPrompt(panel,task,attempt,steps,index){
+  if(task.measure){
+    if(task.measure==='after'&&!attempt.ok)add(panel,'p','sub',attempt.revisited?
+      'You revisited an earlier step. The first answer records when you used help.':
+      'Going back to the example before answering counts as help.');
+    if(task.kind!=='practice'&&task.learning?.purpose!=='recall')return reasonField(panel,attempt);
+    return;
+  }
   const apply=task.learning.purpose==='apply';
   const sources=steps.filter((s,i)=>i<index&&usesTeaching(task,s)&&!sourceIssue(s));
   const note=add(panel,'div','learning-note');
@@ -5516,6 +5803,9 @@ function learningPrompt(panel,task,attempt,steps,index){
     'You revisited the example. This attempt includes support.':
     'Returning to the example records help on this attempt.');
   if(!apply||task.kind==='practice')return;
+  return reasonField(panel,attempt);
+}
+function reasonField(panel,attempt){
   const area=add(panel,'div','learning-reason');
   userField(area,attempt,'reasoning','What led you to your answer? · optional',
     'Name the detail that matters and why. Your first explanation is saved for review.');
@@ -6826,7 +7116,9 @@ function tutorPanel(parent,i){
       add(box,'p','','Open the latest completed lesson to request your next review.');
       return;
     }
-    const adapting=nextIndex()>=0&&!log()[i+1];
+    const measured=path.lessons[i+1]?.steps.some(t=>t.measure)&&!log()[i+1];
+    const adapting=nextIndex()>=0&&!log()[i+1]&&!measured;
+    if(measured)add(box,'p','sub','Your next lesson includes a prepared comparison. Your tutor can give feedback while keeping both checks intact.');
     if(adapting&&allMinutes(i+1)>3){
       const minutes=allMinutes(i+1);
       const schedule=details(box,'Less time for the next lesson?');
@@ -7375,6 +7667,7 @@ function lesson(index=log()[current].step,revealing=false){
   }
   const h=add(panel,'h1','',task.title);
   h.style.fontSize='clamp(30px,3.4vw,46px)';
+  if(task.measure&&!result.ungraded&&!sourceIssue(task))measurementLabel(panel,task);
   if(!index)routeSummary(panel,current);
   if(state.shortened){
     if(!index)add(panel,'p','reviewnote','Shorter lesson · '+sessions(path)[current][4]);
@@ -7395,7 +7688,7 @@ function lesson(index=log()[current].step,revealing=false){
   if(task.code)lessonCode(panel,task.code);
   coach?.clarify();
   const predicting=task.coach?.commitFirst&&!result.coach?.options&&!result.ok&&!result.tries.length&&result.selection<0;
-  const lockReason=task.learning&&!predicting&&!result.ungraded&&!sourceIssue(task)?
+  const lockReason=(task.learning||task.measure)&&!predicting&&!result.ungraded&&!sourceIssue(task)?
     learningPrompt(panel,task,result,steps,index):null;
   if(!sourceIssue(task)&&!result.ungraded){
     watchEvidence(panel,task);
@@ -8223,6 +8516,7 @@ function historyPage(){
     tutorPanel(work,latest);
   }
   if(follow&&next!==-1)followUpPanel(work);
+  if(mapGoals.size)measurementPanel(work);
   const notes=add(spread,'div','record-notes');
   skillRecord(notes);
   reviewPanel(notes);

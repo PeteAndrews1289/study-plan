@@ -32,7 +32,7 @@ class StudyCommands(unittest.TestCase):
         for source in (ROOT / "examples/visuals").glob("*.json"):
             shutil.copy2(source, self.repo / "examples/visuals")
         for name in ("drawing", "ang-cyber-board", "python-with-ai", "spanish", "market", "storytelling", "pluto", "ratios",
-                     "mock-exam", "mock-interview", "archive", "press"):
+                     "mock-exam", "mock-interview", "archive", "press", "learning-check"):
             shutil.copy2(ROOT / "examples" / (name + ".json"), self.repo / "examples")
 
     def cli(self, *args, ok=True):

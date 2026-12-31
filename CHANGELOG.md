@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased · Learning measurement
+
+- [Compare first responses in the workbook](docs/workbook-guide.md#measure-learning-in-the-workbook). See before and after checks, delayed recall, changed cases, tutor-reviewed reasoning and logged versus planned time in Progress. Older exercises keep their original meaning.
+- Try [The listening room](examples/learning-check.html), an offline two-visit lesson. The local and portable tutor reports use the same evidence as the learner's view.
+
 ## 1.0.0-alpha.5 · Check the reasoning behind the answer
 
 This prerelease includes the guided reading and practice changes from the alpha.4 candidate. The [human learning and device checks](docs/release-readiness.md) remain open.

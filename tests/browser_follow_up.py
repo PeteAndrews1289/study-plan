@@ -65,7 +65,10 @@ class ReturnBrowserTests(unittest.TestCase):
         self.assertEqual(progress["paths"][0]["log"], self.initial)
         now = self.page.evaluate("new Date().toISOString()")
         with patch("revise_workbook.claim_issues", return_value=claim_issues(course, now[:10])):
-            info = report(course, progress, now=now)["followUp"]
+            summary = report(course, progress, now=now)
+            info = summary["followUp"]
+        if "learningMeasurement" in summary:
+            self.assertEqual(self.page.evaluate("learningMeasurement()"), summary["learningMeasurement"])
         self.assertEqual(self.page.evaluate("followUpReport()"), info)
         if copy:
             file = self.folder / (copy + ".private.html")
@@ -197,6 +200,8 @@ class ReturnBrowserTests(unittest.TestCase):
         self.panel.locator(".choice").first.click()
         self.click("I guessed")
         self.assertEqual(self.saved("choice")["outcome"], "uncertain")
+        self.assertIn("Uncertain answer", self.page.locator("#learning-measurement").inner_text())
+        self.assertEqual(self.page.evaluate("learningMeasurement().coverage.measured"), 0)
 
     def test_performance_has_criteria_and_no_objective_credit(self):
         self.start(kind="practice")
@@ -204,6 +209,8 @@ class ReturnBrowserTests(unittest.TestCase):
         self.panel.locator("textarea").fill("I described the storm and why we went inside.")
         self.click("Submit without help")
         self.assertEqual(self.saved("story")["outcome"], "reported")
+        self.assertIn("Self-reported performance", self.page.locator("#learning-measurement").inner_text())
+        self.assertEqual(self.page.evaluate("learningMeasurement().coverage.measured"), 0)
         self.panel.locator("summary").click()
         self.assertIn("Only you observed it", self.panel.inner_text())
 

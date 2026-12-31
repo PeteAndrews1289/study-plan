@@ -122,6 +122,8 @@ When the learner asks to rehearse under assessment conditions, follow the [mock 
 
 ## Space practice across sessions
 
+When a learner wants to measure change, [prepare matched checks](references/workbook.md#measure-learning-in-a-lesson) for priority objectives inside the lesson budget. Record a first response before instruction, teach, then test a different case. Keep a later application fresh. Read [learning checks](references/tutoring.md#interpret-learning-checks) before adapting. Never invent a starting score from work done after teaching.
+
 When the learner has more than one day, plan [fresh recall checks](references/workbook.md#prepare-spaced-review) for important objectives. Use existing opening minutes. Start from the learner’s actual attempts and elapsed time. Follow the [same timing and evidence rules in chat](references/tutoring.md#check-recall-after-a-delay). Never make up a past result, place a review beyond the deadline or treat a retry as delayed recall.
 
 Use [retention history](references/tutoring.md#read-retention-over-time) to compare the original attempt with delayed first tries. Separate similar problems from changed cases. Aim for a fresh application 3–7 days after practice when the schedule permits. Measure the actual gap. Adapt from the result and keep self-assessment separate.

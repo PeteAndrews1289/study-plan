@@ -79,7 +79,8 @@ class KeyboardAccess(unittest.TestCase):
         home = (ROOT / "site/index.html").as_uri()
         page.goto(home)
         links = page.locator('a[href*="examples/"]').evaluate_all("links => links.map(a => a.href)")
-        self.assertEqual(len(set(links)), 21)
+        self.assertEqual(len(set(links)), 22)
+        self.assertIn((ROOT / "examples/learning-check.html").as_uri(), links)
         for url in set(links):
             self.assertTrue(url.startswith((ROOT / "examples").as_uri() + "/"))
         page.get_by_role("link", name="Make my own course").click()

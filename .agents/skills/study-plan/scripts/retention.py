@@ -17,7 +17,7 @@ def _iso(value):
     return value.isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
-def _first(task, attempt, diagnostic=False):
+def retention_outcome(task, attempt, diagnostic=False):
     if attempt.get("ungraded"):
         return None
     if attempt.get("skipped"):
@@ -40,7 +40,7 @@ def _summary(key, baseline):
 def _append(item, lesson, task, attempt, started, previous):
     number, prior = previous
     days = (started - prior).days if prior and started >= prior else None
-    outcome = _first(task, attempt)
+    outcome = retention_outcome(task, attempt)
     if not outcome:
         return
     event = dict(lesson=lesson, at=_iso(started), kind=task["kind"], outcome=outcome,
@@ -107,7 +107,7 @@ def retention_report(goals, path, log):
                 return
             exposed.add(key)
             if key not in items and finished:
-                outcome = _first(task, attempt, diagnostic)
+                outcome = retention_outcome(task, attempt, diagnostic)
                 if outcome and outcome != "skipped":
                     baseline = dict(lesson=number, at=_iso(finished), kind=task["kind"], outcome=outcome)
                     items[key] = _summary(key, baseline)

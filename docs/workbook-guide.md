@@ -154,6 +154,18 @@ Use the examples below from the download or [open the lesson library](https://pe
 
 To start over, open a fresh copy in a separate browser profile or use a new private workbook. Save an existing copy first. Your backup can contain drafts and the underlying answer key. This mode is for personal rehearsal. It cannot enforce supervised exam conditions or certify readiness.
 
+## Measure learning in the workbook
+
+Open [The listening room](../examples/learning-check.html) offline or run `python study.py start learning-check`. Choose a recording for a fictional exhibition. Allow eight minutes now and six on a later day. Answer in your own words before asking for help. Keep a copy with progress if you switch browsers.
+
+In **Progress → Learning checks**, choose a skill. The workbook keeps the first submitted answer, even if you corrected it. On a prepared comparison you can see how you did before and after the walkthrough. Try explaining the deciding fact before checking each answer. A reviewer can assess that explanation separately. A correct answer on its own leaves reasoning unverified.
+
+Come back after three full days for a different case. Start the second lesson before rereading your notes. Check the recorded gap and whether the next problem required the same decision. The scheduler can prioritize a correction or a prerequisite, so some reviews may wait. The displayed delay starts at the last recorded practice. Work done elsewhere is invisible.
+
+**Review prepared** counts skills with a bank or a final return. **Scored after a delay** counts skills with a scored first answer after at least one full day, including misses. Neither count is a pass rate. Timing compares only finished lessons where you entered actual minutes. A shorter session alone cannot establish that the lesson was more effective.
+
+Earlier courses with objectives can show first and latest observations on a rebuilt copy. Their original work cannot become a pretest retroactively. Ask your tutor to [prepare a comparison](../.agents/skills/study-plan/references/workbook.md#measure-learning-in-a-lesson) in a future lesson. The panel runs offline. No extra service, separate score file or PDF is required.
+
 ## Check what you remember
 
 Use the [neighborhood fair workbook](../examples/ratios.html) from this checkout. Finish the first lesson, then open **Progress → Spaced review**. You’ll see which skill is due, what you did last time and when a new question can appear. Come back later and open your next lesson. The workbook checks the clock again and can replace the usual warm-up with one fresh question. It still counts toward the same six minutes.

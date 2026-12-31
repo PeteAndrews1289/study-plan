@@ -14,6 +14,7 @@ import uuid
 
 from build_workbook import activity_groups, array, positive, require, required_checks, strings, validate
 from diagnostics import validate_lesson_answers
+from measurement_design import preserve_measurements
 from revise_workbook import public_objectives, read_json_element, read_saved
 from tutor_server import _render, atomic_write, book_lock
 
@@ -69,6 +70,7 @@ def bindings(lesson):
 def check_replacement(course, original, replacement):
     require(required_checks(original) <= required_checks(replacement),
             "Keep every required objective and evidence type")
+    preserve_measurements(original, replacement)
     old, new = bindings(original), bindings(replacement)
     claims = {c["id"]: c for c in course["claims"]}
     retired = {key for key, item in claims.items() if item["status"] == "superseded"}

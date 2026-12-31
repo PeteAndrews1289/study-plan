@@ -196,13 +196,24 @@ function usesTeaching(check,source){
 function revisitTeaching(steps,state,index){
   // All navigation paths, including Previous and the lesson rail, pass through lesson().
   const at=state.unlocked,check=steps[at],attempt=state.attempts[at],source=steps[index];
-  if(index>=at||state.mock||attempt.ok||attempt.ungraded||state.attempts[index].ungraded||
-     !usesTeaching(check,source)||sourceIssue(source)||sourceIssue(check))return;
+  if(index>=at||state.mock||!check||!source||attempt.ok||attempt.ungraded||state.attempts[index].ungraded||
+     sourceIssue(source)||sourceIssue(check))return;
+  // A measured pair can use a plain walkthrough without teaching IDs.
+  const paired=check.measure==='after'&&steps.slice(0,index+1).some(
+    s=>s.measure==='before'&&s.objectiveId===check.objectiveId);
+  if(!usesTeaching(check,source)&&!paired)return;
   if(!attempt.hint)attempt.hintAfter=attempt.tries.length;
   attempt.hint=true;
   attempt.revisited=true;
 }
 function learningPrompt(panel,task,attempt,steps,index){
+  if(task.measure){
+    if(task.measure==='after'&&!attempt.ok)add(panel,'p','sub',attempt.revisited?
+      'You revisited an earlier step. The first answer records when you used help.':
+      'Going back to the example before answering counts as help.');
+    if(task.kind!=='practice'&&task.learning?.purpose!=='recall')return reasonField(panel,attempt);
+    return;
+  }
   const apply=task.learning.purpose==='apply';
   const sources=steps.filter((s,i)=>i<index&&usesTeaching(task,s)&&!sourceIssue(s));
   const note=add(panel,'div','learning-note');
@@ -212,6 +223,9 @@ function learningPrompt(panel,task,attempt,steps,index){
     'You revisited the example. This attempt includes support.':
     'Returning to the example records help on this attempt.');
   if(!apply||task.kind==='practice')return;
+  return reasonField(panel,attempt);
+}
+function reasonField(panel,attempt){
   const area=add(panel,'div','learning-reason');
   userField(area,attempt,'reasoning','What led you to your answer? · optional',
     'Name the detail that matters and why. Your first explanation is saved for review.');

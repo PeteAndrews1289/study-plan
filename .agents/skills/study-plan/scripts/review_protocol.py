@@ -191,6 +191,7 @@ def instructions(info):
     # Chat tutors can use the whole guide. Keep single-review requests focused
     # on available evidence and leave room for learner work in smaller contexts.
     features = {"Use the knowledge map": "knowledgeMap",
+                "Interpret learning checks": "learningMeasurement",
                 "Check recall after a delay": "spacedReview",
                 "Read retention over time": "retention",
                 "Choose what to defer": "replan",
@@ -406,6 +407,23 @@ self-assessment cannot establish independent recall. If a check becomes due at l
 start, the workbook can use it in the existing opening. Do not add a separate exercise,
 predict the hidden prompt or disclose an answer. Only openingRecall asks you to reserve
 time for a specific delayed check.
+"""
+    if "nextMeasurement" in info:
+        prompt += """
+The next lesson contains a protected comparison. Return feedback only. Keep its
+unseen tasks private and do not rehearse a solution in the feedback.
+"""
+    if "learningMeasurement" in info:
+        prompt += """
+Use learningMeasurement for the active path. first and latest are observed work,
+not an assumed pretest. Only pairs compare checks on either side of instruction.
+comparable covers answer outcomes alone. Keep the reviewed method separate.
+Never claim teaching caused a change. A cold miss still matters after practice.
+Use action to guide the next eligible exercise within the existing budget. Verify
+disputes before grading, repair faulty reasoning with a contrasting example and
+ask for evidence on self-checks. Respect feedback preferences and reserved openings.
+Compare timing.actual with timing.planned only for logged lessons. Other times
+are unknown. Prepared reviews are opportunities, never results.
 """
     if "retention" in info:
         prompt += """
