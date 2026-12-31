@@ -38,6 +38,30 @@ def reviews(course):
 
 
 class QuestionReview(unittest.TestCase):
+    def test_inspect_only_the_matching_session_preview_during_build_and_revision(self):
+        import contextlib
+        import io
+        from question_review import check_build
+        course = draft()
+        path = course["paths"][0]
+        lesson = path["lessons"][1]
+        lesson["steps"][0]["answers"] = ["orchard pathway"]
+        rows = [row for group in path["groups"] for row in group["sessions"]]
+        clue = "Follow the orchard pathway."
+        rows[0][4] = rows[1][5] = clue
+
+        def warnings(fn):
+            with contextlib.redirect_stderr(io.StringIO()) as capture:
+                fn()
+            return capture.getvalue()
+
+        self.assertNotIn("answer-copy", warnings(lambda: check_build(course)))
+        rows[1][4] = clue
+        for report in (warnings(lambda: check_build(course)),
+                       warnings(lambda: validate_lesson_answers(lesson, 2, preview=rows[1][3:5]))):
+            self.assertIn("answer-copy", report)
+            self.assertNotIn("orchard", report)
+
     def test_synonym_must_pass_and_negation_must_fail_before_the_key_is_approved(self):
         course = draft()
         task = course["paths"][0]["lessons"][1]["steps"][0]

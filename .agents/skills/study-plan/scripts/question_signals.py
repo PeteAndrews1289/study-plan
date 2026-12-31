@@ -137,12 +137,25 @@ def _options(choices, prompt, hint, examples):
         )
 
 
-def signals(task, *, earlier_example=None, sources=()):
+def _answer_in_preview(answers, passages):
+    """Flag a whole substantial prose answer. A reading task can legitimately quote it."""
+    text = [_display(p).casefold() for p in passages if p]
+    for answer in answers:
+        body = _display(answer).casefold()
+        if not _prose(body) or sum(c.isalpha() for c in body) < 8:
+            continue
+        pattern = re.compile(r"(?<!\w)" + re.escape(body) + r"(?!\w)")
+        if any(pattern.search(p) for p in text):
+            return True
+    return False
+
+
+def signals(task, *, earlier_example=None, sources=(), preview=()):
     """Return (code, message) pairs about visible patterns, never correctness."""
     notes = []
     prompt = _display(task["prompt"]).casefold()
     hint = _display(task.get("hint") or "").casefold()
-    previews = (earlier_example, *_previews(task),
+    previews = (*preview, task.get("label"), earlier_example, *_previews(task),
                 *(passage for source in sources for passage in _teaching(source)))
     if "caseUpdate" in task:
         update = task["caseUpdate"]
@@ -187,4 +200,8 @@ def signals(task, *, earlier_example=None, sources=()):
     if hint and hint in copied:
         notes.append(("hint-echo", "The hint repeats a question or response. "
                       "Give a useful cue without supplying an answer."))
+    if (task["kind"] == "answer" and isinstance(answers, list) and not task.get("code")
+            and _answer_in_preview(answers, (*previews, hint if hint not in copied else None))):
+        notes.append(("answer-copy", "A response appears in a preview, explanation or hint. "
+                      "Check for a giveaway unless finding that phrase is the task."))
     return notes

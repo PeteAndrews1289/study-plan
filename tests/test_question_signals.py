@@ -22,6 +22,25 @@ def codes(item):
 
 
 class QuestionSignals(unittest.TestCase):
+    def test_preview_and_hint_can_disclose_a_response_without_repeating_the_entire_hint(self):
+        task = dict(kind="answer", prompt="Quelle voie est ouverte ?", answers=["voie centrale"],
+                    hint="Comparez les panneaux.", success="Exact.", retry="Vérifiez les panneaux.")
+        clue = "Le panneau indique la voie centrale."
+        for data in (dict(title=clue), dict(label=clue), dict(hint=clue)):
+            notes = signals(dict(task, **data))
+            self.assertEqual([code for code, _ in notes], ["answer-copy"])
+            self.assertNotIn("centrale", repr(notes))
+        self.assertEqual(signals(dict(task, success=clue)), [])
+        self.assertEqual(signals(dict(task, answers=["1", "US", "B"], title="Plan B")), [])
+        self.assertEqual(signals(dict(task, answers=["determination"], hint="Try redetermination.")), [])
+
+    def test_choice_in_lesson_preview_is_independent_of_key(self):
+        item = choice(["The garden gate", "The service lift", "The river path"])
+        preview = ("A walk", "Try the garden gate first.")
+        notes = signals(item, preview=preview)
+        self.assertEqual([code for code, _ in notes], ["option-copy"])
+        self.assertEqual(notes, signals(dict(item, correct=2), preview=preview))
+
     def test_highly_detailed_outlier_independent_of_key(self):
         item = choice(["A transfer", "A receipt", "A balance that includes the deposit and pending charges."])
         original = deepcopy(item)

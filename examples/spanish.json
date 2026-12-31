@@ -137,7 +137,7 @@
               "prompt": "Un té means a tea. Finish “Un té, ___” with the two Spanish words for “please.” Type only the missing phrase.",
               "field": "Missing phrase",
               "answers": ["por favor", "Por favor", "por favor.", "Por favor.", "POR FAVOR", "POR FAVOR."],
-              "hint": "The first word is por. The second looks like the English word favor.",
+              "hint": "Think of the short phrase you add while asking for something, before the server hands it over.",
               "errors": [
                 ["gracias", "Gracias means thank you. Here you’re making a request. Try the two words for please."],
                 ["porfavor", "You have the sounds. Leave a space between the two words."]
@@ -227,7 +227,7 @@
               "prompt": "You want to take your tea with you. The server asks “¿Para aquí o para llevar?” Type the two words from the question that express your choice.",
               "field": "Your reply",
               "answers": ["Para llevar", "para llevar", "Para llevar.", "para llevar.", "PARA LLEVAR", "PARA LLEVAR.", "Para llevar, por favor.", "Para llevar, por favor", "para llevar, por favor.", "para llevar, por favor"],
-              "hint": "The second option in the question is the phrase for taking your order away.",
+              "hint": "Aquí means here. Picture where you want to drink your tea.",
               "errors": [
                 ["Para aquí", "That means for here. You need to leave with the tea. Try the other option."],
                 ["para aquí", "Aquí means here. You need to leave with the tea. Try the other option."],

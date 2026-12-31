@@ -127,7 +127,7 @@ def _check_answer_field(task, location):
             _check_error_keys(task)
 
 
-def validate_lesson_answers(lesson, number, previous=None):
+def validate_lesson_answers(lesson, number, previous=None, *, preview=()):
     """Preserve an existing task carried over unchanged from an older workbook."""
     prefix = f"Lesson {number}"
     old = dict(lesson_items(previous, prefix)) if previous else {}
@@ -135,7 +135,7 @@ def validate_lesson_answers(lesson, number, previous=None):
     for location, task in entries:
         if old.get(location) != task:
             _check_answer_field(task, location)
-    show_advisories(findings(entries))
+    show_advisories(findings(entries, previews={prefix: preview}))
 
 
 def validate_answer_fields(course):

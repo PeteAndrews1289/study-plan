@@ -118,14 +118,16 @@ def _with_teaching(entries):
         yield location, task, sources
 
 
-def findings(entries):
+def findings(entries, *, previews=None):
     """Report possible giveaways without including the questions or the key."""
     notes = []
     seen = {}
     positions = {}
     for location, task, sources in _with_teaching(entries):
         earlier = (source for key, source in sources.items() if key != location)
-        for code, message in signals(task, sources=earlier):
+        unit = location.partition(".diagnostic.")[0].partition(".steps[")[0]
+        preview = previews.get(unit, ()) if previews else ()
+        for code, message in signals(task, sources=earlier, preview=preview):
             notes.append((location, code, message))
         if task["kind"] not in CHECKS:
             continue
@@ -454,7 +456,13 @@ def check_build(course, review_path=None, *, quiet=False):
         review = json.loads(_private(review_path).read_text(encoding="utf-8-sig"))
         reviewer, score = verify(course, review)
     entries = list(items(course))
-    notes = findings(entries)
+    # The session preview shows title and activity. The target is shown after completion.
+    previews = {}
+    for i, path in enumerate(course["paths"]):
+        sessions = (row for group in path["groups"] for row in group["sessions"])
+        for j, session in enumerate(sessions):
+            previews[f"paths[{i}].lessons[{j}]"] = session[3:5]
+    notes = findings(entries, previews=previews)
     notes.extend(teaching_gaps(course))
     notes.extend(transfer_templates(course))
     status = f"review recorded ({reviewer})" if reviewer else "automated checks only"

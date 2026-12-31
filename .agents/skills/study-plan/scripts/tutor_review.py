@@ -4,6 +4,7 @@ The process never calls a model. The host skill reads the report, teaches the
 learner and supplies the new content. No browser session or API key is needed.
 """
 import argparse
+from collections import Counter
 from copy import deepcopy
 import hashlib
 import json
@@ -388,6 +389,54 @@ def require_fresh_opening(info, lesson, opening):
             "Write a fresh opening instead of copying a scheduled task or answer")
 
 
+def _exercise(task):
+    """Compare actual stimuli. Preserve case, punctuation and code indentation."""
+    change = task.get("caseUpdate", {})
+    choices = tuple(sorted(task["choices"])) if task["kind"] == "choice" else ()
+    return (task["kind"], task["prompt"].strip(), task.get("code"), choices,
+            change.get("prompt"), change.get("evidence"))
+
+
+def require_fresh_checks(info, path, state, replacement, mode):
+    """Check only new assessments on the active route, after the opening is selected."""
+    seen = set()
+    for row in info["history"]:
+        if "mock" in row:
+            continue
+        index = row["number"] - 1
+        steps = resolved_steps(path["lessons"][index], state["log"][index])
+        checks = (step for step in steps if step["kind"] in CHECKS)
+        for task, result in zip(checks, row["checks"]):
+            if not result.get("ungraded") and (result["checked"] or result["solution"]):
+                seen.add(_exercise(task))
+        for probe in row.get("diagnostic", {}).get("probes", []):
+            if probe["result"] == "correct":
+                seen.add(_exercise(probe["task"]))
+
+    # Workbook validation separately protects the private recall and prerequisite
+    # banks. Here the generated opening may just be an unused fallback.
+    opening = None if "openingRecall" in info or "openingProbe" in info else replacement[mode].strip()
+    scheduled = Counter((task.get("objectiveId"), _exercise(task))
+                        for task in info["nextLesson"]["steps"] if task["kind"] in CHECKS)
+    for n, task in enumerate(replacement["steps"], 1):
+        if task["kind"] not in CHECKS:
+            continue
+        key = _exercise(task)
+        # An existing exercise can be retitled or retimed. Consume it only
+        # once so the tutor cannot insert a second copy of the same task.
+        target = (task.get("objectiveId"), key)
+        carried = scheduled[target] > 0
+        if carried:
+            scheduled[target] -= 1
+        if not (task.get("claimIds") or "rehearsal" in task or "teaching" in task
+                or task.get("learning", {}).get("purpose") == "recall"):
+            copies_opening = task["prompt"].strip() == opening and not (task.get("code") or "caseUpdate" in task)
+            unchanged = carried and opening == info["nextLesson"].get(mode)
+            require((carried or key not in seen) and (unchanged or not copies_opening),
+                    f"Step {n} needs a fresh check. Change the decision or evidence before trying again.")
+        seen.add(key)
+
+
 def revised_page(page, response, *, expected=None):
     course, progress = read_book(page)
     require(expected is None or expected.accepts(course, progress),
@@ -452,7 +501,8 @@ def revised_page(page, response, *, expected=None):
             reject_source_edits(change)
         replacement = deepcopy(change["lesson"])
         state = progress["paths"][progress["active"]]
-        upcoming = effective_path(path, state)["lessons"][number]
+        scheduled = effective_path(path, state)
+        upcoming = scheduled["lessons"][number]
         guard_replacement(upcoming, replacement, course.get("objectives", ()), context=info)
         # Compare the proposed opening against the private original locally.
         info = dict(info, nextLesson=upcoming)
@@ -567,7 +617,8 @@ def revised_page(page, response, *, expected=None):
     updated = render(course).replace(marker + "null</script>", marker + data + "</script>", 1)
     read_saved(updated)
     if change:
-        validate_lesson_answers(replacement, number + 1, previous=upcoming)
+        validate_lesson_answers(replacement, number + 1, previous=upcoming, preview=summary[:2])
+        require_fresh_checks(info, scheduled, state, replacement, mode)
     return updated
 
 
