@@ -116,17 +116,17 @@ def review_record(name, rows, decision):
     return dict(criterion=criterion, evidence=packet["evidence"], outcome=outcome)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("batch", type=int, choices=range(1, len(BATCHES) + 1))
+def run_trial(description, batches, build_histories):
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("batch", type=int, choices=range(1, len(batches) + 1))
     parser.add_argument("--reply", type=Path)
     parser.add_argument("--details", action="store_true",
                         help="Show the evidence, grading criterion and delivered work in JSON for local review.")
     args = parser.parse_args()
     if args.details and not args.reply:
         parser.error("--details requires --reply. Never send the grading guide to the tutor.")
-    rows = histories()
-    group = BATCHES[args.batch - 1]
+    rows = build_histories()
+    group = batches[args.batch - 1]
     if not args.reply:
         print(export(group, rows))
         return
@@ -157,6 +157,10 @@ def main():
                 print(name, result["action"], result["reason"], result.get("opening", "feedback only"))
     if failed:
         raise SystemExit(1)
+
+
+def main():
+    run_trial(__doc__, BATCHES, histories)
 
 
 if __name__ == "__main__":
