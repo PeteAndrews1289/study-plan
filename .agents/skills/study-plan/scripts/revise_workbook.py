@@ -7,6 +7,7 @@ import json
 import uuid
 from pathlib import Path
 
+from adaptive_feedback import validate_saved_move
 from answer_review import validate_rows
 from build_workbook import CHECKS, array, render, require, required_checks, validate
 from confidence import add_event
@@ -157,14 +158,22 @@ def read_saved(page):
         for i, entry in enumerate(state["log"]):
             if entry is None:
                 continue
+            if "feedbackPreference" in entry:
+                require(entry["feedbackPreference"] in ("direct", "brief"),
+                        "Choose direct or brief feedback or leave the preference empty")
             require(i == 0 or (state["log"][i-1] or {}).get("finished"),
                     "Lesson sequence is inconsistent")
             unit = path["lessons"][i]
             validate_diagnostic(unit, entry)
             steps = resolved_steps(unit, entry)
-            if "answerReviews" in unit.get("tutor", {}):
+            tutor = unit.get("tutor", {})
+            if "answerReviews" in tutor or "feedbackMove" in tutor:
                 require(entry.get("finished"), "Only a completed lesson can have answer reviews")
-                validate_rows([task for task in steps if task["kind"] in CHECKS], unit["tutor"]["answerReviews"])
+                tasks = [task for task in steps if task["kind"] in CHECKS]
+                if "answerReviews" in tutor:
+                    validate_rows(tasks, tutor["answerReviews"])
+                if "feedbackMove" in tutor:
+                    validate_saved_move(tasks, tutor)
             expected = len(steps) + int(i != 0)
             require(len(entry["attempts"]) == expected and
                     0 <= entry["step"] <= entry["unlocked"] < expected,

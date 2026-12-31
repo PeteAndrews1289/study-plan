@@ -220,7 +220,7 @@ and why, verify = a fresh check. Include one to three skill observations with di
 names, evidence and a probe. Mark an unaided demonstration independent, assisted work supported,
 self-assessment reported, and insufficient evidence unknown. Do not grade unstarted work.
 An edit alone does not establish a correction. Only the learner can tell you which method they
-used. If the method matters, ask. Describe what happened on this task. One success
+used. Follow the feedback decision below. Describe what happened on this task. One success
 cannot establish mastery. Honor a request to leave an old mistake behind in every
 learner-facing field, including skills.evidence. Use the most recent relevant attempt.
 Keep verification criteria free of solutions, including the answers to warm-ups.
@@ -241,9 +241,38 @@ or the work shows no method. Give one decisive explanation (at most 480 characte
 For invalid, basis must quote an exact continuous phrase (at most 240 characters) from
 the prompt, code, choices or caseUpdate prompt/evidence that rules out the answer. Otherwise use
 a relevant quote or "". Never quote a key as a requirement. If no rule excludes a valid
-alternative, accept it. Resolve real ambiguity with one question. Use these findings to
+alternative, accept it. Clarify real ambiguity. Use these findings to
 choose a fresh check. If the latest check for an objective is ambiguous, contradicts the
 key or shows flawed or incomplete reasoning, set its skill status to unknown. Do not change scores.
+"""
+    if info.get("feedbackGuide"):
+        prompt += """
+feedbackGuide lists eligible check numbers, not decisions. Local code selects ONE move.
+For flawed or incomplete methods include methodQuote, an exact continuous phrase from the
+indicated first reasoning or locked writing (1-160 characters). Never invent a flaw. Use
+unseen if no method is visible. Otherwise omit methodQuote or leave it empty.
+Use latest. Address direct requests first. Brief means concise, no extra question or challenge.
+Explain flawed reasoning, then invalid results (locate a slip if the method is sound).
+For incomplete reasoning, explain the missing link unless the check is in question and has
+a useful safe quote. For that case put ONE short, answer-free question containing methodQuote
+verbatim in next.review. End with a single ? (or local equivalent) as the LAST character.
+No instructions after the question. Leave the link unresolved in
+the feedback and answer review. Never echo instructions or private details from a quote.
+For multiple gaps teach the most important one, breaking ties by later check. Clarify
+ambiguous items and key disputes without diagnosing learner error. recheck flags an earlier
+flawed rule. A bare success leaves it open. Use a short contrast until a different unaided
+sound result resolves it (eligible checks in contrast). support means assisted. Do not
+repeat an answered question. Read the learner's request in context. Answer a request
+for help directly and respect requests for specific practice.
+Only use a challenge if complete, ALL latest results valid with sound methods and no dispute,
+and challenge lists a check. Use its last check. Change one constraint in next.advance.
+Otherwise move on normally when no gap remains. Avoid claims of mastery.
+Teach any needed explanation in feedback.focus. Match plan and lesson to the actual move.
+Use verify as a success criterion. Never repeat a warm-up in feedback or add extra time.
+Keep any reserved opening. With provisional stretch still return the required advance mode
+and matching advance probe. Unless challenge qualifies, the workbook selects next.review
+instead. Write that as a fresh ordinary continuation, explanation practice or the one
+question above. Keep the rest of the lesson suitable even if the challenge is skipped.
 """
     if info.get("replan"):
         prompt += """
@@ -469,6 +498,13 @@ a cue, place a short cue in the opening before that check. Never make a final hi
 only opportunity to learn the method.
 Preserve the lesson's scheduled checks and count this probe only as the opening.
 """
+        if info.get("feedbackGuide", {}).get("question"):
+            prompt += """
+If you chose a Socratic question, the whole review opening is just that question, up to
+360 characters. End immediately at the question mark. When adaptation.mode is review,
+use that exact question as the matching skills probe too. For a performance ask for one
+concrete line or action in the question itself. Never append a separate instruction.
+"""
     elif info.get("requiredMode") == "review":
         prompt += """
 Use review mode. Check the latest self_rating and pace. For a request for another try,
@@ -628,7 +664,7 @@ def normalize(info, data):
     return response
 
 
-def _response_schema(info):
+def _response_schema(info, *, accept_legacy=False):
     shape = schema("nextLesson" in info, info.get("objectives", ()), info.get("claims", ()),
                    info.get("adaptation"), info.get("requiredMode"), info.get("openingCorrection"),
                    info.get("openingGap"), info.get("teachingPlan"))
@@ -639,8 +675,13 @@ def _response_schema(info):
         text = {"type": "string"}
         finding = obj(check=dict(type="integer", enum=[t["check"] for t in targets]),
                       result=enum(*RESULTS), method=enum(*METHODS), basis=text, explanation=text)
+        if any(t["methodAvailable"] for t in targets):
+            finding = {"anyOf": [obj(**finding["properties"], methodQuote=text), finding]}
         reviewed = obj(**plain["properties"], answerReviews=array(finding))
-        fields["feedback"] = reviewed if needs_findings(targets) else {"anyOf": [reviewed, plain]}
+        # Ask every new reviewer for the evidence needed to choose a move. Keep
+        # accepting old packets where the original four fields were sufficient.
+        fields["feedback"] = ({"anyOf": [reviewed, plain]} if accept_legacy and not needs_findings(targets)
+                              else reviewed)
     return shape
 
 
@@ -705,7 +746,7 @@ def decode_response(info, raw, *, request_id=None):
                 raise ValueError("The question does not match the requested schema")
             validate_reply(info["socratic"], draft)
             return draft
-        if not _matches(draft, _response_schema(info)):
+        if not _matches(draft, _response_schema(info, accept_legacy=True)):
             raise ValueError("The response does not match the requested review schema")
         validate_findings(info, draft["feedback"])
         # Only the local compiler can check every reachable visual state.

@@ -9,8 +9,9 @@ import hashlib
 import json
 from pathlib import Path
 
+from adaptive_feedback import check_question, choose_feedback, feedback_guide, pending_objectives
 from answer_review import review_targets, uncertain_objectives, validate_findings
-from build_workbook import activity_groups, require, required_checks, strings, render, teaching_strings
+from build_workbook import CHECKS, activity_groups, require, required_checks, strings, render, teaching_strings
 from confidence import recommend
 from diagnostics import resolved_steps, validate_lesson_answers
 from learner_profile import inactive_corrections, withdrawn_reviews
@@ -165,7 +166,8 @@ def evidence(course, progress):
         number = record["number"]
         unit = path["lessons"][number - 1]
         entry = state["log"][number - 1]
-        record["learner"] = {k: entry[k] for k in ("work", "question", "pace") if entry.get(k)}
+        record["learner"] = {k: entry[k] for k in ("work", "question", "pace", "feedbackPreference")
+                             if entry.get(k)}
         if "beforeRubric" in entry:
             record["firstExplanation"] = entry["beforeRubric"]
         if unit.get("tutor") and number not in hidden:
@@ -185,6 +187,8 @@ def evidence(course, progress):
                         review["historical"] = True
                     item.update(status="unknown", ungraded=True, claimIssues=previous[key]["claimIssues"])
                 skills[key] = dict(item, lesson=number)
+            if review.get("historical"):
+                review.pop("feedbackMove", None)
         latest = number
     history.update(profile=state.get("profile", {}), skills=list(skills.values()),
                    facts=course["facts"], subject=course.get("subject"), project=path["name"],
@@ -273,6 +277,12 @@ def evidence(course, progress):
                         history["requiredMode"] = "review"
             else:
                 history["replan"] = "Too little time remains for all required checks after reserving later sessions."
+        if not reviewed:
+            def previous_tasks(record):
+                i = record["number"] - 1
+                steps = resolved_steps(path["lessons"][i], state["log"][i])
+                return [step for step in steps if step["kind"] in CHECKS]
+            history["feedbackGuide"] = feedback_guide(history, previous_tasks)
     # Exclude routine navigation and status updates. Any learner edits invalidate a draft.
     relevant = [course, active, state["log"], state.get("profile", {})]
     # Bind replies to the export locally without disclosing its ID to a tutor.
@@ -428,16 +438,18 @@ def revised_page(page, response, *, expected=None):
     require(set(feedback) <= {"observed", "focus", "plan", "verify", "answerReviews"},
             "Unexpected feedback key")
     validate_findings(info, feedback)
+    move = choose_feedback(info, feedback)
     path = course["paths"][progress["active"]]
     require(not path["lessons"][number-1].get("tutor"), "This lesson was already reviewed")
     skills = None
     if "skills" in response or "objectives" in info:
         skills = observations(info, response.get("skills"))
-        uncertain = uncertain_objectives(info, feedback)
+        uncertain = uncertain_objectives(info, feedback) | pending_objectives(info, feedback)
         for skill in skills:
             if skill.get("objectiveId") in uncertain:
                 skill["status"] = "unknown"
     change = response.get("next")
+    adaptation = info.get("adaptation")
     if "nextLesson" in info:
         require(isinstance(change, dict), "Provide the full next lesson and a summary")
         if "claims" in course:
@@ -450,6 +462,31 @@ def revised_page(page, response, *, expected=None):
         info = dict(info, nextLesson=upcoming)
         if "adaptation" in info:
             validate_opening(info, response, skills, replacement)
+        if move:
+            # A confidence recommendation predates the review of the actual reasoning.
+            # Keep the two generated alternatives and select only an eligible one.
+            action = move["action"]
+            if adaptation and adaptation["action"] == "stretch" and action != "challenge":
+                mode = "review"
+                adaptation = None
+            elif action == "challenge":
+                mode = "advance"
+            elif action in ("question", "explain"):
+                mode = "review"
+            if action in ("question", "challenge") or (mode != response["mode"]):
+                strings(replacement, mode)
+                opening = replacement[mode]
+                require_fresh_opening(info, replacement, opening)
+                if action == "question":
+                    check_question(info, feedback, move, opening)
+                key = move.get("objectiveId") or info.get("adaptation", {}).get("objectiveId")
+                for skill in skills or ():
+                    if key and skill.get("objectiveId") == key:
+                        skill["probe"] = opening
+            if adaptation and (move["reason"] == "item" or
+                               adaptation["objectiveId"] in uncertain_objectives(info, feedback)):
+                # A provisional key mismatch or a correct guess is not a diagnosis.
+                adaptation = None
         if "openingProbe" in info:
             probe = info["openingProbe"]
             require(replacement.get("review") == probe["prompt"]
@@ -482,9 +519,15 @@ def revised_page(page, response, *, expected=None):
         replace_unit(path, state, number, replacement)
     else:
         require(change is None, "No unstarted immediate next lesson. Return feedback only")
-    path["lessons"][number-1]["tutor"] = dict(feedback, mode=mode, adapted=bool(change))
-    if "adaptation" in info:
-        path["lessons"][number-1]["tutor"]["adaptation"] = info["adaptation"]
+    tutor = path["lessons"][number-1]["tutor"] = dict(feedback, mode=mode, adapted=bool(change))
+    if move:
+        tutor["feedbackMove"] = move
+        # Keep the original writing in the attempt. Never persist an extra quote in history.
+        if "answerReviews" in feedback:
+            tutor["answerReviews"] = [{k: v for k, v in row.items() if k != "methodQuote"}
+                                      for row in feedback["answerReviews"]]
+    if adaptation:
+        tutor["adaptation"] = adaptation
     if gap:
         path["lessons"][number-1]["tutor"]["prerequisite"] = gap
     if teaching:

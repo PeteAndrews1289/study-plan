@@ -102,6 +102,10 @@ python -B scripts/tutor_review.py "/workspace/.private/garden.private.html"
 
 ### Review the first submission
 
+Follow [the feedback decision](tutoring.md#choose-the-feedback-move). The report’s `feedbackGuide` lists eligible check numbers in `latest`, `question` and `challenge`. It also identifies assistance, unresolved earlier reasoning (`recheck`), coverage (`complete`) and this lesson’s preference. For a flawed or incomplete method, include `methodQuote` in the answer review when safe, using up to 160 exact characters of the first explanation or locked response. Leave it empty if there is no suitable phrase.
+
+The workbook derives `feedbackMove` locally. Never send that field. Put one eligible question containing the exact phrase in `next.lesson.review`. Put an eligible challenge in `next.lesson.advance`. Preserve reserved openings. A provisional `stretch` still requires the advance probe on the wire. If the evidence rules out a challenge, the workbook uses the review alternative. Keep both alternatives fresh and the plan consistent with the selected move. Put explanations in `feedback.focus` and state a success criterion in `verify`. Feedback-only reviews leave the next lesson alone.
+
 Read the latest completed lesson’s `checks` using the one-based `check` in each target. These numbers exclude the opening, reading and reflection. Use the indicated `source` in that check. Only the original `attempts[0]`, the work locked in `beforeCriteria`, or a submitted mock’s `response` counts here. For prepared answers, use `beforeFeedback` or `learning.beforeFeedback` for reasoning. Follow [the grading guide](tutoring.md#evaluate-an-answer-fairly) in every subject.
 
 ```json

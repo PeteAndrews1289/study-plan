@@ -1,4 +1,5 @@
 """Keep a tutor's judgment of the first submission separate from mechanical scores."""
+from adaptive_feedback import first_reason
 from build_workbook import CHECKS, require
 from diagnostics import matches_answer
 from question_review import visible
@@ -61,6 +62,12 @@ def validate_findings(info, feedback):
                 "Use each requested answer review check in order")
         require(target["methodAvailable"] or row.get("method") == "unseen",
                 "Do not infer a method from the answer alone")
+        if row.get("methodQuote"):
+            item = info["history"][-1]["checks"][row["check"] - 1]
+            reason = item["response"] if target["source"] == "response" else first_reason(item)
+            quote = row["methodQuote"]
+            require(visible(quote) and len(quote) <= 160 and quote in reason and row.get("method") != "unseen",
+                    "Quote a short exact phrase from the learner's first explanation")
     validate_rows(tasks, rows)
 
 
@@ -69,7 +76,9 @@ def validate_rows(tasks, rows):
     require(isinstance(rows, list) and rows, "Expected first submission reviews")
     previous = 0
     for row in rows:
-        require(isinstance(row, dict) and set(row) == {"check", "result", "method", "basis", "explanation"}
+        require(isinstance(row, dict) and set(row) - {"methodQuote"} ==
+                {"check", "result", "method", "basis", "explanation"}
+                and isinstance(row.get("methodQuote", ""), str)
                 and type(row["check"]) is int and previous < row["check"] <= len(tasks),
                 "Invalid saved answer review check")
         previous = row["check"]
