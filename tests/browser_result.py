@@ -13,6 +13,7 @@ from test_teaching_review import ROOT
 from build_workbook import render
 from learner_cases import cases
 from answer_cases import sample
+from feedback_cases import reviewed as feedback_review
 from test_answer_review import draft as answer_draft
 from tutor_review import evidence, revised_page
 from review_protocol import decode_response
@@ -56,7 +57,7 @@ class ResultBrowserTests(unittest.TestCase):
             if width >= 390:
                 self.assertLessEqual(box["y"] + box["height"], 844)
 
-    def retry(self):
+    def open_reflection(self):
         page = self.page
         course = json.loads((ROOT / "examples/ratios.json").read_text(encoding="utf-8"))
         self.book.write_text(render(course), encoding="utf-8")
@@ -69,8 +70,63 @@ class ResultBrowserTests(unittest.TestCase):
             self.action("Check answer").click()
         self.action("Continue").click()
         page.fill(".panel textarea", "I compared the cost of one wristband.")
-        self.action("Compare my reasoning").click()
-        self.action("I can explain it").click()
+
+    def saved_log(self):
+        with self.page.expect_download() as download:
+            self.page.locator("#backup").click()
+        _, progress = read_saved(download.value.path().read_text(encoding="utf-8"))
+        return progress["paths"][0]["log"]
+
+    def test_feedback_choice_survives_reload_and_auto_removes_the_preference(self):
+        self.open_reflection()
+        p = self.page
+        summary = p.locator(".feedback-choice summary")
+        summary.click()
+        choice = p.get_by_role("combobox", name="Feedback for this lesson")
+        self.assertEqual(choice.input_value(), "")
+        for value in ("direct", "brief", ""):
+            with self.subTest(value=value):
+                choice.select_option(value)
+                p.reload()
+                summary.click()
+                self.assertEqual(choice.input_value(), value)
+                entry = self.saved_log()[0]
+                if value:
+                    self.assertEqual(entry["feedbackPreference"], value)
+                else:
+                    self.assertNotIn("feedbackPreference", entry)
+
+    def check_optional_warmup(self, action, mode):
+        p = self.page
+        html = feedback_review(action)
+        lessons = read_saved(html)[0]["paths"][0]["lessons"]
+        prompt = lessons[2][mode]
+        self.book.write_text(html, encoding="utf-8")
+        p.goto(self.book.as_uri())
+        sheet = p.locator(f'.tutor-sheet[data-feedback-action="{action}"]')
+        self.assertIn("next warm-up · optional " + action, sheet.inner_text().lower())
+        self.assertNotIn(prompt, p.inner_text(".report"))
+        start = self.action("Start lesson 3")
+        self.layout(start)
+        start.click()
+        self.assertEqual(p.inner_text(".panel .lead"), prompt)
+        self.assertIn("ungraded", p.inner_text(".panel"))
+        response = p.get_by_role("textbox", name="Your warm-up response")
+        self.layout(response)
+        self.assertTrue(self.action("Continue").is_enabled())
+        answer = "I traced the path back in the opposite direction."
+        response.fill(answer)
+        p.reload()
+        self.assertEqual(response.input_value(), answer)
+        note = self.saved_log()[2]["attempts"][0]["warmup"]
+        self.assertEqual(note, dict(response=answer, prompt=prompt,
+                                    objectiveId=lessons[1]["tutor"]["feedbackMove"]["objectiveId"]))
+
+    def test_optional_question_runs_only_in_the_scheduled_warmup(self):
+        self.check_optional_warmup("question", "review")
+
+    def test_optional_challenge_runs_only_in_the_scheduled_warmup(self):
+        self.check_optional_warmup("challenge", "advance")
 
     def test_tutor_result_distinguishes_a_disputed_key_from_unsound_reasoning(self):
         original = _render(*sample())
@@ -96,7 +152,9 @@ class ResultBrowserTests(unittest.TestCase):
         self.assertEqual(rows.count(), 8)
 
     def test_retry_keeps_attempts_and_action_ahead_of_the_optional_survey(self):
-        self.retry()
+        self.open_reflection()
+        self.action("Compare my reasoning").click()
+        self.action("I can explain it").click()
         p = self.page
         self.assertIn("second try", p.inner_text(".report h1"))
         self.assertEqual(p.locator(".result-change bdi").all_text_contents(), ["111", "49"])

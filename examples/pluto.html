@@ -294,10 +294,10 @@ body[data-study] .report .tutorCard :focus-visible{outline-color:var(--green)}
 .reading a{display:inline-block;color:var(--green);font-weight:650;text-underline-offset:3px;overflow-wrap:anywhere}
 .reading p{margin:3px 0 0;font-size:15px}
 .tutorCard textarea{color:var(--ink)}
-.profile{border-top:1px solid var(--line);margin-top:15px;padding-top:12px}
+.profile,.feedback-choice{border-top:1px solid var(--line);margin-top:15px;padding-top:12px}
 .profile textarea{min-height:62px;font-weight:400;font-size:16px;line-height:1.4}
-.profile label{font-size:15px}
-.profile select{display:block;font:inherit;color:var(--ink);background:white;border-radius:7px;border:1px solid #9cb3a6;padding:8px;margin-top:6px;max-width:100%}
+.profile label,.feedback-choice label{font-size:15px}
+.profile select,.feedback-choice select{display:block;font:inherit;color:var(--ink);background:white;border-radius:7px;border:1px solid #9cb3a6;padding:8px;margin-top:6px;max-width:100%}
 .profile .sub{margin-top:10px}
 .profile-brief,.profile-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .profile-brief{border-block:1px solid var(--line);margin:24px 0;padding:16px 0}
@@ -1812,6 +1812,7 @@ function compatible(x){
           if(entry===null)return true;
           const count=p.lessons[j].steps.length+(j?1:0);
           if(Object.hasOwn(entry,'recallOpening')&&!validRecallChoice(entry,p.lessons[j],seenRecall))return false;
+          if(Object.hasOwn(entry,'feedbackPreference')&&!['direct','brief'].includes(entry.feedbackPreference))return false;
           return compatibleCheck(p.lessons[j],entry)&&(j===0||s.log[j-1]?.finished)&&Number.isInteger(entry.step)&&entry.step>=0&&
             entry.step<count&&entry.unlocked>=entry.step&&entry.unlocked<count&&
             Array.isArray(entry.attempts)&&entry.attempts.length===count&&
@@ -6068,9 +6069,26 @@ function stepsFor(i){
     return [opening,...unit.steps];
   }
   if(coach?.adapted){
-    const target=plan?.objectiveId||correctionTarget(coach),review=coach.mode==='review';
+    const move=coach.feedbackMove&&currentCoach(i-1)?.feedbackMove,review=coach.mode==='review';
+    if(entry&&coach.feedbackMove&&!move){
+      // Retain a started exercise and its note, without reviving retired advice.
+      return [{kind:'opening',target:entry.attempts[0].warmup?.objectiveId,label:'Practice',
+        minutes:unit.openingMinutes,title:'Your saved warm-up',
+        reason:'The earlier review is in your history. Continue whenever you like.',
+        prompt:review?unit.review:unit.advance},...unit.steps];
+    }
+    const question=move?.action==='question'&&review,challenge=move?.action==='challenge'&&coach.mode==='advance';
+    const target=plan?.objectiveId||correctionTarget(coach)||((question||challenge)?move.objectiveId:undefined);
+    if(question||challenge){
+      return [{kind:'opening',target,feedbackAction:move.action,minutes:unit.openingMinutes,
+        label:question?'Think it through':'Challenge',
+        title:mapGoals.get(target)?.label||(question?'One step in your reasoning':'Try a different case'),
+        reason:question?'This question is optional and ungraded. You can continue without answering.':
+          'Try this variation if you like. This warm-up is ungraded.',
+        planNote:coach.plan,prompt:review?unit.review:unit.advance},...unit.steps];
+    }
     return [{kind:'opening',target,label:review?'Revisit':'Apply',minutes:unit.openingMinutes,
-      title:mapGoals.get(target)?.label||(review?'Try another example':'Try a new challenge'),
+      title:mapGoals.get(target)?.label||(review?'Try another example':move?.action==='move-on'?'Try a new case':'Try a new challenge'),
       reason:plan?plan.reason+' '+coach.plan:coach.plan,planNote:coach.plan,
       prompt:review?unit.review:unit.advance},...unit.steps];
   }
@@ -6187,6 +6205,23 @@ function learnerWork(parent,entry){
   }
   select.value=entry.pace||'';
   select.onchange=()=>{entry.pace=select.value;save()};
+}
+const feedbackOptions={'':'Let my tutor decide',direct:'Explain it directly',brief:'Keep it brief, no follow-up'};
+function feedbackChoice(parent,entry){
+  const block=details(parent,'Tutor feedback · optional');
+  block.className='feedback-choice';
+  const label=add(block,'label','','Feedback for this lesson');
+  const select=add(label,'select');select.name='feedbackPreference';
+  for(const [value,title] of Object.entries(feedbackOptions)){
+    const option=add(select,'option','',title);option.value=value;
+  }
+  select.value=entry.feedbackPreference||'';
+  select.onchange=()=>{
+    if(select.value)entry.feedbackPreference=select.value;
+    else delete entry.feedbackPreference;
+    save();
+  };
+  if(!linked)add(block,'p','sub','This choice travels with your saved work if you share it with a tutor.');
 }
 let reviewStatus={state:'checking',message:'Checking the local tutor…'};
 let reviewSending=false,reviewPolling=false;
@@ -6413,10 +6448,14 @@ function tutorPanel(parent,i){
       box=details(box,'Read historical feedback');
     }
     const sheet=add(box,'div','tutor-sheet');
+    const move=active?.feedbackMove;
+    if(move)sheet.dataset.feedbackAction=move.action;
+    const heading={explain:'How it works',question:'Think it through',challenge:'A new challenge',
+      'move-on':move?.verified?'Ready to move on':'Move on for now'}[move?.action];
     const left=add(sheet,'div');
     add(left,'div','label','Tutor feedback   /   Lesson '+pad(i+1));
     add(left,'p','observed',review.observed);
-    add(left,'strong','','What to work on');
+    add(left,'strong','',heading||'What to work on');
     add(left,'p','',review.focus);
     // Historical feedback stays readable. Offer a shortcut only for this
     // exact observation on this lesson, while the learner can still edit it.
@@ -6433,9 +6472,12 @@ function tutorPanel(parent,i){
       }
     },'plain');
     const right=add(sheet,'div');
-    add(right,'div','label','Plan after review');
+    const upcoming=['question','challenge'].includes(move?.action)&&i+1===nextIndex()&&!log()[i+1]&&
+      stepsFor(i+1)[0].feedbackAction;
+    add(right,'div','label',upcoming==='question'?'Next warm-up · optional question':
+      upcoming==='challenge'?'Next warm-up · optional challenge':'Plan after review');
     add(right,'p','',review.plan);
-    add(right,'strong','','Your next check');
+    add(right,'strong','',move?.action==='move-on'?'What to look for':'Your next check');
     add(right,'p','',review.verify);
     if(active)showAnswerReviews(box,i);
   }
@@ -7258,6 +7300,7 @@ function lesson(index=log()[current].step,revealing=false){
     text.value=state.notes;
     text.oninput=()=>{state.notes=text.value;save()};
     if(linked||state.work||state.question||state.pace)learnerWork(body,state);
+    feedbackChoice(body,state);
     const timing=add(body,'label','','Minutes spent on this lesson');
     const time=add(timing,'input');time.id='sessionMinutes';time.type='number';time.min='0';time.max='1440';time.step='1';
     time.placeholder='Optional';time.value=state.actual??'';
@@ -7371,11 +7414,12 @@ function showEvidence(panel,i){
   const words=add(reflection,'div');
   if(state.notes)add(words,'p','',state.notes);
   add(words,'p','sub',state.self==='ungraded'?'No self-rating required':state.self==='ready'?'Self-checked against the rubric':'Another try requested');
-  if(state.work||state.question||state.pace){
+  if(state.work||state.question||state.pace||state.feedbackPreference){
     const work=details(panel,'Work and questions for the tutor');
     if(state.work)add(work,'p','output',state.work);
     if(state.question)add(work,'p','',state.question);
     if(state.pace)add(work,'p','sub','Preferred pace · '+state.pace);
+    if(state.feedbackPreference)add(work,'p','sub','Feedback · '+feedbackOptions[state.feedbackPreference]);
   }
   const recap=details(panel,'Review the completed lesson');
   stepsFor(i).forEach((step,j)=>{
