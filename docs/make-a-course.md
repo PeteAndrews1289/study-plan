@@ -70,7 +70,7 @@ Before sharing the course, ask your tutor to review each question as a learner w
 python study.py questions course.private.json --worksheet questions.private.json
 ```
 
-Have the reviewer fill in [the private worksheet](../.agents/skills/study-plan/references/question-review.md) before looking at the key, then compare and resolve differences. The worksheet leaves out answer fields and learner attempts. It can still contain private lesson text. Keep it out of public repositories.
+Have the reviewer fill in [the private worksheet](../.agents/skills/study-plan/references/question-review.md) before looking at the key, then compare and resolve differences. For each short answer, try [another valid input and a plausible mistake](../.agents/skills/study-plan/references/question-review.md#try-another-answer). The worksheet leaves out keys and learner attempts. It can still contain private lesson text. Keep it out of public repositories.
 
 ```sh
 python study.py questions course.private.json --review questions.private.json

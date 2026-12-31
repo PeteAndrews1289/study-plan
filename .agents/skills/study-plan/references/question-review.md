@@ -31,6 +31,22 @@ The worksheet is a reading aid. Check relevant preceding text, figures, readings
 
 If the saved source check marks a prompt `discussionOnly`, record what needs verification in the response and reason, and set `decision` to `ungraded`. The checker skips that key. Recheck the course if source status changes.
 
+## Try another answer
+
+For every graded short answer, fill `answerCheck` during the first read. Regenerate an older private worksheet if those fields are missing. Existing learner work is unaffected.
+
+1. Type a valid second input in `equivalent`. Try a synonym, another exact representation or a different order where the order is immaterial. Changes in capitalization, spacing or Unicode presentation alone do not count. If only one response is defensible, use `uniqueBecause` instead and name the constraint a learner can see. Leave the unused field as `""`.
+2. Give a plausible wrong input in `nearMiss`. For a linked application use the existing `challenge.nearMiss` field. Every other short answer has `answerCheck.nearMiss`. Keep each proposed input to one line. Explain the difference in `reason`.
+3. Try another method, even if the final answer is unique. In `challenge.alternative` or `reason`, identify how the method meets the task's requirements. Require a specific technique only if the learner was asked to demonstrate it.
+
+| Prompt | `response` | `equivalent` or `uniqueBecause` | `nearMiss` |
+| --- | --- | --- | --- |
+| Tell two players to exchange positions in two words. | swap places | `equivalent` = switch places | never swap |
+| What fraction of four seats do two people fill? | 1/2 | `equivalent` = 2/4 | 4/2 |
+| At the bell, type the remaining puppet’s name as printed. | Ox | `uniqueBecause` = Only Ox remains and the prompt requires the puppet’s printed name. | Bee |
+
+The verifier runs the proposed inputs through the workbook’s matching rules. If the key rejects a valid answer or accepts the mistake, revisit the prompt and key. Two words alone do not require one particular verb. If many phrasings are valid, use a practice task with observable criteria. The reviewer still has to judge whether each alternative really works and whether a claimed constraint is justified.
+
 ## Check a two-stage decision
 
 Answer the first row before reading its `.caseUpdate` row. Check the original recommendation using only the first record. Now read the new evidence. Which fact matters, which conclusion still holds and why? A change in the facts can narrow a claim while leaving the action unchanged.
@@ -43,7 +59,7 @@ For a check with a `learning` link, use the worksheet's `challenge` fields. Keep
 
 * **Follow each teaching route.** In `challenge.taught`, each key points to the worksheet row where the teaching occurs. A `.teaching.options[i]` suffix picks one of that row’s explanations. A `.coach.prerequisite` suffix refers to the check’s `view.availableHelp.prerequisite` on a shorter route. For each, name what it teaches that lets a beginner take the next step. Try it without the other explanations. Inspect any hidden walkthrough steps in the course after the blind attempt. Repair an unexplained prerequisite before approving.
 * **For `apply`, try to pass by copying.** Fill `nearMiss` with a convincing mistake. Copy a wrong choice label exactly, type a wrong short answer or describe an observable mistake in a performance. In `reason`, explain why it fails. If copying succeeds, change the task or use it as practice.
-* **Check the deciding fact.** For `apply`, use `changedFact` to name what is different and what would change if that fact were reversed. In `alternative`, give another sound response or another way to justify the one possible result. Rewrite a closed task that has two defensible choices.
+* **Check the deciding fact.** For `apply`, use `changedFact` to name what is different and what would change if that fact were reversed. In `alternative`, explain another way to justify the result. A performance can also show a different valid response. Rewrite a closed task that has two defensible choices.
 * **Match the evidence.** For `perform`, give a plausible `nearMiss`, the `observable` detail that distinguishes it and a fair `alternative`. An accurate first attempt may need no correction. For `recall`, check that the cue leaves the target to retrieve and plan a delayed attempt. A changed decision is unnecessary for a pure memory goal.
 
 For a story, imagine the model character missed a train and chose to walk. In a new scene, the character must take a fragile sculpture across town in a covered vehicle. A polished retelling that ignores the sculpture is a useful near miss. A taxi and a friend's car could both work. Ask what would change if the character no longer had to carry the sculpture. Check whether the learner can explain the decision.

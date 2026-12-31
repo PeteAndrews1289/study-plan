@@ -274,6 +274,10 @@ def worksheet(course):
             if "learning" in task:
                 row["view"]["purpose"] = task["learning"]["purpose"]
                 row["challenge"] = _challenge(location, task, sources, omitted)
+            if task["kind"] == "answer":
+                row["answerCheck"] = dict(equivalent="", uniqueBecause="")
+                if "nearMiss" not in row.get("challenge", {}):
+                    row["answerCheck"]["nearMiss"] = ""
         rows.append(row)
     context = {}
     for i, path in enumerate(course["paths"]):
@@ -283,14 +287,22 @@ def worksheet(course):
                 context[f"paths[{i}].lessons[{j}]"] = lesson["mock"]["brief"]
     sheet = dict(format=1, edition=hashlib.sha256(canonical.encode()).hexdigest(),
                  reviewer="", context=context, items=rows)
-    if any("challenge" in row for row in rows):
+    if any("challenge" in row or "answerCheck" in row for row in rows):
         sheet["reviewGuide"] = dict(
-            taught="For each linked route, what does it teach that the task needs? Try without the other options.",
             nearMiss="Try copying the model. Give a plausible wrong choice label, answer or action. "
-                     "Use reason to show why it fails.",
+                     "Use reason to show why it fails.")
+    if any("challenge" in row for row in rows):
+        sheet["reviewGuide"].update(
+            taught="For each linked route, what does it teach that the task needs? Try without the other options.",
             changedFact="Which change forces a decision? What would stay true if you reversed it?",
             observable="What would a listener or observer notice? Allow an accurate first try.",
-            alternative="Give a different valid response or another way to justify the same result.")
+            alternative="For short answers, give another way to justify the result. For other tasks, "
+                        "a different valid response can also work.")
+    if any("answerCheck" in row for row in rows):
+        sheet["reviewGuide"]["answerCheck"] = (
+            "Try another valid answer in equivalent, or name the constraint that rules out alternatives "
+            "in uniqueBecause. Leave the other field blank. Enter the near miss where provided. "
+            "Give actual single-line inputs. Put alternative reasoning in challenge.alternative or reason.")
     choices = [row for row in rows if "optionReasons" in row]
     if len(choices) >= 3:
         sheet["shortcut"] = dict(rule="", picks={row["id"]: "" for row in choices}, finding="")
@@ -298,7 +310,6 @@ def worksheet(course):
 
 
 def _check_challenge(location, task, blank, row):
-    from diagnostics import matches_answer
     packet = row.get("challenge")
     routes = packet.get("taught") if isinstance(packet, dict) else None
     require(isinstance(routes, dict) and routes.keys() == blank["challenge"]["taught"].keys()
@@ -315,11 +326,42 @@ def _check_challenge(location, task, blank, row):
     if task["kind"] == "choice":
         require(near in task["choices"] and near != row["response"],
                 f"{location} needs one plausible wrong choice copied exactly as the near miss.")
-    elif task["kind"] == "answer":
-        require(not matches_answer(task, near),
-                f"{location} accepts the proposed near miss. Check the key and the reasoning.")
     require(len({value.rstrip() for value in (near, packet["alternative"], row["response"])}) == 3,
             f"{location} needs a distinct response, near miss and alternative explanation.")
+
+
+def _review_text(value):
+    """Ignore cosmetic differences only when judging whether two review examples differ."""
+    visible_text = "".join(c for c in value if unicodedata.category(c) != "Cf")
+    return unicodedata.normalize("NFC", " ".join(visible_text.split()).casefold())
+
+
+def _check_answer(location, task, blank, row):
+    from diagnostics import matches_answer
+    packet = row.get("answerCheck")
+    require(isinstance(packet, dict) and packet.keys() == blank["answerCheck"].keys()
+            and all(isinstance(value, str) for value in packet.values()),
+            f"{location} needs the current answerCheck fields. Make a fresh worksheet.")
+    equivalent, unique = packet["equivalent"], packet["uniqueBecause"]
+    near = packet["nearMiss"] if "nearMiss" in packet else row["challenge"]["nearMiss"]
+    answer = row["response"]
+    require(visible(near) and all("\n" not in value and "\r" not in value
+                                  for value in (answer, equivalent, near)),
+            f"{location} needs a plausible near miss and single-line answer inputs.")
+    require(matches_answer(task, answer),
+            f"{location} disagrees with the accepted answers. Check for valid alternatives.")
+    require(not matches_answer(task, near),
+            f"{location} accepts the proposed near miss. Check the key and the reasoning.")
+    require((visible(equivalent) and unique == "") or (visible(unique) and equivalent == ""),
+            f"{location} needs either an equivalent answer or a reason in uniqueBecause. Leave the other blank.")
+    if equivalent:
+        require(_review_text(equivalent) != _review_text(answer),
+                f"{location} needs a distinct equivalent beyond case, spacing or Unicode presentation.")
+        require(matches_answer(task, equivalent),
+                f"{location} rejects the proposed equivalent answer. Check the wording and the key.")
+    else:
+        require(_review_text(unique) not in {_review_text(answer), _review_text(near)},
+                f"{location} needs the constraint that makes the answer unique.")
 
 
 def _check_shortcut(choices, shortcut):
@@ -345,7 +387,6 @@ def _check_shortcut(choices, shortcut):
 
 def verify(course, review):
     """Verify coverage, freshness and key agreement. Meaning and independence need judgment."""
-    from diagnostics import matches_answer
     expected = worksheet(course)
     require(isinstance(review, dict) and type(review.get("format")) is int and review["format"] == 1 and
             review.get("edition") == expected["edition"] and review.get("context") == expected["context"],
@@ -380,11 +421,10 @@ def verify(course, review):
             require(isinstance(reasons, list) and len(reasons) == len(task["choices"]) and
                     all(visible(r) for r in reasons) and len({r.strip() for r in reasons}) == len(reasons),
                     f"{location} needs a distinct rationale for every choice.")
-        if task["kind"] == "answer":
-            require(matches_answer(task, row["response"]),
-                    f"{location} disagrees with the accepted answers. Check for valid alternatives.")
         if "challenge" in blank:
             _check_challenge(location, task, blank, row)
+        if "answerCheck" in blank:
+            _check_answer(location, task, blank, row)
     score = _check_shortcut(choices, review.get("shortcut")) if "shortcut" in expected else None
     return review["reviewer"], score
 

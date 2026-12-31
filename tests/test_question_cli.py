@@ -48,6 +48,8 @@ class QuestionCommands(unittest.TestCase):
         choice = next(row for row in rows if row["kind"] == "choice")
         self.assertEqual(choice["view"]["choices"], first["steps"][1]["choices"])
         self.assertEqual(choice["optionReasons"], ["", "", ""])
+        answer = next(row for row in rows if row["kind"] == "answer")
+        self.assertEqual(answer["answerCheck"], dict(equivalent="", uniqueBecause="", nearMiss=""))
         self.cli(QUESTIONS, self.source, "--worksheet", self.sheet, ok=False)
         self.cli(QUESTIONS, self.source, "--worksheet", "public.json", ok=False)
         self.assertEqual(self.sheet.read_bytes(), raw)
@@ -80,6 +82,9 @@ class QuestionCommands(unittest.TestCase):
             item.update(response=answer, decision="keep", reason="The cues identify the remaining cast.")
             if item["kind"] == "choice":
                 item["optionReasons"] = ["Follows the last cue.", "Stays on stage.", "Last to arrive."]
+            if item["kind"] == "answer":
+                item["answerCheck"].update(uniqueBecause="The only remaining puppet has one printed name.",
+                                           nearMiss="Bee")
         self.sheet.write_text(json.dumps(packet), encoding="utf-8")
         self.cli(STUDY, "questions", self.source, "--review", self.sheet)
         self.cli(QUESTIONS, self.source, "--review", self.sheet)
@@ -87,6 +92,7 @@ class QuestionCommands(unittest.TestCase):
             out = self.work / (cmd[0].stem + ".private.html")
             self.cli(*cmd, out, "--question-review", self.sheet)
             self.assertNotIn(b"Follows the last cue.", out.read_bytes())
+            self.assertNotIn(b"one printed name.", out.read_bytes())
         # A change hidden from the blind reader must still invalidate the old review.
         first["steps"][1]["feedback"][0] = "Check which direction Doe moved."
         self.source.write_text(json.dumps(course), encoding="utf-8")

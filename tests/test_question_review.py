@@ -28,12 +28,84 @@ def reviews(course):
         row.update(response="Name the cast left on stage.", decision="keep", reason="Follows the cues.")
         if row["kind"] == "choice":
             row.update(response="Finch", optionReasons=["Exited last.", "Remains.", "Exited first."])
-        if row["kind"] == "answer":
+        if "answerCheck" in row:
             row["response"] = "Ox"
+            packet = row["answerCheck"]
+            packet["uniqueBecause"] = "The bell leaves one named puppet on stage."
+            if "nearMiss" in packet:
+                packet["nearMiss"] = "Bee"
     return result
 
 
 class QuestionReview(unittest.TestCase):
+    def test_synonym_must_pass_and_negation_must_fail_before_the_key_is_approved(self):
+        course = draft()
+        task = course["paths"][0]["lessons"][1]["steps"][0]
+        task.update(prompt="In two words, tell the players to exchange positions.", answers=["swap places"])
+
+        def review():
+            sheet = reviews(course)
+            row = next(row for row in sheet["items"] if "answerCheck" in row)
+            row.update(response="swap places", reason="Each player takes the other's place.")
+            row["answerCheck"].update(equivalent="switch places", uniqueBecause="", nearMiss="never swap")
+            return sheet
+
+        self.assertNotIn("swap places", repr(worksheet(course)))
+        with self.assertRaisesRegex(ValueError, "rejects the proposed equivalent"):
+            verify(course, review())
+        task["answers"].append("switch places")
+        self.assertEqual(verify(course, review()), ("fresh", None))
+        task["answers"].append("never swap")
+        with self.assertRaisesRegex(ValueError, "accepts the proposed near miss"):
+            verify(course, review())
+
+    def test_review_uses_numeric_equivalence_for_the_alternative_and_the_near_miss(self):
+        course = draft()
+        task = course["paths"][0]["lessons"][1]["steps"][0]
+        task.update(prompt="What fraction of four seats do two people fill?", answers=["1/2"], match="number")
+        sheet = reviews(course)
+        row = next(row for row in sheet["items"] if "answerCheck" in row)
+        row["response"] = "0.5"
+        row["answerCheck"].update(equivalent="2/4", uniqueBecause="", nearMiss="4/2")
+        self.assertEqual(verify(course, sheet), ("fresh", None))
+        row["answerCheck"]["nearMiss"] = "3/6"
+        with self.assertRaisesRegex(ValueError, "accepts the proposed near miss"):
+            verify(course, sheet)
+
+    def test_reordering_only_works_when_the_key_permits_it_and_counts_repetitions(self):
+        course = draft()
+        task = course["paths"][0]["lessons"][1]["steps"][0]
+        task.update(prompt="List the three paints in the bag in any order.", answers=["red,red,blue"])
+        for ordered in (True, False):
+            if not ordered:
+                task["match"] = "unordered"
+            sheet = reviews(course)
+            row = next(row for row in sheet["items"] if "answerCheck" in row)
+            row["response"] = "red,red,blue"
+            row["answerCheck"].update(equivalent="blue,red,red", uniqueBecause="", nearMiss="blue,red")
+            if ordered:
+                with self.assertRaisesRegex(ValueError, "rejects the proposed equivalent"):
+                    verify(course, sheet)
+            else:
+                self.assertEqual(verify(course, sheet), ("fresh", None))
+
+    def test_answer_review_requires_distinct_entries_or_a_uniqueness_reason(self):
+        course = draft()
+        sheet = reviews(course)
+        row = next(row for row in sheet["items"] if "answerCheck" in row)
+        original = row["answerCheck"]
+        for packet in (None, {}, dict(original, equivalent="ox"), dict(original, uniqueBecause=""),
+                       dict(original, uniqueBecause="Ox"), dict(original, uniqueBecause="\u200b"),
+                       dict(original, nearMiss=""), dict(original, nearMiss="Bee\nAnt"),
+                       dict(original, nearMiss="oX"), dict(original, equivalent="  OX ", uniqueBecause=""),
+                       dict(original, equivalent="Ox\u200b", uniqueBecause="")):
+            with self.subTest(packet=packet), self.assertRaises(ValueError):
+                row["answerCheck"] = packet
+                verify(course, sheet)
+        del row["answerCheck"]
+        with self.assertRaisesRegex(ValueError, "fresh worksheet"):
+            verify(course, sheet)
+
     def test_performance_review_accepts_multiple_valid_outcomes_without_a_rule_change(self):
         course = draft()
         trace, task, _ = course["paths"][0]["lessons"][0]["steps"]
@@ -100,6 +172,8 @@ class QuestionReview(unittest.TestCase):
             sheet = reviews(course)
             row = next(row for row in sheet["items"] if "challenge" in row)
             row["response"] = "Finch" if kind == "answer" else "I lit Finch."
+            if kind == "answer":
+                self.assertEqual(set(row["answerCheck"]), {"equivalent", "uniqueBecause"})
             trial = row["challenge"]
             trial["taught"][next(iter(trial["taught"]))] = "Track each animal."
             trial.update(nearMiss="finch" if kind == "answer" else row["response"],
@@ -242,6 +316,7 @@ class QuestionReview(unittest.TestCase):
         review = reviews(course)
         question = next(r for r in review["items"] if r["kind"] == "answer")
         self.assertTrue(question["view"]["discussionOnly"])
+        self.assertNotIn("answerCheck", question)
         question.update(response="Confirm the limit.", reason="The announcements disagree.")
         with self.assertRaisesRegex(ValueError, "ungraded"):
             verify(course, review)
@@ -275,6 +350,8 @@ class QuestionReview(unittest.TestCase):
         course["limit"] += 1
         validate(course)
         located = dict(items(course))
+        self.assertEqual({r["id"] for r in worksheet(course)["items"] if "answerCheck" in r},
+                         {location for location, task in located.items() if task["kind"] == "answer"})
         for suffix in ("diagnostic.practice.steps[0]", "diagnostic.challenge.steps[1]",
                        "diagnostic.probes[1]", "steps[0]", "quickCheck", "recallChecks[0]", "followUp.task"):
             self.assertTrue(any(loc.endswith("." + suffix) for loc in located), suffix)
