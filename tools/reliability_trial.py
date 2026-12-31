@@ -1,0 +1,135 @@
+"""Export identical fictional lesson batches and replay the actual visible decisions offline."""
+import argparse
+from copy import deepcopy
+import json
+from pathlib import Path
+
+import evaluate_tutor as ev
+
+ROOT = Path(__file__).resolve().parents[1]
+BATCHES = (
+    ("Vale", "Tess", "Wren", "Ada"),
+    ("Reed", "Noor", "Zuri", "Eli"),
+    ("Fenn", "Luca", "Beau", "Nia"),
+    ("Orla", "Mina", "Ines", "Jori"),
+    ("Ben", "Vela", "Hana", "Gus"),
+    ("Cleo", "Edda", "June", "Luz"),
+    ("Drew", "Bram", "Ivo", "Fay"),
+    ("Kai", "Sela", "Tali", "Mo"),
+    ("Pavi", "Kito", "Omar", "Quinn"),
+    ("Mira", "Linn", "Nell", "Dara"),
+    ("Oren", "Rumi", "Remy", "Sai"),
+)
+
+
+def histories():
+    ev.configure(ROOT)
+    from reliability_cases import cases
+    rows = list(cases())
+    for suite in ("all", "transfer", "lesson-check"):
+        rows.extend(ev.scenarios(ROOT, suite))
+    result = {r[0]: r[1:] for r in rows}
+    if sorted(r[0] for r in rows) != sorted(n for group in BATCHES for n in group):
+        raise ValueError("Every planned history must appear exactly once")
+    return result
+
+
+def compact(shape):
+    """Restrict authoring to ordinary text tasks. Decode against the full local schema."""
+    if "enum" in shape:
+        options = shape["enum"]
+        return options[0] if len(options) == 1 else {"oneOf": options}
+    if "anyOf" in shape:
+        options = shape["anyOf"]
+        if "kind" in options[0].get("properties", {}):
+            omit = {"visual", "coach", "teaches", "teaching", "caseUpdate", "learning",
+                    "documents", "reveal", "rehearsal", "visualOption", "topic"}
+            options = [s for s in options if not omit.intersection(s["properties"])]
+        return {"oneOf": [compact(s) for s in options]}
+    if shape["type"] == "object":
+        return {k: compact(v) for k, v in shape["properties"].items()}
+    if shape["type"] == "array":
+        return [compact(shape["items"])]
+    return "<" + shape["type"] + ">"
+
+
+def export(group, rows):
+    """Share identical paragraphs across the four requests. Keep conditional rules scoped."""
+    paragraphs = {}
+    packets = []
+    for name in group:
+        c, p, _, _ = rows[name]
+        _, _, packet = ev.prepare(c, p)
+        for section in packet["instructions"].strip().split("\n\n"):
+            if section.strip():
+                paragraphs.setdefault(section, []).append(name)
+        packets.append(dict(id=name, evidence=packet["evidence"], shape=compact(packet["responseSchema"])))
+    parts = ["Independent fictional workbook reviews. Use only this text. No tools, files or browsing.",
+             "Apply the tutor instructions separately to each learner. Do not transfer facts between learners.",
+             "Each heading in brackets scopes only the following paragraph. ALL applies to everyone.",
+             "The four response shapes use <string> and <integer> for typed fields. Use exact literals otherwise.",
+             "Arrays show the item type. For oneOf choose a single listed value or object. Never output oneOf.",
+             "Use only the listed plain step formats. Keep lesson text compact but complete. Use the learner's language.",
+             "Return one JSON object keyed by the four IDs, each value the requested full response. No markdown."]
+    for section, names in paragraphs.items():
+        label = "ALL" if set(names) == set(group) else ", ".join(dict.fromkeys(names))
+        parts.append("[" + label + "]\n" + section)
+    parts.append(json.dumps(packets, ensure_ascii=False, separators=(",", ":")))
+    parts.append("Return only the JSON object with keys " + ", ".join(group) + ".")
+    return "\n\n".join(parts)
+
+
+def replay(name, rows, reply):
+    course, progress, _, _ = rows[name]
+    page, info, _ = ev.prepare(course, progress)
+    raw = json.dumps(reply, ensure_ascii=False, allow_nan=False)
+    response = ev.decode_response(info, raw)
+    result, saved = ev.read_saved(ev.revised_page(page, deepcopy(response)))
+    if saved["paths"] != progress["paths"]:
+        raise ValueError("Saved progress changed")
+    lessons = result["paths"][saved["active"]]["lessons"]
+    n = info["number"]
+    tutor = lessons[n - 1]["tutor"]
+    move = tutor.get("feedbackMove", {})
+    decision = dict(action=move.get("action"), reason=move.get("reason"), tutor=tutor)
+    if "nextLesson" in info:
+        opening, lesson, _ = ev.inspect(page, info, progress, raw, details=True)
+        decision.update(opening=opening, lesson=lesson,
+                        restored=opening != response["next"]["lesson"][tutor["mode"]])
+    return decision
+
+
+def unique(pairs):
+    data = dict(pairs)
+    if len(data) != len(pairs):
+        raise ValueError("Duplicate response key")
+    return data
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("batch", type=int, choices=range(1, len(BATCHES) + 1))
+    parser.add_argument("--reply", type=Path)
+    args = parser.parse_args()
+    rows = histories()
+    group = BATCHES[args.batch - 1]
+    if not args.reply:
+        print(export(group, rows))
+        return
+    replies = json.loads(args.reply.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
+    if not isinstance(replies, dict) or set(replies) - set(group):
+        parser.error("Unexpected batch IDs")
+    for name in group:
+        if name not in replies:
+            print(name, "missing")
+            continue
+        try:
+            decision = replay(name, rows, replies[name])
+        except (TypeError, KeyError, ValueError, IndexError) as error:
+            print(name, "invalid", str(error))
+            continue
+        print(name, decision["action"], decision["reason"], decision.get("opening", "feedback only"))
+
+
+if __name__ == "__main__":
+    main()
