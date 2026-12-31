@@ -1,14 +1,16 @@
 # Study Plan
 
-**Preview.** [Recovery tools](docs/workbook-recovery.md) · [Pending field tests](docs/release-readiness.md) · [Stable downloads](https://github.com/PeteAndrews1289/study-plan/releases/latest)
+**v1.0.0-alpha.5 preview** · [What changed](CHANGELOG.md) · [Recovery tools](docs/workbook-recovery.md) · [Pending field tests](docs/release-readiness.md) · [Stable downloads](https://github.com/PeteAndrews1289/study-plan/releases/latest)
 
-**[Try the museum lesson](https://peteandrews1289.github.io/study-plan/examples/archive.html)** · [Make a course](https://peteandrews1289.github.io/study-plan/plan.html) · [All lessons](https://peteandrews1289.github.io/study-plan/) · [Compare four learners](https://peteandrews1289.github.io/study-plan/#tutor) · [Download v1.0.0-alpha.4](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.4/study-plan-v1.0.0-alpha.4.zip) · [Setup](docs/setup.md)
+**[Try the museum lesson](https://peteandrews1289.github.io/study-plan/examples/archive.html)** · [Make a course](https://peteandrews1289.github.io/study-plan/plan.html) · [All lessons](https://peteandrews1289.github.io/study-plan/) · [Compare four learners](https://peteandrews1289.github.io/study-plan/#tutor) · [Download v1.0.0-alpha.5](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.5/study-plan-v1.0.0-alpha.5.zip) · [Setup](docs/setup.md)
 
 Build a workbook around your goal and schedule. **Offline**, extract the project and open `site/index.html`. In the nine-minute museum lesson, examine an envelope and a notebook. Which date can you defend on a museum label?
 
-**New offline labs** · [Brief a defensive incident in 25 minutes](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.4/defensive-cyber.html) · [Audit an AI assistant in 30 minutes](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.4/ai-engineering.html). Open the downloaded HTML and return four days later for a fresh case. [Adapt either lesson](docs/labs/README.md).
+**New offline labs** · [Brief a defensive incident in 25 minutes](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.5/defensive-cyber.html) · [Audit an AI assistant in 30 minutes](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.5/ai-engineering.html). Open the downloaded HTML and return four days later for a fresh case. [Adapt either lesson](docs/labs/README.md).
 
-An AI reviewer passed **16 of 20** first Codex drafts for fictional learners. Only **1 of 20** local drafts passed. [See every case](docs/tutor-trials.md) and the [earlier 13 of 15](docs/tutor-evaluation.md). Human learning outcomes remain unmeasured.
+**What if you get the right answer for the wrong reason?** Ask the tutor to [test your reasoning](docs/workbook-guide.md#test-my-reasoning) or request a direct explanation. The workbook keeps your original score. A later exercise checks whether the same shortcut would still work.
+
+In a [44-case teaching trial](docs/teaching-reliability.md) with fictional learners, AI reviewers passed 33 Codex responses and 34 Claude responses. Both tutors also identified all 12 methods in a [focused reasoning check](docs/right-answer-wrong-reason.md). Human learning outcomes remain unmeasured.
 
 [Try reviewing four tutor replies](docs/teaching-evaluation.md#try-the-review-desk) or compare how your assistant responds to the same answer reached in two different ways.
 

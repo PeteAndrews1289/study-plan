@@ -1,6 +1,6 @@
 # Setup and troubleshooting
 
-[Download Study Plan v1.0.0-alpha.4](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.4/study-plan-v1.0.0-alpha.4.zip) and extract the entire folder, including the hidden `.agents` directory. Run the commands below beside [study.py](../study.py). [Back up your work before updating](#backups-updates-and-removal).
+[Download Study Plan v1.0.0-alpha.5](https://github.com/PeteAndrews1289/study-plan/releases/download/v1.0.0-alpha.5/study-plan-v1.0.0-alpha.5.zip) and extract the entire folder, including the hidden `.agents` directory. Run the commands below beside [study.py](../study.py). [Back up your work before updating](#backups-updates-and-removal).
 
 This is a rehearsal build. See the [tested routes and pending checks](release-readiness.md#what-you-can-try) or [choose a stable download](https://github.com/PeteAndrews1289/study-plan/releases/latest).
 
@@ -158,7 +158,7 @@ This opens the saved course with the current controls. Add `--codex` or [choose 
 **To update from an earlier version**
 
 1. Save your latest work and stop any active launcher. Keep the old download and backups intact. Use a separate folder for the newer checkout or release.
-2. If you installed the skill separately, move that installation outside the skill discovery folders, then repeat the original install command from the new folder. If you use the checkout directly, open that folder. Run `python study.py --version` to check for `Study Plan 1.0.0-alpha.4` in this release.
+2. If you installed the skill separately, move that installation outside the skill discovery folders, then repeat the original install command from the new folder. If you use the checkout directly, open that folder. Run `python study.py --version` to check for `Study Plan 1.0.0-alpha.5` in this release.
 3. [Upgrade to a new offline copy](workbook-recovery.md#upgrade-on-a-duplicate) or run the command above on a manual duplicate. The launcher keeps the course content and progress. Earlier courses need their own prepared recall questions or shorter lessons to use those features. [Try them with a fresh example](#try-v040-locally).
 
 **To uninstall**, move the installed `study-plan` folder out of the user or project skills directory. Keep your backups before removing the checkout. The helper does not install a background service.

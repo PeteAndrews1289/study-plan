@@ -6,7 +6,7 @@
 
 ## Where we are
 
-**v1.0.0-alpha.4** connects readings to the decisions they teach. Try [two technical labs](docs/labs/README.md) and come back four days later to solve a different case. See [the outstanding checks](docs/release-readiness.md). The regular download is v0.7.6. [Make an editable course](docs/make-a-course.md) or [upgrade a copy of your workbook](docs/setup.md#backups-updates-and-removal). The [changelog](CHANGELOG.md) lists the contents of the cumulative release.
+**v1.0.0-alpha.5** reviews [the answer and its reasoning](docs/right-answer-wrong-reason.md) separately. Choose [how you want feedback](docs/adaptive-feedback.md) or try the [two technical labs](docs/labs/README.md) and revise a decision as new information arrives. See [the outstanding checks](docs/release-readiness.md). The regular download is v0.7.6. [Make an editable course](docs/make-a-course.md) or [upgrade a copy of your workbook](docs/setup.md#backups-updates-and-removal). The [changelog](CHANGELOG.md) lists the contents of the cumulative release.
 
 **v0.9 preview.** [Recover a workbook](docs/workbook-recovery.md) or [measure a long course](docs/workbook-limits.md) on a copy. Device tests and independent installs are pending.
 

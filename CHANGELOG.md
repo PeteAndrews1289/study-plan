@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.0.0-alpha.5 · Check the reasoning behind the answer
+
+This prerelease includes the guided reading and practice changes from the alpha.4 candidate. The [human learning and device checks](docs/release-readiness.md) remain open.
 
 - [Check the reasoning behind a correct answer](docs/right-answer-wrong-reason.md). Credit the result, teach the faulty step and look for a fresh explanation that rules out that shortcut. Reviewers now need an exact supporting phrase for a valid answer marked flawed. Older workbooks keep their scores and saved reviews.
 
@@ -22,6 +24,8 @@
 - [Reconsider a decision](docs/workbook-guide.md#make-a-decision-when-the-facts-change) when a new record arrives. The two [technical labs](docs/labs/README.md#work-from-the-project) keep the same study budgets. Authors can [adapt the exercise](.agents/skills/study-plan/references/workbook.md#reveal-new-evidence) to another subject and check whether different evidence would change a sound answer.
 
 ## 1.0.0-alpha.4 · From reading to independent practice
+
+These changes were prepared as a release candidate and are included in the alpha.5 downloads.
 
 - Read a topic in sections, see a worked decision and get help with a missing foundation. Authors can [link each check to its teaching](.agents/skills/study-plan/references/workbook.md#link-practice-to-teaching) and ask for reasoning before the learner sees the choices.
 - [Audit questions and answers](.agents/skills/study-plan/references/question-review.md) on each route. Check what makes a plausible mistake tempting and which change in the evidence would change the answer. A private worksheet keeps the review separate from the workbook.

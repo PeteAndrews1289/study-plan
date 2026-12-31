@@ -4,6 +4,7 @@
 
 ## What we have checked
 
+- The [44-case comparison](teaching-reliability.md) and [12-case reasoning check](right-answer-wrong-reason.md) cover correct answers reached through different methods. The tutor still needs to judge when a new situation really tests a different decision.
 - The [alpha.5 evaluation](teaching-evaluation.md) adds paired reasoning and a detailed lesson review. The [reasoning trial](live-reasoning-trial.md) exposed unnecessary follow-ups. In the [complete lesson trial](live-lesson-trial.md), both tutors sometimes gave away the reasoning they later asked the learner to explain. The revised guidance helped on selected retests.
 - In a [first-submission check](answer-review-trial.md), Codex and Claude each identified the intended result and reasoning status on eight fictional responses in a single lesson. Independent human review and new cases are still needed.
 
