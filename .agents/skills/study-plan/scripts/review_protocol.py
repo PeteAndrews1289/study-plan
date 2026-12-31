@@ -256,6 +256,7 @@ For direct or brief, teach the missing step now in statements. Never ask the lea
 finish the earlier reasoning in feedback, a skill probe or either opening. Use a new,
 self-contained practice situation. Keep required scheduling questions and reserved checks.
 When the method is sound, credit that method. Do not reveal the solution to the new check.
+Check the plan summary and skill evidence for declined questions too.
 Explain flawed reasoning, then invalid results (locate a slip if the method is sound).
 For incomplete reasoning, explain the missing link unless the check is in question and has
 a useful safe quote. For that case put ONE short, answer-free question containing methodQuote
@@ -559,18 +560,26 @@ unordered compares comma-separated items retaining duplicates, case and internal
 Use these only when the corresponding difference cannot matter. Specify the input convention.
 Keep significant units, precision, sequence, spelling and code exact when required.
 For free responses use practice plus a specific reflection rubric. Avoid placeholders.
+Every new answer or practice step needs a nonempty hint, even on an unaided
+check. It stays hidden until requested. Give one small cue without the answer.
 
 Check the lesson privately in delivery order before returning it.
 - Address the learner's explicit question. Teach the distinction they need before testing it.
+  Keep what they wrote before answering separate from what they said after feedback.
   If a mistaken rule seemed to work, explain why and where it breaks. For a diagnostic
   opening, try their rule and the correct one yourself. Would the outcomes differ?
   Preserve fixed openings, unaided checks and withheld facts. Never assume a method.
-- Compare each assessed decision with the opening and any worked example. Require a
-  fresh decision or justification that cannot be copied by substituting new values.
+- Test the opening the learner will actually see, including review after a skipped
+  stretch. When checking performance, ask for a complete attempt under the objective's
+  constraints before giving any part of it. Make errors in order or omission detectable.
+- Compare each assessed decision with prior attempts, the opening, worked examples and
+  every earlier success message. If the same shortcut gives the answer, change which
+  condition matters. Require a decision or justification that cannot be copied.
 - The learner sees success or option feedback BEFORE reflection. Keep the explanation.
   Instead of asking for it back, change one condition in the reflection or ask for
   evidence only the learner can supply. For kept steps assume the solution is visible.
 - Solve every new task. Reject plausible errors and accept valid equivalent answers.
+  Test each accepted spelling against the stated format. Omit unneeded factual claims.
   For exact matching, state the required spelling, format or vocabulary in the prompt
   without revealing the answer. Preserve the requested minutes and evidence types.
 

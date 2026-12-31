@@ -22,6 +22,8 @@ Start with the learner’s actual question. If their rule seems to work on one e
 
 Walk through the lesson in the order the learner sees it. Include the opening, demonstrations, hints, answer feedback and any material you must keep. After a worked example, change what the learner must decide. Ask them to select a method, find the point where a claim fails or decide which missing fact matters. Changing only names and numbers gives the learner rehearsal.
 
+Try the shortest shortcut a learner could take. Could they copy a previous result, ignore the order, skip a condition or use the wrong rule and still pass? Change the case until the difference is observable. When the goal is to create, repair or perform something, give the learner the constraints and ask for the whole attempt before showing a model. Checking someone else's work can help them learn, but it leaves their own performance untested.
+
 Give useful feedback as soon as the learner attempts a task. When it explains the answer, a later request to repeat that explanation measures recall of the feedback. For independent evidence, ask for the reason before revealing it or give a small change and ask what would follow and why. Keep this within the available time.
 
 Solve the task from its wording alone. Try a second valid answer and a plausible mistake against the key. When several phrasings work, allow them, specify the precise form to enter or use observable criteria for open work. Keep any required assessment format.
